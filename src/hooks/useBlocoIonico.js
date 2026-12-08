@@ -1,5 +1,4 @@
-import { useState, useEffect } from 'react';
-import { geradorBlocoIonicoJSCAD, gerarUrlSTL } from '../braille3d';
+import { useRef, useState } from 'react';
 import { parseBraille } from '../utils/brailleParser';
 import { getIonColorBasedOnTheme } from '../data/theme';
 
@@ -30,12 +29,20 @@ export const useBlocoIonico = (corPrincipal) => {
   const [mostrarDimensoesIonico, setMostrarDimensoesIonico] = useState(true);
   const [showDimensoesFisicasIonico, setShowDimensoesFisicasIonico] = useState(true);
 
-  useEffect(() => {
+  // Quando o tema muda, a cor do bloco acompanha (a menos que o usuário tenha
+  // escolhido uma cor própria). Ajuste feito durante a renderização, como
+  // recomenda o React, em vez de um useEffect que renderiza duas vezes.
+  const [corTemaAnterior, setCorTemaAnterior] = useState(corPrincipal);
+  if (corTemaAnterior !== corPrincipal) {
+    setCorTemaAnterior(corPrincipal);
     if (!ionConfig.corCustomizada) {
       setIonConfig(prev => ({ ...prev, corModelo: getIonColorBasedOnTheme(corPrincipal, prev.tipo) }));
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [corPrincipal, ionConfig.tipo]);
+  }
+
+  const ionStlUrlAnterior = useRef(null);
+  const [statusMensagemIon, setStatusMensagemIon] = useState('');
+  const [erroMensagemIon, setErroMensagemIon] = useState('');
 
   const selecionarTipoValencia = (tipo, valencia) => {
     setIonConfig(prev => ({
@@ -48,14 +55,25 @@ export const useBlocoIonico = (corPrincipal) => {
 
   const handleGenerateIon = async (e) => {
     e.preventDefault();
-    setIsGeneratingIon(true); setIonStlUrl(null); setDimensoesIonico(null);
+    setIsGeneratingIon(true); setIonStlUrl(null); setDimensoesIonico(null); setErroMensagemIon('');
+    setStatusMensagemIon('Gerando o bloco iônico, aguarde…');
     await new Promise(resolve => setTimeout(resolve, 50));
 
     try {
+      // O gerador 3D só é baixado quando o visitante pede o primeiro modelo
+      const { geradorBlocoIonicoJSCAD, gerarUrlSTL } = await import('../braille3d');
       const brailleGerado = ionConfig.incluirBraille ? parseBraille(ionConfig.formula) : [];
       const modeloIon = geradorBlocoIonicoJSCAD({ ...ionConfig, cellsBraille: brailleGerado });
-      setIonStlUrl(gerarUrlSTL(modeloIon));
-    } catch (error) { console.error("Erro no bloco iônico:", error); alert("Ocorreu um erro ao modelar o bloco iônico."); }
+      const url = gerarUrlSTL(modeloIon);
+      if (ionStlUrlAnterior.current) URL.revokeObjectURL(ionStlUrlAnterior.current);
+      ionStlUrlAnterior.current = url;
+      setIonStlUrl(url);
+      setStatusMensagemIon('Bloco iônico gerado. O botão Baixar Arquivo STL está disponível.');
+    } catch (error) {
+      console.error('Erro no bloco iônico:', error);
+      setErroMensagemIon('Ocorreu um erro ao modelar o bloco iônico. Revise a fórmula e as medidas.');
+      setStatusMensagemIon('');
+    }
     finally { setIsGeneratingIon(false); }
   };
 
@@ -64,6 +82,7 @@ export const useBlocoIonico = (corPrincipal) => {
     ionStlUrl, isGeneratingIon, handleGenerateIon,
     dimensoesIonico, setDimensoesIonico,
     mostrarDimensoesIonico, setMostrarDimensoesIonico,
-    showDimensoesFisicasIonico, setShowDimensoesFisicasIonico
+    showDimensoesFisicasIonico, setShowDimensoesFisicasIonico,
+    statusMensagemIon, erroMensagemIon
   };
 };

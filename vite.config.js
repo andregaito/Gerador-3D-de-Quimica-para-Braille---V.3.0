@@ -1,7 +1,27 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
+import { readFileSync } from 'node:fs'
+
+// Reaproveita os headers de segurança do vercel.json no `npm run preview`,
+// para testar localmente o mesmo comportamento da produção (inclusive a CSP).
+const vercel = JSON.parse(readFileSync(new URL('./vercel.json', import.meta.url), 'utf8'))
+const headersGlobais = Object.fromEntries(
+  vercel.headers.find((h) => h.source === '/(.*)').headers.map(({ key, value }) => [key, value])
+)
 
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [react()],
+  build: {
+    // O maior pedaço (~820 KB) é o Three.js do visualizador 3D, que só é baixado
+    // nas páginas Gerador Braille e Blocos Iônicos.
+    chunkSizeWarningLimit: 900,
+  },
+  preview: {
+    headers: headersGlobais,
+  },
+  test: {
+    environment: 'node',
+    include: ['src/**/*.test.js'],
+  },
 })

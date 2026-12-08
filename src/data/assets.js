@@ -14,13 +14,13 @@ export { default as logoRosa } from '../assets/Quimica-ao-Alcanse-das-maos-logo-
 export { default as logoRoxo } from '../assets/Quimica-ao-Alcanse-das-maos-logo-transparente-ROXO.webp';
 export { default as logoVerde } from '../assets/Quimica-ao-Alcanse-das-maos-logo-transparente-VERDE.webp';
 export { default as logoVermelho } from '../assets/Quimica-ao-Alcanse-das-maos-logo-transparente-VERMELHO.webp';
-export { default as iconeAcessibilidade } from '../assets/simbolo acessibilidade.webp';
+export { default as iconeAcessibilidade } from '../assets/simbolo-acessibilidade.webp';
 
 // Guia do OrcaSlicer (aba Instruções)
 export { default as imgSelecaoImpressora } from '../assets/Selecao-Impressora-3D-Orca-Slicer.webp';
-export { default as imgMenuInicial } from '../assets/Menu Inicial Orca Slicer.webp';
+export { default as imgMenuInicial } from '../assets/menu-inicial-orca-slicer.webp';
 export { default as imgPreVisualizacao } from '../assets/Pre-visualizacao-Peca-3D.webp';
-export { default as imgMultiCor } from '../assets/Previsualizar Multi cor Orca slicer.webp';
+export { default as imgMultiCor } from '../assets/previsualizar-multicor-orca-slicer.webp';
 
 // Fotos da Equipe
 export { default as fotoAndreGaito } from '../assets/FotoMembro-AndreGaito.webp';

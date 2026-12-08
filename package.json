@@ -1,38 +1,45 @@
 {
   "name": "gerador-braille",
   "private": true,
-  "version": "3.0.0",
+  "version": "3.2.0",
   "type": "module",
+  "engines": {
+    "node": ">=20.19"
+  },
   "scripts": {
     "dev": "vite",
     "build": "vite build",
     "lint": "eslint .",
+    "test": "vitest run",
     "preview": "vite preview"
   },
   "dependencies": {
     "@jscad/modeling": "^2.13.0",
     "@jscad/stl-serializer": "^2.1.23",
-    "@react-three/drei": "^9.105.0",
-    "@react-three/fiber": "^8.16.0",
+    "@react-three/drei": "^9.122.0",
+    "@react-three/fiber": "^8.18.0",
     "@vercel/analytics": "^2.0.1",
-    "autoprefixer": "^10.4.18",
     "lucide-react": "^0.344.0",
-    "postcss": "^8.4.35",
-    "react": "^18.2.0",
-    "react-dom": "^18.2.0",
-    "recharts": "^2.12.0",
-    "tailwindcss": "^3.4.1",
-    "three": "^0.160.0",
-    "react-router-dom": "^6.22.0"
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "react-router-dom": "^7.18.7",
+    "recharts": "^2.15.4",
+    "three": "^0.160.1",
+    "three-stdlib": "^2.36.1"
   },
   "devDependencies": {
-    "@eslint/js": "^9.0.0",
-    "@types/react": "^18.2.64",
-    "@types/react-dom": "^18.2.21",
-    "@vitejs/plugin-react": "^4.2.1",
-    "eslint": "^8.57.0",
-    "eslint-plugin-react-hooks": "^4.6.0",
-    "eslint-plugin-react-refresh": "^0.4.5",
-    "vite": "^5.1.5"
+    "@eslint/js": "^10.0.1",
+    "@types/react": "^18.3.32",
+    "@types/react-dom": "^18.3.7",
+    "@vitejs/plugin-react": "^6.3.1",
+    "autoprefixer": "^10.4.18",
+    "eslint": "^10.16.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "eslint-plugin-react-refresh": "^0.5.8",
+    "globals": "^16.0.0",
+    "postcss": "^8.4.35",
+    "tailwindcss": "^3.4.19",
+    "vite": "^8.4.2",
+    "vitest": "^5.1.2"
   }
 }

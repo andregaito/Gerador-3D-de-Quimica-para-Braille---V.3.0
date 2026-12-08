@@ -3,6 +3,18 @@ import {
   UPPER_INDICATOR, NUMBER_INDICATOR, CHARGE_INDICATOR
 } from '../data/brailleMap';
 
+// Símbolos de dois caracteres da tabela periódica. Usados para decidir se um
+// sinal ambíguo (ex.: ⠷ = "á" ou "[") vem logo depois de um elemento químico
+// (Fe, Na, Ca...) ou no meio de uma palavra comum (Olá, já...).
+const ELEMENTOS_DUAS_LETRAS = new Set([
+  'He', 'Li', 'Be', 'Ne', 'Na', 'Mg', 'Al', 'Si', 'Cl', 'Ar', 'Ca', 'Sc', 'Ti', 'Cr', 'Mn', 'Fe', 'Co', 'Ni', 'Cu', 'Zn',
+  'Ga', 'Ge', 'As', 'Se', 'Br', 'Kr', 'Rb', 'Sr', 'Zr', 'Nb', 'Mo', 'Tc', 'Ru', 'Rh', 'Pd', 'Ag', 'Cd', 'In', 'Sn', 'Sb',
+  'Te', 'Xe', 'Cs', 'Ba', 'La', 'Ce', 'Pr', 'Nd', 'Pm', 'Sm', 'Eu', 'Gd', 'Tb', 'Dy', 'Ho', 'Er', 'Tm', 'Yb', 'Lu', 'Hf',
+  'Ta', 'Re', 'Os', 'Ir', 'Pt', 'Au', 'Hg', 'Tl', 'Pb', 'Bi', 'Po', 'At', 'Rn', 'Fr', 'Ra', 'Ac', 'Th', 'Pa', 'Np', 'Pu',
+  'Am', 'Cm', 'Bk', 'Cf', 'Es', 'Fm', 'Md', 'No', 'Lr', 'Rf', 'Db', 'Sg', 'Bh', 'Hs', 'Mt', 'Ds', 'Rg', 'Cn', 'Nh', 'Fl',
+  'Mc', 'Lv', 'Ts', 'Og'
+]);
+
 const NUM_MAP = { 'a': '1', 'b': '2', 'c': '3', 'd': '4', 'e': '5', 'f': '6', 'g': '7', 'h': '8', 'i': '9', 'j': '0' };
 
 /**
@@ -28,14 +40,14 @@ export const translateBrailleToText = (text) => {
     const prevPrevChar = result.length > 1 ? result.slice(-2, -1) : ' ';
     const isPrevLower = /[a-zçáàâãéêíóôõú]/.test(prevChar);
     const isPrevPrevUpper = /[A-Z]/.test(prevPrevChar);
-    const isChemicalElement = isPrevLower && isPrevPrevUpper;
+    const isChemicalElement = isPrevLower && isPrevPrevUpper && ELEMENTOS_DUAS_LETRAS.has(prevPrevChar + prevChar);
 
     if (mappedLetter && mappedSym) {
       let useSymbol = true;
       if (isUpper) { useSymbol = false; } else {
         let nextBraille = text[i + 1];
         let nextIsLowerLetter = nextBraille && REVERSE_LETTER_MAP[nextBraille] && !REVERSE_SYM_MAP[nextBraille] && nextBraille !== UPPER_INDICATOR && nextBraille !== NUMBER_INDICATOR;
-        if (isPrevLower && !isChemicalElement && (nextIsLowerLetter || !nextBraille || nextBraille === ' ' || nextBraille === '\n' || REVERSE_SYM_MAP[nextBraille])) {
+        if (isPrevLower && !isChemicalElement && (nextIsLowerLetter || !nextBraille || nextBraille === ' ' || nextBraille === '⠀' || nextBraille === '\n' || REVERSE_SYM_MAP[nextBraille])) {
           useSymbol = false;
           if (mappedSym === '(' && nextBraille) {
             let nL = REVERSE_LETTER_MAP[nextBraille];

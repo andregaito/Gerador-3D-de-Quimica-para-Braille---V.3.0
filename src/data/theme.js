@@ -42,7 +42,9 @@ const TEMAS_PREDEFINIDOS = {
  * Retorna o objeto de tema (cores derivadas) para uma cor principal.
  * Contém cálculo matemático de contraste para cores customizadas.
  */
-export const getTheme = (idOrHex) => {
+export const getTheme = (idOrHex) => garantirContrasteDoMenu(montarTema(idOrHex));
+
+const montarTema = (idOrHex) => {
   if (TEMAS_PREDEFINIDOS[idOrHex]) return { corPrincipal: idOrHex, ...TEMAS_PREDEFINIDOS[idOrHex] };
   
   // Cálculo de luminância para cores livres (RGB). Define se o texto será preto ou branco
@@ -64,6 +66,57 @@ export const getTheme = (idOrHex) => {
     logo: logoPrincipal, textoSubCaixa: '#1e293b'
   };
 };
+
+// ============================================================================
+// CONTRASTE MÍNIMO (WCAG 2.1 AA = 4,5:1) PARA O TEXTO DO MENU
+// Em algumas paletas (laranja, amarelo, ciano, lilás...) o texto branco
+// semitransparente das abas ficava ilegível para pessoas com baixa visão.
+// Se a cor do tema não atingir 4,5:1, troca por branco sólido ou, se ainda
+// assim não der, por um tom escuro.
+// ============================================================================
+const CONTRASTE_MINIMO = 4.5;
+
+const lerCor = (cor) => {
+  if (!cor) return null;
+  if (cor.startsWith('#') && cor.length === 7) {
+    return [1, 3, 5].map(i => parseInt(cor.slice(i, i + 2), 16)).concat(1);
+  }
+  const m = cor.match(/rgba?\(([^)]+)\)/);
+  if (!m) return null;
+  const [r, g, b, a = 1] = m[1].split(',').map(v => parseFloat(v));
+  return [r, g, b, a];
+};
+
+// Sobrepõe uma cor (possivelmente transparente) sobre um fundo opaco.
+const misturar = ([r, g, b, a], [fr, fg, fb]) => [r * a + fr * (1 - a), g * a + fg * (1 - a), b * a + fb * (1 - a), 1];
+
+const luminancia = ([r, g, b]) => {
+  const canal = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
+  return 0.2126 * canal(r) + 0.7152 * canal(g) + 0.0722 * canal(b);
+};
+
+export const razaoContraste = (corA, corB) => {
+  const [l1, l2] = [luminancia(corA), luminancia(corB)].sort((x, y) => y - x);
+  return (l1 + 0.05) / (l2 + 0.05);
+};
+
+const corLegivel = (texto, fundo, fundoBase) => {
+  let corFundo = lerCor(fundo);
+  const corBase = lerCor(fundoBase) || [255, 255, 255, 1];
+  if (!corFundo) return texto;
+  if (corFundo[3] < 1) corFundo = misturar(corFundo, corBase);
+  const corTexto = lerCor(texto);
+  if (corTexto && razaoContraste(misturar(corTexto, corFundo), corFundo) >= CONTRASTE_MINIMO) return texto;
+  if (razaoContraste([255, 255, 255], corFundo) >= CONTRASTE_MINIMO) return '#ffffff';
+  return '#0f172a';
+};
+
+const garantirContrasteDoMenu = (tema) => ({
+  ...tema,
+  textoAbaNormal: corLegivel(tema.textoAbaNormal, tema.abaNormal),
+  textoAba: corLegivel(tema.textoAba, tema.abaAtiva, tema.abaNormal),
+  textoCabecalho: corLegivel('#0f172a', tema.cabecalho)
+});
 
 const MAPA_COR_ION = {
   '#0e52c2': { cation: '#0e52c2', anion: '#dc2626' },

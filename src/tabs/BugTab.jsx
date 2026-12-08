@@ -1,12 +1,13 @@
-import { Bug, Mail } from 'lucide-react';
+import { Bug, Mail, Github } from 'lucide-react';
 import ColorTester from '../components/common/ColorTester';
 
-// E-mails específicos para a equipe de suporte/desenvolvimento
-const BUG_EMAILS = "andrevinniciosgaito@gmail.com,quimicaaoalcancedasmaos@gmail.com,davidfiocchi.automacao@gmail.com";
-const BUG_EMAILS_DISPLAY = "andrevinniciosgaito@gmail.com; quimicaaoalcancedasmaos@gmail.com; davidfiocchi.automacao@gmail.com";
+// Contato do projeto para bugs e sugestões. Só o e-mail institucional fica
+// exposto na página (e-mails pessoais publicados viram alvo de spam).
+const BUG_EMAIL = 'quimicaaoalcancedasmaos@gmail.com';
+const ISSUES_GITHUB = 'https://github.com/andregaito/Gerador-3D-de-Quimica-para-Braille---V.3.0/issues/new';
 
 const BugTab = ({ theme, corPrincipal, setCorPrincipal }) => (
-  <div id="painel-bug" role="tabpanel" aria-label="Reporte de Bug" className="relative p-8 sm:p-12 rounded-xl shadow-sm transition-colors duration-500 text-center fade-in" style={{ backgroundColor: theme.fundoCaixa, border: `2px solid ${theme.bordaGeral}` }}>
+  <div id="painel-bug" className="relative p-8 sm:p-12 rounded-xl shadow-sm transition-colors duration-500 text-center fade-in" style={{ backgroundColor: theme.fundoCaixa, border: `2px solid ${theme.bordaGeral}` }}>
     
     {/* Ícone com posicionamento absoluto no canto direito */}
     <div className="absolute top-6 right-6 sm:top-8 sm:right-8 z-10">
@@ -27,13 +28,13 @@ const BugTab = ({ theme, corPrincipal, setCorPrincipal }) => (
       O "Gerador 3D de Química para Braille" é um projeto de código aberto em constante evolução. Caso você encontre algum erro na geração dos caracteres, formatações inconsistentes, problemas na malha 3D ou qualquer outra falha técnica, por favor, nos avise! Suas sugestões de melhorias também são sempre bem-vindas, e essenciais para continuarmos aprimorando as ferramentas e funcionalidades do site.
     </p>
     
-    <a href={`mailto:${BUG_EMAILS}?subject=Reporte%20de%20Bug%20/%20Sugestão%20-%20Gerador%20Braille`} className="inline-flex items-center px-6 py-3 text-white font-bold rounded-lg shadow-sm transition-all hover:opacity-90" style={{ backgroundColor: theme.corPrincipal }}>
-      <Mail className="w-5 h-5 mr-2" />Reportar para a Equipe
+    <a href={`mailto:${BUG_EMAIL}?subject=Reporte%20de%20Bug%20/%20Sugestão%20-%20Gerador%20Braille`} className="inline-flex items-center px-6 py-3 text-white font-bold rounded-lg shadow-sm transition-all hover:opacity-90" style={{ backgroundColor: theme.corPrincipal }}>
+      <Mail className="w-5 h-5 mr-2" aria-hidden="true" />Reportar para a Equipe
     </a>
     
     {/* Texto de e-mail com text-justify para garantir que o início na esquerda seja IDÊNTICO ao parágrafo acima */}
     <p className="mt-6 text-sm text-slate-500 max-w-4xl mx-auto text-justify">
-      Ou envie um e-mail para: <strong>{BUG_EMAILS_DISPLAY}</strong>
+      Ou envie um e-mail para: <strong>{BUG_EMAIL}</strong>. Se você usa o GitHub, também pode <a href={ISSUES_GITHUB} target="_blank" rel="noopener noreferrer" className="font-semibold underline inline-flex items-center gap-1" style={{ color: theme.corPrincipal }}><Github className="w-4 h-4" aria-hidden="true" />abrir uma issue no repositório</a>.
     </p>
   </div>
 );

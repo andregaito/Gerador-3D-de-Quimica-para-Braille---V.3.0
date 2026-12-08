@@ -3,7 +3,7 @@ import { EQUIPE } from '../data/equipe';
 import ColorTester from '../components/common/ColorTester';
 
 const EquipeTab = ({ theme, corPrincipal, setCorPrincipal }) => (
-  <div id="painel-equipe" role="tabpanel" aria-label="Nossa Equipe" className="space-y-6 fade-in">
+  <div id="painel-equipe" className="space-y-6 fade-in">
     
     {/* Caixa do cabeçalho com 'relative' para o ícone */}
     <div className="relative p-6 sm:p-8 rounded-xl shadow-sm transition-colors duration-500 mb-6" style={{ backgroundColor: theme.fundoCaixa, border: `2px solid ${theme.bordaGeral}` }}>

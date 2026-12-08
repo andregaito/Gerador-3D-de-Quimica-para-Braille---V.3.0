@@ -1,123 +1,98 @@
-import { useState } from 'react';
-import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
-
-// === ADIÇÕES DO VERCEL ANALYTICS ===
+import { Suspense, useEffect, useRef, useState } from 'react';
+import { BrowserRouter as Router, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { Analytics } from '@vercel/analytics/react';
-import { track } from '@vercel/analytics';
-// ===================================
 
 import { getTheme } from './data/theme';
+import { ROTAS, REDIRECIONAMENTOS, tituloDaRota } from './data/rotas';
 import { useBrailleGerador } from './hooks/useBrailleGerador';
 import { useBlocoIonico } from './hooks/useBlocoIonico';
+import { usePersistedState } from './hooks/usePersistedState';
 
 import Header from './components/layout/Header';
 import Navigation from './components/layout/Navigation';
 import Footer from './components/layout/Footer';
 
-// === IMPORTAÇÕES DAS ABAS CENTRAIS ===
-import GeradorBrailleTab from './tabs/GeradorBrailleTab';
-import BlocosIonicosTab from './tabs/BlocosIonicosTab';
-import SobreProjetoTab from './tabs/SobreProjetoTab';
-import InstrucoesTab from './tabs/InstrucoesTab';
-import SaibaMaisTab from './tabs/SaibaMaisTab';
-import ParceriasTab from './tabs/ParceriasTab';
-import EquipeTab from './tabs/EquipeTab';
-import BugTab from './tabs/BugTab';
-
-// === IMPORTAÇÕES DAS SUB ABAS DE MATERIAIS DIDÁTICOS ===
-import DadosRadioativosTab from './tabs/Materiais Didaticos/DadosRadioativosTab';
-import GiroscopiosTab from './tabs/Materiais Didaticos/GiroscopiosTab';
-import DadosIonicosTab from './tabs/Materiais Didaticos/DadosIonicosTab';
-import ReguasQuimicasTab from './tabs/Materiais Didaticos/ReguasQuimicasTab';
-import GeometriaMolecularTab from './tabs/Materiais Didaticos/GeometriaMolecularTab';
-import CarimbosAtomicosTab from './tabs/Materiais Didaticos/CarimbosAtomicosTab';
-import SpinnerElementarTab from './tabs/Materiais Didaticos/SpinnerElementarTab';
-
-// === IMPORTAÇÕES DO QUIMICARDS (GERAL E CARTAS INDIVIDUAIS) ===
-import QuimiCardsTab from './tabs/QuimiCards/QuimiCardsTab'; // Aba geral com instrucoes do jogo
-import EscudoDeChumboTab from './tabs/QuimiCards/escudo-de-chumbo'; // Sub-aba da carta de habilidade
-import HibridizacaoTab from './tabs/QuimiCards/hibridizacao'; // Sub-aba da carta de habilidade
-import LigacaoCovalenteTab from './tabs/QuimiCards/ligacao-covalente'; // Sub-aba da carta de habilidade
-import MudancaPhTab from './tabs/QuimiCards/mudanca-ph'; // Sub-aba da carta de habilidade
-
-
-
 // ============================================================================
 // APP.JSX — Orquestrador principal do site
 //
-// Este arquivo NAO contem a logica nem o layout de cada aba: ele apenas 
-//gerencia qual aba esta ativa, o tema de cores (compartilhado por todas as abas)
-// e delega o conteudo para o componente correspondente em `src/tabs/`.
-// Para mexer em uma aba especifica, edite o arquivo dela em `src/tabs/`:
-//   Gerador Braille  -> src/tabs/GeradorBrailleTab.jsx  (+ src/hooks/useBrailleGerador.js)
-//   Blocos Ionicos   -> src/tabs/BlocosIonicosTab.jsx   (+ src/hooks/useBlocoIonico.js)
-//   Sobre o Projeto  -> src/tabs/SobreProjetoTab.jsx
-//   Instrucoes       -> src/tabs/InstrucoesTab.jsx
-//   Saiba Mais       -> src/tabs/SaibaMaisTab.jsx
-//   Parcerias        -> src/tabs/ParceriasTab.jsx
-//   Equipe           -> src/tabs/EquipeTab.jsx
-//   Achou um Bug?    -> src/tabs/BugTab.jsx
+// Este arquivo NAO contem a logica nem o layout de cada aba: ele apenas
+// gerencia o tema de cores (compartilhado por todas as abas), guarda o estado
+// das ferramentas (para nao perder o que foi digitado ao trocar de pagina) e
+// monta as rotas a partir de `src/data/rotas.js`.
 //
-// Para adicionar/remover/reordenar uma aba no menu, edite `src/data/tabs.js`
-// e adicione o `case` correspondente no `switch` abaixo.
+// Para adicionar/remover/reordenar uma pagina, edite apenas `src/data/rotas.js`:
+// a rota e o item do menu sao gerados automaticamente a partir dele.
 // ============================================================================
 
+const TITULO_SITE = 'Química ao Alcance das Mãos';
 
+const CarregandoPagina = () => (
+  <p role="status" className="p-8 text-center text-slate-700 font-medium">Carregando página…</p>
+);
+
+// Atualiza o título da aba do navegador e move o foco para o conteúdo a cada
+// troca de página, para que leitores de tela anunciem a nova página.
+function AnunciarTrocaDePagina({ mainRef }) {
+  const { pathname } = useLocation();
+  const primeiraRenderizacao = useRef(true);
+
+  useEffect(() => {
+    const titulo = tituloDaRota(pathname);
+    document.title = titulo ? `${titulo} | ${TITULO_SITE}` : TITULO_SITE;
+
+    if (primeiraRenderizacao.current) { primeiraRenderizacao.current = false; return; }
+    mainRef.current?.focus({ preventScroll: true });
+    window.scrollTo({ top: 0 });
+  }, [pathname, mainRef]);
+
+  return null;
+}
 
 export default function App() {
-  const [corPrincipal, setCorPrincipal] = useState('#511576');
+  // A cor escolhida fica salva no navegador e volta na próxima visita
+  const [corPrincipal, setCorPrincipal] = usePersistedState('qam:corPrincipal', '#511576');
   const theme = getTheme(corPrincipal);
   const [autoRotate, setAutoRotate] = useState(false);
+  const mainRef = useRef(null);
 
   const gerador = useBrailleGerador();
   const ionico = useBlocoIonico(corPrincipal);
 
+  const propsDasPaginas = { theme, corPrincipal, setCorPrincipal, autoRotate, setAutoRotate, gerador, ionico };
+
   return (
     <Router>
+      <AnunciarTrocaDePagina mainRef={mainRef} />
       <div className="flex flex-col min-h-screen font-sans text-slate-800 transition-colors duration-500" style={{ backgroundColor: theme.fundoPrincipal }}>
+        <a href="#conteudo" className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:bg-white focus:text-slate-900 focus:px-4 focus:py-2 focus:rounded-lg focus:shadow-lg">
+          Pular para o conteúdo
+        </a>
+
         <Header theme={theme} />
-        
+
         <Navigation theme={theme} />
 
-        <main className="flex-grow p-4 sm:p-6 w-full max-w-5xl mx-auto">
-          <Routes>
-            {/* === ROTAS DO MENU PRINCIPAL DO SITE === */}
-            <Route path="/" element={<Navigate to="/gerador" replace />} />
-            <Route path="/gerador" element={<GeradorBrailleTab theme={theme} corPrincipal={corPrincipal} setCorPrincipal={setCorPrincipal} autoRotate={autoRotate} setAutoRotate={setAutoRotate} gerador={gerador} />} />
-            <Route path="/ionicos" element={<BlocosIonicosTab theme={theme} corPrincipal={corPrincipal} setCorPrincipal={setCorPrincipal} autoRotate={autoRotate} setAutoRotate={setAutoRotate} ionico={ionico} />} />
+        <main id="conteudo" ref={mainRef} tabIndex={-1} className="flex-grow p-4 sm:p-6 w-full max-w-5xl mx-auto focus:outline-none">
+          <Suspense fallback={<CarregandoPagina />}>
+            <Routes>
+              <Route path="/" element={<Navigate to="/gerador" replace />} />
 
-            {/* === ROTAS DO MATERIAIS DIDATICOS === */}
-            <Route path="/dados-radioativos" element={<DadosRadioativosTab theme={theme} corPrincipal={corPrincipal} setCorPrincipal={setCorPrincipal} />} />
-            <Route path="/giroscopios" element={<GiroscopiosTab theme={theme} corPrincipal={corPrincipal} setCorPrincipal={setCorPrincipal} />} />
-            <Route path="/dados-ionicos" element={<DadosIonicosTab theme={theme} corPrincipal={corPrincipal} setCorPrincipal={setCorPrincipal} />} />
-            <Route path="/reguas" element={<ReguasQuimicasTab theme={theme} corPrincipal={corPrincipal} setCorPrincipal={setCorPrincipal} />} />
-            <Route path="/geometria" element={<GeometriaMolecularTab theme={theme} corPrincipal={corPrincipal} setCorPrincipal={setCorPrincipal} />} />
-            <Route path="/carimbos" element={<CarimbosAtomicosTab theme={theme} corPrincipal={corPrincipal} setCorPrincipal={setCorPrincipal} />} />
-            <Route path="/spinner" element={<SpinnerElementarTab theme={theme} corPrincipal={corPrincipal} setCorPrincipal={setCorPrincipal} />} />
-            
-            {/* === ROTAS DO QUIMICARDS E SUAS CARTAS === */}
-            <Route path="/quimicards" element={<QuimiCardsTab theme={theme} corPrincipal={corPrincipal} setCorPrincipal={setCorPrincipal} />} />
-            <Route path="/quimicards/escudo-de-chumbo" element={<EscudoDeChumboTab theme={theme} corPrincipal={corPrincipal} setCorPrincipal={setCorPrincipal} />} />
-            <Route path="/quimicards/hibridizacao" element={<HibridizacaoTab theme={theme} corPrincipal={corPrincipal} setCorPrincipal={setCorPrincipal} />} />
-            <Route path="/quimicards/ligacao-covalente" element={<LigacaoCovalenteTab theme={theme} corPrincipal={corPrincipal} setCorPrincipal={setCorPrincipal} />} />
-            <Route path="/quimicards/mudanca-ph" element={<MudancaPhTab theme={theme} corPrincipal={corPrincipal} setCorPrincipal={setCorPrincipal} />} />
-            
-            {/* === ROTAS DAS ABAS PRINCIPAIS DO SITE === */}
-            <Route path="/sobre" element={<SobreProjetoTab theme={theme} corPrincipal={corPrincipal} setCorPrincipal={setCorPrincipal} />} />
-            <Route path="/instrucoes" element={<InstrucoesTab theme={theme} corPrincipal={corPrincipal} setCorPrincipal={setCorPrincipal} />} />
-            <Route path="/saiba-mais" element={<SaibaMaisTab theme={theme} corPrincipal={corPrincipal} setCorPrincipal={setCorPrincipal} />} />
-            <Route path="/parcerias" element={<ParceriasTab theme={theme} corPrincipal={corPrincipal} setCorPrincipal={setCorPrincipal} />} />
-            <Route path="/equipe" element={<EquipeTab theme={theme} corPrincipal={corPrincipal} setCorPrincipal={setCorPrincipal} />} />
-            <Route path="/bug" element={<BugTab theme={theme} corPrincipal={corPrincipal} setCorPrincipal={setCorPrincipal} />} />
-            
-            {/* Fallback de erro */}
-            <Route path="*" element={<Navigate to="/gerador" replace />} />
-          </Routes>
+              {ROTAS.map(({ path, pagina: Pagina }) => (
+                <Route key={path} path={`/${path}`} element={<Pagina {...propsDasPaginas} />} />
+              ))}
+
+              {REDIRECIONAMENTOS.map(({ de, para }) => (
+                <Route key={de} path={`/${de}`} element={<Navigate to={para} replace />} />
+              ))}
+
+              {/* Endereço desconhecido: volta para o gerador */}
+              <Route path="*" element={<Navigate to="/gerador" replace />} />
+            </Routes>
+          </Suspense>
         </main>
 
         <Footer theme={theme} />
         <Analytics />
-        
       </div>
     </Router>
   );

@@ -13,7 +13,7 @@ const ParceriasTab = ({ theme, corPrincipal, setCorPrincipal }) => {
   };
 
   return (
-    <div id="painel-parcerias" role="tabpanel" aria-label="Parcerias" className="relative p-8 sm:p-12 rounded-xl shadow-sm transition-colors duration-500 fade-in text-center" style={{ backgroundColor: theme.fundoCaixa, border: `2px solid ${theme.bordaGeral}` }}>
+    <div id="painel-parcerias" className="relative p-8 sm:p-12 rounded-xl shadow-sm transition-colors duration-500 fade-in text-center" style={{ backgroundColor: theme.fundoCaixa, border: `2px solid ${theme.bordaGeral}` }}>
       
       {/* Ícone com posicionamento absoluto no canto direito */}
       <div className="absolute top-6 right-6 sm:top-8 sm:right-8 z-10">

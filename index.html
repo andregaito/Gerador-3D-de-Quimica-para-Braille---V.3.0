@@ -2,33 +2,37 @@
 <html lang="pt-BR">
   <head>
     <meta charset="UTF-8" />
-    
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" /> 
-    
-    <!-- Tive que ajustar: width=device-width é obrigatório pra que o WebAR e a câmera funcionarem bem em celulares. 
-         Se o restante do site precisar (espero que não) de layout fixo em desktop, é possível tratar isso via CSS nas páginas específicas, 
-         mas a realidade aumentada (AR) exige uma largura flexível para renderizar o canvas, infelizmente... -->
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes" />    
+
+    <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+
+    <!-- width=device-width é obrigatório para que o WebAR e a câmera funcionem bem em celulares.
+         O zoom continua liberado (até 5x) para pessoas com baixa visão. -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes" />
+    <meta name="theme-color" content="#511576" />
     <title>Química ao Alcance das Mãos</title>
+    <meta name="description" content="Gerador 3D de Química para Braille: converte fórmulas químicas e textos em modelos STL para impressão 3D e leitura tátil, seguindo a Grafia Química Braille para Uso no Brasil." />
+    <link rel="canonical" href="https://quimicaaoalcancedasmaos.vercel.app/gerador" />
 
     <meta property="og:type" content="website" />
-    <meta property="og:url" content="https://gerador-3d-de-quimica-para-braille.vercel.app/" />
+    <meta property="og:url" content="https://quimicaaoalcancedasmaos.vercel.app/" />
     <meta property="og:title" content="Química ao Alcance das Mãos" />
     <meta property="og:description" content="Gerador 3D de Química para Braille. Converte fórmulas em modelos STL para impressão 3D e leitura tátil." />
-    <meta property="og:image" content="https://gerador-3d-de-quimica-para-braille.vercel.app/logo-preview.png" />
-    <meta property="og:site_name" content="Gerador Braille" />
+    <meta property="og:image" content="https://quimicaaoalcancedasmaos.vercel.app/logo-preview.png" />
+    <meta property="og:locale" content="pt_BR" />
+    <meta property="og:site_name" content="Química ao Alcance das Mãos" />
 
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:url" content="https://gerador-3d-de-quimica-para-braille.vercel.app/" />
+    <meta name="twitter:url" content="https://quimicaaoalcancedasmaos.vercel.app/" />
     <meta name="twitter:title" content="Química ao Alcance das Mãos" />
     <meta name="twitter:description" content="Gerador 3D de Química para Braille. Converte fórmulas em modelos STL para impressão 3D e leitura tátil." />
-    <meta name="twitter:image" content="https://gerador-3d-de-quimica-para-braille.vercel.app/logo-preview.png" />
-    
-    <!-- CDNs obrigatórias do A-Frame e do MindAR para rastreamento de imagem via navegador -->
-    <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js"></script>
+    <meta name="twitter:image" content="https://quimicaaoalcancedasmaos.vercel.app/logo-preview.png" />
+
+    <!-- A Realidade Aumentada (A-Frame + MindAR) NÃO é carregada aqui: ela é baixada
+         sob demanda de /vendor/ só quando alguém abre a câmera (src/utils/carregarAR.js). -->
   </head>
   <body>
+    <noscript>Este site precisa de JavaScript ativado para gerar os modelos 3D em Braille.</noscript>
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>
