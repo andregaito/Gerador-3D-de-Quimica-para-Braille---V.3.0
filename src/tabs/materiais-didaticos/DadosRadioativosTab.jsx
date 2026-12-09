@@ -483,6 +483,17 @@ const DadosRadioativosTab = ({ theme, corPrincipal, setCorPrincipal }) => {
             >
               Baixar Arquivo 3MF
             </a>
+            {/* O PDF do manual deve ser colocado em public/downloads/dados-radioativos/manual-regras.pdf */}
+            <a 
+              href="/downloads/dados-radioativos/manual-regras.pdf" 
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => track('Download', { arquivo: 'manual-regras.pdf' })}
+              className="flex items-center gap-2 px-6 py-3 rounded-lg text-slate-700 font-semibold border-2 bg-white hover:bg-slate-50 transition-colors"
+              style={{ borderColor: corPrincipal }}
+            >
+              Abrir Manual de Regras (PDF)
+            </a>
           </div>
 
           {/* Galeria: montagem e resultado impresso */}
