@@ -7,6 +7,11 @@ const ColorTester = ({ corPrincipal, setCorPrincipal }) => {
   const [isRainbowMode, setIsRainbowMode] = useState(false);
   const isRoxo = corPrincipal === '#511576' && !isRainbowMode;
 
+  // Quem ativou "reduzir movimento" no sistema (sensibilidade visual, enxaqueca,
+  // TDAH...) não recebe o efeito arco-íris, que troca a cor do site sem parar.
+  const reduzirMovimento = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  const coresLinha2 = reduzirMovimento ? CORES_LINHA_2.filter(c => c.hex !== 'rainbow') : CORES_LINHA_2;
+
   // Lógica do Efeito Arco-Íris (RGB Gamer Dinâmico)
   useEffect(() => {
     let interval;
@@ -53,28 +58,31 @@ const ColorTester = ({ corPrincipal, setCorPrincipal }) => {
   };
 
   return (
-    <div className="relative flex items-center space-x-2 bg-white/95 backdrop-blur px-3 py-1.5 rounded-full border shadow-sm flex-shrink-0 z-10 transition-colors duration-500" style={{ borderColor: `${corPrincipal}40` }}>
+    <div onKeyDown={(e) => { if (e.key === 'Escape') setMenuAberto(false); }} className="relative flex items-center space-x-2 bg-white/95 backdrop-blur px-3 py-1.5 rounded-full border shadow-sm flex-shrink-0 z-10 transition-colors duration-500" style={{ borderColor: `${corPrincipal}40` }}>
       
       {/* Botão Switch Principal */}
       <button 
         type="button" 
+        role="switch"
+        aria-checked={isRoxo}
+        aria-label="Tema roxo (desligado: tema azul)"
         onClick={() => { setIsRainbowMode(false); setCorPrincipal(isRoxo ? '#0e52c2' : '#511576'); setMenuAberto(false); }} 
-        className="w-11 h-6 rounded-full p-0.5 transition-colors duration-300 relative focus:outline-none cursor-pointer flex-shrink-0" 
+        className="w-11 h-6 rounded-full p-0.5 transition-colors duration-300 relative cursor-pointer flex-shrink-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-700" 
         style={{ backgroundColor: isRoxo ? '#511576' : '#0e52c2' }}
       >
-        <div className={`w-5 h-5 bg-white rounded-full shadow-md transform transition-transform duration-300 ${isRoxo ? 'translate-x-5' : 'translate-x-0'}`} />
+        <div aria-hidden="true" className={`w-5 h-5 bg-white rounded-full shadow-md transform transition-transform duration-300 ${isRoxo ? 'translate-x-5' : 'translate-x-0'}`} />
       </button>
 
       {/* Ícone da Paleta */}
       <div className="relative">
-        <button onClick={() => setMenuAberto(!menuAberto)} className="cursor-pointer text-slate-500 hover:text-slate-800 transition-colors flex items-center justify-center p-1">
-          <Palette className="w-5 h-5 transition-colors" style={{ color: (!isRoxo && corPrincipal !== '#0e52c2' && !isRainbowMode) ? corPrincipal : undefined }} />
+        <button type="button" onClick={() => setMenuAberto(!menuAberto)} aria-expanded={menuAberto} aria-haspopup="true" aria-label="Escolher cor do site" className="cursor-pointer text-slate-600 hover:text-slate-800 transition-colors flex items-center justify-center p-1">
+          <Palette aria-hidden="true" className="w-5 h-5 transition-colors" style={{ color: (!isRoxo && corPrincipal !== '#0e52c2' && !isRainbowMode) ? corPrincipal : undefined }} />
         </button>
 
         {/* Menu Expandido */}
         {menuAberto && (
           <div className="absolute top-full right-0 mt-2 p-3 bg-white rounded-xl shadow-xl border-2 flex flex-col gap-3 w-max z-50 animate-fadeIn transition-colors duration-500" style={{ borderColor: corPrincipal }}>
-            <span className="text-[11px] font-bold text-slate-500 uppercase px-1">Cores Predefinidas</span>
+            <span className="text-xs font-bold text-slate-500 uppercase px-1">Cores Predefinidas</span>
             
             {/* Linha 1 */}
             <div className="flex flex-nowrap items-center gap-2 px-1">
@@ -86,13 +94,15 @@ const ColorTester = ({ corPrincipal, setCorPrincipal }) => {
                   className={`w-7 h-7 rounded-full shadow-sm hover:scale-110 transition-transform flex-shrink-0 ${corPrincipal === c.hex && !isRainbowMode ? 'ring-2 ring-offset-2 ring-slate-400' : ''}`} 
                   style={{ backgroundColor: c.hex }} 
                   title={c.nome} 
+                  aria-label={`Cor ${c.nome}`}
+                  aria-pressed={corPrincipal === c.hex && !isRainbowMode}
                 />
               ))}
             </div>
 
             {/* Linha 2 */}
             <div className="flex flex-nowrap items-center gap-2 px-1 mt-1">
-              {CORES_LINHA_2.map(c => (
+              {coresLinha2.map(c => (
                 <button 
                   key={c.nome} 
                   type="button" 
@@ -100,6 +110,8 @@ const ColorTester = ({ corPrincipal, setCorPrincipal }) => {
                   className={`w-7 h-7 rounded-full shadow-sm hover:scale-110 transition-transform flex-shrink-0 ${(corPrincipal === c.hex && !isRainbowMode) || (c.hex === 'rainbow' && isRainbowMode) ? 'ring-2 ring-offset-2 ring-slate-400' : ''} ${c.hex === '#ffffff' ? 'border border-slate-300' : ''}`} 
                   style={c.hex === 'rainbow' ? { background: 'linear-gradient(to bottom right, red, orange, yellow, green, blue, indigo, violet)' } : { backgroundColor: c.hex }} 
                   title={c.nome} 
+                  aria-label={`Cor ${c.nome}`}
+                  aria-pressed={c.hex === 'rainbow' ? isRainbowMode : (corPrincipal === c.hex && !isRainbowMode)}
                 />
               ))}
             </div>
@@ -108,7 +120,7 @@ const ColorTester = ({ corPrincipal, setCorPrincipal }) => {
             
             {/* Seletor Livre RGB */}
             <label className="flex items-center justify-between px-1 cursor-pointer hover:bg-slate-50 rounded p-1.5 transition-colors">
-              <span className="text-xs font-semibold text-slate-600">Cor Livre (RGB)</span>
+              <span className="text-xs font-semibold text-slate-700">Cor Livre (RGB)</span>
               <input 
                 type="color" 
                 value={isRainbowMode ? '#000000' : corPrincipal} 

@@ -5,6 +5,9 @@ import { STLLoader, STLExporter } from 'three-stdlib';
  * Recarrega a malha STL gerada, reorienta para posição de impressão
  * (deitada, centralizada e apoiada em Z=0) e dispara o download do arquivo
  * .stl final no navegador do usuário.
+ *
+ * O arquivo é exportado em STL BINÁRIO (cerca de 5x menor que o STL em texto),
+ * formato aceito por todos os fatiadores (OrcaSlicer, Cura, PrusaSlicer...).
  */
 export const baixarModeloSTL = (urlModelo, nomeArquivo) => {
   if (!urlModelo) return;
@@ -20,9 +23,9 @@ export const baixarModeloSTL = (urlModelo, nomeArquivo) => {
 
     const mesh = new THREE.Mesh(geometry);
     const exporter = new STLExporter();
-    const stlString = exporter.parse(mesh);
+    const stlBinario = exporter.parse(mesh, { binary: true });
 
-    const blob = new Blob([stlString], { type: 'text/plain' });
+    const blob = new Blob([stlBinario], { type: 'model/stl' });
     const downloadUrl = URL.createObjectURL(blob);
 
     const link = document.createElement('a');
@@ -31,6 +34,8 @@ export const baixarModeloSTL = (urlModelo, nomeArquivo) => {
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
-    URL.revokeObjectURL(downloadUrl);
+    // Alguns navegadores (Safari) ainda leem o arquivo logo após o clique
+    setTimeout(() => URL.revokeObjectURL(downloadUrl), 4000);
+    geometry.dispose();
   });
 };

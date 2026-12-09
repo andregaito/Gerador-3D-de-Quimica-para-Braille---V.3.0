@@ -1,0 +1,25 @@
+name: CI
+
+# Roda lint, testes e build a cada push e pull request.
+# Se algo quebrar, o GitHub marca o commit com ❌ antes de chegar ao site.
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verificar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build

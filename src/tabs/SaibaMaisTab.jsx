@@ -1,11 +1,8 @@
-import React from 'react';
 import ColorTester from '../components/common/ColorTester';
 
 const SaibaMaisTab = ({ theme, corPrincipal, setCorPrincipal }) => (
   <div 
     id="painel-saiba-mais" 
-    role="tabpanel" 
-    aria-label="Saiba Mais" 
     className="relative p-8 sm:p-12 rounded-xl shadow-sm transition-colors duration-500 text-slate-700 fade-in space-y-8 text-left"
     style={{ backgroundColor: theme.fundoCaixa, border: `2px solid ${theme.bordaGeral}` }}
   >

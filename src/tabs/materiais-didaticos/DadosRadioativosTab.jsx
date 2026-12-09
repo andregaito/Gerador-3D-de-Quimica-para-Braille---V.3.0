@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo, useCallback } from 'react';
+import { useState, useEffect, useMemo, useCallback } from 'react';
 import { track } from '@vercel/analytics';
 import ColorTester from '../../components/common/ColorTester';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts';
@@ -190,7 +190,7 @@ const DadosRadioativosTab = ({ theme, corPrincipal, setCorPrincipal }) => {
   const limiteYAxis = Math.ceil(quantidadeInicial * 1.15);
 
   return (
-    <div id="painel-dados-radioativos" role="tabpanel" aria-label="Dados Radioativos" className="relative p-8 sm:p-12 rounded-xl shadow-sm transition-colors duration-500 text-slate-700 fade-in space-y-8 text-left" style={{ backgroundColor: theme.fundoCaixa, border: `2px solid ${theme.bordaGeral}` }}>
+    <div id="painel-dados-radioativos" className="relative p-8 sm:p-12 rounded-xl shadow-sm transition-colors duration-500 text-slate-700 fade-in space-y-8 text-left" style={{ backgroundColor: theme.fundoCaixa, border: `2px solid ${theme.bordaGeral}` }}>
       
       <div className="border-b border-slate-200 pb-6">
         <div className="absolute top-6 right-6 sm:top-8 sm:right-8 z-10">
@@ -475,17 +475,20 @@ const DadosRadioativosTab = ({ theme, corPrincipal, setCorPrincipal }) => {
           {/* Botões de Download */}
           <div className="flex flex-wrap gap-4 mb-10">
             <a 
-              href="/downloads/dados_radioativos.3mf" 
-              download
+              href="/downloads/dados-radioativos/dados-radioativos.3mf" 
+              download="dados-radioativos.3mf"
+              onClick={() => track('Download', { arquivo: 'dados-radioativos.3mf' })}
               className="flex items-center gap-2 px-6 py-3 rounded-lg text-white font-semibold transition-opacity hover:opacity-90"
               style={{ backgroundColor: corPrincipal }}
             >
               Baixar Arquivo 3MF
             </a>
+            {/* O PDF do manual deve ser colocado em public/downloads/dados-radioativos/manual-regras.pdf */}
             <a 
-              href="/downloads/manual_regras.pdf" 
+              href="/downloads/dados-radioativos/manual-regras.pdf" 
               target="_blank"
               rel="noopener noreferrer"
+              onClick={() => track('Download', { arquivo: 'manual-regras.pdf' })}
               className="flex items-center gap-2 px-6 py-3 rounded-lg text-slate-700 font-semibold border-2 bg-white hover:bg-slate-50 transition-colors"
               style={{ borderColor: corPrincipal }}
             >
@@ -493,17 +496,17 @@ const DadosRadioativosTab = ({ theme, corPrincipal, setCorPrincipal }) => {
             </a>
           </div>
 
-          {/* Galeria de Instruções do Fatiador */}
-          <h3 className="font-bold text-lg mb-4 text-slate-800">Instruções de Fatiamento</h3>
+          {/* Galeria: montagem e resultado impresso */}
+          <h3 className="font-bold text-lg mb-4 text-slate-800">Montagem e Resultado</h3>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div className="bg-white p-2 rounded-lg border border-slate-200 shadow-sm">
-              <img src="/images/dados/instrucao_1.png" alt="Instrução de fatiamento para sistema multicolor" className="w-full h-auto rounded" />
-              <p className="text-sm text-slate-600 mt-2 text-center">Configuração para sistemas Multicores</p>
-            </div>
-            <div className="bg-white p-2 rounded-lg border border-slate-200 shadow-sm">
-              <img src="/images/dados/instrucao_2.png" alt="Instrução para pausa e troca de cor (M600)" className="w-full h-auto rounded" />
-              <p className="text-sm text-slate-600 mt-2 text-center">Configuração de pausa (M600) para monocromáticas</p>
-            </div>
+            <figure className="bg-white p-2 rounded-lg border border-slate-200 shadow-sm">
+              <img src="/downloads/dados-radioativos/montagem-dos-dados.webp" alt="Passo a passo de montagem do dado: dobrar as laterais para cima, dobrar o topo para baixo e pressionar a trava até encaixar." loading="lazy" width="1824" height="1216" className="w-full h-auto rounded" />
+              <figcaption className="text-sm text-slate-600 mt-2 text-center">Montagem do dado: todos dobram da mesma forma</figcaption>
+            </figure>
+            <figure className="bg-white p-2 rounded-lg border border-slate-200 shadow-sm">
+              <img src="/downloads/dados-radioativos/dados-impressos.webp" alt="Três dados radioativos impressos em 3D, nas cores azul, roxa e laranja, na palma de uma mão." loading="lazy" width="591" height="1280" className="w-full h-auto max-h-[480px] object-contain rounded" />
+              <figcaption className="text-sm text-slate-600 mt-2 text-center">Dados impressos em impressora multicor</figcaption>
+            </figure>
           </div>
         </div>
 

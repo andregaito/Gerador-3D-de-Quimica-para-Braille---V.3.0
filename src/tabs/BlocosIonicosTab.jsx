@@ -10,7 +10,8 @@ const BlocosIonicosTab = ({ theme, corPrincipal, setCorPrincipal, autoRotate, se
     ionStlUrl, isGeneratingIon, handleGenerateIon,
     dimensoesIonico, setDimensoesIonico,
     mostrarDimensoesIonico, setMostrarDimensoesIonico,
-    showDimensoesFisicasIonico, setShowDimensoesFisicasIonico
+    showDimensoesFisicasIonico, setShowDimensoesFisicasIonico,
+    statusMensagemIon, erroMensagemIon
   } = ionico;
 
   const handleDownload = () => {
@@ -20,7 +21,8 @@ const BlocosIonicosTab = ({ theme, corPrincipal, setCorPrincipal, autoRotate, se
   };
 
   return (
-    <div id="painel-ionicos" role="tabpanel" aria-label="Blocos Iônicos" className="space-y-6 fade-in">
+    <div id="painel-ionicos" className="space-y-6 fade-in">
+      <p role="status" aria-live="polite" className="sr-only">{statusMensagemIon}</p>
 
       {/* Caixa do Cabeçalho - Agora com 'relative' para ancorar a paleta */}
       <div className="relative p-6 rounded-xl shadow-sm transition-colors duration-500" style={{ backgroundColor: theme.fundoCaixa, border: `2px solid ${theme.bordaGeral}` }}>
@@ -49,38 +51,40 @@ const BlocosIonicosTab = ({ theme, corPrincipal, setCorPrincipal, autoRotate, se
         <form onSubmit={handleGenerateIon} className="space-y-6">
 
           {/* 1. Seleção de Tipo (Cátion ou Ânion) e Valência */}
-          <div>
-            <label className="block text-sm font-bold text-slate-700 mb-2 uppercase tracking-wide">1. Escolha o Tipo de Íon e a Valência (Carga)</label>
+          <fieldset>
+            <legend className="block text-sm font-bold text-slate-700 mb-2 uppercase tracking-wide">1. Escolha o Tipo de Íon e a Valência (Carga)</legend>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
               {[1, 2, 3, 4].map((val) => (
                 <button
                   key={`cat-${val}`} type="button"
                   onClick={() => selecionarTipoValencia('cation', val)}
+                  aria-pressed={ionConfig.tipo === 'cation' && ionConfig.valencia === val}
                   className={`p-3 rounded-lg border-2 font-bold flex flex-col items-center justify-center transition-all cursor-pointer ${ionConfig.tipo === 'cation' && ionConfig.valencia === val ? 'bg-blue-600 text-white border-blue-700 shadow-md transform scale-105' : 'bg-blue-50 text-blue-900 border-blue-200 hover:bg-blue-100'}`}
                 >
                   <span className="text-lg">Cátion +{val}</span>
-                  <span className="text-[10px] font-normal opacity-80 uppercase tracking-wider mt-1">Encaixe Positivo</span>
+                  <span className="text-xs font-normal opacity-80 uppercase tracking-wider mt-1">Encaixe Positivo</span>
                 </button>
               ))}
               {[1, 2, 3, 4].map((val) => (
                 <button
                   key={`an-${val}`} type="button"
                   onClick={() => selecionarTipoValencia('anion', val)}
+                  aria-pressed={ionConfig.tipo === 'anion' && ionConfig.valencia === val}
                   className={`p-3 rounded-lg border-2 font-bold flex flex-col items-center justify-center transition-all cursor-pointer ${ionConfig.tipo === 'anion' && ionConfig.valencia === val ? 'bg-red-600 text-white border-red-700 shadow-md transform scale-105' : 'bg-red-50 text-red-900 border-red-200 hover:bg-red-100'}`}
                 >
                   <span className="text-lg">Ânion -{val}</span>
-                  <span className="text-[10px] font-normal opacity-80 uppercase tracking-wider mt-1">Encaixe Negativo</span>
+                  <span className="text-xs font-normal opacity-80 uppercase tracking-wider mt-1">Encaixe Negativo</span>
                 </button>
               ))}
             </div>
-          </div>
+          </fieldset>
 
           {/* 2. Fórmula e Estilo de Texto */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-4 border-t border-slate-200">
             <div>
-              <label className="block text-sm font-bold text-slate-700 mb-1">2. Fórmula Química do Íon</label>
+              <label htmlFor="formulaIon" className="block text-sm font-bold text-slate-700 mb-1">2. Fórmula Química do Íon</label>
               <input
-                type="text" value={ionConfig.formula}
+                id="formulaIon" type="text" value={ionConfig.formula}
                 onChange={(e) => setIonConfig({ ...ionConfig, formula: e.target.value })}
                 className="w-full px-4 py-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-slate-400 outline-none text-xl font-mono"
                 style={{ backgroundColor: theme.fundoSubCaixa, color: theme.textoSubCaixa }}
@@ -88,8 +92,9 @@ const BlocosIonicosTab = ({ theme, corPrincipal, setCorPrincipal, autoRotate, se
               />
             </div>
             <div>
-              <label className="block text-sm font-bold text-slate-700 mb-1">Fonte do Texto no Bloco</label>
+              <label htmlFor="fonteIon" className="block text-sm font-bold text-slate-700 mb-1">Fonte do Texto no Bloco</label>
               <select
+                id="fonteIon"
                 value={ionConfig.fonte} onChange={(e) => setIonConfig({ ...ionConfig, fonte: e.target.value })}
                 className="w-full px-4 py-3 border border-slate-300 rounded-lg focus:ring-2 outline-none font-medium text-sm bg-white cursor-pointer"
                 style={{ backgroundColor: theme.fundoSubCaixa, color: theme.textoSubCaixa }}
@@ -113,7 +118,7 @@ const BlocosIonicosTab = ({ theme, corPrincipal, setCorPrincipal, autoRotate, se
 
           {/* 3. Dimensões do Bloco e Encaixes (MINIMIZÁVEL) */}
           <div className="pt-4 border-t border-slate-200">
-            <button type="button" onClick={() => setShowDimensoesFisicasIonico(!showDimensoesFisicasIonico)} className="flex items-center text-sm font-semibold hover:opacity-80 transition-opacity uppercase tracking-wide mb-3" style={{ color: theme.corPrincipal }}>
+            <button type="button" onClick={() => setShowDimensoesFisicasIonico(!showDimensoesFisicasIonico)} aria-expanded={showDimensoesFisicasIonico} className="flex items-center text-sm font-semibold hover:opacity-80 transition-opacity uppercase tracking-wide mb-3" style={{ color: theme.corPrincipal }}>
               <Sliders className="w-4 h-4 mr-2" /> 3. Dimensões Físicas {showDimensoesFisicasIonico ? <ChevronUp className="w-4 h-4 ml-1" /> : <ChevronDown className="w-4 h-4 ml-1" />}
             </button>
 
@@ -143,18 +148,22 @@ const BlocosIonicosTab = ({ theme, corPrincipal, setCorPrincipal, autoRotate, se
               </span>
             </div>
 
-            <div className="flex items-center justify-between p-4 bg-slate-50 rounded-lg border border-slate-200 h-full shadow-sm">
-              <div>
+            <label htmlFor="incluirBrailleIon" className="flex items-center justify-between p-4 bg-slate-50 rounded-lg border border-slate-200 h-full shadow-sm cursor-pointer">
+              <span>
                 <span className="font-bold text-slate-800 block">Adicionar Escrita Braille ao Bloco?</span>
-                <span className="text-xs text-slate-500">Gera a tradução tátil no bloco (centralizado automaticamente).</span>
-              </div>
+                <span className="text-xs text-slate-600">Gera a tradução tátil no bloco (centralizado automaticamente).</span>
+              </span>
               <input
-                type="checkbox" checked={ionConfig.incluirBraille}
+                id="incluirBrailleIon" type="checkbox" checked={ionConfig.incluirBraille}
                 onChange={(e) => setIonConfig({ ...ionConfig, incluirBraille: e.target.checked })}
                 className="w-6 h-6 rounded cursor-pointer accent-blue-600"
               />
-            </div>
+            </label>
           </div>
+
+          {erroMensagemIon && (
+            <p role="alert" className="text-sm font-semibold text-red-800 bg-red-50 border border-red-300 rounded-lg p-3">{erroMensagemIon}</p>
+          )}
 
           {/* Botão Gerar Malha */}
           <div className="pt-2">
@@ -178,18 +187,18 @@ const BlocosIonicosTab = ({ theme, corPrincipal, setCorPrincipal, autoRotate, se
             <div className="flex items-center gap-3">
               <h2 className="text-lg font-bold text-slate-800 flex items-center"><Box className="w-5 h-5 mr-2 text-slate-500" />Pré-visualização 3D</h2>
 
-              <button onClick={() => setMostrarDimensoesIonico(!mostrarDimensoesIonico)} className="flex items-center gap-1.5 px-2 py-1 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded text-xs font-semibold border border-slate-200 transition-colors">
+              <button type="button" onClick={() => setMostrarDimensoesIonico(!mostrarDimensoesIonico)} aria-pressed={mostrarDimensoesIonico} className="flex items-center gap-1.5 px-2 py-1 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded text-xs font-semibold border border-slate-200 transition-colors">
                 {mostrarDimensoesIonico ? <><EyeOff className="w-3.5 h-3.5" /> Ocultar Dimensões</> : <><Eye className="w-3.5 h-3.5" /> Mostrar Dimensões</>}
               </button>
 
               <div className="flex items-center gap-1.5 bg-slate-100 px-3 py-1 rounded-full border border-slate-300">
                 <Palette className="w-4 h-4 text-slate-600" />
                 <span className="text-xs font-semibold text-slate-700 hidden sm:inline">Cor (RGB):</span>
-                <input type="color" value={ionConfig.corModelo} onChange={(e) => setIonConfig({ ...ionConfig, corModelo: e.target.value, corCustomizada: true })} className="w-6 h-6 rounded border-0 cursor-pointer p-0" title="Mudar cor do bloco livremente" />
+                <input type="color" aria-label="Cor do bloco na pré-visualização" value={ionConfig.corModelo} onChange={(e) => setIonConfig({ ...ionConfig, corModelo: e.target.value, corCustomizada: true })} className="w-6 h-6 rounded border-0 cursor-pointer p-0" title="Mudar cor do bloco livremente" />
               </div>
             </div>
 
-            <button onClick={handleDownload} className="px-5 py-2.5 font-bold rounded-md shadow-sm transition-colors flex items-center space-x-2 text-white hover:opacity-90" style={{ backgroundColor: theme.btnBaixar }}>
+            <button type="button" onClick={handleDownload} className="px-5 py-2.5 font-bold rounded-md shadow-sm transition-colors flex items-center space-x-2 text-white hover:opacity-90" style={{ backgroundColor: theme.btnBaixar }}>
               <Download className="w-5 h-5" /><span>Baixar STL do Bloco</span>
             </button>
           </div>
@@ -201,8 +210,8 @@ const BlocosIonicosTab = ({ theme, corPrincipal, setCorPrincipal, autoRotate, se
             onDimensionsParsed={setDimensoesIonico}
             mostrarDimensoes={mostrarDimensoesIonico}
             onToggleDimensoes={() => setMostrarDimensoesIonico(!mostrarDimensoesIonico)}
-            autoRotate={false}
-            onToggleAutoRotate={() => {}}
+            autoRotate={autoRotate}
+            onToggleAutoRotate={() => setAutoRotate(!autoRotate)}
             height={450}
             cameraPosition={[0, 60, 110]}
             helpText="Gire a peça para inspecionar os pinos e rasgos • 2 cliques para ocultar dimensões XYZ"

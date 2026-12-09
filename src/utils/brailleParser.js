@@ -1,4 +1,4 @@
-import { BRAILLE_MAP, getU } from '../data/brailleMap';
+import { BRAILLE_MAP } from '../data/brailleMap';
 
 /**
  * Converte um texto (fórmula química ou texto livre) em uma lista de "celas"
@@ -63,3 +63,20 @@ export const cellsToBrailleUnicode = (cells) => cells.map(cell => {
   if (cell.dots) { cell.dots.forEach(d => { if (d >= 1 && d <= 6) code += Math.pow(2, d - 1); }); }
   return String.fromCharCode(code);
 }).join('');
+
+// Lista (sem repetição) os caracteres digitados que não têm representação na
+// tabela Braille e por isso não entram na peça 3D. Usado para avisar o usuário
+// em vez de descartá-los em silêncio.
+export const caracteresIgnorados = (rawText) => {
+  if (!rawText) return [];
+  const subscritos = /[₀-₉]/;
+  const sinaisDeCarga = /[+-]/;
+  const ignorados = new Set();
+  for (const char of rawText.replace(/\r/g, '')) {
+    if (char === ' ' || char === '\n' || subscritos.test(char) || /[0-9]/.test(char)) continue;
+    if (BRAILLE_MAP.letters[char.toLowerCase()] || BRAILLE_MAP.symbols[char]) continue;
+    if (sinaisDeCarga.test(char) && parseBraille(rawText).some(c => c.label === char)) continue;
+    ignorados.add(char);
+  }
+  return [...ignorados];
+};

@@ -64,46 +64,40 @@ Você tem a liberdade de usar, estudar, compartilhar e modificar este sistema, g
 
 
 ## 🚀 Como Rodar o Projeto Localmente
-O projeto foi inicializado com [Vite](https://vitejs.dev/). Para rodar o ambiente de desenvolvimento na sua máquina, siga os passos:
+O projeto usa [Vite](https://vite.dev/) + React. É preciso ter o **Node.js 20.19 ou mais recente**.
 
 1. Clone o repositório:
    ```bash
-   git clone [https://github.com/SEU-USUARIO/quimica-ao-alcance-das-maos.git](https://github.com/SEU-USUARIO/quimica-ao-alcance-das-maos.git)
+   git clone https://github.com/andregaito/Gerador-3D-de-Quimica-para-Braille---V.3.0.git
+   cd Gerador-3D-de-Quimica-para-Braille---V.3.0
+   ```
+2. Instale as dependências (usa as versões exatas do `package-lock.json`):
+   ```bash
+   npm ci
+   ```
+3. Comandos disponíveis:
 
+   | Comando | O que faz |
+   | --- | --- |
+   | `npm run dev` | Abre o site em modo de desenvolvimento (http://localhost:5173) |
+   | `npm test` | Roda os testes automáticos (tradução Braille, sugestões químicas, menu e contraste de cores) |
+   | `npm run lint` | Verifica erros comuns no código |
+   | `npm run build` | Gera a versão de produção na pasta `dist/` |
+   | `npm run preview` | Abre a versão de produção localmente, com os mesmos headers de segurança da Vercel |
 
+A cada envio para o GitHub, o GitHub Actions roda `lint`, `test` e `build` automaticamente (`.github/workflows/ci.yml`).
 
+## 🗂️ Organização do Código
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-# React + Vite
-
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
-
-Currently, two official plugins are available:
-
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
-
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+| Pasta / arquivo | Conteúdo |
+| --- | --- |
+| `src/data/rotas.js` | **Fonte única das páginas**: cada item gera a rota e o item do menu. Para criar uma página nova, edite só aqui. |
+| `src/tabs/` | Uma página por arquivo (Gerador, Blocos Iônicos, Sobre...). `materiais-didaticos/` e `QuimiCards/` agrupam as subpáginas. |
+| `src/hooks/` | Estado e ações das ferramentas (`useBrailleGerador`, `useBlocoIonico`) e `usePersistedState` (salva a cor escolhida). |
+| `src/utils/` | Funções puras: tradução Braille, tradutor reverso, sugestões químicas, download do STL, carregamento da Realidade Aumentada. Testes em `src/utils/__tests__/`. |
+| `src/braille3d.js`, `src/textoRelevo3d.js` | Geometria 3D (JSCAD): placas Braille, blocos iônicos e texto em relevo. Só é baixado quando o usuário gera um modelo. |
+| `src/components/` | Peças reutilizáveis: menu, cabeçalho, visualizador 3D, scanner de Realidade Aumentada. |
+| `public/downloads/` | Arquivos para download (ex.: `.3mf` dos Dados Radioativos). Use nomes em minúsculas, sem espaços nem acentos. |
+| `public/marcadores/` e `public/Modelos-3D-Cartas/` | Marcadores `.mind` e modelos `.glb` de cada carta do QuimiCards (registre a carta em `src/components/ARScanner.jsx`). |
+| `public/vendor/` | A-Frame 1.5.0 e MindAR 1.2.5 (Realidade Aumentada), servidos pelo próprio site e carregados só ao abrir a câmera. |
+| `vercel.json` | Rotas do site e headers de segurança (CSP, proteção contra iframe, cache). |

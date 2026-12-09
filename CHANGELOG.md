@@ -1,0 +1,89 @@
+# Changelog
+
+Todas as mudanças relevantes do site **Química ao Alcance das Mãos — Gerador 3D de Química para Braille** ficam registradas aqui, da mais recente para a mais antiga.
+
+O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e as versões seguem o [Versionamento Semântico](https://semver.org/lang/pt-BR/): `MAIOR.MENOR.CORREÇÃO`.
+
+Categorias usadas em cada versão:
+- **Corrigido**: algo que estava quebrado e voltou a funcionar.
+- **Segurança**: proteção do site e dos visitantes.
+- **Acessibilidade**: uso por pessoas com deficiência visual, leitores de tela, teclado, baixa visão.
+- **Desempenho**: site mais leve e rápido.
+- **Adicionado**: recurso novo.
+- **Alterado**: algo que funciona diferente.
+- **Removido**: algo que saiu do site ou do código.
+- **Manutenção**: organização interna do código, sem efeito visível.
+
+## [3.2.0] - 2026-12-09
+
+Entrega das melhorias da auditoria técnica de 08/12/2026 ([PR #30](https://github.com/andregaito/Gerador-3D-de-Quimica-para-Braille---V.3.0/pull/30)).
+
+### Corrigido
+- **Download dos Dados Radioativos.** O botão "Baixar Arquivo 3MF" entregava uma página HTML com extensão `.3mf`, porque o link apontava para `/downloads/dados_radioativos.3mf` e o arquivo estava em `/Downloads/dados_radioativos/Dados Radioativos - Remix Andre Gaito.3mf` (a Vercel diferencia maiúsculas). Arquivo movido para `public/downloads/dados-radioativos/dados-radioativos.3mf`.
+- **Galeria dos Dados Radioativos.** As imagens `/images/dados/instrucao_1.png` e `_2.png` não existiam. A galeria passou a mostrar a montagem do dado e a foto dos dados impressos, com textos alternativos descritivos.
+- **Manual de Regras (PDF).** O botão foi mantido e aponta para `public/downloads/dados-radioativos/manual-regras.pdf` (arquivo a ser adicionado).
+- **Texto em relevo no verso.** A opção existia na tela, mas nunca era enviada ao gerador 3D; a peça saía sem o texto. Ao ligar a opção, o gerador também travava (`scale` com fator negativo é recusado pelo JSCAD); o espelhamento agora usa `mirrorY`.
+- **Tradutor reverso Braille → português.** Palavras com "á" depois de duas letras (ex.: "Olá") viravam "Ol[". O tradutor agora só trata as duas letras anteriores como elemento químico quando elas existem na tabela periódica.
+- **Blocos Iônicos.** O botão de rotação automática do visualizador 3D não fazia nada.
+- **Realidade Aumentada (ajuste mínimo).** O scanner apontava para uma pasta (`/marcadores/baralho.mind`) em vez de um arquivo de marcador, e para modelos `.glb` vazios ou renomeados. Cada carta agora usa o próprio marcador (`public/marcadores/<carta>.mind`); cartas sem modelo 3D mostram o aviso "modelo em produção". A solução definitiva da AR fica para uma próxima versão.
+- **Páginas das cartas Hibridização e Mudança de pH** exibiam o título "Ligação Covalente".
+- **Tema preto:** o título do cabeçalho ficava escuro sobre fundo escuro.
+
+### Segurança
+- A-Frame 1.5.0 e MindAR 1.2.5 deixaram de ser carregados de CDNs externas (`aframe.io`, `jsdelivr`) em todas as páginas. Agora ficam em `public/vendor/` e só são baixados quando alguém abre a câmera.
+- Headers de segurança em `vercel.json`: `Content-Security-Policy`, `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy`, `Permissions-Policy` (câmera e microfone só para o próprio site) e `Cross-Origin-Opener-Policy`.
+- O redirecionamento da Vercel não transforma mais um arquivo ausente em página HTML: arquivos inexistentes retornam erro 404.
+- Dependências atualizadas: `react-router-dom` 6 → 7 (corrige 4 alertas de segurança), Vite 5 → 8, ESLint 8 → 10. `npm audit`: 0 vulnerabilidades.
+- O visualizador 3D não baixa mais o mapa de iluminação HDR de uma CDN de terceiros.
+
+### Acessibilidade
+- O submenu "Materiais Didáticos" abre por clique, toque e teclado (Enter/Espaço) e fecha com Esc. Antes só abria com o mouse.
+- Menu reescrito como lista de links com `aria-current="page"`, no lugar de papéis de "abas" que confundiam leitores de tela.
+- Link "Pular para o conteúdo" no topo da página.
+- O título da aba do navegador muda a cada página (ex.: "Gerador Braille | Química ao Alcance das Mãos") e o foco vai para o conteúdo, para o leitor de tela anunciar a troca.
+- Mensagens de status e de erro anunciadas por regiões `aria-live`, sem janelas `alert()`. Ao gerar um modelo, o foco vai para a pré-visualização.
+- Nomes acessíveis em botões só com ícone (microfone, paleta de cores, cores, interruptor de tema, rotação), sliders, campos de texto e seletores.
+- O visualizador 3D deixou de esconder o botão de rotação dos leitores de tela; as dimensões da peça são lidas em texto.
+- Contraste mínimo de 4,5:1 (WCAG AA) no texto do menu em todos os temas. Laranja, amarelo, ciano e lilás passam a usar texto escuro ou branco sólido.
+- Textos de 9 a 11 px aumentados para no mínimo 12 px.
+- Quem ativa "reduzir movimento" no sistema não vê o modo arco-íris nem animações.
+- Cada cela Braille é anunciada com os pontos, ex.: "Letra F, pontos 1 2 4".
+
+### Desempenho
+- Cada página é baixada só quando é aberta (code splitting). JavaScript inicial: de 1.709 KB para 224 KB (77 KB compactado).
+- O gerador 3D (JSCAD) só é baixado quando o visitante clica em "Visualizar STL".
+- Logo do cabeçalho: de 1.253 KB para 34 KB. Favicon: de 888 KB (SVG) para 5 KB (PNG 48 px), com ícone para iPhone.
+- O arquivo STL baixado agora é binário, cerca de 5 vezes menor que o STL em texto.
+- Arquivos temporários dos modelos gerados são liberados da memória.
+- Cache de longa duração para `/vendor/` e de 1 dia para downloads, marcadores e modelos.
+
+### Adicionado
+- Aviso quando o texto digitado tem caracteres sem representação em Braille (ex.: `→`), que antes sumiam da peça sem aviso.
+- A cor escolhida para o site fica salva no navegador e volta na próxima visita.
+- Página inicial do QuimiCards com a lista de cartas.
+- Aba "Achou um Bug?": link para abrir uma issue no GitHub (os três e-mails foram mantidos).
+- Testes automáticos (Vitest, 41 casos): tradução Braille, tradutor reverso, sugestões químicas, rotas do menu e contraste das cores.
+- CI no GitHub Actions: `lint`, `test` e `build` a cada envio e pull request.
+- Este `CHANGELOG.md`.
+
+### Alterado
+- `/quimicards/escudo-de-chumbo` redireciona para `/quimicards/blindagem-de-chumbo`, o nome atual da carta.
+- Páginas do QuimiCards reescritas com Tailwind e as cores do tema.
+- Metatags de compartilhamento (Open Graph/Twitter) apontam para o domínio atual `quimicaaoalcancedasmaos.vercel.app`; adicionadas descrição e URL canônica.
+- README com instruções atualizadas (Node 20.19+, `npm ci`, comandos) e mapa das pastas.
+
+### Removido
+- Arquivos sem uso ou duplicados: `ligacao-covalenteTab.jsx`, `escudo-de-chumbo.jsx` (duplicava a Blindagem de Chumbo), `Materiais Didaticos.jsx` (vazio), `EmDesenvolvimentoTab.jsx`, `react.svg`, `vite.svg` e a função `baixarArquivoSTL`.
+- Arquivos de 1 a 3 bytes usados como "pastas" em `public/` (`Downloads/Blocos`, `Blocos_Ionicos/Instruções`, `dados_radioativos/manual`, `Modelos-3D-Cartas/Estado-Inerte`, `ligacao-covalente.glb` vazio).
+- Tags `<script>` de CDN no `index.html`.
+
+### Manutenção
+- `src/data/rotas.js` passa a ser a fonte única de rotas e menu: para criar uma página, basta editar esse arquivo.
+- Pasta `src/tabs/Materiais Didaticos` renomeada para `src/tabs/materiais-didaticos`; imagens usadas no site renomeadas sem espaços nem acentos.
+- `npm run lint` voltou a funcionar (configuração do ESLint 9+ com o pacote `globals`).
+- `three-stdlib` declarado como dependência; `package-lock.json` versionado.
+- Versão do `package.json`: 3.0.0 → 3.2.0.
+
+## Versões anteriores
+
+O histórico até a versão 3.1.87 está nas mensagens de commit do repositório.

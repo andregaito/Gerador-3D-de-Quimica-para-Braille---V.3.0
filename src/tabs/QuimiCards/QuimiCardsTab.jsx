@@ -1,36 +1,43 @@
-import React, { useState } from 'react';
-import ARScanner from '../../components/ARScanner';
+import { Link } from 'react-router-dom';
+import ColorTester from '../../components/common/ColorTester';
 
-const QuimiCardsTab = ({ 
-  carta = { 
-    titulo: "Carta de Habilidade: Ligação Covalente", 
-    descricao: "Princípio químico: Compartilhamento de pares de elétrons entre átomos..." 
-  } 
-}) => {
-  const [cameraAtiva, setCameraAtiva] = useState(false);
+const CARTAS = [
+  { path: 'ligacao-covalente', nome: 'Ligação Covalente', categoria: 'Ataque' },
+  { path: 'mudanca-ph', nome: 'Mudança de pH', categoria: 'Ataque' },
+  { path: 'blindagem-de-chumbo', nome: 'Blindagem de Chumbo', categoria: 'Defesa' },
+  { path: 'hibridizacao', nome: 'Hibridização', categoria: 'Estratégia' }
+];
 
-  return (
-    <main className="p-5 max-w-3xl mx-auto">
-      {cameraAtiva ? (
-        <ARScanner aoFechar={() => setCameraAtiva(false)} />
-      ) : (
-        <div className="flex flex-col items-start gap-4">
-          <h1 className="text-2xl font-bold text-gray-900">{carta.titulo}</h1>
-          <p className="text-gray-700 leading-relaxed">{carta.descricao}</p>
+// Página inicial do QuimiCards: lista as cartas que têm página e Realidade Aumentada.
+const QuimiCardsTab = ({ theme, corPrincipal, setCorPrincipal }) => (
+  <div
+    className="relative p-8 sm:p-12 rounded-xl shadow-sm transition-colors duration-500 text-slate-700 fade-in space-y-6 text-left"
+    style={{ backgroundColor: theme.fundoCaixa, border: `2px solid ${theme.bordaGeral}` }}
+  >
+    <div className="absolute top-6 right-6 sm:top-8 sm:right-8 z-10">
+      <ColorTester corPrincipal={corPrincipal} setCorPrincipal={setCorPrincipal} />
+    </div>
 
-          <button
-            type="button"
-            onClick={() => setCameraAtiva(true)}
-            aria-label="Ativar scanner de Realidade Aumentada"
-            className="mt-4 inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white font-medium px-6 py-3 rounded-lg shadow transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
+    <div className="pr-16 sm:pr-[140px]">
+      <h2 className="text-3xl font-extrabold text-slate-900 tracking-tight">QuimiCards</h2>
+      <p className="mt-2 leading-relaxed">Jogo de cartas de química. Escolha uma carta para ler a explicação e abrir a Realidade Aumentada.</p>
+    </div>
+
+    <ul className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      {CARTAS.map((carta) => (
+        <li key={carta.path}>
+          <Link
+            to={`/quimicards/${carta.path}`}
+            className="block p-5 rounded-lg border-2 bg-white hover:shadow-md transition-shadow focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
+            style={{ borderColor: theme.bordaGeral }}
           >
-            <span aria-hidden="true">📱</span>
-            Ativar Realidade Aumentada (AR)
-          </button>
-        </div>
-      )}
-    </main>
-  );
-};
+            <span className="block text-sm font-bold uppercase tracking-wide" style={{ color: theme.corPrincipal }}>Carta de {carta.categoria}</span>
+            <span className="block text-xl font-bold text-slate-900 mt-1">{carta.nome}</span>
+          </Link>
+        </li>
+      ))}
+    </ul>
+  </div>
+);
 
 export default QuimiCardsTab;

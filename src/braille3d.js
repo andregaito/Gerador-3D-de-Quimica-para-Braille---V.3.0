@@ -3,7 +3,7 @@ import { serialize } from '@jscad/stl-serializer';
 import { gerarTextoRelevo } from './textoRelevo3d';
 
 const { cuboid, roundedCuboid, sphere, cylinder } = primitives;
-const { translate, rotateZ, scale } = transforms;
+const { translate, rotateZ, scale, mirrorY } = transforms;
 const { union, subtract } = booleans;
 const { vectorText } = text;
 
@@ -123,7 +123,8 @@ export function gerarModeloJSCAD(cells, config = {}, textoVerso = null) {
         // ficar voltado para baixo). Essa rotação física inverte o eixo Y
         // do que está gravado no verso: sem este espelhamento aqui no
         // modelo, o texto apareceria de cabeça para baixo depois de virado.
-        geometriaTexto = translate([0, alturaFinal, 0], scale([1, -1, 1], geometriaTexto));
+        // (o JSCAD não aceita escala negativa; mirrorY faz o espelhamento y -> -y)
+        geometriaTexto = translate([0, alturaFinal, 0], mirrorY(geometriaTexto));
 
         const offsetX = (comprimentoPlaca - larguraFinal) / 2;
         const offsetY = (larguraPlaca - alturaFinal) / 2;
@@ -245,12 +246,9 @@ export function geradorBlocoIonicoJSCAD(params) {
   // Se for ânion, a parte esquerda está cavada, então o centro real da área "escrevível" muda ligeiramente
   const centroXVisual = tipo === 'anion' ? (largura + larguraEncaixe) / 2 : largura / 2;
   
-  let larguraTotalConteudo = objTexto.larguraTotal;
   let brailleW = 0;
-  
   if (incluirBraille && cellsBraille.length > 0) {
     brailleW = cellsBraille.length * 6.0;
-    larguraTotalConteudo = Math.max(larguraTotalConteudo, brailleW);
   }
 
   // Alinhamento
@@ -318,14 +316,4 @@ export function gerarUrlSTL(modelo3D) {
   const stlDados = serialize({ binary: true }, modelo3D);
   const blob = new Blob(stlDados, { type: 'model/stl' });
   return URL.createObjectURL(blob);
-}
-
-export function baixarArquivoSTL(url, nomeArquivo = 'formula_braille.stl') {
-  if (!url) return;
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = nomeArquivo;
-  document.body.appendChild(link);
-  link.click();
-  document.body.removeChild(link);
 }

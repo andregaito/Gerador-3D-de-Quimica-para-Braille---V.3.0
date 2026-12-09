@@ -1,20 +1,19 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import ARScanner from '../../components/ARScanner';
 import ColorTester from '../../components/common/ColorTester';
-import simboloAtaque from '../../assets/QuimiCards/Simbolo Cartas de Ataque.png';
+import BotaoAtivarAR from '../../components/quimicards/BotaoAtivarAR';
+import simboloAtaque from '../../assets/QuimiCards/simbolo-cartas-de-ataque.png';
 
 const LigacaoCovalenteTab = ({ theme, corPrincipal, setCorPrincipal }) => {
   const [cameraAtiva, setCameraAtiva] = useState(false);
 
   if (cameraAtiva) {
-    return <ARScanner aoFechar={() => setCameraAtiva(false)} />;
+    return <ARScanner cartaId="ligacao-covalente" aoFechar={() => setCameraAtiva(false)} />;
   }
 
   return (
     <div
       id="painel-ligacao-covalente"
-      role="tabpanel"
-      aria-label="Carta Ligação Covalente"
       className="relative p-8 sm:p-12 rounded-xl shadow-sm transition-colors duration-500 text-slate-700 fade-in space-y-8 text-left overflow-hidden"
       style={{ backgroundColor: theme.fundoCaixa, border: `2px solid ${theme.bordaGeral}` }}
     >
@@ -30,14 +29,14 @@ const LigacaoCovalenteTab = ({ theme, corPrincipal, setCorPrincipal }) => {
           <div className="w-14 h-14 sm:w-16 sm:h-16 bg-white rounded-full flex items-center justify-center p-2.5 shrink-0 shadow-sm">
             <img
               src={simboloAtaque}
-              alt="Símbolo de Carta de Ataque"
+              alt="" aria-hidden="true"
               className="w-full h-full object-contain"
             />
           </div>
           <div>
             <h2 className="text-3xl font-extrabold text-white tracking-tight">Ligação Covalente</h2>
             <p className="text-lg font-medium mt-2 text-white/95 text-justify">
-              Compartilhamento Forçado
+              Carta de Ataque: Compartilhamento Forçado
             </p>
           </div>
         </div>
@@ -59,7 +58,7 @@ const LigacaoCovalenteTab = ({ theme, corPrincipal, setCorPrincipal }) => {
 
         {/* Diagrama da Ligação Covalente Animado (O2) em SVG */}
         <div className="bg-white p-6 rounded-xl border border-slate-200 shadow-sm flex flex-col items-center justify-center overflow-hidden">
-          <svg viewBox="0 0 500 420" className="w-full max-w-2xl h-auto" aria-label="Diagrama animado de ligação covalente entre dois átomos de oxigênio formando O2">
+          <svg viewBox="0 0 500 420" className="w-full max-w-2xl h-auto" role="img" aria-label="Diagrama animado de ligação covalente entre dois átomos de oxigênio formando O2">
             <style>
               {`
                 .orbit-slow { animation: spin 8s linear infinite; }
@@ -72,6 +71,10 @@ const LigacaoCovalenteTab = ({ theme, corPrincipal, setCorPrincipal }) => {
                 
                 .left-center { transform-origin: 170px 200px; }
                 .right-center { transform-origin: 330px 200px; }
+
+                @media (prefers-reduced-motion: reduce) {
+                  .orbit-slow, .orbit-fast, .orbit-reverse, .orbit-fast-reverse { animation: none; }
+                }
               `}
             </style>
 
@@ -141,14 +144,7 @@ const LigacaoCovalenteTab = ({ theme, corPrincipal, setCorPrincipal }) => {
 
       {/* Botão para Ativação da Câmera AR */}
       <div className="pt-2 flex justify-center sm:justify-start">
-        <button
-          type="button"
-          onClick={() => setCameraAtiva(true)}
-          className="inline-flex items-center gap-3 bg-blue-600 hover:bg-blue-700 text-white font-bold px-6 py-3.5 rounded-xl shadow-md transition-all focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 hover:scale-[1.02] active:scale-[0.98]"
-        >
-          <span className="text-xl" aria-hidden="true">📱</span>
-          Ativar Realidade Aumentada (AR)
-        </button>
+        <BotaoAtivarAR onClick={() => setCameraAtiva(true)} />
       </div>
     </div>
   );
