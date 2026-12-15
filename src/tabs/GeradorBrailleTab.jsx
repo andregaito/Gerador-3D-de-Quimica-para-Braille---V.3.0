@@ -124,8 +124,8 @@ const GeradorBrailleTab = ({ theme, corPrincipal, setCorPrincipal, autoRotate, s
                   </span>
                 </div>
                 <div>
-                  <ConfigSlider label="Tamanho do Texto" value={configTextoVerso.tamanho} min="3.0" max="40.0" step="0.5" unit="mm" onChange={(e) => setConfigTextoVerso({ ...configTextoVerso, tamanho: parseFloat(e.target.value) })} cor={theme.corPrincipal} />
-                  <span className="text-xs text-slate-500 block mt-1.5 text-justify">Referente à altura das letras. O texto é centralizado e reduzido automaticamente se não couber na placa.</span>
+                  <ConfigSlider label="Tamanho do Texto" value={configTextoVerso.tamanho} min="2.0" max="40.0" step="0.5" unit="mm" onChange={(e) => setConfigTextoVerso({ ...configTextoVerso, tamanho: parseFloat(e.target.value) })} cor={theme.corPrincipal} />
+                  <span className="text-xs text-slate-500 block mt-1.5 text-justify">Altura das letras maiúsculas, em milímetros (ex: o "F" de Fe). O texto sai sempre nesse tamanho e centralizado; se não couber, a placa aumenta automaticamente.</span>
                 </div>
                 <div className="sm:col-span-2">
                   <label htmlFor="fonteTextoVerso" className="block text-xs font-bold text-slate-600 uppercase mb-1">Fonte do Texto</label>

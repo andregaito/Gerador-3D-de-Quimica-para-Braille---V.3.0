@@ -3,7 +3,7 @@ import { serialize } from '@jscad/stl-serializer';
 import { gerarTextoRelevo } from './textoRelevo3d';
 
 const { cuboid, roundedCuboid, sphere, cylinder } = primitives;
-const { translate, rotateZ, scale, mirrorY } = transforms;
+const { translate, rotateZ, mirrorY } = transforms;
 const { union, subtract } = booleans;
 const { vectorText } = text;
 
@@ -44,8 +44,45 @@ export function gerarModeloJSCAD(cells, config = {}, textoVerso = null) {
 
   const textoW = maxCols > 0 ? ((maxCols - 1) * DIST_CELAS) + DIST_PONTOS_X : 0;
   const textoH = ((numLines - 1) * DIST_LINHAS) + (2 * DIST_PONTOS_Y);
-  const comprimentoPlaca = textoW + (2 * MARGEM);
-  const larguraPlaca = textoH + (2 * MARGEM);
+  let comprimentoPlaca = textoW + (2 * MARGEM);
+  let larguraPlaca = textoH + (2 * MARGEM);
+
+  // ==========================================================================
+  // TEXTO EM RELEVO NO VERSO (opcional): grava o texto/fórmula original em
+  // letras comuns (usando a fonte do sistema escolhida) no lado de trás da
+  // placa, tornando a peça legível também para pessoas videntes.
+  // Só é possível gravar/relevar algo se existir uma placa (ESPESSURA_PLACA > 0).
+  // O texto sai sempre no tamanho pedido (altura da letra maiúscula, em mm):
+  // se ele não couber, a placa cresce e o Braille fica centralizado nela.
+  // ==========================================================================
+  let textoGerado = null;
+  let espessuraTexto = 0;
+  const margemTexto = Math.min(MARGEM, 2.0);
+  if (textoVerso && textoVerso.ativo && textoVerso.texto && textoVerso.texto.trim() && ESPESSURA_PLACA > 0) {
+    const espessuraBruta = parseFloat(textoVerso.espessura ?? 1.0);
+
+    // Limita a profundidade de gravação (relevo negativo) para sempre sobrar
+    // ao menos ~0.6mm de placa sólida, protegendo os pontos Braille da frente.
+    const profundidadeMaxima = Math.max(ESPESSURA_PLACA - 0.6, 0.2);
+    espessuraTexto = espessuraBruta < 0 ? -Math.min(Math.abs(espessuraBruta), profundidadeMaxima) : espessuraBruta;
+
+    if (espessuraTexto !== 0) {
+      textoGerado = gerarTextoRelevo({
+        texto: textoVerso.texto,
+        fonte: textoVerso.fonte,
+        alturaTextoMM: parseFloat(textoVerso.tamanho ?? 6),
+        espessura: espessuraTexto
+      });
+      if (textoGerado && textoGerado.geometria) {
+        comprimentoPlaca = Math.max(comprimentoPlaca, textoGerado.largura + (2 * margemTexto));
+        larguraPlaca = Math.max(larguraPlaca, textoGerado.altura + (2 * margemTexto));
+      }
+    }
+  }
+
+  // Desloca o Braille para o centro quando a placa cresceu por causa do texto.
+  const deslocBrailleX = (comprimentoPlaca - (textoW + 2 * MARGEM)) / 2;
+  const deslocBrailleY = (larguraPlaca - (textoH + 2 * MARGEM)) / 2;
 
   let placa = null;
   if (ESPESSURA_PLACA > 0) {
@@ -63,8 +100,8 @@ export function gerarModeloJSCAD(cells, config = {}, textoVerso = null) {
   let currentXIndex = 0; let currentYIndex = 0;
   cells.forEach((cell) => {
     if (cell.isNewline) { currentYIndex++; currentXIndex = 0; return; }
-    const xOffsetCela = MARGEM + (currentXIndex * DIST_CELAS);
-    const yOffsetCela = MARGEM + ((numLines - 1 - currentYIndex) * DIST_LINHAS);
+    const xOffsetCela = deslocBrailleX + MARGEM + (currentXIndex * DIST_CELAS);
+    const yOffsetCela = deslocBrailleY + MARGEM + ((numLines - 1 - currentYIndex) * DIST_LINHAS);
 
     if (cell.dots && cell.dots.length > 0) {
       cell.dots.forEach(numeroDoPonto => {
@@ -79,63 +116,27 @@ export function gerarModeloJSCAD(cells, config = {}, textoVerso = null) {
 
   let malhaBraille = placa ? union(placa, ...formasPontos) : union(...formasPontos);
 
-  // ==========================================================================
-  // TEXTO EM RELEVO NO VERSO (opcional): grava o texto/fórmula original em
-  // letras comuns (usando a fonte do sistema escolhida) no lado de trás da
-  // placa, tornando a peça legível também para pessoas videntes.
-  // Só é possível gravar/relevar algo se existir uma placa (ESPESSURA_PLACA > 0).
-  // ==========================================================================
-  if (textoVerso && textoVerso.ativo && textoVerso.texto && textoVerso.texto.trim() && ESPESSURA_PLACA > 0) {
-    const espessuraBruta = parseFloat(textoVerso.espessura ?? 1.0);
+  if (textoGerado && textoGerado.geometria) {
+    const larguraFinal = textoGerado.largura;
+    const alturaFinal = textoGerado.altura;
 
-    // Limita a profundidade de gravação (relevo negativo) para sempre sobrar
-    // ao menos ~0.6mm de placa sólida, protegendo os pontos Braille da frente.
-    const profundidadeMaxima = Math.max(ESPESSURA_PLACA - 0.6, 0.2);
-    const espessuraTexto = espessuraBruta < 0 ? -Math.min(Math.abs(espessuraBruta), profundidadeMaxima) : espessuraBruta;
+    // Espelha verticalmente (mantendo a esquerda/direita intactas): o
+    // bloco físico é lido virando-o 180° no eixo X (Braille passa a
+    // ficar voltado para baixo). Essa rotação física inverte o eixo Y
+    // do que está gravado no verso: sem este espelhamento aqui no
+    // modelo, o texto apareceria de cabeça para baixo depois de virado.
+    // (o JSCAD não aceita escala negativa; mirrorY faz o espelhamento y -> -y)
+    let geometriaTexto = translate([0, alturaFinal, 0], mirrorY(textoGerado.geometria));
 
-    if (espessuraTexto !== 0) {
-      const resultadoTexto = gerarTextoRelevo({
-        texto: textoVerso.texto,
-        fonte: textoVerso.fonte,
-        alturaTextoMM: parseFloat(textoVerso.tamanho ?? 6),
-        espessura: espessuraTexto
-      });
+    // Centraliza o bloco de texto no verso da placa (face Z=0).
+    const offsetX = (comprimentoPlaca - larguraFinal) / 2;
+    const offsetY = (larguraPlaca - alturaFinal) / 2;
+    // Relevo positivo: bloco inteiramente fora da placa (Z < 0), unido.
+    // Relevo negativo: bloco inteiramente dentro da placa, subtraído.
+    const zPos = espessuraTexto > 0 ? -(espessuraTexto / 2) : (Math.abs(espessuraTexto) / 2);
 
-      if (resultadoTexto && resultadoTexto.geometria) {
-        // Reduz o texto proporcionalmente se ele não couber na placa (nunca amplia).
-        const margemTexto = Math.min(MARGEM, 2.0);
-        const larguraDisponivel = comprimentoPlaca - (2 * margemTexto);
-        const alturaDisponivel = larguraPlaca - (2 * margemTexto);
-
-        let fatorEscala = 1;
-        if (larguraDisponivel > 0 && resultadoTexto.largura > larguraDisponivel) fatorEscala = Math.min(fatorEscala, larguraDisponivel / resultadoTexto.largura);
-        if (alturaDisponivel > 0 && resultadoTexto.altura > alturaDisponivel) fatorEscala = Math.min(fatorEscala, alturaDisponivel / resultadoTexto.altura);
-
-        let geometriaTexto = resultadoTexto.geometria;
-        if (fatorEscala < 1) geometriaTexto = scale([fatorEscala, fatorEscala, 1], geometriaTexto);
-
-        // Centraliza o bloco de texto no verso da placa (face Z=0).
-        const larguraFinal = resultadoTexto.largura * fatorEscala;
-        const alturaFinal = resultadoTexto.altura * fatorEscala;
-
-        // Espelha verticalmente (mantendo a esquerda/direita intactas): o
-        // bloco físico é lido virando-o 180° no eixo X (Braille passa a
-        // ficar voltado para baixo). Essa rotação física inverte o eixo Y
-        // do que está gravado no verso: sem este espelhamento aqui no
-        // modelo, o texto apareceria de cabeça para baixo depois de virado.
-        // (o JSCAD não aceita escala negativa; mirrorY faz o espelhamento y -> -y)
-        geometriaTexto = translate([0, alturaFinal, 0], mirrorY(geometriaTexto));
-
-        const offsetX = (comprimentoPlaca - larguraFinal) / 2;
-        const offsetY = (larguraPlaca - alturaFinal) / 2;
-        // Relevo positivo: bloco inteiramente fora da placa (Z < 0), unido.
-        // Relevo negativo: bloco inteiramente dentro da placa, subtraído.
-        const zPos = espessuraTexto > 0 ? -(espessuraTexto / 2) : (Math.abs(espessuraTexto) / 2);
-
-        geometriaTexto = translate([offsetX, offsetY, zPos], geometriaTexto);
-        malhaBraille = espessuraTexto > 0 ? union(malhaBraille, geometriaTexto) : subtract(malhaBraille, geometriaTexto);
-      }
-    }
+    geometriaTexto = translate([offsetX, offsetY, zPos], geometriaTexto);
+    malhaBraille = espessuraTexto > 0 ? union(malhaBraille, geometriaTexto) : subtract(malhaBraille, geometriaTexto);
   }
 
   return malhaBraille;
