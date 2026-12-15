@@ -1,10 +1,10 @@
-import { primitives, transforms, booleans } from '@jscad/modeling';
+import { geometries, extrusions, transforms } from '@jscad/modeling';
 
-const { cuboid } = primitives;
+const { geom2 } = geometries;
+const { extrudeLinear } = extrusions;
 const { translate } = transforms;
-const { union } = booleans;
 
-// Pilha de fontes CSS reais usada pelo Canvas 2D do navegador para rasterizar
+// Pilha de fontes CSS reais usada pelo Canvas 2D do navegador para desenhar
 // cada opção do seletor "Fonte do Texto". Como depende do sistema operacional
 // do usuário, o navegador usa automaticamente a melhor opção instalada (ou um
 // fallback da mesma família, ex: sans-serif) - não há arquivos de fonte
@@ -25,116 +25,228 @@ export const MAPA_FONTES_CSS = {
   impact: 'Impact, Haettenschweiler, sans-serif'
 };
 
-const RENDER_PX = 200;          // Altura de fonte usada na amostragem (px no canvas)
-const TAMANHO_CELULA_MM = 0.35; // Resolução física da malha (~diâmetro de um bico de impressora 0.4mm)
-const ENTRELINHA_FATOR = 1.35;  // Espaço vertical entre linhas, em múltiplos da altura do texto
+// Tamanho da fonte (em px) usado para desenhar o texto no canvas. A resolução
+// é sempre a mesma em relação à letra, qualquer que seja o tamanho em mm:
+// a letra maiúscula ocupa ~170 px de altura e o contorno é extraído com
+// precisão de fração de pixel, então o resultado é liso em qualquer tamanho.
+const FONTE_PX = 240;
+const ENTRELINHA_FATOR = 1.6;    // Distância entre linhas, em múltiplos da altura da maiúscula
+const LIMIAR_ALPHA = 128;        // Pixel com cobertura >= 50% conta como "dentro" da letra
+const TOLERANCIA_PX = 0.35;      // Simplificação do contorno (Douglas-Peucker), em px
 
 /**
- * Rasteriza UMA linha de texto num canvas offscreen usando a fonte real do
- * navegador, e devolve os pixels "acesos" já agrupados em retângulos por
- * linha de varredura (para manter a contagem de formas 3D baixa).
- * Cada célula é conferida por área (não por amostragem esparsa), então
- * traços finos não são perdidos mesmo em resoluções físicas maiores.
+ * Extrai os contornos de uma imagem em tons (canal alpha) com "marching
+ * squares" interpolado: a borda passa entre os pixels, no ponto exato onde a
+ * cobertura da letra cruza 50%. Isso aproveita a suavização (antialiasing) do
+ * navegador e gera curvas lisas, sem o efeito "escada" de pixels.
+ *
+ * `alpha(x, y)` devolve 0-255. Retorna laços fechados de pontos [x, y] em
+ * coordenadas de imagem (y para baixo). Todos os contornos externos giram
+ * num sentido e todos os furos (ex: miolo do "O") no sentido oposto.
  */
-function rasterizarLinha(linha, fontFamily, alturaTextoMM) {
-  const canvas = document.createElement('canvas');
-  const ctx = canvas.getContext('2d');
-  ctx.font = `bold ${RENDER_PX}px ${fontFamily}`;
-  const metricsIniciais = ctx.measureText(linha);
+export function extrairContornos(alpha, largura, altura, limiar = LIMIAR_ALPHA) {
+  // Valor com borda de 1 px vazia em volta: garante que todo contorno fecha.
+  const valor = (x, y) => (x < 0 || y < 0 || x >= largura || y >= altura ? 0 : alpha(x, y));
+  const dentro = (x, y) => valor(x, y) >= limiar;
 
-  const margemPx = 12;
-  const larguraPx = Math.max(1, Math.ceil(metricsIniciais.width) + margemPx * 2);
-  const ascent = metricsIniciais.actualBoundingBoxAscent || RENDER_PX * 0.75;
-  const descent = metricsIniciais.actualBoundingBoxDescent || RENDER_PX * 0.2;
-  const alturaPx = Math.max(1, Math.ceil(ascent + descent) + margemPx * 2);
-
-  canvas.width = larguraPx;
-  canvas.height = alturaPx;
-  // Redimensionar o canvas reseta o contexto 2D: a fonte precisa ser reaplicada.
-  ctx.font = `bold ${RENDER_PX}px ${fontFamily}`;
-  ctx.fillStyle = '#000000';
-  ctx.textBaseline = 'alphabetic';
-  ctx.fillText(linha, margemPx, ascent + margemPx);
-
-  const { data } = ctx.getImageData(0, 0, larguraPx, alturaPx);
-  const escalaPxParaMM = alturaTextoMM / RENDER_PX;
-  const passoPx = Math.max(2, Math.round(TAMANHO_CELULA_MM / escalaPxParaMM));
-
-  const celulaAcesa = (x, y) => {
-    const xMax = Math.min(x + passoPx, larguraPx);
-    const yMax = Math.min(y + passoPx, alturaPx);
-    for (let yy = y; yy < yMax; yy++) {
-      for (let xx = x; xx < xMax; xx++) {
-        if (data[(yy * larguraPx + xx) * 4 + 3] > 128) return true;
-      }
-    }
-    return false;
+  // Ponto de cruzamento numa aresta entre os pixels (x0,y0) e (x1,y1).
+  const cruzamento = (x0, y0, x1, y1) => {
+    const v0 = valor(x0, y0); const v1 = valor(x1, y1);
+    const t = v1 === v0 ? 0.5 : (limiar - v0) / (v1 - v0);
+    return [x0 + (x1 - x0) * t, y0 + (y1 - y0) * t];
   };
 
-  const retangulos = [];
-  for (let y = 0; y < alturaPx; y += passoPx) {
-    let xInicioRun = -1;
-    for (let x = 0; x <= larguraPx; x += passoPx) {
-      const acesa = x < larguraPx && celulaAcesa(x, y);
-      if (acesa && xInicioRun === -1) xInicioRun = x;
-      else if (!acesa && xInicioRun !== -1) { retangulos.push({ xIni: xInicioRun, xFim: x, y }); xInicioRun = -1; }
+  const proximo = new Map(); // chave da aresta de saída -> { prox: chave, ponto }
+
+  for (let y = -1; y < altura; y++) {
+    for (let x = -1; x < largura; x++) {
+      // Cantos da célula em ordem cíclica: TL -> TR -> BR -> BL
+      const cantos = [[x, y], [x + 1, y], [x + 1, y + 1], [x, y + 1]];
+      const estados = cantos.map(([cx, cy]) => dentro(cx, cy));
+      if (estados.every(Boolean) || !estados.some(Boolean)) continue;
+
+      const chavesArestas = [`h${x},${y}`, `v${x + 1},${y}`, `h${x},${y + 1}`, `v${x},${y}`];
+      const cruz = [];
+      for (let i = 0; i < 4; i++) {
+        const j = (i + 1) % 4;
+        if (estados[i] === estados[j]) continue;
+        cruz.push({
+          entrada: !estados[i], // de fora para dentro, no sentido cíclico
+          chave: chavesArestas[i],
+          ponto: cruzamento(cantos[i][0], cantos[i][1], cantos[j][0], cantos[j][1])
+        });
+      }
+
+      const ligar = (de, para) => proximo.set(de.chave, { prox: para.chave, ponto: de.ponto });
+
+      if (cruz.length === 2) {
+        const [a, b] = cruz;
+        if (a.entrada) ligar(b, a); else ligar(a, b);
+      } else {
+        // Ponto de sela: a média do centro decide se as partes "dentro" se tocam.
+        while (!cruz[0].entrada) cruz.push(cruz.shift());
+        const [e1, x1, e2, x2] = cruz;
+        const media = cantos.reduce((s, [cx, cy]) => s + valor(cx, cy), 0) / 4;
+        if (media >= limiar) { ligar(x1, e2); ligar(x2, e1); } else { ligar(x1, e1); ligar(x2, e2); }
+      }
     }
   }
-  if (retangulos.length === 0) return null;
 
-  return { retangulos, larguraPx, alturaPx, escalaPxParaMM, passoPx };
+  const contornos = [];
+  for (const inicio of proximo.keys()) {
+    if (!proximo.has(inicio)) continue;
+    const laco = [];
+    let chave = inicio;
+    while (proximo.has(chave)) {
+      const { prox, ponto } = proximo.get(chave);
+      proximo.delete(chave);
+      laco.push(ponto);
+      chave = prox;
+    }
+    if (laco.length >= 3) contornos.push(laco);
+  }
+  return contornos;
+}
+
+/** Simplifica um laço fechado (Douglas-Peucker), mantendo a forma da letra. */
+export function simplificarLaco(pontos, tolerancia = TOLERANCIA_PX) {
+  if (pontos.length <= 4) return pontos;
+  const distSeg = (p, a, b) => {
+    const dx = b[0] - a[0]; const dy = b[1] - a[1];
+    const len2 = dx * dx + dy * dy;
+    let t = len2 === 0 ? 0 : ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / len2;
+    t = Math.max(0, Math.min(1, t));
+    const qx = a[0] + t * dx - p[0]; const qy = a[1] + t * dy - p[1];
+    return Math.sqrt(qx * qx + qy * qy);
+  };
+  const dp = (lista) => {
+    const manter = new Uint8Array(lista.length);
+    manter[0] = 1; manter[lista.length - 1] = 1;
+    const pilha = [[0, lista.length - 1]];
+    while (pilha.length) {
+      const [i, j] = pilha.pop();
+      let maxD = 0; let idx = -1;
+      for (let k = i + 1; k < j; k++) {
+        const d = distSeg(lista[k], lista[i], lista[j]);
+        if (d > maxD) { maxD = d; idx = k; }
+      }
+      if (idx !== -1 && maxD > tolerancia) { manter[idx] = 1; pilha.push([i, idx], [idx, j]); }
+    }
+    return lista.filter((_, k) => manter[k]);
+  };
+  // Divide o laço no ponto mais distante do primeiro para simplificar as duas metades.
+  let longe = 0; let maxD = -1;
+  pontos.forEach((p, k) => {
+    const d = (p[0] - pontos[0][0]) ** 2 + (p[1] - pontos[0][1]) ** 2;
+    if (d > maxD) { maxD = d; longe = k; }
+  });
+  const a = dp(pontos.slice(0, longe + 1));
+  const b = dp([...pontos.slice(longe), pontos[0]]);
+  const resultado = [...a, ...b.slice(1, -1)];
+  return resultado.length >= 3 ? resultado : pontos;
+}
+
+const areaAssinada = (laco) => {
+  let s = 0;
+  for (let i = 0; i < laco.length; i++) {
+    const [x0, y0] = laco[i]; const [x1, y1] = laco[(i + 1) % laco.length];
+    s += x0 * y1 - x1 * y0;
+  }
+  return s / 2;
+};
+
+/**
+ * Converte contornos (já em mm, y para cima) numa forma 2D do JSCAD com os
+ * furos corretos, pronta para ser extrudada.
+ */
+export function contornosParaGeom2(contornos) {
+  if (!contornos.length) return null;
+  // O maior contorno é sempre externo: no JSCAD externos giram no sentido anti-horário.
+  const maior = contornos.reduce((m, c) => (Math.abs(areaAssinada(c)) > Math.abs(areaAssinada(m)) ? c : m));
+  const inverter = areaAssinada(maior) < 0;
+  const lados = [];
+  contornos.forEach(c => {
+    const laco = inverter ? [...c].reverse() : c;
+    for (let i = 0; i < laco.length; i++) lados.push([laco[i], laco[(i + 1) % laco.length]]);
+  });
+  return geom2.create(lados);
+}
+
+/** Desenha o texto no canvas e devolve os contornos em mm (y para cima). */
+function vetorizarTexto(linhas, fontFamily, alturaMaiusculaMM) {
+  const canvas = document.createElement('canvas');
+  const ctx = canvas.getContext('2d');
+  const fonteCss = `bold ${FONTE_PX}px ${fontFamily}`;
+  ctx.font = fonteCss;
+
+  // Altura real da letra maiúscula nesta fonte: é ela que vira o "Tamanho do Texto" em mm.
+  const metricaH = ctx.measureText('H');
+  const alturaMaiusculaPx = metricaH.actualBoundingBoxAscent || FONTE_PX * 0.72;
+  const mmPorPx = alturaMaiusculaMM / alturaMaiusculaPx;
+
+  const larguras = linhas.map(l => ctx.measureText(l).width);
+  const margemPx = Math.ceil(FONTE_PX * 0.3);
+  const passoLinhaPx = alturaMaiusculaPx * ENTRELINHA_FATOR;
+  const largura = Math.ceil(Math.max(...larguras)) + margemPx * 2;
+  const altura = Math.ceil(passoLinhaPx * (linhas.length - 1) + FONTE_PX * 1.3) + margemPx * 2;
+
+  canvas.width = largura;
+  canvas.height = altura;
+  // Redimensionar o canvas reseta o contexto 2D: a fonte precisa ser reaplicada.
+  ctx.font = fonteCss;
+  ctx.fillStyle = '#000000';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'alphabetic';
+  linhas.forEach((linha, i) => {
+    ctx.fillText(linha, largura / 2, margemPx + FONTE_PX * 0.95 + i * passoLinhaPx);
+  });
+
+  const { data } = ctx.getImageData(0, 0, largura, altura);
+  const contornosPx = extrairContornos((x, y) => data[(y * largura + x) * 4 + 3], largura, altura);
+
+  // Converte px -> mm e inverte o eixo Y (imagem tem y para baixo).
+  return contornosPx
+    .map(c => simplificarLaco(c))
+    .map(c => c.map(([x, y]) => [x * mmPorPx, (altura - y) * mmPorPx]));
 }
 
 /**
- * Gera a malha 3D (JSCAD) de um bloco de texto em relevo, usando a fonte do
- * sistema escolhida pelo usuário. Suporta múltiplas linhas (separadas por
- * "\n"), centralizadas entre si. A espessura da malha ao longo de Z é
- * sempre `Math.abs(espessura)`, centrada em Z=0 - quem chama esta função
- * decide para qual lado/direção posicionar o relevo (união ou subtração).
+ * Gera a malha 3D (JSCAD) de um bloco de texto em relevo, com contornos
+ * vetoriais lisos, usando a fonte do sistema escolhida pelo usuário.
+ * `alturaTextoMM` é a altura da letra maiúscula (ex: o "F" de "Fe(OH)2").
+ * Suporta várias linhas (separadas por "\n"), centralizadas entre si.
+ * A espessura ao longo de Z é sempre `Math.abs(espessura)`, centrada em Z=0 -
+ * quem chama decide para qual lado posicionar o relevo (união ou subtração).
  *
- * Retorna { geometria, largura, altura } em milímetros, com origem no canto
- * inferior esquerdo do bloco de texto - ou null se não houver texto/pixels.
+ * Retorna { geometria, largura, altura } em milímetros (medidas reais da
+ * tinta das letras), com origem no canto inferior esquerdo do bloco - ou null
+ * se não houver texto.
  */
 export function gerarTextoRelevo({ texto, fonte = 'sans', alturaTextoMM = 6, espessura = 1.0 }) {
   const textoLimpo = (texto || '').replace(/\r/g, '');
-  if (!textoLimpo.trim() || espessura === 0) return null;
+  if (!textoLimpo.trim() || espessura === 0 || !(alturaTextoMM > 0)) return null;
 
   const fontFamily = MAPA_FONTES_CSS[fonte] || MAPA_FONTES_CSS.sans;
   const linhas = textoLimpo.split('\n');
+  const contornos = vetorizarTexto(linhas, fontFamily, alturaTextoMM);
+  if (!contornos.length) return null;
+
+  // Leva o bloco para a origem (canto inferior esquerdo da tinta).
+  let minX = Infinity; let minY = Infinity; let maxX = -Infinity; let maxY = -Infinity;
+  contornos.forEach(c => c.forEach(([x, y]) => {
+    if (x < minX) minX = x; if (x > maxX) maxX = x;
+    if (y < minY) minY = y; if (y > maxY) maxY = y;
+  }));
+  const contornosNaOrigem = contornos.map(c => c.map(([x, y]) => [x - minX, y - minY]));
+
+  const forma = contornosParaGeom2(contornosNaOrigem);
   const zSize = Math.abs(espessura);
-  const alturaLinhaMM = alturaTextoMM * ENTRELINHA_FATOR;
-
-  // 1ª passada: rasteriza cada linha e descobre a largura da maior delas,
-  // para que todas as linhas fiquem centralizadas entre si.
-  const rasters = linhas.map(linha => (linha.trim() ? rasterizarLinha(linha, fontFamily, alturaTextoMM) : null));
-  const larguraMaxima = rasters.reduce((max, r) => (r ? Math.max(max, r.larguraPx * r.escalaPxParaMM) : max), 0);
-  if (larguraMaxima === 0) return null;
-
-  // 2ª passada: converte cada retângulo rasterizado em um cuboide 3D já
-  // posicionado (linhas centralizadas entre si, empilhadas de cima para baixo).
-  const blocosLinhas = [];
-  rasters.forEach((raster, indice) => {
-    if (!raster) return;
-    const { retangulos, escalaPxParaMM, passoPx, larguraPx, alturaPx } = raster;
-    const larguraLinhaMM = larguraPx * escalaPxParaMM;
-    const offsetXLinha = (larguraMaxima - larguraLinhaMM) / 2;
-    const yBaseLinhaMM = (linhas.length - 1 - indice) * alturaLinhaMM;
-
-    retangulos.forEach(r => {
-      const larguraMM = (r.xFim - r.xIni) * escalaPxParaMM;
-      const alturaBlocoMM = passoPx * escalaPxParaMM;
-      const xCentroMM = offsetXLinha + (r.xIni * escalaPxParaMM) + (larguraMM / 2);
-      const yCentroMM = yBaseLinhaMM + (alturaPx * escalaPxParaMM) - (r.y * escalaPxParaMM) - (alturaBlocoMM / 2);
-      const bloco = cuboid({ size: [larguraMM, alturaBlocoMM, zSize] });
-      blocosLinhas.push(translate([xCentroMM, yCentroMM, 0], bloco));
-    });
-  });
-
-  if (blocosLinhas.length === 0) return null;
+  const solido = extrudeLinear({ height: zSize }, forma);
 
   return {
-    geometria: union(...blocosLinhas),
-    largura: larguraMaxima,
-    altura: linhas.length * alturaLinhaMM
+    // extrudeLinear cria de Z=0 a Z=altura; centraliza em Z=0 como antes.
+    geometria: translate([0, 0, -zSize / 2], solido),
+    largura: maxX - minX,
+    altura: maxY - minY
   };
 }

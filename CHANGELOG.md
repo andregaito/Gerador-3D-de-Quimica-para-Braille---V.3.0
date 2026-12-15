@@ -14,6 +14,24 @@ Categorias usadas em cada versão:
 - **Removido**: algo que saiu do site ou do código.
 - **Manutenção**: organização interna do código, sem efeito visível.
 
+## [3.2.1] - 2026-12-15
+
+Correção do texto em relevo no verso do Gerador Braille.
+
+### Corrigido
+- **Texto no verso pixelado.** As letras eram montadas com quadradinhos de 0,35 mm, então ficavam serrilhadas e quanto menor o texto, pior. Agora o contorno de cada letra é extraído como vetor (curvas lisas) a partir da fonte escolhida, com a mesma qualidade em qualquer tamanho, inclusive em 2-3 mm.
+- **Tamanho do texto não mudava.** O texto era reduzido para caber na altura da placa, então qualquer valor acima de ~4 mm saía igual. Agora o "Tamanho do Texto" é a altura real da letra maiúscula, em mm, e é respeitado: se o texto não couber, a placa cresce e o Braille fica centralizado nela.
+
+### Adicionado
+- **Valores digitáveis.** Todas as barras deslizantes (Gerador Braille e Blocos Iônicos) ganharam um campo onde o valor pode ser digitado pelo teclado (aceita vírgula ou ponto, Enter confirma, setas ↑/↓ ajustam). Valores fora do intervalo são limitados ao mínimo/máximo da barra.
+
+### Alterado
+- O tamanho mínimo do texto no verso passou de 3 mm para 2 mm.
+- A geração do texto ficou mais leve: um único sólido extrudado em vez de centenas de blocos unidos.
+
+### Manutenção
+- Testes automáticos para a vetorização das letras (`src/__tests__/textoRelevo3d.test.js`).
+
 ## [3.2.0] - 2026-12-09
 
 Entrega das melhorias da auditoria técnica de 08/12/2026 ([PR #30](https://github.com/andregaito/Gerador-3D-de-Quimica-para-Braille---V.3.0/pull/30)).
