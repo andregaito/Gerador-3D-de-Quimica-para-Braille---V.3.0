@@ -37,6 +37,18 @@ Paleta de cores RGB no estilo "RGB gamer" e correção do ciclo que parava ao tr
 - Cálculo das cores do ciclo em `src/utils/cicloRGB.js` e estado do modo RGB compartilhado por `src/context/ModoRGBContext.js`.
 - Testes automáticos do ciclo (espectro completo, cores vivas, passos sem saltos, volta fechada) em `src/__tests__/cicloRGB.test.js`.
 
+## [3.3.2] - 2026-12-16
+
+Carga empilhada sobre o índice nos Blocos Iônicos.
+
+### Alterado
+- **Formatação química da carga.** Quando a fórmula termina com um número subscrito seguido da carga (ex.: SO₄²⁻, NH₄⁺, PO₄³⁻), a carga agora fica empilhada logo acima do subscrito, alinhada com ele, em vez de vir depois dele. Subscrito e carga ganham um pequeno afastamento vertical para sobrar um vão visível e imprimível entre os dois. Sem subscrito antes (ex.: Ca²⁺, H⁺), a carga continua ao lado da letra.
+- **Ordem da carga.** Uma carga digitada com o sinal antes do número (ex.: SO₄⁻², Fe⁺³) é escrita no bloco na forma química, número e depois sinal (SO₄²⁻, Fe³⁺). O Braille é o mesmo nas duas formas de digitar.
+- O empilhamento vale também para o texto em relevo no verso do Gerador Braille, que usa o mesmo desenho de texto.
+
+### Manutenção
+- Testes do empilhamento (posição de cada trecho) e da reordenação da carga.
+
 ## [3.3.1] - 2026-12-16
 
 ### Alterado

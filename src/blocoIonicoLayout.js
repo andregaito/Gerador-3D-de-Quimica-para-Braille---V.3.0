@@ -51,7 +51,11 @@ const num = (v, padrao) => {
  */
 export function normalizarFormulaIonica(formula) {
   const limpa = String(formula ?? '').replace(/[\r\n]+/g, ' ').trim();
-  return limpa.replace(/([+-]+)$/, (sinais) => sinais.replace(/\+/g, '⁺').replace(/-/g, '⁻'));
+  return limpa
+    .replace(/([+-]+)$/, (sinais) => sinais.replace(/\+/g, '⁺').replace(/-/g, '⁻'))
+    // Carga escrita com o sinal antes do número (⁻², ⁺³) vira número e sinal
+    // (²⁻, ³⁺), a forma usada na escrita química.
+    .replace(/([⁺⁻])([⁰¹²³⁴⁵⁶⁷⁸⁹]+)$/, (_, sinal, numero) => numero + sinal);
 }
 
 /** Largura e altura (mm) de uma linha Braille com `numCelas` celas. */
