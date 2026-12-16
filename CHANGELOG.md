@@ -25,6 +25,10 @@ Carga empilhada sobre o índice nos Blocos Iônicos.
 
 ### Manutenção
 - Testes do empilhamento (posição de cada trecho) e da reordenação da carga.
+## [3.3.1] - 2026-12-16
+
+### Alterado
+- **Texto em relevo no verso ligado por padrão** no Gerador Braille, já com os valores práticos de impressão (-0,60 mm de relevo e 6,30 mm de tamanho). Assim ninguém esquece de ligar a opção e, depois de impresso, cada bloco continua identificável por alunos e professores que não leem Braille. Quem não quiser o texto pode desmarcar a opção.
 
 ## [3.3.0] - 2026-12-16
 
