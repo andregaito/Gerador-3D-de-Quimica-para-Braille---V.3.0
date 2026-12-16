@@ -1,43 +1,18 @@
 import { useState, useEffect } from 'react';
 import { Palette } from 'lucide-react';
 import { CORES_LINHA_1, CORES_LINHA_2 } from '../../data/theme';
+import { useModoRGB } from '../../context/ModoRGBContext';
 
 const ColorTester = ({ corPrincipal, setCorPrincipal }) => {
   const [menuAberto, setMenuAberto] = useState(false);
-  const [isRainbowMode, setIsRainbowMode] = useState(false);
+  // O ciclo RGB roda no App (ver src/App.jsx) para não parar ao trocar de página.
+  const { modoRGB: isRainbowMode, ativarModoRGB } = useModoRGB();
   const isRoxo = corPrincipal === '#511576' && !isRainbowMode;
 
   // Quem ativou "reduzir movimento" no sistema (sensibilidade visual, enxaqueca,
   // TDAH...) não recebe o efeito arco-íris, que troca a cor do site sem parar.
   const reduzirMovimento = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
   const coresLinha2 = reduzirMovimento ? CORES_LINHA_2.filter(c => c.hex !== 'rainbow') : CORES_LINHA_2;
-
-  // Lógica do Efeito Arco-Íris (RGB Gamer Dinâmico)
-  useEffect(() => {
-    let interval;
-    if (isRainbowMode) {
-      let hue = 0; // Começa no grau 0 (Vermelho)
-      
-      // Função matemática que converte o grau da roda HSL para código Hexadecimal
-      const hslToHex = (h, s, l) => {
-        l /= 100;
-        const a = s * Math.min(l, 1 - l) / 100;
-        const f = n => {
-          const k = (n + h / 30) % 12;
-          const color = l - a * Math.max(Math.min(k - 3, 9 - k, 1), -1);
-          return Math.round(255 * color).toString(16).padStart(2, '0');
-        };
-        return `#${f(0)}${f(8)}${f(4)}`;
-      };
-
-      // Roda a cada 800ms para criar uma transição contínua junto com o CSS duration-500
-      interval = setInterval(() => {
-        hue = (hue + 20) % 360; // Avança 20 graus continuamente pela roda de cores
-        setCorPrincipal(hslToHex(hue, 100, 50)); // Mantém as cores vibrantes (Sat 100%, Lum 50%)
-      }, 800); 
-    }
-    return () => clearInterval(interval);
-  }, [isRainbowMode, setCorPrincipal]);
 
   // Fecha o menu ao dar scroll
   useEffect(() => {
@@ -48,12 +23,9 @@ const ColorTester = ({ corPrincipal, setCorPrincipal }) => {
 
   // Função para lidar com a seleção de uma cor manual
   const handleColorSelect = (hex) => {
-    if (hex === 'rainbow') {
-      setIsRainbowMode(true);
-    } else {
-      setIsRainbowMode(false);
-      setCorPrincipal(hex);
-    }
+    // setCorPrincipal (do App) já desliga o modo RGB ao escolher uma cor sólida.
+    if (hex === 'rainbow') ativarModoRGB();
+    else setCorPrincipal(hex);
     setMenuAberto(false);
   };
 
@@ -66,7 +38,7 @@ const ColorTester = ({ corPrincipal, setCorPrincipal }) => {
         role="switch"
         aria-checked={isRoxo}
         aria-label="Tema roxo (desligado: tema azul)"
-        onClick={() => { setIsRainbowMode(false); setCorPrincipal(isRoxo ? '#0e52c2' : '#511576'); setMenuAberto(false); }} 
+        onClick={() => { setCorPrincipal(isRoxo ? '#0e52c2' : '#511576'); setMenuAberto(false); }} 
         className="w-11 h-6 rounded-full p-0.5 transition-colors duration-300 relative cursor-pointer flex-shrink-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-700" 
         style={{ backgroundColor: isRoxo ? '#511576' : '#0e52c2' }}
       >
@@ -108,7 +80,7 @@ const ColorTester = ({ corPrincipal, setCorPrincipal }) => {
                   type="button" 
                   onClick={() => handleColorSelect(c.hex)} 
                   className={`w-7 h-7 rounded-full shadow-sm hover:scale-110 transition-transform flex-shrink-0 ${(corPrincipal === c.hex && !isRainbowMode) || (c.hex === 'rainbow' && isRainbowMode) ? 'ring-2 ring-offset-2 ring-slate-400' : ''} ${c.hex === '#ffffff' ? 'border border-slate-300' : ''}`} 
-                  style={c.hex === 'rainbow' ? { background: 'linear-gradient(to bottom right, red, orange, yellow, green, blue, indigo, violet)' } : { backgroundColor: c.hex }} 
+                  style={c.hex === 'rainbow' ? { background: 'conic-gradient(#ff3b5c, #ff8a00, #ffd400, #3ddc4a, #00d5c8, #1e90ff, #7a5cff, #e040fb, #ff3b5c)' } : { backgroundColor: c.hex }} 
                   title={c.nome} 
                   aria-label={`Cor ${c.nome}`}
                   aria-pressed={c.hex === 'rainbow' ? isRainbowMode : (corPrincipal === c.hex && !isRainbowMode)}
@@ -124,7 +96,7 @@ const ColorTester = ({ corPrincipal, setCorPrincipal }) => {
               <input 
                 type="color" 
                 value={isRainbowMode ? '#000000' : corPrincipal} 
-                onChange={(e) => { setIsRainbowMode(false); setCorPrincipal(e.target.value); }} 
+                onChange={(e) => setCorPrincipal(e.target.value)} 
                 className="w-7 h-7 rounded cursor-pointer border-0 p-0 shadow-sm" 
               />
             </label>

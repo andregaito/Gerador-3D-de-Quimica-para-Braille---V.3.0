@@ -1,7 +1,7 @@
 {
   "name": "gerador-braille",
   "private": true,
-  "version": "3.3.0",
+  "version": "3.3.3",
   "type": "module",
   "engines": {
     "node": ">=20.19"

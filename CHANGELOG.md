@@ -14,6 +14,29 @@ Categorias usadas em cada versão:
 - **Removido**: algo que saiu do site ou do código.
 - **Manutenção**: organização interna do código, sem efeito visível.
 
+## [3.3.3] - 2026-12-16
+
+Paleta de cores RGB no estilo "RGB gamer" e correção do ciclo que parava ao trocar de página.
+
+### Corrigido
+- **Ciclo RGB parava ao trocar de aba do site.** O efeito arco-íris rodava dentro do seletor de cores de cada página; ao navegar, o seletor era recriado, esquecia que o modo RGB estava ligado e o site ficava parado na última cor. Agora o ciclo roda no topo do site (`src/App.jsx`) e continua ao trocar de página, ao recarregar e ao voltar ao site depois (a escolha fica salva no navegador). Ele só para quando o visitante escolhe uma cor sólida da paleta, usa a "Cor Livre (RGB)" ou clica no switch azul-roxo.
+- O ciclo segue o relógio, não um contador: se o navegador pausar a aba em segundo plano ou um quadro atrasar, a cor volta ao ponto certo do espectro em vez de pular ou travar.
+
+### Alterado
+- **Transição muito mais suave.** A cor era trocada a cada 0,8 s em saltos de 20° na roda de cores (18 cores por volta). Agora ela é atualizada a cada 80 ms em passos pequenos, e a transição de cor do CSS completa o movimento entre um passo e outro. Uma volta completa leva 14 s.
+- **Espectro mais amplo e variado.** As cores são puras e saturadas, como LEDs RGB de computador: vermelho, laranja, amarelo, lima, verde, ciano, azul-celeste, azul, violeta, magenta e rosa. O ritmo do ciclo é medido no espaço de cor OKLab, que segue a percepção humana: antes o verde e o ciano demoravam e o laranja, o amarelo e o violeta passavam quase sem ser vistos; agora a cor muda sempre no mesmo ritmo percebido e cada faixa do espectro aparece por um tempo parecido.
+- O botão "Arco-Íris (RGB)" da paleta passou a mostrar a roda de cores completa.
+
+### Desempenho
+- No modo RGB, a cor dos Blocos Iônicos segue a última cor sólida escolhida, para o modelo 3D não ser recriado a cada passo do ciclo.
+
+### Acessibilidade
+- Quem ativou "reduzir movimento" no sistema continua sem o efeito arco-íris, mesmo que ele tenha ficado salvo de uma visita anterior.
+
+### Manutenção
+- Cálculo das cores do ciclo em `src/utils/cicloRGB.js` e estado do modo RGB compartilhado por `src/context/ModoRGBContext.js`.
+- Testes automáticos do ciclo (espectro completo, cores vivas, passos sem saltos, volta fechada) em `src/__tests__/cicloRGB.test.js`.
+
 ## [3.3.0] - 2026-12-16
 
 Correção do texto e padronização das medidas dos Blocos Iônicos.
