@@ -14,7 +14,7 @@ Categorias usadas em cada versão:
 - **Removido**: algo que saiu do site ou do código.
 - **Manutenção**: organização interna do código, sem efeito visível.
 
-## [3.3.1] - 2026-12-16
+## [3.3.2] - 2026-12-16
 
 Carga empilhada sobre o índice nos Blocos Iônicos.
 
