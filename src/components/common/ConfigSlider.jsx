@@ -7,9 +7,11 @@ import { useId, useState } from 'react';
  * apertar Enter. `onChange` recebe um evento com `target.value`, igual ao
  * da barra, então quem usa o componente não precisa mudar nada.
  */
-const ConfigSlider = ({ label, value, min, max, step, unit, onChange, cor }) => {
+const ConfigSlider = ({ label, value, min, max, step, unit, onChange, cor, unidadeFalada }) => {
   const id = useId();
   const idNumero = `${id}-numero`;
+  // Como a unidade é lida pelo leitor de tela (ex.: "mm" vira "milímetros").
+  const falada = unidadeFalada ?? (unit === 'mm' ? 'milímetros' : unit);
   const minimo = parseFloat(min);
   const maximo = parseFloat(max);
   // Texto em edição no campo numérico (null = mostrando o valor atual).
@@ -44,7 +46,7 @@ const ConfigSlider = ({ label, value, min, max, step, unit, onChange, cor }) => 
       <div className="flex justify-between items-center mb-1 gap-2">
         <label htmlFor={id} className="text-xs font-bold text-slate-600 uppercase">{label}</label>
         <span className="flex items-center gap-1 text-xs font-mono px-1.5 py-0.5 rounded transition-colors" style={{ color: cor, backgroundColor: `${cor}1A`, border: `1px solid ${cor}33` }}>
-          <label htmlFor={idNumero} className="sr-only">{`${label}, valor em ${unit === 'mm' ? 'milímetros' : unit}`}</label>
+          <label htmlFor={idNumero} className="sr-only">{`${label}, valor em ${falada}`}</label>
           <input
             id={idNumero}
             type="text" inputMode="decimal"
@@ -71,7 +73,7 @@ const ConfigSlider = ({ label, value, min, max, step, unit, onChange, cor }) => 
         id={id}
         type="range" min={min} max={max} step={step}
         value={value} onChange={(e) => { setRascunho(null); onChange(e); }}
-        aria-valuetext={`${value} ${unit === 'mm' ? 'milímetros' : unit}`}
+        aria-valuetext={`${value} ${falada}`}
         className="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer"
         style={{ accentColor: cor }}
       />
