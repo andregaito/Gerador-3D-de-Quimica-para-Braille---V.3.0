@@ -3,6 +3,9 @@ import ColorTester from '../components/common/ColorTester';
 import ConfigSlider from '../components/common/ConfigSlider';
 import StlViewer3D from '../components/common/StlViewer3D';
 import { baixarModeloSTL } from '../utils/downloadStl';
+import { calcularMedidasBlocoIonico } from '../blocoIonicoLayout';
+
+const mm = (n) => `${n.toFixed(1).replace('.', ',')} mm`;
 
 const BlocosIonicosTab = ({ theme, corPrincipal, setCorPrincipal, autoRotate, setAutoRotate, ionico }) => {
   const {
@@ -11,8 +14,12 @@ const BlocosIonicosTab = ({ theme, corPrincipal, setCorPrincipal, autoRotate, se
     dimensoesIonico, setDimensoesIonico,
     mostrarDimensoesIonico, setMostrarDimensoesIonico,
     showDimensoesFisicasIonico, setShowDimensoesFisicasIonico,
-    statusMensagemIon, erroMensagemIon
+    statusMensagemIon, erroMensagemIon, avisoTextoIon
   } = ionico;
+
+  // Medidas finais calculadas ao vivo (as mesmas que o gerador 3D usa).
+  const medidas = calcularMedidasBlocoIonico(ionConfig);
+  const setNumero = (campo) => (e) => setIonConfig({ ...ionConfig, [campo]: parseFloat(e.target.value) });
 
   const handleDownload = () => {
     if (!ionStlUrl) return;
@@ -43,7 +50,7 @@ const BlocosIonicosTab = ({ theme, corPrincipal, setCorPrincipal, autoRotate, se
         {/* Caixa de Atenção com espaçamento e texto ajustados para harmonizar com o novo cabeçalho */}
         <div className="mt-6 p-4 bg-blue-50/80 border border-blue-200 rounded-lg text-xs sm:text-sm text-blue-900 flex items-center gap-3 shadow-sm">
           <Info className="w-6 h-6 text-blue-600 flex-shrink-0" />
-          <span className="leading-relaxed"><strong>Atenção a Formatação:</strong> Para que a fórmula química saia correta no bloco, digite ou cole utilizando números sobrescritos (⁺, ⁻, ¹, ², ³, ⁴, ⁵, ⁶) e subscritos (₁, ₂, ₃, ₄, ₅, ₆).. Exemplo: <strong>SO₄²⁻</strong> ou <strong>H⁺</strong>. O texto será centralizado e dimensionado de forma automática!</span>
+          <span className="leading-relaxed"><strong>Atenção a Formatação:</strong> Para que a fórmula química saia correta no bloco, digite ou cole utilizando números sobrescritos (⁺, ⁻, ¹, ², ³, ⁴, ⁵, ⁶) e subscritos (₁, ₂, ₃, ₄, ₅, ₆). Exemplo: <strong>SO₄²⁻</strong> ou <strong>H⁺</strong>. Um sinal + ou - digitado no fim (ex.: H+) também sai sobrescrito. O texto e o Braille são centralizados na área livre do bloco.</span>
         </div>
       </div>
 
@@ -123,15 +130,24 @@ const BlocosIonicosTab = ({ theme, corPrincipal, setCorPrincipal, autoRotate, se
             </button>
 
             {showDimensoesFisicasIonico && (
-              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4 bg-slate-50 p-4 rounded-lg border border-slate-200 shadow-sm animate-fadeIn">
-                <ConfigSlider label="Largura da Base (X)" value={ionConfig.largura} min="30.0" max="100.0" step="0.5" unit="mm" onChange={(e) => setIonConfig({ ...ionConfig, largura: parseFloat(e.target.value) })} cor={theme.corPrincipal} />
-                <ConfigSlider label={`Altura da Base (Y)`} value={ionConfig.altura} min="15.0" max="50.0" step="0.5" unit="mm" onChange={(e) => setIonConfig({ ...ionConfig, altura: parseFloat(e.target.value) })} cor={theme.corPrincipal} />
-                <ConfigSlider label="Espessura da base (Z)" value={ionConfig.espessura} min="2.0" max="15.0" step="0.5" unit="mm" onChange={(e) => setIonConfig({ ...ionConfig, espessura: parseFloat(e.target.value) })} cor={theme.corPrincipal} />
-                <ConfigSlider label="Largura do Encaixe" value={ionConfig.larguraEncaixe} min="4.0" max="20.0" step="0.5" unit="mm" onChange={(e) => setIonConfig({ ...ionConfig, larguraEncaixe: parseFloat(e.target.value) })} cor={theme.corPrincipal} />
-                <ConfigSlider label="Altura do Encaixe" value={ionConfig.alturaEncaixe} min="4.0" max="25.0" step="0.5" unit="mm" onChange={(e) => setIonConfig({ ...ionConfig, alturaEncaixe: parseFloat(e.target.value) })} cor={theme.corPrincipal} />
+              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 bg-slate-50 p-4 rounded-lg border border-slate-200 shadow-sm animate-fadeIn">
+                <ConfigSlider label="Largura da Base (X)" value={ionConfig.largura} min="30.0" max="100.0" step="0.1" unit="mm" onChange={setNumero('largura')} cor={theme.corPrincipal} />
+                <ConfigSlider label="Altura por Carga (Y)" value={ionConfig.altura} min="15.0" max="50.0" step="0.1" unit="mm" onChange={setNumero('altura')} cor={theme.corPrincipal} />
+                <ConfigSlider label="Espessura da Base (Z)" value={ionConfig.espessura} min="2.0" max="15.0" step="0.1" unit="mm" onChange={setNumero('espessura')} cor={theme.corPrincipal} />
+                <ConfigSlider label="Largura do Encaixe" value={ionConfig.larguraEncaixe} min="4.0" max="20.0" step="0.1" unit="mm" onChange={setNumero('larguraEncaixe')} cor={theme.corPrincipal} />
+                <ConfigSlider label="Altura do Encaixe" value={ionConfig.alturaEncaixe} min="4.0" max="25.0" step="0.1" unit="mm" onChange={setNumero('alturaEncaixe')} cor={theme.corPrincipal} />
+                <ConfigSlider label="Folga do Encaixe" value={ionConfig.folgaEncaixe} min="0.0" max="1.0" step="0.05" unit="mm" onChange={setNumero('folgaEncaixe')} cor={theme.corPrincipal} />
               </div>
             )}
-            <p className="text-xs text-slate-500 mt-2 text-right">Altura Total (Base x Valência) = {(ionConfig.altura * ionConfig.valencia).toFixed(1)}mm</p>
+            <div className="mt-3 p-3 rounded-lg border border-slate-200 bg-white text-xs sm:text-sm text-slate-700 space-y-1" aria-live="polite">
+              <p><strong>Peça final:</strong> {mm(medidas.larguraPeca)} (X) × {mm(medidas.alturaTotal)} (Y) × {mm(medidas.espessura)} (Z)
+                {medidas.tipo === 'cation' ? ` — corpo de ${mm(medidas.largura)} + pino de ${mm(medidas.larguraEncaixe)}` : ` — rasgo de ${mm(medidas.rasgo.largura)} × ${mm(medidas.rasgo.altura)} (encaixe + folga)`}
+              </p>
+              <p className="text-slate-500">Altura total = altura por carga × {medidas.cargas}. Todo bloco tem o corpo com a mesma largura: cátion e ânion encaixados medem {mm(2 * medidas.largura)}. Use as mesmas medidas em todas as peças do kit.</p>
+              {medidas.erros.map((erro) => (
+                <p key={erro} role="alert" className="font-semibold text-red-800">{erro}</p>
+              ))}
+            </div>
           </div>
 
           {/* 4. Espessura do Texto e Adição de Braille */}
@@ -143,6 +159,10 @@ const BlocosIonicosTab = ({ theme, corPrincipal, setCorPrincipal, autoRotate, se
                 onChange={(e) => setIonConfig({ ...ionConfig, espessuraTexto: parseFloat(e.target.value) })}
                 cor={ionConfig.espessuraTexto < 0 ? '#dc2626' : theme.corPrincipal}
               />
+              <div className="mt-4">
+                <ConfigSlider label="Tamanho do Texto (altura da maiúscula)" value={ionConfig.tamanhoTexto} min="3.0" max="20.0" step="0.1" unit="mm" onChange={setNumero('tamanhoTexto')} cor={theme.corPrincipal} />
+                <span className="text-xs text-slate-500 block mt-1.5">Mesmo tamanho em todos os blocos. Se a fórmula não couber, ela é reduzida só o necessário.</span>
+              </div>
               <span className="text-xs text-slate-500 block mt-1.5">
                 {ionConfig.espessuraTexto < 0 ? 'Valores negativos: O texto será gerado como uma marcação negativa "para dentro da peça".' : 'Valores Positivos: O texto será gerado como um "Relevo" para fora da peça.'}
               </span>
@@ -161,6 +181,10 @@ const BlocosIonicosTab = ({ theme, corPrincipal, setCorPrincipal, autoRotate, se
             </label>
           </div>
 
+          {avisoTextoIon && (
+            <p role="status" className="text-sm font-semibold text-amber-900 bg-amber-50 border border-amber-300 rounded-lg p-3">{avisoTextoIon}</p>
+          )}
+
           {erroMensagemIon && (
             <p role="alert" className="text-sm font-semibold text-red-800 bg-red-50 border border-red-300 rounded-lg p-3">{erroMensagemIon}</p>
           )}
@@ -168,9 +192,9 @@ const BlocosIonicosTab = ({ theme, corPrincipal, setCorPrincipal, autoRotate, se
           {/* Botão Gerar Malha */}
           <div className="pt-2">
             <button
-              type="submit" disabled={isGeneratingIon}
-              className={`w-full py-4 text-white font-bold text-lg rounded-lg shadow-md transition-all flex items-center justify-center space-x-2 ${isGeneratingIon ? 'bg-slate-400 cursor-not-allowed' : 'hover:opacity-95'}`}
-              style={!isGeneratingIon ? { backgroundColor: theme.corPrincipal } : {}}
+              type="submit" disabled={isGeneratingIon || medidas.erros.length > 0}
+              className={`w-full py-4 text-white font-bold text-lg rounded-lg shadow-md transition-all flex items-center justify-center space-x-2 ${isGeneratingIon || medidas.erros.length > 0 ? 'bg-slate-400 cursor-not-allowed' : 'hover:opacity-95'}`}
+              style={!isGeneratingIon && medidas.erros.length === 0 ? { backgroundColor: theme.corPrincipal } : {}}
             >
               <Layers className={`w-6 h-6 ${isGeneratingIon ? 'animate-spin' : ''}`} />
               <span>{isGeneratingIon ? 'Modelando Blocos e Vetores...' : `Visualizar STL (Íon ${ionConfig.tipo === 'cation' ? '+' : '-'}${ionConfig.valencia})`}</span>

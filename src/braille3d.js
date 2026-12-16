@@ -1,11 +1,14 @@
-import { primitives, transforms, booleans, text } from '@jscad/modeling';
+import { primitives, transforms, booleans } from '@jscad/modeling';
 import { serialize } from '@jscad/stl-serializer';
 import { gerarTextoRelevo } from './textoRelevo3d';
+import {
+  BRAILLE_IONICO, PADROES_BLOCO_IONICO, calcularMedidasBlocoIonico,
+  medidasBraille, normalizarFormulaIonica, posicionarConteudoIonico
+} from './blocoIonicoLayout';
 
-const { cuboid, roundedCuboid, sphere, cylinder } = primitives;
-const { translate, rotateZ, mirrorY } = transforms;
+const { cuboid, roundedCuboid, sphere } = primitives;
+const { translate, mirrorY } = transforms;
 const { union, subtract } = booleans;
-const { vectorText } = text;
 
 function calcularRaioEsfera(diametroBase, alturaCalota) {
   const raioBase = diametroBase / 2.0;
@@ -143,173 +146,130 @@ export function gerarModeloJSCAD(cells, config = {}, textoVerso = null) {
 }
 
 // ============================================================================
-// NOVO: GERADOR PARA BLOCOS IÔNICOS (COM ENCAIXES E TEXTO 3D MELHORADO)
+// GERADOR DOS BLOCOS IÔNICOS (COM ENCAIXES, TEXTO VETORIAL E BRAILLE)
+// As medidas e regras de padronização ficam em blocoIonicoLayout.js.
 // ============================================================================
+
+/** Linha Braille em relevo (pontos sempre para fora), canto inferior esquerdo em (x, y). */
+function gerarLinhaBraille(cells, x, y, zSuperficie) {
+  const { alturaPonto, diametroPonto, distPontos, distCelas } = BRAILLE_IONICO;
+  const raio = calcularRaioEsfera(diametroPonto, alturaPonto);
+  const zCentro = zSuperficie - (raio - alturaPonto);
+  // Coordenadas do centro de cada ponto a partir do canto da cela (com meio ponto de margem).
+  const r0 = diametroPonto / 2;
+  const coords = {
+    1: [0, 2 * distPontos], 2: [0, distPontos], 3: [0, 0],
+    4: [distPontos, 2 * distPontos], 5: [distPontos, distPontos], 6: [distPontos, 0]
+  };
+  const pontos = [];
+  cells.forEach((cell, i) => {
+    (cell.dots || []).forEach(n => {
+      const [px, py] = coords[n];
+      pontos.push(translate([x + r0 + i * distCelas + px, y + r0 + py, zCentro], sphere({ radius: raio, segments: 24 })));
+    });
+  });
+  return pontos.length ? union(...pontos) : null;
+}
+
+/**
+ * Gera o bloco iônico. Retorna { geometria, medidas, texto } ou lança um
+ * Error com mensagem amigável quando as medidas não formam uma peça válida.
+ * `texto.tamanhoFinal` informa a altura da maiúscula realmente usada (o texto
+ * é reduzido automaticamente quando não cabe no bloco).
+ */
 export function geradorBlocoIonicoJSCAD(params) {
   const {
-    tipo = 'cation',      // 'cation' | 'anion'
-    valencia = 1,         // 1, 2, 3, 4
-    largura = 55.9,       // Largura base (X)
-    altura = 25.0,        // Altura por carga (Y) -> Altura total = altura * valencia
-    espessura = 5.0,      // Espessura da placa (Z)
-    larguraEncaixe = 9.1, // Largura do pino/rasgo
-    alturaEncaixe = 11.0, // Altura do pino/rasgo
-    formula = "H3O+",     
-    espessuraTexto = 1.0, 
+    formula = 'H⁺',
+    fonte = 'sans',
+    espessuraTexto = 1.0,
+    tamanhoTexto = PADROES_BLOCO_IONICO.tamanhoTexto,
     incluirBraille = false,
     cellsBraille = []
   } = params;
 
-  // Altura total varia com a valência (empilhamento)
-  const qtdEncaixes = Math.min(Math.max(valencia, 1), 4);
-  const alturaTotal = altura * qtdEncaixes;
+  const m = calcularMedidasBlocoIonico(params);
+  if (m.erros.length) throw new ErroMedidasIonico(m.erros);
+  const { tipo, largura, alturaTotal, espessura, larguraEncaixe, alturaEncaixe, folga } = m;
 
-  // 1. Cria o bloco base principal
-  let blocoBase = cuboid({ size: [largura, alturaTotal, espessura] });
-  // Posicionamos a base partindo de X=0, Y=0
-  blocoBase = translate([largura / 2, alturaTotal / 2, espessura / 2], blocoBase);
+  // 1. Corpo: sempre largura x alturaTotal x espessura, a partir de (0, 0, 0).
+  let malha = translate([largura / 2, alturaTotal / 2, espessura / 2], cuboid({ size: [largura, alturaTotal, espessura] }));
 
-  // 2. Geração dos Encaixes
-  const encaixes = [];
-  
-  for (let i = 0; i < qtdEncaixes; i++) {
-    // Centro Y de cada "sub-bloco" de carga
-    const posY = (i * altura) + (altura / 2);
-    
-    if (tipo === 'cation') {
-      // Macho: Projeta para fora no lado direito
-      let pino = cuboid({ size: [larguraEncaixe, alturaEncaixe, espessura] });
-      pino = translate([largura + (larguraEncaixe / 2) - 0.05, posY, espessura / 2], pino);
-      encaixes.push(pino);
-    } else {
-      // Fêmea: Subtrai do lado esquerdo. Ganha folga (+0.15mm) para encaixar o macho perfeito.
-      let buraco = cuboid({ size: [larguraEncaixe + 0.15, alturaEncaixe + 0.15, espessura + 2] });
-      buraco = translate([(larguraEncaixe / 2) - 0.05, posY, espessura / 2], buraco);
-      encaixes.push(buraco);
-    }
+  // 2. Encaixes, um por carga, centralizados em cada faixa.
+  const SOBREPOSICAO = 0.05; // O pino entra um pouco no corpo para a união ficar sólida
+  if (tipo === 'cation') {
+    const pinos = m.centrosEncaixes.map(cy => translate(
+      [largura + (larguraEncaixe - SOBREPOSICAO) / 2, cy, espessura / 2],
+      cuboid({ size: [larguraEncaixe + SOBREPOSICAO, alturaEncaixe, espessura] })
+    ));
+    malha = union(malha, ...pinos);
+  } else {
+    // Rasgo = pino + folga (em Y e na profundidade); atravessa toda a espessura
+    // e passa 1 mm para fora da face esquerda para o corte sair limpo.
+    const profundidade = larguraEncaixe + folga;
+    const rasgos = m.centrosEncaixes.map(cy => translate(
+      [(profundidade - 1) / 2, cy, espessura / 2],
+      cuboid({ size: [profundidade + 1, alturaEncaixe + folga, espessura + 2] })
+    ));
+    malha = subtract(malha, ...rasgos);
   }
 
-  let malhaFinal = tipo === 'cation' ? union(blocoBase, ...encaixes) : subtract(blocoBase, ...encaixes);
+  // 3. Texto vetorial (mesma técnica do texto no verso do Gerador Braille).
+  const textoNormalizado = normalizarFormulaIonica(formula);
+  const espT = parseFloat(espessuraTexto) || 0;
+  const tamanhoPedido = Math.max(parseFloat(tamanhoTexto) || PADROES_BLOCO_IONICO.tamanhoTexto, 1);
+  const espessuraRelevo = espT < 0 ? -Math.min(Math.abs(espT), espessura - 0.6) : espT;
+  const gerarTexto = (tamanho) => (textoNormalizado && espessuraRelevo !== 0
+    // Sólido um pouco mais alto que o relevo (0,1 mm a mais dentro do bloco no
+    // relevo positivo; 0,2 mm acima da face no gravado) para não deixar faces
+    // coincidentes, que geram películas e furos na malha.
+    ? gerarTextoRelevo({ texto: textoNormalizado, fonte, alturaTextoMM: tamanho, espessura: espessuraRelevo > 0 ? espessuraRelevo + 0.1 : espessuraRelevo - 0.2 })
+    : null);
 
-  // 3. Processamento de Texto Vectorial Robusto
-  const parseFormulaVetorial = (str) => {
-    const elementos = [];
-    let xOffset = 0;
-    const escalaNormal = 0.40;
-    const escalaPequena = 0.25;
-    const grossuraLinha = 1.6; // Deixa a fonte gordinha e legível
-    const zSize = Math.abs(espessuraTexto);
+  let texto = gerarTexto(tamanhoPedido);
+  const cells = incluirBraille ? cellsBraille.filter(c => !c.isNewline) : [];
+  const braille = medidasBraille(cells.length);
 
-    for (let i = 0; i < str.length; i++) {
-      let char = str[i];
-      let isSub = /[₀-₉]/.test(char);
-      let isSup = /[⁺⁻⁰⁻⁹]/.test(char) || (i === str.length - 1 && /[+-]/.test(char));
-      let escala = (isSub || isSup) ? escalaPequena : escalaNormal;
-      let yOffset = isSub ? -3.0 : (isSup ? 4.0 : 0);
+  const pos = posicionarConteudoIonico(m.area, texto, braille);
+  if (pos.erros.length) throw new ErroMedidasIonico(pos.erros);
 
-      const subMap = { '₀':'0', '₁':'1', '₂':'2', '₃':'3', '₄':'4', '₅':'5', '₆':'6', '₇':'7', '₈':'8', '₉':'9' };
-      const supMap = { '⁺':'+', '⁻':'-', '⁰':'0', '¹':'1', '²':'2', '³':'3', '⁴':'4', '⁵':'5', '⁶':'6', '⁷':'7', '⁸':'8', '⁹':'9' };
-      let charClean = subMap[char] || supMap[char] || char;
+  let tamanhoFinal = texto ? tamanhoPedido : 0;
+  if (texto && pos.reducao < 1) {
+    tamanhoFinal = tamanhoPedido * pos.reducao * 0.995;
+    texto = gerarTexto(tamanhoFinal);
+  }
 
-      let vetorChar = vectorText({ x: 0, y: 0, input: charClean });
-      
-      let hastesChar = [];
-      vetorChar.forEach(segmento => {
-        const p1 = segmento[0]; const p2 = segmento[1];
-        const dist = Math.hypot(p2[0] - p1[0], p2[1] - p1[1]);
-        const angulo = Math.atan2(p2[1] - p1[1], p2[0] - p1[0]);
-        
-        // Cuboide rotacionado para formar a linha
-        let haste = cuboid({ size: [dist, grossuraLinha, zSize] });
-        haste = translate([dist/2, 0, 0], haste);
-        haste = rotateZ(angulo, haste);
-        haste = translate([p1[0] * escala + xOffset, p1[1] * escala + yOffset, 0], haste);
-        
-        // Cilindros nas pontas para arredondar cantos e fechar buracos da fonte
-        let junta1 = translate([p1[0] * escala + xOffset, p1[1] * escala + yOffset, 0], cylinder({ radius: grossuraLinha/2, height: zSize, segments: 16 }));
-        let junta2 = translate([p2[0] * escala + xOffset, p2[1] * escala + yOffset, 0], cylinder({ radius: grossuraLinha/2, height: zSize, segments: 16 }));
+  if (texto && pos.texto) {
+    // Relevo positivo: sobre a face de cima. Negativo: gravado para dentro.
+    const zTexto = espessuraRelevo > 0 ? espessura + espessuraRelevo / 2 - 0.05 : espessura - Math.abs(espessuraRelevo) / 2 + 0.1;
+    const tx = pos.texto.x + (pos.texto.largura - texto.largura) / 2;
+    const ty = pos.texto.y + (pos.texto.altura - texto.altura) / 2;
+    const geomTexto = translate([tx, ty, zTexto], texto.geometria);
+    malha = espessuraRelevo > 0 ? union(malha, geomTexto) : subtract(malha, geomTexto);
+  }
 
-        hastesChar.push(haste, junta1, junta2);
-      });
+  // 4. Braille: sempre em relevo, mesmo quando o texto é gravado para dentro.
+  if (pos.braille && cells.length) {
+    const pontos = gerarLinhaBraille(cells, pos.braille.x, pos.braille.y, espessura);
+    if (pontos) malha = union(malha, pontos);
+  }
 
-      if (hastesChar.length > 0) {
-        elementos.push(union(...hastesChar));
-      }
-      xOffset += (isSub || isSup) ? 6.0 : 9.5; // Espaçamento entre letras
-    }
-    return { geometria: elementos.length > 0 ? union(...elementos) : null, larguraTotal: xOffset };
+  // Centraliza a peça na mesa de impressão (X e Y), apoiada em Z = 0.
+  malha = translate([-m.larguraPeca / 2, -alturaTotal / 2, 0], malha);
+
+  return {
+    geometria: malha,
+    medidas: m,
+    texto: { tamanhoPedido, tamanhoFinal, reduzido: !!texto && pos.reducao < 1 }
   };
+}
 
-  const objTexto = parseFormulaVetorial(formula);
-  let geometriaConteudo = [];
-
-  // Centro Visual da peça
-  // Se for ânion, a parte esquerda está cavada, então o centro real da área "escrevível" muda ligeiramente
-  const centroXVisual = tipo === 'anion' ? (largura + larguraEncaixe) / 2 : largura / 2;
-  
-  let brailleW = 0;
-  if (incluirBraille && cellsBraille.length > 0) {
-    brailleW = cellsBraille.length * 6.0;
+/** Erro de medidas inválidas: a mensagem é mostrada direto para o usuário. */
+export class ErroMedidasIonico extends Error {
+  constructor(mensagens) {
+    super(mensagens.join(' '));
+    this.name = 'ErroMedidasIonico';
+    this.mensagens = mensagens;
   }
-
-  // Alinhamento
-  const startX = centroXVisual - (objTexto.larguraTotal / 2);
-  const startY = incluirBraille ? (alturaTotal / 2) + 4 : (alturaTotal / 2) - 2;
-
-  if (objTexto.geometria) {
-    let zPos = espessuraTexto >= 0 ? espessura + (espessuraTexto / 2) : espessura - (Math.abs(espessuraTexto) / 2);
-    let textoAlinhado = translate([startX, startY, zPos], objTexto.geometria);
-    geometriaConteudo.push(textoAlinhado);
-  }
-
-  // 4. Adiciona o Braille se requisitado
-  if (incluirBraille && cellsBraille.length > 0) {
-    const ALTURA_PONTO = 0.75;
-    const DIAMETRO_PONTO = 1.8;
-    const DIST_CELAS = 6.0;
-    const DIST_PONTOS_X = 2.5; const DIST_PONTOS_Y = 2.5;
-    const COORDS_PONTO = {
-      1: [0, 2 * DIST_PONTOS_Y], 2: [0, DIST_PONTOS_Y], 3: [0, 0],
-      4: [DIST_PONTOS_X, 2 * DIST_PONTOS_Y], 5: [DIST_PONTOS_X, DIST_PONTOS_Y], 6: [DIST_PONTOS_X, 0]
-    };
-    const raioEsfera = calcularRaioEsfera(DIAMETRO_PONTO, ALTURA_PONTO);
-    let zOffset = espessuraTexto >= 0 ? espessura - (raioEsfera - ALTURA_PONTO) : espessura - Math.abs(espessuraTexto);
-
-    const pontinhos = [];
-    let currentXIndex = 0;
-    const brailleStartX = centroXVisual - (brailleW / 2) + 1.25;
-    const brailleStartY = (alturaTotal / 2) - 10;
-
-    cellsBraille.forEach(cell => {
-      if (cell.dots && cell.dots.length > 0) {
-        cell.dots.forEach(num => {
-          const [px, py] = COORDS_PONTO[num];
-          let ponto = sphere({ radius: raioEsfera, segments: 24 });
-          ponto = translate([brailleStartX + (currentXIndex * DIST_CELAS) + px, brailleStartY + py, zOffset], ponto);
-          pontinhos.push(ponto);
-        });
-      }
-      currentXIndex++;
-    });
-    if (pontinhos.length > 0) geometriaConteudo.push(union(...pontinhos));
-  }
-
-  // 5. União ou Subtração com o Bloco principal
-  if (geometriaConteudo.length > 0) {
-    const malhaConteudo = union(...geometriaConteudo);
-    if (espessuraTexto < 0) {
-      malhaFinal = subtract(malhaFinal, malhaConteudo);
-    } else {
-      malhaFinal = union(malhaFinal, malhaConteudo);
-    }
-  }
-
-  // Centraliza o modelo inteiro para o exportador STL ficar no meio da mesa
-  let centroY = alturaTotal / 2;
-  let centroX = (largura + (tipo === 'cation' ? larguraEncaixe : 0)) / 2;
-  malhaFinal = translate([-centroX, -centroY, 0], malhaFinal);
-
-  return malhaFinal;
 }
 
 export function gerarUrlSTL(modelo3D) {

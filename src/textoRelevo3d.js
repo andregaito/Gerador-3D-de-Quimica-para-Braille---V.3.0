@@ -172,22 +172,26 @@ export function contornosParaGeom2(contornos) {
   return geom2.create(lados);
 }
 
-// Números subscritos (₀-₉): desenhados como dígitos menores e rebaixados,
-// em vez de depender do glifo da fonte (muitas fontes não têm esses
-// caracteres ou os desenham finos demais para imprimir).
+// Números subscritos (₀-₉) e sobrescritos (⁰-⁹, ⁺, ⁻): desenhados como
+// dígitos/sinais menores, rebaixados ou elevados, em vez de depender do glifo
+// da fonte (muitas fontes não têm esses caracteres ou os desenham finos
+// demais para imprimir).
 const SUBSCRITOS = '₀₁₂₃₄₅₆₇₈₉';
-const ESCALA_SUBSCRITO = 0.62;   // Tamanho do dígito subscrito em relação ao normal
+const SOBRESCRITOS = { '⁰': '0', '¹': '1', '²': '2', '³': '3', '⁴': '4', '⁵': '5', '⁶': '6', '⁷': '7', '⁸': '8', '⁹': '9', '⁺': '+', '⁻': '\u2212' };
+const ESCALA_INDICE = 0.62;      // Tamanho do subscrito/sobrescrito em relação ao normal
 const DESCIDA_SUBSCRITO = 0.16;  // Quanto o subscrito desce, em frações do tamanho da fonte
+const SUBIDA_SOBRESCRITO = 0.32; // Quanto o sobrescrito sobe, em frações do tamanho da fonte
 
-/** Divide uma linha em trechos normais e subscritos: [{ texto, sub }]. */
-export function dividirSubscritos(linha) {
+/** Divide uma linha em trechos: [{ texto, tipo: 'normal' | 'sub' | 'sup' }]. */
+export function dividirIndices(linha) {
   const trechos = [];
   for (const char of linha) {
     const idx = SUBSCRITOS.indexOf(char);
-    const sub = idx !== -1;
-    const c = sub ? String(idx) : char;
+    let tipo = 'normal';
+    let c = char;
+    if (idx !== -1) { tipo = 'sub'; c = String(idx); } else if (SOBRESCRITOS[char]) { tipo = 'sup'; c = SOBRESCRITOS[char]; }
     const ultimo = trechos[trechos.length - 1];
-    if (ultimo && ultimo.sub === sub) ultimo.texto += c; else trechos.push({ texto: c, sub });
+    if (ultimo && ultimo.tipo === tipo) ultimo.texto += c; else trechos.push({ texto: c, tipo });
   }
   return trechos;
 }
@@ -204,10 +208,10 @@ function vetorizarTexto(linhas, fontFamily, alturaMaiusculaMM) {
   const alturaMaiusculaPx = metricaH.actualBoundingBoxAscent || FONTE_PX * 0.72;
   const mmPorPx = alturaMaiusculaMM / alturaMaiusculaPx;
 
-  const fonteSubCss = `bold ${Math.round(FONTE_PX * ESCALA_SUBSCRITO)}px ${fontFamily}`;
-  const trechosPorLinha = linhas.map(dividirSubscritos);
+  const fonteIndiceCss = `bold ${Math.round(FONTE_PX * ESCALA_INDICE)}px ${fontFamily}`;
+  const trechosPorLinha = linhas.map(dividirIndices);
   const medirTrechos = (trechos) => trechos.map(t => {
-    ctx.font = t.sub ? fonteSubCss : fonteCss;
+    ctx.font = t.tipo === 'normal' ? fonteCss : fonteIndiceCss;
     return ctx.measureText(t.texto).width;
   });
   const largurasTrechos = trechosPorLinha.map(medirTrechos);
@@ -229,8 +233,9 @@ function vetorizarTexto(linhas, fontFamily, alturaMaiusculaMM) {
     let x = (largura - larguras[i]) / 2;
     const yBase = margemPx + FONTE_PX * 0.95 + i * passoLinhaPx;
     trechosPorLinha[i].forEach((t, k) => {
-      ctx.font = t.sub ? fonteSubCss : fonteCss;
-      ctx.fillText(t.texto, x, yBase + (t.sub ? FONTE_PX * DESCIDA_SUBSCRITO : 0));
+      ctx.font = t.tipo === 'normal' ? fonteCss : fonteIndiceCss;
+      const desloc = t.tipo === 'sub' ? FONTE_PX * DESCIDA_SUBSCRITO : (t.tipo === 'sup' ? -FONTE_PX * SUBIDA_SOBRESCRITO : 0);
+      ctx.fillText(t.texto, x, yBase + desloc);
       x += largurasTrechos[i][k];
     });
   });
