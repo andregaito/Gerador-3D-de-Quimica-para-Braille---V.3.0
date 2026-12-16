@@ -40,7 +40,7 @@ export const useBrailleGerador = () => {
 
   // Configuração do texto em relevo no verso da placa
   const [configTextoVerso, setConfigTextoVerso] = useState({
-    ativo: false,
+    ativo: true, // Ligado por padrão: a peça já sai com a fórmula legível para quem não lê Braille
     // Padrões práticos para impressão 3D (gravado 0,6 mm para dentro, letra de 6,3 mm).
     espessura: -0.6,
     tamanho: 6.3,
