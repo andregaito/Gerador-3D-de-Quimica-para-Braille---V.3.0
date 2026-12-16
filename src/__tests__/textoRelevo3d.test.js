@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { extrairContornos, simplificarLaco, contornosParaGeom2, dividirSubscritos } from '../textoRelevo3d';
+import { extrairContornos, simplificarLaco, contornosParaGeom2, dividirIndices } from '../textoRelevo3d';
 import { parseBraille, cellsToBrailleUnicode } from '../utils/brailleParser';
 import { extrusions, measurements } from '@jscad/modeling';
 
@@ -26,10 +26,17 @@ describe('Texto no verso: vetorização do contorno das letras', () => {
 
 describe('Números subscritos (₀-₉)', () => {
   test('o texto do verso separa os subscritos para desenhá-los menores e rebaixados', () => {
-    expect(dividirSubscritos('H₂SO₄')).toEqual([
-      { texto: 'H', sub: false }, { texto: '2', sub: true }, { texto: 'SO', sub: false }, { texto: '4', sub: true }
+    expect(dividirIndices('H₂SO₄')).toEqual([
+      { texto: 'H', tipo: 'normal' }, { texto: '2', tipo: 'sub' }, { texto: 'SO', tipo: 'normal' }, { texto: '4', tipo: 'sub' }
     ]);
-    expect(dividirSubscritos('C₁₂')).toEqual([{ texto: 'C', sub: false }, { texto: '12', sub: true }]);
+    expect(dividirIndices('C₁₂')).toEqual([{ texto: 'C', tipo: 'normal' }, { texto: '12', tipo: 'sub' }]);
+  });
+
+  test('sobrescritos (cargas) também são separados para sair menores e elevados', () => {
+    expect(dividirIndices('SO₄²⁻')).toEqual([
+      { texto: 'SO', tipo: 'normal' }, { texto: '4', tipo: 'sub' }, { texto: '2\u2212', tipo: 'sup' }
+    ]);
+    expect(dividirIndices('H⁺')).toEqual([{ texto: 'H', tipo: 'normal' }, { texto: '+', tipo: 'sup' }]);
   });
 
   test('no Braille, índice subscrito e número comum geram as mesmas celas', () => {

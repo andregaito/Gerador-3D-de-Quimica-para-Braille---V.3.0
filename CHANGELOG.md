@@ -14,6 +14,34 @@ Categorias usadas em cada versão:
 - **Removido**: algo que saiu do site ou do código.
 - **Manutenção**: organização interna do código, sem efeito visível.
 
+## [3.3.0] - 2026-12-16
+
+Correção do texto e padronização das medidas dos Blocos Iônicos.
+
+### Corrigido
+- **Texto dos blocos quebrado.** Cada letra era montada a partir da fonte de traços do JSCAD, mas o código só desenhava o primeiro trecho de cada traço: um "O" (21 pontos) virava um risquinho, e quase todas as letras saíam incompletas. O texto agora usa o mesmo contorno vetorial do texto no verso do Gerador Braille, com letras completas e lisas.
+- **Fonte escolhida era ignorada.** O seletor "Fonte do Texto no Bloco" não tinha efeito; agora a fonte escolhida é usada no modelo 3D.
+- **Cargas sobrescritas.** ², ³ e ¹ saíam do tamanho das letras normais e os sinais ⁺/⁻ dependiam da fonte. Agora todo sobrescrito sai menor e elevado, e um + ou - digitado no fim da fórmula (ex.: H+, Cl-) também vira sobrescrito.
+- **Braille virava furo.** Com o texto gravado para dentro (relevo negativo), os pontos Braille também eram escavados. Agora o Braille sai sempre em relevo.
+- **Texto e Braille fora do bloco.** As posições eram fixas (ex.: Braille 10 mm abaixo do centro), então em blocos baixos ou fórmulas longas o conteúdo saía da peça ou se sobrepunha. Agora texto (em cima) e Braille (embaixo) são centralizados juntos na área livre do bloco, descontando o rasgo do ânion, com margem de 2,5 mm.
+- **Valores das barras não batiam.** As barras de dimensão andavam de 0,5 em 0,5 mm, então os padrões 55,9 mm e 9,1 mm mudavam ao mexer na barra. O passo agora é 0,1 mm.
+
+### Alterado
+- **Medidas padronizadas.** Todo bloco tem o corpo com exatamente a largura e a altura × carga escolhidas. O pino do cátion sai com exatamente a largura e a altura do encaixe, e o rasgo do ânion tem o tamanho do pino mais a folga, em Y e em profundidade. Cátion e ânion encaixados medem 2 × largura. As medidas padrão continuam as mesmas (55,9 × 25 × 5 mm, encaixe 9,1 × 11 mm, folga 0,15 mm), então peças já impressas continuam encaixando.
+- **Tamanho do texto fixo.** O texto passa a ter o mesmo tamanho em todos os blocos (altura da maiúscula, padrão 8 mm). Se a fórmula não couber, ela é reduzida só o necessário e a tela avisa o tamanho usado.
+- Braille dos blocos com as mesmas medidas do Gerador Braille (ponto de 1,9 mm, 0,75 mm de altura, 2,5 mm entre pontos, 6 mm entre celas).
+
+### Adicionado
+- Campo **Folga do Encaixe** (0 a 1 mm) para ajustar o aperto do encaixe à impressora.
+- Campo **Tamanho do Texto** (3 a 20 mm).
+- Quadro **Peça final** com as medidas reais da peça (X × Y × Z) atualizadas ao vivo.
+- Verificação das medidas: encaixe mais alto que a faixa de carga (sem 1,5 mm de parede acima e abaixo) ou mais largo que metade do bloco, e Braille mais largo que o bloco, mostram uma mensagem explicando o que ajustar, em vez de gerar uma peça defeituosa.
+- No texto do verso do Gerador Braille, as cargas sobrescritas (⁺, ⁻, ², ³...) também passam a sair menores e elevadas.
+
+### Manutenção
+- Regras de medida e posicionamento dos blocos em `src/blocoIonicoLayout.js`, sem depender do navegador.
+- Testes automáticos das medidas dos blocos, do volume do pino e do rasgo, da posição do texto/Braille e dos sobrescritos (`src/__tests__/blocoIonico.test.js`).
+
 ## [3.2.2] - 2026-12-16
 
 Ajustes no Gerador Braille pedidos depois da 3.2.1.

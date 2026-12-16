@@ -1,0 +1,159 @@
+// ============================================================================
+// MEDIDAS E LAYOUT DOS BLOCOS IÔNICOS (sem dependência de navegador)
+//
+// Regras que todo bloco segue, para que as peças de um mesmo kit sempre
+// combinem entre si:
+// - O CORPO de qualquer bloco mede exatamente "largura" (X) x "altura x carga"
+//   (Y) x "espessura" (Z), seja cátion ou ânion.
+// - Cátion: um pino por carga, saindo da face direita, com exatamente
+//   "larguraEncaixe" x "alturaEncaixe". A peça impressa mede, em X,
+//   largura + larguraEncaixe.
+// - Ânion: um rasgo por carga na face esquerda, com o tamanho do pino mais a
+//   folga (em Y e na profundidade). A peça mede, em X, exatamente "largura".
+// - Encaixados (mesma carga), cátion + ânion medem 2 x largura.
+// - Pinos e rasgos ficam centralizados em cada faixa de carga.
+// - Texto e Braille ficam centralizados na área livre da face de cima (fora
+//   do rasgo do ânion), com margem fixa até as bordas.
+// ============================================================================
+
+export const PADROES_BLOCO_IONICO = {
+  largura: 55.9,
+  altura: 25.0,
+  espessura: 5.0,
+  larguraEncaixe: 9.1,
+  alturaEncaixe: 11.0,
+  folgaEncaixe: 0.15,
+  tamanhoTexto: 8.0
+};
+
+export const MARGEM_CONTEUDO = 2.5;   // Distância mínima do texto/Braille até as bordas (mm)
+export const PAREDE_MINIMA = 1.5;     // Material mínimo acima/abaixo de cada pino/rasgo (mm)
+export const ESPACO_TEXTO_BRAILLE = 3.0; // Espaço vertical entre o texto e a linha Braille (mm)
+
+// Mesmas medidas Braille do Gerador Braille (padrão do site).
+export const BRAILLE_IONICO = {
+  alturaPonto: 0.75,
+  diametroPonto: 1.9,
+  distPontos: 2.5,
+  distCelas: 6.0
+};
+
+const num = (v, padrao) => {
+  const n = parseFloat(v);
+  return Number.isFinite(n) ? n : padrao;
+};
+
+/**
+ * Converte o sinal de carga digitado sem sobrescrito no fim da fórmula
+ * (ex.: "H+", "Cl-") no sinal sobrescrito, para que saia pequeno e elevado
+ * como numa fórmula escrita. Dígitos não são alterados (ex.: "NH4+" fica
+ * NH4⁺), porque não dá para saber se são índice ou carga.
+ */
+export function normalizarFormulaIonica(formula) {
+  const limpa = String(formula ?? '').replace(/[\r\n]+/g, ' ').trim();
+  return limpa.replace(/([+-]+)$/, (sinais) => sinais.replace(/\+/g, '⁺').replace(/-/g, '⁻'));
+}
+
+/** Largura e altura (mm) de uma linha Braille com `numCelas` celas. */
+export function medidasBraille(numCelas) {
+  if (!numCelas) return { largura: 0, altura: 0 };
+  const { diametroPonto, distPontos, distCelas } = BRAILLE_IONICO;
+  return {
+    largura: (numCelas - 1) * distCelas + distPontos + diametroPonto,
+    altura: 2 * distPontos + diametroPonto
+  };
+}
+
+/**
+ * Calcula todas as medidas do bloco a partir dos parâmetros da tela e
+ * verifica se elas formam uma peça imprimível. Não gera geometria.
+ */
+export function calcularMedidasBlocoIonico(params = {}) {
+  const P = PADROES_BLOCO_IONICO;
+  const tipo = params.tipo === 'anion' ? 'anion' : 'cation';
+  const cargas = Math.min(Math.max(Math.round(num(params.valencia, 1)), 1), 4);
+  const largura = num(params.largura, P.largura);
+  const altura = num(params.altura, P.altura);
+  const espessura = num(params.espessura, P.espessura);
+  const larguraEncaixe = num(params.larguraEncaixe, P.larguraEncaixe);
+  const alturaEncaixe = num(params.alturaEncaixe, P.alturaEncaixe);
+  const folga = Math.max(0, num(params.folgaEncaixe, P.folgaEncaixe));
+
+  const alturaTotal = altura * cargas;
+  const erros = [];
+
+  if (alturaEncaixe + folga > altura - 2 * PAREDE_MINIMA) {
+    erros.push(`A altura do encaixe (${alturaEncaixe} mm + folga) precisa ser no máximo ${(altura - 2 * PAREDE_MINIMA - folga).toFixed(1)} mm para sobrar ${PAREDE_MINIMA} mm de parede acima e abaixo. Diminua o encaixe ou aumente a altura da base.`);
+  }
+  if (larguraEncaixe + folga > largura / 2) {
+    erros.push(`A largura do encaixe (${larguraEncaixe} mm) precisa ser no máximo metade da largura da base (${(largura / 2 - folga).toFixed(1)} mm).`);
+  }
+
+  // Área livre da face de cima, já descontando o rasgo do ânion e as margens.
+  const inicioLivre = tipo === 'anion' ? larguraEncaixe + folga : 0;
+  const area = {
+    x0: inicioLivre + MARGEM_CONTEUDO,
+    x1: largura - MARGEM_CONTEUDO,
+    y0: MARGEM_CONTEUDO,
+    y1: alturaTotal - MARGEM_CONTEUDO
+  };
+  area.largura = Math.max(area.x1 - area.x0, 0);
+  area.altura = Math.max(area.y1 - area.y0, 0);
+
+  // Centros (Y) de cada pino/rasgo: um por faixa de carga.
+  const centrosEncaixes = Array.from({ length: cargas }, (_, i) => i * altura + altura / 2);
+
+  return {
+    tipo, cargas, largura, altura, espessura, larguraEncaixe, alturaEncaixe, folga,
+    alturaTotal,
+    larguraPeca: tipo === 'cation' ? largura + larguraEncaixe : largura,
+    rasgo: { largura: larguraEncaixe + folga, altura: alturaEncaixe + folga },
+    centrosEncaixes,
+    area,
+    erros
+  };
+}
+
+/**
+ * Posiciona o texto e a linha Braille, empilhados e centralizados na área
+ * livre. Recebe as medidas (mm) do texto já gerado e da linha Braille.
+ * Devolve o fator para reduzir o texto quando ele não cabe (1 = cabe) e o
+ * canto inferior esquerdo de cada um.
+ */
+export function posicionarConteudoIonico(area, texto, braille) {
+  const temTexto = texto && texto.largura > 0 && texto.altura > 0;
+  const temBraille = braille && braille.largura > 0;
+  const erros = [];
+
+  if (temBraille && braille.largura > area.largura) {
+    erros.push(`A escrita Braille (${braille.largura.toFixed(1)} mm) não cabe na largura livre do bloco (${area.largura.toFixed(1)} mm). Aumente a largura da base.`);
+  }
+  const alturaParaTexto = area.altura - (temBraille ? braille.altura + ESPACO_TEXTO_BRAILLE : 0);
+  if (temTexto && alturaParaTexto <= 0) {
+    erros.push('Não sobra altura para o texto junto com o Braille. Aumente a altura da base.');
+  }
+
+  let reducao = 1;
+  if (temTexto && alturaParaTexto > 0) {
+    reducao = Math.min(1, area.largura / texto.largura, alturaParaTexto / texto.altura);
+  }
+  const larguraTexto = temTexto ? texto.largura * reducao : 0;
+  const alturaTexto = temTexto ? texto.altura * reducao : 0;
+
+  const alturaGrupo = alturaTexto + (temBraille ? braille.altura + (temTexto ? ESPACO_TEXTO_BRAILLE : 0) : 0);
+  const centroX = (area.x0 + area.x1) / 2;
+  const baseGrupo = (area.y0 + area.y1) / 2 - alturaGrupo / 2;
+
+  return {
+    reducao,
+    erros,
+    // Braille embaixo, texto em cima (lê-se a fórmula e logo abaixo o Braille).
+    braille: temBraille ? { x: centroX - braille.largura / 2, y: baseGrupo } : null,
+    texto: temTexto ? {
+      x: centroX - larguraTexto / 2,
+      y: baseGrupo + (temBraille ? braille.altura + ESPACO_TEXTO_BRAILLE : 0),
+      largura: larguraTexto,
+      altura: alturaTexto
+    } : null
+  };
+}
