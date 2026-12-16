@@ -25,6 +25,7 @@ Carga empilhada sobre o índice nos Blocos Iônicos.
 
 ### Manutenção
 - Testes do empilhamento (posição de cada trecho) e da reordenação da carga.
+
 ## [3.3.1] - 2026-12-16
 
 ### Alterado
