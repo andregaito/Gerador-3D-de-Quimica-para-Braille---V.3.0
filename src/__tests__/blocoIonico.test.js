@@ -4,7 +4,8 @@ import {
   calcularMedidasBlocoIonico, posicionarConteudoIonico, normalizarFormulaIonica, medidasBraille, PADROES_BLOCO_IONICO
 } from '../blocoIonicoLayout';
 import { geradorBlocoIonicoJSCAD } from '../braille3d';
-import { parseBraille } from '../utils/brailleParser';
+import { parseBraille, cellsToBrailleUnicode } from '../utils/brailleParser';
+import { posicionarTrechos } from '../textoRelevo3d';
 
 const caixa = (geom) => {
   const [[x0, y0, z0], [x1, y1, z1]] = measurements.measureBoundingBox(geom);
@@ -78,5 +79,27 @@ describe('Blocos iônicos: fórmula', () => {
     expect(normalizarFormulaIonica('H+')).toBe('H⁺');
     expect(normalizarFormulaIonica('Cl-')).toBe('Cl⁻');
     expect(normalizarFormulaIonica('SO₄²⁻')).toBe('SO₄²⁻');
+  });
+
+  test('carga digitada com o sinal antes do número (SO₄⁻²) é reordenada para SO₄²⁻', () => {
+    expect(normalizarFormulaIonica('SO₄⁻²')).toBe('SO₄²⁻');
+    expect(normalizarFormulaIonica('Fe⁺³')).toBe('Fe³⁺');
+  });
+
+  test('carga depois de índice fica empilhada acima dele; sem índice, fica ao lado', () => {
+    const so4 = [{ texto: 'SO', tipo: 'normal' }, { texto: '4', tipo: 'sub' }, { texto: '2-', tipo: 'sup' }];
+    const p = posicionarTrechos(so4, [100, 30, 45]);
+    expect(p.xs).toEqual([0, 100, 100]);
+    expect(p.largura).toBe(145);
+    expect(p.empilhado).toEqual([false, true, true]);
+    const ca = [{ texto: 'Ca', tipo: 'normal' }, { texto: '2+', tipo: 'sup' }];
+    expect(posicionarTrechos(ca, [80, 40])).toEqual({ xs: [0, 80], empilhado: [false, false], largura: 120 });
+  });
+});
+
+describe('Blocos iônicos: Braille da carga', () => {
+  test('SO₄⁻² e SO₄²⁻ geram o mesmo Braille depois de normalizados', () => {
+    const b = (t) => cellsToBrailleUnicode(parseBraille(normalizarFormulaIonica(t)));
+    expect(b('SO₄⁻²')).toBe(b('SO₄²⁻'));
   });
 });

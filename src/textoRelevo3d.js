@@ -181,6 +181,10 @@ const SOBRESCRITOS = { '⁰': '0', '¹': '1', '²': '2', '³': '3', '⁴': '4', 
 const ESCALA_INDICE = 0.62;      // Tamanho do subscrito/sobrescrito em relação ao normal
 const DESCIDA_SUBSCRITO = 0.16;  // Quanto o subscrito desce, em frações do tamanho da fonte
 const SUBIDA_SOBRESCRITO = 0.32; // Quanto o sobrescrito sobe, em frações do tamanho da fonte
+// Índice + carga empilhados (SO₄²⁻): afastados um pouco mais para sobrar um
+// vão visível e imprimível entre os dois (~18% da altura da maiúscula).
+const DESCIDA_SUB_EMPILHADO = 0.22;
+const SUBIDA_SUP_EMPILHADO = 0.36;
 
 /** Divide uma linha em trechos: [{ texto, tipo: 'normal' | 'sub' | 'sup' }]. */
 export function dividirIndices(linha) {
@@ -194,6 +198,31 @@ export function dividirIndices(linha) {
     if (ultimo && ultimo.tipo === tipo) ultimo.texto += c; else trechos.push({ texto: c, tipo });
   }
   return trechos;
+}
+
+/**
+ * Posição horizontal (x) de cada trecho e largura total da linha. Uma carga
+ * (sobrescrito) logo depois de um índice (subscrito) fica empilhada acima
+ * dele, alinhada à esquerda, como na escrita química: SO₄²⁻, NH₄⁺.
+ */
+export function posicionarTrechos(trechos, larguras) {
+  const xs = [];
+  const empilhado = trechos.map(() => false);
+  let x = 0;
+  let fimPilha = 0;
+  trechos.forEach((t, k) => {
+    const anterior = trechos[k - 1];
+    if (t.tipo === 'sup' && anterior && anterior.tipo === 'sub') {
+      xs.push(xs[k - 1]);
+      empilhado[k - 1] = true; empilhado[k] = true;
+      x = Math.max(x, xs[k - 1] + larguras[k]);
+    } else {
+      xs.push(x);
+      x += larguras[k];
+    }
+    fimPilha = Math.max(fimPilha, x);
+  });
+  return { xs, empilhado, largura: fimPilha };
 }
 
 /** Desenha o texto no canvas e devolve os contornos em mm (y para cima). */
@@ -215,7 +244,8 @@ function vetorizarTexto(linhas, fontFamily, alturaMaiusculaMM) {
     return ctx.measureText(t.texto).width;
   });
   const largurasTrechos = trechosPorLinha.map(medirTrechos);
-  const larguras = largurasTrechos.map(ls => ls.reduce((a, b) => a + b, 0));
+  const posicoes = trechosPorLinha.map((trechos, i) => posicionarTrechos(trechos, largurasTrechos[i]));
+  const larguras = posicoes.map(p => p.largura);
   const margemPx = Math.ceil(FONTE_PX * 0.3);
   const passoLinhaPx = alturaMaiusculaPx * ENTRELINHA_FATOR;
   const largura = Math.ceil(Math.max(...larguras)) + margemPx * 2;
@@ -229,14 +259,17 @@ function vetorizarTexto(linhas, fontFamily, alturaMaiusculaMM) {
   ctx.textAlign = 'left';
   ctx.textBaseline = 'alphabetic';
   linhas.forEach((linha, i) => {
-    // Cada linha é centralizada; os trechos são desenhados lado a lado.
-    let x = (largura - larguras[i]) / 2;
+    // Cada linha é centralizada; os trechos são desenhados lado a lado
+    // (ou empilhados, no caso de índice + carga).
+    const x0 = (largura - larguras[i]) / 2;
     const yBase = margemPx + FONTE_PX * 0.95 + i * passoLinhaPx;
     trechosPorLinha[i].forEach((t, k) => {
       ctx.font = t.tipo === 'normal' ? fonteCss : fonteIndiceCss;
-      const desloc = t.tipo === 'sub' ? FONTE_PX * DESCIDA_SUBSCRITO : (t.tipo === 'sup' ? -FONTE_PX * SUBIDA_SOBRESCRITO : 0);
-      ctx.fillText(t.texto, x, yBase + desloc);
-      x += largurasTrechos[i][k];
+      const pilha = posicoes[i].empilhado[k];
+      const desloc = t.tipo === 'sub'
+        ? FONTE_PX * (pilha ? DESCIDA_SUB_EMPILHADO : DESCIDA_SUBSCRITO)
+        : (t.tipo === 'sup' ? -FONTE_PX * (pilha ? SUBIDA_SUP_EMPILHADO : SUBIDA_SOBRESCRITO) : 0);
+      ctx.fillText(t.texto, x0 + posicoes[i].xs[k], yBase + desloc);
     });
   });
 
