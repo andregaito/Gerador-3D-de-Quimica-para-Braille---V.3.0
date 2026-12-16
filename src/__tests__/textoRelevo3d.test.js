@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'vitest';
-import { extrairContornos, simplificarLaco, contornosParaGeom2 } from '../textoRelevo3d';
+import { extrairContornos, simplificarLaco, contornosParaGeom2, dividirSubscritos } from '../textoRelevo3d';
+import { parseBraille, cellsToBrailleUnicode } from '../utils/brailleParser';
 import { extrusions, measurements } from '@jscad/modeling';
 
 // Imagem de teste: um "anel" (quadrado 20x20 com furo 8x8 no meio), em alpha 0/255.
@@ -20,5 +21,20 @@ describe('Texto no verso: vetorização do contorno das letras', () => {
     // Borda passa entre os pixels: 20x20 - 8x8 ≈ 336 (com cantos levemente chanfrados).
     expect(volume).toBeGreaterThan(320);
     expect(volume).toBeLessThan(345);
+  });
+});
+
+describe('Números subscritos (₀-₉)', () => {
+  test('o texto do verso separa os subscritos para desenhá-los menores e rebaixados', () => {
+    expect(dividirSubscritos('H₂SO₄')).toEqual([
+      { texto: 'H', sub: false }, { texto: '2', sub: true }, { texto: 'SO', sub: false }, { texto: '4', sub: true }
+    ]);
+    expect(dividirSubscritos('C₁₂')).toEqual([{ texto: 'C', sub: false }, { texto: '12', sub: true }]);
+  });
+
+  test('no Braille, índice subscrito e número comum geram as mesmas celas', () => {
+    const b = (t) => cellsToBrailleUnicode(parseBraille(t));
+    expect(b('Fe(OH)₂')).toBe(b('Fe(OH)2'));
+    expect(b('H₂SO₄')).toBe(b('H2SO4'));
   });
 });
