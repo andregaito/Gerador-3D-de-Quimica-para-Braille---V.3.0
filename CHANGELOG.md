@@ -14,6 +14,30 @@ Categorias usadas em cada versão:
 - **Removido**: algo que saiu do site ou do código.
 - **Manutenção**: organização interna do código, sem efeito visível.
 
+## [3.4.0] - 2026-12-16
+
+Novo gerador: Giroscópio Atômico.
+
+### Adicionado
+- **Giroscópio Atômico** (Materiais Didáticos → Giroscópios Atômicos). Gera um giroscópio que representa o átomo pelo modelo de camadas: no centro, o núcleo com o símbolo, o número atômico e a massa atômica em relevo; em volta, um anel para cada camada eletrônica (K, L, M, N, O, P, Q), com uma bolinha em relevo para cada elétron. A peça imprime de uma vez, já montada e sem suporte (print-in-place).
+  - **Lista com os 118 elementos**, do Hidrogênio ao Oganessônio, que desce como o seletor de fontes de um editor de texto. Dá para filtrar digitando o nome, o símbolo ou o número atômico. Ao escolher um elemento, o símbolo, o número atômico, a massa e a distribuição por camada são preenchidos sozinhos.
+  - **Tudo editável**: uma barra deslizante por camada (de 0 ao máximo da camada: K 2, L 8, M 18, N 32, O 32, P 18, Q 8), número de camadas, símbolo, número atômico e massa em texto livre. Serve para elementos fictícios, íons e estados excitados. Camada com 0 elétron não gera anel. Quando o total de elétrons difere de Z, a tela avisa que o modelo representa um cátion ou ânion e mostra a carga.
+  - **Massas atômicas da IUPAC/CIAAW (tabela de 2024)**, com todas as casas publicadas (ex.: He = 4.002602) e as revisões de 2024 de Zr, Gd e Lu. Elementos publicados como intervalo usam o valor convencional da IUPAC (ex.: H = 1.008). Elementos sem massa padrão mostram o número de massa do isótopo mais estável entre colchetes (ex.: Tc = [97]). Opção de arredondar para 1 a 4 casas e de usar vírgula ou ponto.
+  - **Distribuição eletrônica real** do estado fundamental, inclusive as exceções que o diagrama de Linus Pauling não prevê (Cr 2-8-13-1, Cu 2-8-18-1, Pd 2-8-18-18, La, Ce, Gd, actinídeos...).
+  - Número atômico depois do símbolo, em cima (H¹, padrão), antes do símbolo, embaixo (₁H), ou sem número.
+  - **Vista de cima ao vivo**: um desenho do giroscópio que muda na hora a cada ajuste, antes de gerar o 3D.
+  - Medidas ajustáveis: raio do núcleo, largura dos anéis, espessura, folga entre anéis, tamanho das bolinhas, relevo e tamanho do texto. O texto é reduzido automaticamente quando não cabe no núcleo.
+- **Como o giroscópio gira**: cada peça fica presa à de fora por dois pinos cônicos a 45° (imprimem deitados sem suporte), com eixos alternados (X, Y, X...). As faces de dentro e de fora das peças são trechos de esferas concêntricas, então a folga é a mesma em qualquer ângulo e cada anel dá a volta completa sem enroscar.
+
+### Acessibilidade
+- Elétrons em relevo (bolinhas) e texto em relevo, para leitura pelo tato.
+- A lista de elementos segue o padrão combobox do WAI-ARIA: funciona só com o teclado (setas, Home/End, Page Up/Down, Enter, Esc) e é anunciada pelos leitores de tela. O desenho da vista de cima tem descrição em texto com os elétrons de cada camada.
+- As barras de elétrons anunciam o valor como "elétrons" (nova opção `unidadeFalada` do `ConfigSlider`).
+
+### Manutenção
+- Tabela dos elementos em `src/data/elementosQuimicos.js`; medidas e regras em `src/giroscopioLayout.js`; geometria em `src/giroscopio3d.js`; estado em `src/hooks/useGiroscopio.js`; lista suspensa em `src/components/common/SeletorElemento.jsx`.
+- Testes automáticos em `src/__tests__/giroscopio.test.js`: soma das camadas = Z nos 118 elementos, exceções de distribuição, massas revisadas, todos os elementos cabem com as medidas padrão, peças vizinhas não se tocam e os pinos entram na peça de dentro.
+
 ## [3.3.3] - 2026-12-16
 
 Paleta de cores RGB no estilo "RGB gamer" e correção do ciclo que parava ao trocar de página.

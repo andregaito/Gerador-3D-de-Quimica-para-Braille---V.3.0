@@ -1,17 +1,304 @@
-export default function EmDesenvolvimentoTab({ theme, nomeMaterial }) {
+import { Download, Box, Sliders, ChevronDown, ChevronUp, Info, Atom, Palette, Eye, EyeOff, RotateCcw } from 'lucide-react';
+import ColorTester from '../../components/common/ColorTester';
+import ConfigSlider from '../../components/common/ConfigSlider';
+import SeletorElemento from '../../components/common/SeletorElemento';
+import StlViewer3D from '../../components/common/StlViewer3D';
+import { baixarModeloSTL } from '../../utils/downloadStl';
+import { elementoPorNumero } from '../../data/elementosQuimicos';
+import { dadosDoElemento } from '../../hooks/useGiroscopio';
+import {
+  CAMADAS, MAX_ELETRONS_CAMADA, calcularMedidasGiroscopio, linhaSimbolo, PADROES_GIROSCOPIO
+} from '../../giroscopioLayout';
+
+const mm = (n) => `${n.toFixed(1).replace('.', ',')} mm`;
+
+/** Desenho de cima do giroscópio, atualizado na hora a cada mudança. */
+const EsquemaGiroscopio = ({ medidas, simbolo, massa, cor }) => {
+  const r = medidas.diametroTotal / 2 + 2;
   return (
-    <div className="p-12 rounded-xl shadow-sm transition-colors duration-500 text-center fade-in" style={{ backgroundColor: theme.fundoCaixa, border: `2px solid ${theme.bordaGeral}` }}>
-      <div className="flex justify-center mb-6">
-        <div className="p-4 bg-slate-100 rounded-full text-slate-400">
-          <svg className="w-12 h-12" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
-          </svg>
+    <svg viewBox={`${-r} ${-r} ${2 * r} ${2 * r}`} className="w-full max-w-[280px] mx-auto" role="img"
+      aria-label={`Desenho do giroscópio visto de cima: núcleo com ${simbolo}${massa ? ` e massa ${massa}` : ''}, ${medidas.pecas.length - 1} anéis. ${medidas.pecas.filter(p => p.tipo === 'anel').map(p => `Camada ${p.camada}: ${p.eletrons} elétrons`).join('; ')}.`}>
+      {medidas.pecas.map((p, k) => (
+        <g key={k}>
+          {p.tipo === 'nucleo'
+            ? <circle r={p.raioExterno} fill={cor} fillOpacity={0.18} />
+            : <circle r={(p.raioInterno + p.raioExterno) / 2} fill="none" stroke={cor} strokeOpacity={0.55} strokeWidth={p.raioExterno - p.raioInterno} />}
+          {p.tipo === 'nucleo' && <circle r={p.raioExterno} fill="none" stroke={cor} strokeWidth={0.6} />}
+          {p.tipo === 'anel' && Array.from({ length: p.eletrons }, (_, i) => {
+            const a = Math.PI / 4 + (2 * Math.PI * i) / p.eletrons;
+            return <circle key={i} cx={p.raioEletrons * Math.cos(a)} cy={-p.raioEletrons * Math.sin(a)} r={medidas.diametroEletron / 2} fill="#ffffff" stroke="#0f172a" strokeWidth={0.25} />;
+          })}
+          {p.tipo === 'anel' && (
+            <text x={0} y={-(p.raioInterno + p.raioExterno) / 2} dy={0.9} textAnchor="middle" fontSize={2.4} fontWeight="bold" fill="#ffffff">{p.camada}</text>
+          )}
+        </g>
+      ))}
+      <text x={0} y={massa ? -1 : 2.5} textAnchor="middle" fontSize={Math.min(7, medidas.raioNucleo * 0.6)} fontWeight="bold" fill="#0f172a">{simbolo}</text>
+      {massa && <text x={0} y={Math.min(6, medidas.raioNucleo * 0.5)} textAnchor="middle" fontSize={Math.min(3, medidas.raioNucleo * 0.25)} fill="#0f172a">{massa}</text>}
+    </svg>
+  );
+};
+
+const GiroscopiosTab = ({ theme, corPrincipal, setCorPrincipal, autoRotate, setAutoRotate, giroscopio }) => {
+  const {
+    config, atualizar, selecionarElemento, setEletrons, setFormatoMassa,
+    stlUrl, gerando, gerar,
+    dimensoes, setDimensoes, mostrarDimensoes, setMostrarDimensoes,
+    mostrarMedidas, setMostrarMedidas,
+    statusMensagem, avisoTexto, erroMensagem
+  } = giroscopio;
+
+  const medidas = calcularMedidasGiroscopio(config);
+  const totalEletrons = medidas.eletrons.reduce((s, n) => s + n, 0);
+  const z = parseInt(config.numeroAtomico, 10);
+  const carga = Number.isFinite(z) ? z - totalEletrons : null;
+  const simboloTela = linhaSimbolo(config.simbolo, config.numeroAtomico, config.posicaoNumero);
+
+  // "Modificado": o usuário mudou algo depois de escolher o elemento.
+  const referencia = config.elemento ? dadosDoElemento(config.elemento, config.casasMassa, config.separadorMassa) : null;
+  const modificado = !!referencia && (
+    referencia.simbolo !== config.simbolo || referencia.numeroAtomico !== config.numeroAtomico
+    || referencia.massa !== config.massa || referencia.numCamadas !== config.numCamadas
+    || referencia.camadas.slice(0, config.numCamadas).some((n, i) => n !== config.camadas[i])
+  );
+
+  const setNumero = (campo) => (e) => atualizar({ [campo]: parseFloat(e.target.value) });
+  const campoTexto = 'w-full px-3 py-2.5 border border-slate-300 rounded-lg focus:ring-2 focus:ring-slate-400 outline-none';
+  const estiloCampo = { backgroundColor: theme.fundoSubCaixa, color: theme.textoSubCaixa };
+
+  const handleDownload = () => {
+    if (!stlUrl) return;
+    const nome = `${config.simbolo || 'Elemento'}${config.numeroAtomico || ''}`.replace(/[^a-zA-Z0-9]/g, '_');
+    baixarModeloSTL(stlUrl, `Giroscopio_${nome}.stl`);
+  };
+
+  const elementoRef = elementoPorNumero(config.elemento);
+
+  return (
+    <div id="painel-giroscopios" className="space-y-6 fade-in">
+      <p role="status" aria-live="polite" className="sr-only">{statusMensagem}</p>
+
+      {/* Cabeçalho */}
+      <div className="relative p-6 rounded-xl shadow-sm transition-colors duration-500" style={{ backgroundColor: theme.fundoCaixa, border: `2px solid ${theme.bordaGeral}` }}>
+        <div className="absolute top-6 right-6 sm:top-8 sm:right-8 z-10">
+          <ColorTester corPrincipal={corPrincipal} setCorPrincipal={setCorPrincipal} />
+        </div>
+        <div className="pr-16 sm:pr-[140px]">
+          <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Gerador Didático: Giroscópio Atômico</h2>
+          <p className="text-sm sm:text-base text-slate-600 mt-2 text-justify leading-relaxed">
+            Crie um <strong>giroscópio</strong> que representa o átomo pelo <strong>modelo de camadas</strong>: no centro, o <strong>núcleo</strong> com o símbolo, o número atômico e a massa atômica em relevo; em volta, <strong>um anel para cada camada eletrônica</strong> (K, L, M, N, O, P, Q), com <strong>uma bolinha em relevo para cada elétron</strong>. Os anéis giram uns dentro dos outros, e a peça sai da impressora já montada, sem cola e sem suporte. Escolha um dos 118 elementos ou crie um elemento fictício, com a distribuição, o nome e a massa que quiser.
+          </p>
+        </div>
+        <div className="mt-6 p-4 bg-blue-50/80 border border-blue-200 rounded-lg text-xs sm:text-sm text-blue-900 flex items-center gap-3 shadow-sm">
+          <Info className="w-6 h-6 text-blue-600 flex-shrink-0" />
+          <span className="leading-relaxed"><strong>Massas atômicas:</strong> valores padrão da IUPAC (tabela de 2024). Para elementos sem massa padrão (ex.: Tc, Po, Og), aparece entre colchetes o número de massa do isótopo mais estável. A distribuição eletrônica segue o estado fundamental real, inclusive as exceções (ex.: Cr = 2-8-13-1; Cu = 2-8-18-1; Pd = 2-8-18-18).</span>
         </div>
       </div>
-      <h2 className="text-2xl font-bold text-slate-800 mb-4 tracking-tight">{nomeMaterial}</h2>
-      <p className="text-slate-600 max-w-2xl mx-auto leading-relaxed text-justify">
-        O gerador paramétrico para este material didático está em fase de modelagem e desenvolvimento. Em breve você poderá customizar as opções e baixar os arquivos 3D diretamente por aqui.
-      </p>
+
+      <div className="p-6 rounded-xl shadow-sm transition-colors duration-500" style={{ backgroundColor: theme.fundoCaixa, border: `2px solid ${theme.bordaGeral}` }}>
+        <form onSubmit={gerar} className="space-y-6">
+
+          {/* 1. Elemento pré-definido */}
+          <div className="grid grid-cols-1 md:grid-cols-[1fr_auto] gap-6 items-start">
+            <div className="space-y-6">
+              <div>
+                <p className="block text-sm font-bold text-slate-700 mb-2 uppercase tracking-wide">1. Escolha um elemento (ou personalize abaixo)</p>
+                <SeletorElemento valor={config.elemento} onSelecionar={selecionarElemento} modificado={modificado} cor={theme.corPrincipal} />
+                <div className="flex flex-wrap gap-2 mt-2">
+                  {modificado && (
+                    <button type="button" onClick={() => selecionarElemento(config.elemento)} className="flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold rounded border border-slate-300 bg-white hover:bg-slate-50 text-slate-700">
+                      <RotateCcw className="w-3.5 h-3.5" /> Voltar aos dados de {elementoRef?.nome}
+                    </button>
+                  )}
+                  {config.elemento && (
+                    <button type="button" onClick={() => atualizar({ elemento: null })} className="px-2.5 py-1 text-xs font-semibold rounded border border-slate-300 bg-white hover:bg-slate-50 text-slate-700">
+                      Usar como elemento personalizado
+                    </button>
+                  )}
+                </div>
+              </div>
+
+              {/* 2. Núcleo */}
+              <fieldset className="pt-4 border-t border-slate-200">
+                <legend className="block text-sm font-bold text-slate-700 mb-3 uppercase tracking-wide">2. Núcleo (centro do giroscópio)</legend>
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                  <div>
+                    <label htmlFor="giroSimbolo" className="block text-xs font-bold text-slate-600 uppercase mb-1">Símbolo</label>
+                    <input id="giroSimbolo" type="text" maxLength={6} value={config.simbolo} onChange={(e) => atualizar({ simbolo: e.target.value })} className={`${campoTexto} text-lg font-bold`} style={estiloCampo} placeholder="Ex.: He" />
+                  </div>
+                  <div>
+                    <label htmlFor="giroZ" className="block text-xs font-bold text-slate-600 uppercase mb-1">Número atômico (Z)</label>
+                    <input id="giroZ" type="text" inputMode="numeric" maxLength={4} value={config.numeroAtomico} onChange={(e) => atualizar({ numeroAtomico: e.target.value.replace(/\D/g, '') })} className={`${campoTexto} text-lg font-mono`} style={estiloCampo} placeholder="Ex.: 2" />
+                  </div>
+                  <div className="col-span-2">
+                    <label htmlFor="giroMassa" className="block text-xs font-bold text-slate-600 uppercase mb-1">Massa atômica (texto livre)</label>
+                    <input id="giroMassa" type="text" maxLength={14} value={config.massa} onChange={(e) => atualizar({ massa: e.target.value })} className={`${campoTexto} text-lg font-mono`} style={estiloCampo} placeholder="Ex.: 4.002602" />
+                  </div>
+                  <div className="col-span-2">
+                    <label htmlFor="giroPosZ" className="block text-xs font-bold text-slate-600 uppercase mb-1">Posição do número atômico</label>
+                    <select id="giroPosZ" value={config.posicaoNumero} onChange={(e) => atualizar({ posicaoNumero: e.target.value })} className={`${campoTexto} text-sm cursor-pointer`} style={estiloCampo}>
+                      <option value="sobrescrito">Depois do símbolo, em cima (He²)</option>
+                      <option value="subscrito-esquerda">Antes do símbolo, embaixo (₂He)</option>
+                      <option value="nenhum">Não escrever o número</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label htmlFor="giroCasas" className="block text-xs font-bold text-slate-600 uppercase mb-1">Casas decimais</label>
+                    <select id="giroCasas" value={config.casasMassa} onChange={(e) => setFormatoMassa({ casasMassa: e.target.value })} className={`${campoTexto} text-sm cursor-pointer`} style={estiloCampo} disabled={!config.elemento}>
+                      <option value="todas">Todas (IUPAC)</option>
+                      <option value="4">4 casas</option>
+                      <option value="3">3 casas</option>
+                      <option value="2">2 casas</option>
+                      <option value="1">1 casa</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label htmlFor="giroSep" className="block text-xs font-bold text-slate-600 uppercase mb-1">Separador</label>
+                    <select id="giroSep" value={config.separadorMassa} onChange={(e) => setFormatoMassa({ separadorMassa: e.target.value })} className={`${campoTexto} text-sm cursor-pointer`} style={estiloCampo} disabled={!config.elemento}>
+                      <option value=".">Ponto (.)</option>
+                      <option value=",">Vírgula (,)</option>
+                    </select>
+                  </div>
+                </div>
+                <div className="mt-3">
+                  <label htmlFor="giroFonte" className="block text-xs font-bold text-slate-600 uppercase mb-1">Fonte do texto</label>
+                  <select id="giroFonte" value={config.fonte} onChange={(e) => atualizar({ fonte: e.target.value })} className={`${campoTexto} text-sm cursor-pointer`} style={estiloCampo}>
+                    <option value="sans">Modern Sans-Serif (Padrão 3D)</option>
+                    <option value="serif">Academic Serif Clássica</option>
+                    <option value="mono">Technical Monospace</option>
+                    <option value="arial">Arial Black</option>
+                    <option value="helvetica">Helvetica</option>
+                    <option value="verdana">Verdana</option>
+                    <option value="tahoma">Tahoma</option>
+                    <option value="comic">Comic Sans MS</option>
+                    <option value="impact">Impact</option>
+                  </select>
+                </div>
+              </fieldset>
+            </div>
+
+            {/* Desenho ao vivo */}
+            <div className="md:w-[300px] p-3 rounded-lg border border-slate-200 bg-white shadow-sm">
+              <p className="text-xs font-bold text-slate-600 uppercase mb-2 text-center">Vista de cima (atualiza na hora)</p>
+              <EsquemaGiroscopio medidas={medidas} simbolo={simboloTela} massa={config.massa} cor={theme.corPrincipal} />
+              <p className="text-xs text-slate-600 mt-2 text-center font-mono">{medidas.pecas.filter(p => p.tipo === 'anel').map(p => `${p.camada}${p.eletrons}`).join(' · ') || '—'}</p>
+              <p className="text-xs text-slate-600 text-center">Diâmetro: <strong>{mm(medidas.diametroTotal)}</strong></p>
+            </div>
+          </div>
+
+          {/* 3. Camadas */}
+          <fieldset className="pt-4 border-t border-slate-200">
+            <legend className="block text-sm font-bold text-slate-700 mb-3 uppercase tracking-wide">3. Distribuição eletrônica (um anel por camada)</legend>
+            <div className="bg-slate-50 p-4 rounded-lg border border-slate-200 shadow-sm space-y-4">
+              <ConfigSlider label="Número de camadas" value={config.numCamadas} min="1" max="7" step="1" unit="" unidadeFalada="camadas" onChange={(e) => atualizar({ numCamadas: parseInt(e.target.value, 10) })} cor={theme.corPrincipal} />
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-slate-200">
+                {CAMADAS.slice(0, config.numCamadas).map((camada, i) => (
+                  <ConfigSlider
+                    key={camada}
+                    label={`Camada ${camada} (${i + 1}) — máx. ${MAX_ELETRONS_CAMADA[i]}`}
+                    value={config.camadas[i]} min="0" max={String(MAX_ELETRONS_CAMADA[i])} step="1"
+                    unit="e⁻" unidadeFalada="elétrons"
+                    onChange={(e) => setEletrons(i, parseInt(e.target.value, 10))}
+                    cor={config.camadas[i] === 0 ? '#64748b' : theme.corPrincipal}
+                  />
+                ))}
+              </div>
+              <div className="text-xs sm:text-sm text-slate-700 space-y-1" aria-live="polite">
+                <p><strong>Total: {totalEletrons} elétron{totalEletrons === 1 ? '' : 's'}</strong> em {medidas.pecas.length - 1} anel{medidas.pecas.length - 1 === 1 ? '' : 'éis'}. Camada com 0 elétron não gera anel.</p>
+                {carga !== null && carga !== 0 && (
+                  <p className="text-amber-800">Com Z = {z} e {totalEletrons} elétrons, o modelo representa um <strong>{carga > 0 ? 'cátion' : 'ânion'} de carga {carga > 0 ? '+' : '−'}{Math.abs(carga)}</strong> (no átomo neutro, elétrons = Z).</p>
+                )}
+              </div>
+            </div>
+          </fieldset>
+
+          {/* 4. Medidas (minimizável) */}
+          <div className="pt-4 border-t border-slate-200">
+            <button type="button" onClick={() => setMostrarMedidas(!mostrarMedidas)} aria-expanded={mostrarMedidas} className="flex items-center text-sm font-semibold hover:opacity-80 transition-opacity uppercase tracking-wide mb-3" style={{ color: theme.corPrincipal }}>
+              <Sliders className="w-4 h-4 mr-2" /> 4. Medidas da peça {mostrarMedidas ? <ChevronUp className="w-4 h-4 ml-1" /> : <ChevronDown className="w-4 h-4 ml-1" />}
+            </button>
+            {mostrarMedidas && (
+              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 bg-slate-50 p-4 rounded-lg border border-slate-200 shadow-sm animate-fadeIn">
+                <ConfigSlider label="Raio do núcleo" value={config.raioNucleo} min="8.0" max="30.0" step="0.5" unit="mm" onChange={setNumero('raioNucleo')} cor={theme.corPrincipal} />
+                <ConfigSlider label="Largura dos anéis" value={config.larguraAnel} min="3.0" max="10.0" step="0.1" unit="mm" onChange={setNumero('larguraAnel')} cor={theme.corPrincipal} />
+                <ConfigSlider label="Espessura (altura)" value={config.espessura} min="5.0" max="15.0" step="0.1" unit="mm" onChange={setNumero('espessura')} cor={theme.corPrincipal} />
+                <ConfigSlider label="Folga entre anéis" value={config.folga} min="0.2" max="1.2" step="0.05" unit="mm" onChange={setNumero('folga')} cor={theme.corPrincipal} />
+                <ConfigSlider label="Diâmetro do elétron" value={config.diametroEletron} min="1.0" max="6.0" step="0.1" unit="mm" onChange={setNumero('diametroEletron')} cor={theme.corPrincipal} />
+                <ConfigSlider label="Relevo do texto" value={config.espessuraTexto} min="0.0" max="2.0" step="0.1" unit="mm" onChange={setNumero('espessuraTexto')} cor={theme.corPrincipal} />
+                <ConfigSlider label="Tamanho do símbolo" value={config.tamanhoSimbolo} min="2.0" max="20.0" step="0.1" unit="mm" onChange={setNumero('tamanhoSimbolo')} cor={theme.corPrincipal} />
+                <ConfigSlider label="Tamanho da massa" value={config.tamanhoMassa} min="1.5" max="10.0" step="0.1" unit="mm" onChange={setNumero('tamanhoMassa')} cor={theme.corPrincipal} />
+                <div className="flex items-end">
+                  <button type="button" onClick={() => atualizar({ ...PADROES_GIROSCOPIO })} className="w-full flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-semibold rounded border border-slate-300 bg-white hover:bg-slate-100 text-slate-700">
+                    <RotateCcw className="w-3.5 h-3.5" /> Medidas padrão
+                  </button>
+                </div>
+              </div>
+            )}
+            <div className="mt-3 p-3 rounded-lg border border-slate-200 bg-white text-xs sm:text-sm text-slate-700 space-y-1" aria-live="polite">
+              <p><strong>Peça final:</strong> {mm(medidas.diametroTotal)} de diâmetro × {mm(medidas.espessura + (config.espessuraTexto || 0))} de altura (com o relevo).</p>
+              <p className="text-slate-500">Imprime deitada, sem suporte. Os pinos cônicos e a folga de {mm(medidas.folga)} deixam cada anel girar livre depois de impresso; se algum anel sair preso, gire com cuidado para soltar ou aumente a folga.</p>
+              {medidas.erros.map((erro) => (
+                <p key={erro} role="alert" className="font-semibold text-red-800">{erro}</p>
+              ))}
+            </div>
+          </div>
+
+          {avisoTexto && (
+            <p role="status" className="text-sm font-semibold text-amber-900 bg-amber-50 border border-amber-300 rounded-lg p-3">{avisoTexto}</p>
+          )}
+          {erroMensagem && (
+            <p role="alert" className="text-sm font-semibold text-red-800 bg-red-50 border border-red-300 rounded-lg p-3">{erroMensagem}</p>
+          )}
+
+          <div className="pt-2">
+            <button
+              type="submit" disabled={gerando || medidas.erros.length > 0}
+              className={`w-full py-4 text-white font-bold text-lg rounded-lg shadow-md transition-all flex items-center justify-center space-x-2 ${gerando || medidas.erros.length > 0 ? 'bg-slate-400 cursor-not-allowed' : 'hover:opacity-95'}`}
+              style={!gerando && medidas.erros.length === 0 ? { backgroundColor: theme.corPrincipal } : {}}
+            >
+              <Atom className={`w-6 h-6 ${gerando ? 'animate-spin' : ''}`} />
+              <span>{gerando ? 'Modelando núcleo e anéis...' : `Visualizar STL (${simboloTela || 'giroscópio'})`}</span>
+            </button>
+          </div>
+        </form>
+      </div>
+
+      {stlUrl && (
+        <div className="p-6 rounded-xl shadow-sm transition-colors duration-500 flex flex-col fade-in" style={{ backgroundColor: theme.fundoCaixa, border: `2px solid ${theme.bordaGeral}` }}>
+          <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-4">
+            <div className="flex items-center gap-3 flex-wrap">
+              <h2 className="text-lg font-bold text-slate-800 flex items-center"><Box className="w-5 h-5 mr-2 text-slate-500" />Pré-visualização 3D</h2>
+              <button type="button" onClick={() => setMostrarDimensoes(!mostrarDimensoes)} aria-pressed={mostrarDimensoes} className="flex items-center gap-1.5 px-2 py-1 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded text-xs font-semibold border border-slate-200 transition-colors">
+                {mostrarDimensoes ? <><EyeOff className="w-3.5 h-3.5" /> Ocultar Dimensões</> : <><Eye className="w-3.5 h-3.5" /> Mostrar Dimensões</>}
+              </button>
+              <div className="flex items-center gap-1.5 bg-slate-100 px-3 py-1 rounded-full border border-slate-300">
+                <Palette className="w-4 h-4 text-slate-600" />
+                <span className="text-xs font-semibold text-slate-700 hidden sm:inline">Cor (RGB):</span>
+                <input type="color" aria-label="Cor do giroscópio na pré-visualização" value={config.corModelo} onChange={(e) => atualizar({ corModelo: e.target.value, corCustomizada: true })} className="w-6 h-6 rounded border-0 cursor-pointer p-0" title="Mudar cor do giroscópio livremente" />
+              </div>
+            </div>
+            <button type="button" onClick={handleDownload} className="px-5 py-2.5 font-bold rounded-md shadow-sm transition-colors flex items-center space-x-2 text-white hover:opacity-90" style={{ backgroundColor: theme.btnBaixar }}>
+              <Download className="w-5 h-5" /><span>Baixar STL do Giroscópio</span>
+            </button>
+          </div>
+
+          <StlViewer3D
+            url={stlUrl}
+            cor={config.corModelo}
+            dimensions={dimensoes}
+            onDimensionsParsed={setDimensoes}
+            mostrarDimensoes={mostrarDimensoes}
+            onToggleDimensoes={() => setMostrarDimensoes(!mostrarDimensoes)}
+            autoRotate={autoRotate}
+            onToggleAutoRotate={() => setAutoRotate(!autoRotate)}
+            height={450}
+            cameraPosition={[0, 90, 90]}
+            helpText="Gire a peça para ver os anéis, os elétrons e os pinos • 2 cliques para ocultar dimensões XYZ"
+          />
+        </div>
+      )}
     </div>
   );
-}
+};
+
+export default GiroscopiosTab;
