@@ -14,6 +14,11 @@ Categorias usadas em cada versão:
 - **Removido**: algo que saiu do site ou do código.
 - **Manutenção**: organização interna do código, sem efeito visível.
 
+## [3.3.1] - 2026-12-16
+
+### Alterado
+- **Texto em relevo no verso ligado por padrão** no Gerador Braille, já com os valores práticos de impressão (-0,60 mm de relevo e 6,30 mm de tamanho). Assim ninguém esquece de ligar a opção e, depois de impresso, cada bloco continua identificável por alunos e professores que não leem Braille. Quem não quiser o texto pode desmarcar a opção.
+
 ## [3.3.0] - 2026-12-16
 
 Correção do texto e padronização das medidas dos Blocos Iônicos.
