@@ -14,6 +14,21 @@ Categorias usadas em cada versão:
 - **Removido**: algo que saiu do site ou do código.
 - **Manutenção**: organização interna do código, sem efeito visível.
 
+## [3.2.2] - 2026-12-16
+
+Ajustes no Gerador Braille pedidos depois da 3.2.1.
+
+### Alterado
+- **Padrões do texto no verso.** Ao ligar "Texto em Relevo no Verso", os valores já começam em **-0,60 mm** de altura do relevo (gravado para dentro da peça) e **6,30 mm** de tamanho do texto, medidas práticas para impressão 3D. O usuário continua podendo mudar os dois livremente.
+
+### Adicionado
+- **Números subscritos (₀ ₁ ₂ ₃ ₄ ₅ ₆ ₇ ₈ ₉).** Novo aviso "Atenção à Formatação" abaixo do campo da fórmula, no mesmo estilo do aviso dos Blocos Iônicos, explicando que basta digitar ou colar os números subscritos (ex.: Fe(OH)₂, H₂SO₄). Botões "Inserir" colocam o subscrito na posição do cursor.
+- No texto do verso, os subscritos saem menores e rebaixados, como numa fórmula química escrita. Eles são desenhados a partir dos dígitos normais da fonte, então funcionam mesmo em fontes que não têm esses caracteres.
+- No Braille, nada muda: um índice digitado como subscrito ou como número comum gera as mesmas celas.
+
+### Manutenção
+- Testes para a separação dos subscritos e para a equivalência no Braille.
+
 ## [3.2.1] - 2026-12-15
 
 Correção do texto em relevo no verso do Gerador Braille.

@@ -1,5 +1,7 @@
 import { useEffect, useRef } from 'react';
-import { Settings, ArrowRight, Download, Box, Copy, Check, Grip, Languages, Trash2, Mic, MicOff, Volume2, Sliders, ChevronDown, ChevronUp, Eye, EyeOff, RefreshCw, Type, AlertTriangle } from 'lucide-react';
+
+const SUBSCRITOS = ['₀', '₁', '₂', '₃', '₄', '₅', '₆', '₇', '₈', '₉'];
+import { Settings, ArrowRight, Download, Box, Copy, Check, Grip, Languages, Trash2, Mic, MicOff, Volume2, Sliders, ChevronDown, ChevronUp, Eye, EyeOff, RefreshCw, Type, AlertTriangle, Info } from 'lucide-react';
 import ColorTester from '../components/common/ColorTester';
 import ConfigSlider from '../components/common/ConfigSlider';
 import AlertaSugestao from '../components/common/AlertaSugestao';
@@ -23,6 +25,20 @@ const GeradorBrailleTab = ({ theme, corPrincipal, setCorPrincipal, autoRotate, s
   useEffect(() => {
     if (stlUrl) tituloPreviewRef.current?.focus();
   }, [stlUrl]);
+
+  // Insere um número subscrito na posição do cursor do campo de fórmula.
+  const campoFormulaRef = useRef(null);
+  const inserirSubscrito = (char) => {
+    const campo = campoFormulaRef.current;
+    const inicio = campo ? campo.selectionStart : input.length;
+    const fim = campo ? campo.selectionEnd : input.length;
+    setInput(input.slice(0, inicio) + char + input.slice(fim));
+    requestAnimationFrame(() => {
+      if (!campo) return;
+      campo.focus();
+      campo.setSelectionRange(inicio + char.length, inicio + char.length);
+    });
+  };
 
   const handleDownload = () => {
     if (!stlUrl) return;
@@ -61,7 +77,7 @@ const GeradorBrailleTab = ({ theme, corPrincipal, setCorPrincipal, autoRotate, s
           <div className="flex flex-col sm:flex-row gap-4">
             <div className="flex-1 relative">
               <label htmlFor="ionInput" className="block text-sm font-medium text-slate-700 mb-1">Digite a fórmula do Íon, Composto Químico ou Texto</label>
-              <textarea id="ionInput" value={input} onChange={(e) => setInput(e.target.value)} className="w-full px-4 py-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-slate-400 outline-none text-lg font-mono resize-y min-h-[80px] pr-12 transition-colors duration-500" style={{ backgroundColor: theme.fundoSubCaixa, color: theme.textoSubCaixa }} rows={2} placeholder="Ex: Fe(OH)2 ou qualquer texto multilinhas..." />
+              <textarea id="ionInput" ref={campoFormulaRef} value={input} onChange={(e) => setInput(e.target.value)} className="w-full px-4 py-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-slate-400 outline-none text-lg font-mono resize-y min-h-[80px] pr-12 transition-colors duration-500" style={{ backgroundColor: theme.fundoSubCaixa, color: theme.textoSubCaixa }} rows={2} placeholder="Ex: Fe(OH)2 ou qualquer texto multilinhas..." />
               <button type="button" onClick={handleDictation} title="Ditar por voz" aria-label={isListening ? 'Ouvindo, fale o texto' : 'Ditar texto por voz'} aria-pressed={isListening} className={`absolute bottom-3 right-3 p-2 rounded-full transition-all duration-300 ${isListening ? 'bg-red-100 text-red-600 animate-pulse ring-2 ring-red-400' : 'bg-white/50 text-slate-500 hover:text-slate-800 backdrop-blur'}`}>
                 {isListening ? <MicOff className="w-5 h-5" /> : <Mic className="w-5 h-5" />}
               </button>
@@ -71,6 +87,19 @@ const GeradorBrailleTab = ({ theme, corPrincipal, setCorPrincipal, autoRotate, s
                 <Settings className={`w-5 h-5 inline-block ${isGenerating ? 'animate-spin' : ''}`} />
                 <span>{isGenerating ? 'Processando Malha...' : 'Visualizar STL'}</span>
               </button>
+            </div>
+          </div>
+
+          <div className="p-3 bg-blue-50/80 border border-blue-200 rounded-lg text-xs sm:text-sm text-blue-900 flex flex-col gap-2 shadow-sm">
+            <p className="flex items-start gap-2 leading-relaxed">
+              <Info className="w-4 h-4 mt-0.5 text-blue-600 flex-shrink-0" aria-hidden="true" />
+              <span><strong>Atenção à Formatação:</strong> Para que a fórmula química saia correta no texto do verso, digite ou cole os índices utilizando números subscritos (₀, ₁, ₂, ₃, ₄, ₅, ₆, ₇, ₈, ₉). Exemplo: <strong>Fe(OH)₂</strong> ou <strong>H₂SO₄</strong>. No Braille, o índice sai igual com número comum ou subscrito.</span>
+            </p>
+            <div className="flex flex-wrap items-center gap-1.5 pl-6" role="group" aria-label="Inserir número subscrito na fórmula">
+              <span className="text-xs font-semibold mr-1">Inserir:</span>
+              {SUBSCRITOS.map((char, n) => (
+                <button key={char} type="button" onClick={() => inserirSubscrito(char)} aria-label={`Inserir ${n} subscrito`} className="w-8 h-8 rounded-md bg-white border border-blue-200 hover:bg-blue-100 font-mono text-lg text-slate-800 transition-colors">{char}</button>
+              ))}
             </div>
           </div>
 

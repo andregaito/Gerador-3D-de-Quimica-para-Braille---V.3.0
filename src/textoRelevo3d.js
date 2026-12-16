@@ -172,6 +172,26 @@ export function contornosParaGeom2(contornos) {
   return geom2.create(lados);
 }
 
+// Números subscritos (₀-₉): desenhados como dígitos menores e rebaixados,
+// em vez de depender do glifo da fonte (muitas fontes não têm esses
+// caracteres ou os desenham finos demais para imprimir).
+const SUBSCRITOS = '₀₁₂₃₄₅₆₇₈₉';
+const ESCALA_SUBSCRITO = 0.62;   // Tamanho do dígito subscrito em relação ao normal
+const DESCIDA_SUBSCRITO = 0.16;  // Quanto o subscrito desce, em frações do tamanho da fonte
+
+/** Divide uma linha em trechos normais e subscritos: [{ texto, sub }]. */
+export function dividirSubscritos(linha) {
+  const trechos = [];
+  for (const char of linha) {
+    const idx = SUBSCRITOS.indexOf(char);
+    const sub = idx !== -1;
+    const c = sub ? String(idx) : char;
+    const ultimo = trechos[trechos.length - 1];
+    if (ultimo && ultimo.sub === sub) ultimo.texto += c; else trechos.push({ texto: c, sub });
+  }
+  return trechos;
+}
+
 /** Desenha o texto no canvas e devolve os contornos em mm (y para cima). */
 function vetorizarTexto(linhas, fontFamily, alturaMaiusculaMM) {
   const canvas = document.createElement('canvas');
@@ -184,7 +204,14 @@ function vetorizarTexto(linhas, fontFamily, alturaMaiusculaMM) {
   const alturaMaiusculaPx = metricaH.actualBoundingBoxAscent || FONTE_PX * 0.72;
   const mmPorPx = alturaMaiusculaMM / alturaMaiusculaPx;
 
-  const larguras = linhas.map(l => ctx.measureText(l).width);
+  const fonteSubCss = `bold ${Math.round(FONTE_PX * ESCALA_SUBSCRITO)}px ${fontFamily}`;
+  const trechosPorLinha = linhas.map(dividirSubscritos);
+  const medirTrechos = (trechos) => trechos.map(t => {
+    ctx.font = t.sub ? fonteSubCss : fonteCss;
+    return ctx.measureText(t.texto).width;
+  });
+  const largurasTrechos = trechosPorLinha.map(medirTrechos);
+  const larguras = largurasTrechos.map(ls => ls.reduce((a, b) => a + b, 0));
   const margemPx = Math.ceil(FONTE_PX * 0.3);
   const passoLinhaPx = alturaMaiusculaPx * ENTRELINHA_FATOR;
   const largura = Math.ceil(Math.max(...larguras)) + margemPx * 2;
@@ -195,10 +222,17 @@ function vetorizarTexto(linhas, fontFamily, alturaMaiusculaMM) {
   // Redimensionar o canvas reseta o contexto 2D: a fonte precisa ser reaplicada.
   ctx.font = fonteCss;
   ctx.fillStyle = '#000000';
-  ctx.textAlign = 'center';
+  ctx.textAlign = 'left';
   ctx.textBaseline = 'alphabetic';
   linhas.forEach((linha, i) => {
-    ctx.fillText(linha, largura / 2, margemPx + FONTE_PX * 0.95 + i * passoLinhaPx);
+    // Cada linha é centralizada; os trechos são desenhados lado a lado.
+    let x = (largura - larguras[i]) / 2;
+    const yBase = margemPx + FONTE_PX * 0.95 + i * passoLinhaPx;
+    trechosPorLinha[i].forEach((t, k) => {
+      ctx.font = t.sub ? fonteSubCss : fonteCss;
+      ctx.fillText(t.texto, x, yBase + (t.sub ? FONTE_PX * DESCIDA_SUBSCRITO : 0));
+      x += largurasTrechos[i][k];
+    });
   });
 
   const { data } = ctx.getImageData(0, 0, largura, altura);
