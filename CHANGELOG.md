@@ -14,6 +14,22 @@ Categorias usadas em cada versão:
 - **Removido**: algo que saiu do site ou do código.
 - **Manutenção**: organização interna do código, sem efeito visível.
 
+## [3.5.0] - 2026-12-17
+
+Texto gravado no verso dos Blocos Iônicos.
+
+### Adicionado
+- **Texto Gravado no Verso** nos Blocos Iônicos (novo item 5 do formulário), como já existe no Gerador Braille. A mesma fórmula é gravada para dentro (relevo negativo) na face de baixo do bloco, com a mesma fonte e o mesmo tamanho da frente. Assim os dois lados ficam escritos, e o verso não se desgasta com o uso: para apagar o texto seria preciso lixar o bloco inteiro até a profundidade da gravação, o que não acontece com o Braille e o texto em relevo da frente.
+  - **Vem ligado por padrão**, com profundidade de **-0,65 mm**. A barra vai de **0 a -2 mm** (passo de 0,05 mm, também dá para digitar o valor). Em 0 mm nada é gravado.
+  - O texto do verso fica espelhado de propósito: lê-se certo ao virar o bloco de cima para baixo (no eixo X), e o pino do cátion continua do lado direito, então a ordem cátion-ânion de um kit montado se mantém também pelo verso.
+  - Sempre sobra ao menos 0,6 mm de material entre a gravação do verso e a face de cima (descontando a gravação da frente, se o texto da frente também for negativo). Acima disso a profundidade é limitada sozinha.
+  - O verso não tem Braille, então o texto usa toda a área livre do bloco (no ânion, fora do rasgo). Se não couber, é reduzido só o necessário e a tela avisa.
+  - A gravação fica rente à mesa de impressão: não precisa de suporte e não muda as medidas da peça.
+
+### Manutenção
+- Novos parâmetros `textoVersoAtivo` e `profundidadeVerso` em `geradorBlocoIonicoJSCAD` (que agora devolve também `verso`), padrão `PADROES_BLOCO_IONICO.profundidadeVerso` e `PAREDE_MINIMA_VERSO` em `src/blocoIonicoLayout.js`.
+- Testes em `src/__tests__/blocoIonico.test.js`: ligado por padrão com 0,65 mm, medidas da peça iguais com e sem o verso, profundidade de 0 a -2 mm, limite de parede mínima e espelhamento (o alto do texto fica no Y menor do modelo). Nos testes, o texto vetorial é substituído por uma forma simples, porque ele depende do canvas do navegador.
+
 ## [3.4.0] - 2026-12-16
 
 Novo gerador: Giroscópio Atômico.

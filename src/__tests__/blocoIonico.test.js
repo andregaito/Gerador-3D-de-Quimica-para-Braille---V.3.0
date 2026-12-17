@@ -1,5 +1,25 @@
-import { describe, expect, test } from 'vitest';
-import { measurements } from '@jscad/modeling';
+import { describe, expect, test, vi } from 'vitest';
+import { measurements, primitives, transforms, booleans } from '@jscad/modeling';
+
+// O texto vetorial precisa do canvas do navegador. Nos testes, cada fórmula
+// vira um "L" (barra na base + quadrado no canto de cima à esquerda), com o
+// mesmo formato de retorno de gerarTextoRelevo; assim dá para checar posição
+// e espelhamento sem navegador.
+vi.mock('../textoRelevo3d', async (original) => {
+  const real = await original();
+  return {
+    ...real,
+    gerarTextoRelevo: ({ texto, alturaTextoMM = 6, espessura = 1 }) => {
+      if (!texto || !texto.trim() || espessura === 0) return null;
+      const h = alturaTextoMM;
+      const w = 0.6 * h * texto.length;
+      const e = Math.abs(espessura);
+      const barra = transforms.translate([w / 2, h / 4, 0], primitives.cuboid({ size: [w, h / 2, e] }));
+      const canto = transforms.translate([h / 4, 3 * h / 4, 0], primitives.cuboid({ size: [h / 2, h / 2, e] }));
+      return { geometria: booleans.union(barra, canto), largura: w, altura: h };
+    }
+  };
+});
 import {
   calcularMedidasBlocoIonico, posicionarConteudoIonico, normalizarFormulaIonica, medidasBraille, PADROES_BLOCO_IONICO
 } from '../blocoIonicoLayout';
@@ -101,5 +121,59 @@ describe('Blocos iônicos: Braille da carga', () => {
   test('SO₄⁻² e SO₄²⁻ geram o mesmo Braille depois de normalizados', () => {
     const b = (t) => cellsToBrailleUnicode(parseBraille(normalizarFormulaIonica(t)));
     expect(b('SO₄⁻²')).toBe(b('SO₄²⁻'));
+  });
+});
+
+describe('Blocos iônicos: texto gravado no verso', () => {
+  const base = { tipo: 'cation', valencia: 1, formula: 'Na⁺', espessuraTexto: 1.0 };
+  const vol = (g) => measurements.measureVolume(g);
+
+  test('vem ligado por padrão com 0,65 mm e não muda o tamanho da peça', () => {
+    const com = geradorBlocoIonicoJSCAD(base);
+    const sem = geradorBlocoIonicoJSCAD({ ...base, textoVersoAtivo: false });
+    expect(com.verso.ativo).toBe(true);
+    expect(com.verso.profundidade).toBeCloseTo(PADROES_BLOCO_IONICO.profundidadeVerso, 5);
+    expect(caixa(com.geometria)).toEqual(caixa(sem.geometria));
+    expect(vol(com.geometria)).toBeLessThan(vol(sem.geometria) - 1);
+    expect(sem.verso.ativo).toBe(false);
+  });
+
+  test('aceita a profundidade como -2 a 0 e quanto mais fundo, mais material sai', () => {
+    const raso = geradorBlocoIonicoJSCAD({ ...base, profundidadeVerso: -0.5 });
+    const fundo = geradorBlocoIonicoJSCAD({ ...base, profundidadeVerso: -2.0 });
+    const zero = geradorBlocoIonicoJSCAD({ ...base, profundidadeVerso: 0 });
+    expect(fundo.verso.profundidade).toBeCloseTo(2.0, 5);
+    expect(vol(fundo.geometria)).toBeLessThan(vol(raso.geometria));
+    expect(zero.verso.ativo).toBe(false);
+  });
+
+  test('a gravação do verso deixa ao menos 0,6 mm até a gravação da frente', () => {
+    const r = geradorBlocoIonicoJSCAD({ ...base, espessura: 3, espessuraTexto: -1.5, profundidadeVerso: -2 });
+    expect(r.verso.profundidade).toBeCloseTo(3 - 0.6 - 1.5, 5);
+  });
+
+  test('o texto do verso fica dentro da área livre, também no ânion', () => {
+    const r = geradorBlocoIonicoJSCAD({ tipo: 'anion', valencia: 2, formula: 'SO₄²⁻', espessuraTexto: 0 });
+    expect(r.verso.ativo).toBe(true);
+    expect(caixa(r.geometria)).toEqual([PADROES_BLOCO_IONICO.largura, PADROES_BLOCO_IONICO.altura * 2, PADROES_BLOCO_IONICO.espessura]);
+  });
+
+  test('o texto do verso é espelhado em Y: lido certo ao virar o bloco no eixo X', () => {
+    // No "L" de teste, o quadrado fica no alto do texto. Visto de baixo, depois
+    // de virar o bloco no eixo X, o alto do texto precisa ficar no Y menor do modelo.
+    const p = { ...base, formula: 'KCl', espessuraTexto: 0, profundidadeVerso: -1 };
+    const r = geradorBlocoIonicoJSCAD(p);
+    const liso = geradorBlocoIonicoJSCAD({ ...p, textoVersoAtivo: false });
+    const [[x0, y0], [x1, y1]] = measurements.measureBoundingBox(r.geometria);
+    const cy = (y0 + y1) / 2;
+    const fatia = (ya, yb) => primitives.cuboid({ size: [x1 - x0 + 2, yb - ya, 0.5], center: [(x0 + x1) / 2, (ya + yb) / 2, 0.25] });
+    const removido = (ya, yb) => measurements.measureVolume(booleans.intersect(liso.geometria, fatia(ya, yb)))
+      - measurements.measureVolume(booleans.intersect(r.geometria, fatia(ya, yb)));
+    const embaixo = removido(y0 - 1, cy);
+    const emCima = removido(cy, y1 + 1);
+    // Canto (alto do texto) fica na metade de Y menor; barra (base do texto,
+    // mais larga) na metade de Y maior.
+    expect(embaixo).toBeGreaterThan(1);
+    expect(emCima).toBeGreaterThan(embaixo * 1.5);
   });
 });

@@ -3,7 +3,7 @@ import { serialize } from '@jscad/stl-serializer';
 import { gerarTextoRelevo } from './textoRelevo3d';
 import {
   BRAILLE_IONICO, PADROES_BLOCO_IONICO, calcularMedidasBlocoIonico,
-  medidasBraille, normalizarFormulaIonica, posicionarConteudoIonico
+  PAREDE_MINIMA_VERSO, medidasBraille, normalizarFormulaIonica, posicionarConteudoIonico
 } from './blocoIonicoLayout';
 
 const { cuboid, roundedCuboid, sphere } = primitives;
@@ -184,7 +184,9 @@ export function geradorBlocoIonicoJSCAD(params) {
     espessuraTexto = 1.0,
     tamanhoTexto = PADROES_BLOCO_IONICO.tamanhoTexto,
     incluirBraille = false,
-    cellsBraille = []
+    cellsBraille = [],
+    textoVersoAtivo = true,
+    profundidadeVerso = PADROES_BLOCO_IONICO.profundidadeVerso
   } = params;
 
   const m = calcularMedidasBlocoIonico(params);
@@ -247,7 +249,42 @@ export function geradorBlocoIonicoJSCAD(params) {
     malha = espessuraRelevo > 0 ? union(malha, geomTexto) : subtract(malha, geomTexto);
   }
 
-  // 4. Braille: sempre em relevo, mesmo quando o texto é gravado para dentro.
+  // 4. Texto no verso (face de baixo, Z = 0): sempre gravado para dentro
+  // (relevo negativo). Fica rente à mesa de impressão, então não precisa de
+  // suporte, e não se desgasta com o uso: para apagá-lo seria preciso lixar
+  // o bloco inteiro até a profundidade da gravação.
+  const verso = { ativo: false, tamanhoPedido: tamanhoPedido, tamanhoFinal: 0, reduzido: false, profundidade: 0 };
+  const profundidadeFrente = espessuraRelevo < 0 ? Math.abs(espessuraRelevo) : 0;
+  const profundidadeMaxVerso = Math.max(espessura - PAREDE_MINIMA_VERSO - profundidadeFrente, 0);
+  const profVerso = Math.min(Math.abs(parseFloat(profundidadeVerso) || 0), profundidadeMaxVerso);
+  if (textoVersoAtivo && textoNormalizado && profVerso > 0) {
+    // Sólido 0,2 mm mais alto que a gravação, saindo para fora da face de
+    // baixo, para não deixar faces coincidentes.
+    const gerarVerso = (tamanho) => gerarTextoRelevo({ texto: textoNormalizado, fonte, alturaTextoMM: tamanho, espessura: -(profVerso + 0.2) });
+    let textoV = gerarVerso(tamanhoPedido);
+    // No verso não há Braille: o texto usa toda a área livre.
+    const posV = textoV ? posicionarConteudoIonico(m.area, textoV, null) : null;
+    let tamanhoV = tamanhoPedido;
+    if (textoV && posV.reducao < 1) {
+      tamanhoV = tamanhoPedido * posV.reducao * 0.995;
+      textoV = gerarVerso(tamanhoV);
+    }
+    if (textoV && posV && posV.texto) {
+      // O bloco é lido virando-o de cabeça para baixo no eixo X (o pino do
+      // cátion continua à direita, então a ordem cátion-ânion se mantém).
+      // Essa rotação inverte o eixo Y do que está gravado embaixo; por isso
+      // o texto é espelhado em Y aqui, como no verso do Gerador Braille.
+      const espelhado = translate([0, textoV.altura, 0], mirrorY(textoV.geometria));
+      const tx = posV.texto.x + (posV.texto.largura - textoV.largura) / 2;
+      const tyFrente = posV.texto.y + (posV.texto.altura - textoV.altura) / 2;
+      const ty = alturaTotal - tyFrente - textoV.altura;
+      const zVerso = profVerso / 2 - 0.1;
+      malha = subtract(malha, translate([tx, ty, zVerso], espelhado));
+      Object.assign(verso, { ativo: true, tamanhoFinal: tamanhoV, reduzido: posV.reducao < 1, profundidade: profVerso });
+    }
+  }
+
+  // 5. Braille: sempre em relevo, mesmo quando o texto é gravado para dentro.
   if (pos.braille && cells.length) {
     const pontos = gerarLinhaBraille(cells, pos.braille.x, pos.braille.y, espessura);
     if (pontos) malha = union(malha, pontos);
@@ -259,7 +296,8 @@ export function geradorBlocoIonicoJSCAD(params) {
   return {
     geometria: malha,
     medidas: m,
-    texto: { tamanhoPedido, tamanhoFinal, reduzido: !!texto && pos.reducao < 1 }
+    texto: { tamanhoPedido, tamanhoFinal, reduzido: !!texto && pos.reducao < 1 },
+    verso
   };
 }
 

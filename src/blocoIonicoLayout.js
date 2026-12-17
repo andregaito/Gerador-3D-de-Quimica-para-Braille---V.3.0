@@ -23,11 +23,13 @@ export const PADROES_BLOCO_IONICO = {
   larguraEncaixe: 9.1,
   alturaEncaixe: 11.0,
   folgaEncaixe: 0.15,
-  tamanhoTexto: 8.0
+  tamanhoTexto: 8.0,
+  profundidadeVerso: 0.65 // Profundidade do texto gravado no verso (mm)
 };
 
 export const MARGEM_CONTEUDO = 2.5;   // Distância mínima do texto/Braille até as bordas (mm)
 export const PAREDE_MINIMA = 1.5;     // Material mínimo acima/abaixo de cada pino/rasgo (mm)
+export const PAREDE_MINIMA_VERSO = 0.6;  // Material mínimo entre a gravação do verso e a face de cima (mm)
 export const ESPACO_TEXTO_BRAILLE = 3.0; // Espaço vertical entre o texto e a linha Braille (mm)
 
 // Mesmas medidas Braille do Gerador Braille (padrão do site).
