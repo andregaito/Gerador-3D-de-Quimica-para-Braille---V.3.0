@@ -16,6 +16,9 @@ export const useBlocoIonico = (corPrincipal) => {
     espessuraTexto: 1.0,
     fonte: 'sans',
     incluirBraille: false,
+    // Texto gravado (relevo negativo) no verso: ligado por padrão, -0,65 mm.
+    textoVersoAtivo: true,
+    profundidadeVerso: -PADROES_BLOCO_IONICO.profundidadeVerso,
     corModelo: getIonColorBasedOnTheme(corPrincipal, 'cation'),
     corCustomizada: false
   });
@@ -61,10 +64,13 @@ export const useBlocoIonico = (corPrincipal) => {
       // O gerador 3D só é baixado quando o visitante pede o primeiro modelo
       const { geradorBlocoIonicoJSCAD, gerarUrlSTL } = await import('../braille3d');
       const brailleGerado = ionConfig.incluirBraille ? parseBraille(normalizarFormulaIonica(ionConfig.formula)) : [];
-      const { geometria, texto } = geradorBlocoIonicoJSCAD({ ...ionConfig, cellsBraille: brailleGerado });
+      const { geometria, texto, verso } = geradorBlocoIonicoJSCAD({ ...ionConfig, cellsBraille: brailleGerado });
       const url = gerarUrlSTL(geometria);
       if (texto.reduzido) {
         setAvisoTextoIon(`A fórmula não cabia no bloco com ${texto.tamanhoPedido.toFixed(1).replace('.', ',')} mm e foi reduzida para ${texto.tamanhoFinal.toFixed(1).replace('.', ',')} mm. Para manter o tamanho, aumente a largura ou a altura da base.`);
+      }
+      if (verso && verso.reduzido) {
+        setAvisoTextoIon(prev => `${prev ? prev + ' ' : ''}No verso, a fórmula foi reduzida para ${verso.tamanhoFinal.toFixed(1).replace('.', ',')} mm para caber no bloco.`);
       }
       if (ionStlUrlAnterior.current) URL.revokeObjectURL(ionStlUrlAnterior.current);
       ionStlUrlAnterior.current = url;

@@ -1,4 +1,4 @@
-import { Download, Box, Sliders, ChevronDown, ChevronUp, Info, Layers, Palette, Eye, EyeOff } from 'lucide-react';
+import { Download, Box, Sliders, ChevronDown, ChevronUp, Info, Layers, Palette, Eye, EyeOff, Type } from 'lucide-react';
 import ColorTester from '../components/common/ColorTester';
 import ConfigSlider from '../components/common/ConfigSlider';
 import StlViewer3D from '../components/common/StlViewer3D';
@@ -179,6 +179,32 @@ const BlocosIonicosTab = ({ theme, corPrincipal, setCorPrincipal, autoRotate, se
                 className="w-6 h-6 rounded cursor-pointer accent-blue-600"
               />
             </label>
+          </div>
+
+          {/* 5. Texto gravado no verso (relevo negativo, ligado por padrão) */}
+          <div className="pt-4 border-t border-slate-200">
+            <div className="p-4 rounded-lg border shadow-sm" style={{ borderColor: `${theme.corPrincipal}40`, backgroundColor: `${theme.corPrincipal}08` }}>
+              <label htmlFor="textoVersoIon" className="flex items-center gap-3 cursor-pointer">
+                <input
+                  id="textoVersoIon" type="checkbox" checked={ionConfig.textoVersoAtivo}
+                  onChange={(e) => setIonConfig({ ...ionConfig, textoVersoAtivo: e.target.checked })}
+                  className="w-5 h-5 rounded cursor-pointer" style={{ accentColor: theme.corPrincipal }}
+                />
+                <span className="text-sm font-semibold flex items-center gap-1.5" style={{ color: theme.corPrincipal }}><Type className="w-4 h-4" /> 5. Texto Gravado no Verso (relevo negativo)</span>
+              </label>
+              <p className="text-xs text-slate-500 mt-1.5 text-justify">Grava a mesma fórmula para dentro da face de baixo do bloco, com a mesma fonte e tamanho. Assim os dois lados ficam escritos, e o verso não se desgasta: para apagar o texto seria preciso lixar o bloco inteiro até a profundidade da gravação. Para ler, vire o bloco de cima para baixo (o encaixe continua do mesmo lado).</p>
+              {ionConfig.textoVersoAtivo && (
+                <div className="mt-4 bg-white p-4 rounded-lg border border-slate-200 animate-fadeIn">
+                  <ConfigSlider
+                    label="Profundidade da Gravação no Verso"
+                    value={ionConfig.profundidadeVerso} min="-2.0" max="0.0" step="0.05" unit="mm"
+                    onChange={setNumero('profundidadeVerso')}
+                    cor="#dc2626"
+                  />
+                  <span className="text-xs text-slate-500 block mt-1.5">De 0 a -2 mm (padrão -0,65 mm). Sempre sobra ao menos 0,6 mm de material até a face de cima (descontando a gravação da frente, se houver); acima disso a profundidade é limitada automaticamente. Em 0 mm nada é gravado.</span>
+                </div>
+              )}
+            </div>
           </div>
 
           {avisoTextoIon && (
