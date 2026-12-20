@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import ARScanner from '../ARScanner';
-import ColorTester from '../common/ColorTester';
+import { PainelAba, CabecalhoAba, TEXTO_ABA } from '../common/PainelAba';
 import BotaoAtivarAR from './BotaoAtivarAR';
 
 /**
@@ -16,20 +16,14 @@ const CartaEmProducao = ({ cartaId, titulo, categoria, theme, corPrincipal, setC
   }
 
   return (
-    <div
-      className="relative p-8 sm:p-12 rounded-xl shadow-sm transition-colors duration-500 text-slate-700 fade-in space-y-6 text-left"
-      style={{ backgroundColor: theme.fundoCaixa, border: `2px solid ${theme.bordaGeral}` }}
-    >
-      <div className="absolute top-6 right-6 sm:top-8 sm:right-8 z-10">
-        <ColorTester corPrincipal={corPrincipal} setCorPrincipal={setCorPrincipal} />
-      </div>
+    <PainelAba theme={theme}>
+      <CabecalhoAba
+        theme={theme} corPrincipal={corPrincipal} setCorPrincipal={setCorPrincipal}
+        titulo={titulo}
+        subtitulo={`QuimiCards · ${categoria}`}
+      />
 
-      <div className="pr-16 sm:pr-[140px]">
-        <p className="text-sm font-bold uppercase tracking-wide" style={{ color: theme.corPrincipal }}>QuimiCards · {categoria}</p>
-        <h2 className="text-3xl font-extrabold text-slate-900 tracking-tight mt-1">{titulo}</h2>
-      </div>
-
-      <p className="leading-relaxed text-slate-700">
+      <p className={TEXTO_ABA}>
         O conteúdo explicativo desta carta está em produção. Você já pode apontar a câmera para a carta física e testar o reconhecimento em Realidade Aumentada.
       </p>
 
@@ -37,7 +31,7 @@ const CartaEmProducao = ({ cartaId, titulo, categoria, theme, corPrincipal, setC
         <BotaoAtivarAR onClick={() => setCameraAtiva(true)} />
         <Link to="/quimicards" className="font-semibold underline" style={{ color: theme.corPrincipal }}>Ver todas as cartas</Link>
       </div>
-    </div>
+    </PainelAba>
   );
 };
 

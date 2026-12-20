@@ -1,5 +1,5 @@
 import { Download, Box, Sliders, ChevronDown, ChevronUp, Info, Atom, Palette, Eye, EyeOff, RotateCcw } from 'lucide-react';
-import ColorTester from '../../components/common/ColorTester';
+import { PainelAba, CabecalhoAba, DestaqueAba, TEXTO_ABA } from '../../components/common/PainelAba';
 import ConfigSlider from '../../components/common/ConfigSlider';
 import SeletorElemento from '../../components/common/SeletorElemento';
 import StlViewer3D from '../../components/common/StlViewer3D';
@@ -78,22 +78,20 @@ const GiroscopiosTab = ({ theme, corPrincipal, setCorPrincipal, autoRotate, setA
     <div id="painel-giroscopios" className="space-y-6 fade-in">
       <p role="status" aria-live="polite" className="sr-only">{statusMensagem}</p>
 
-      {/* Cabeçalho */}
-      <div className="relative p-6 rounded-xl shadow-sm transition-colors duration-500" style={{ backgroundColor: theme.fundoCaixa, border: `2px solid ${theme.bordaGeral}` }}>
-        <div className="absolute top-6 right-6 sm:top-8 sm:right-8 z-10">
-          <ColorTester corPrincipal={corPrincipal} setCorPrincipal={setCorPrincipal} />
-        </div>
-        <div className="pr-16 sm:pr-[140px]">
-          <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Gerador Didático: Giroscópio Atômico</h2>
-          <p className="text-sm sm:text-base text-slate-600 mt-2 text-justify leading-relaxed">
-            Crie um <strong>giroscópio</strong> que representa o átomo pelo <strong>modelo de camadas</strong>: no centro, o <strong>núcleo</strong> com o símbolo, o número atômico e a massa atômica em relevo; em volta, <strong>um anel para cada camada eletrônica</strong> (K, L, M, N, O, P, Q), com <strong>uma bolinha em relevo para cada elétron</strong>. Os anéis giram uns dentro dos outros, e a peça sai da impressora já montada, sem cola e sem suporte. Escolha um dos 118 elementos ou crie um elemento fictício, com a distribuição, o nome e a massa que quiser.
-          </p>
-        </div>
-        <div className="mt-6 p-4 bg-blue-50/80 border border-blue-200 rounded-lg text-xs sm:text-sm text-blue-900 flex items-center gap-3 shadow-sm">
-          <Info className="w-6 h-6 text-blue-600 flex-shrink-0" />
-          <span className="leading-relaxed"><strong>Massas atômicas:</strong> valores padrão da IUPAC (tabela de 2024). Para elementos sem massa padrão (ex.: Tc, Po, Og), aparece entre colchetes o número de massa do isótopo mais estável. A distribuição eletrônica segue o estado fundamental real, inclusive as exceções (ex.: Cr = 2-8-13-1; Cu = 2-8-18-1; Pd = 2-8-18-18).</span>
-        </div>
-      </div>
+      <PainelAba theme={theme}>
+        <CabecalhoAba
+          theme={theme} corPrincipal={corPrincipal} setCorPrincipal={setCorPrincipal}
+          titulo="Gerador Didático: Giroscópio Atômico"
+          subtitulo="O modelo atômico de camadas em uma peça giratória que sai da impressora já montada."
+        />
+        <p className={TEXTO_ABA}>
+          Crie um <strong>giroscópio</strong> que representa o átomo pelo <strong>modelo de camadas</strong>: no centro, o <strong>núcleo</strong> com o símbolo, o número atômico e a massa atômica em relevo; em volta, <strong>um anel para cada camada eletrônica</strong> (K, L, M, N, O, P, Q), com <strong>uma bolinha em relevo para cada elétron</strong>. Os anéis giram uns dentro dos outros, e a peça sai da impressora já montada, sem cola e sem suporte. Escolha um dos 118 elementos ou crie um elemento fictício, com a distribuição, o nome e a massa que quiser.
+        </p>
+        <DestaqueAba theme={theme} className="flex items-center gap-3">
+          <Info className="w-6 h-6 flex-shrink-0" style={{ color: theme.corPrincipal }} aria-hidden="true" />
+          <span className="text-sm sm:text-base leading-relaxed text-justify"><strong>Massas atômicas:</strong> valores padrão da IUPAC (tabela de 2024). Para elementos sem massa padrão (ex.: Tc, Po, Og), aparece entre colchetes o número de massa do isótopo mais estável. A distribuição eletrônica segue o estado fundamental real, inclusive as exceções (ex.: Cr = 2-8-13-1; Cu = 2-8-18-1; Pd = 2-8-18-18).</span>
+        </DestaqueAba>
+      </PainelAba>
 
       <div className="p-6 rounded-xl shadow-sm transition-colors duration-500" style={{ backgroundColor: theme.fundoCaixa, border: `2px solid ${theme.bordaGeral}` }}>
         <form onSubmit={gerar} className="space-y-6">
