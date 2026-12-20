@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Upload, X } from 'lucide-react';
 import { FORMAS_REGUA, svgDaForma, svgParaDataUrl } from '../../reguaFormas';
 
-const CATEGORIAS = ['Geometria', 'Estruturas', 'Vidraria', 'Minhas imagens'];
+const CATEGORIAS = ['Régua base', 'Geometria', 'Estruturas', 'Vidraria', 'Minhas imagens'];
 
 /**
  * Barra deslizante com as formas pré-carregadas e as imagens enviadas.
@@ -10,7 +10,7 @@ const CATEGORIAS = ['Geometria', 'Estruturas', 'Vidraria', 'Minhas imagens'];
  * (adiciona no centro da área útil, bom para celular e teclado).
  */
 const PaletaFormas = ({ traco, imagens, onAdicionar, onRemoverImagem, onEnviar, enviando, erroEnvio, cor }) => {
-  const [categoria, setCategoria] = useState('Geometria');
+  const [categoria, setCategoria] = useState('Régua base');
   const [inverter, setInverter] = useState(false);
 
   const itens = categoria === 'Minhas imagens'

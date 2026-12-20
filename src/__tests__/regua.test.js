@@ -23,7 +23,7 @@ import { FORMAS_REGUA, svgDaForma, formaPorId } from '../reguaFormas';
 
 const caixa = (geom) => {
   const [[x0, y0, z0], [x1, y1, z1]] = measurements.measureBoundingBox(geom);
-  return { x: +(x1 - x0).toFixed(2), y: +(y1 - y0).toFixed(2), z: +(z1 - z0).toFixed(2), z0: +z0.toFixed(3) };
+  return { x: +(x1 - x0).toFixed(2), y: +(y1 - y0).toFixed(2), z: +(z1 - z0).toFixed(2), z0: Math.abs(+z0.toFixed(3)) };
 };
 
 describe('Réguas: medidas de 0,5 em 0,5 cm', () => {
@@ -46,8 +46,8 @@ describe('Réguas: medidas de 0,5 em 0,5 cm', () => {
     }
   });
 
-  test('régua padrão de 8,5 cm tem números de 0 a 8', () => {
-    const esc = marcacoesEscala(85);
+  test('régua base de 9 cm tem números de 0 a 8 (zero a 5 mm da ponta)', () => {
+    const esc = marcacoesEscala(90);
     expect(esc.numeros.map(n => n.valor)).toEqual(['0', '1', '2', '3', '4', '5', '6', '7', '8']);
   });
 
@@ -77,16 +77,34 @@ describe('Réguas: área útil dos recortes', () => {
 });
 
 describe('Réguas: modelo 3D', () => {
-  test('sai deitada: L x W x espessura, apoiada em Z = 0', () => {
-    const { geometria } = geradorReguaJSCAD({ comprimentoCm: 8.5, larguraCm: 5.5, espessura: 2 });
+  test('padrão = modelo base: 90 x 60 x 1,8 mm, deitada, apoiada em Z = 0', () => {
+    const { geometria } = geradorReguaJSCAD({});
     const c = caixa(geometria);
-    expect(c).toMatchObject({ x: 85, y: 55, z: 2, z0: 0 });
+    expect(c).toMatchObject({ x: 90, y: 60, z: 1.8, z0: 0 });
+  });
+
+  test('relevo positivo e negativo não mudam as medidas externas', () => {
+    for (const relevoEscala of ['positivo', 'negativo']) {
+      const c = caixa(geradorReguaJSCAD({ relevoEscala, comprimentoCm: 8.5, larguraCm: 5.5, espessura: 2 }).geometria);
+      expect(c).toMatchObject({ x: 85, y: 55, z: 2, z0: 0 });
+    }
+  });
+
+  test('relevo positivo rebaixa a faixa e o negativo só grava os traços', () => {
+    const base = { profundidadeVerso: 0 };
+    const liso = measurements.measureVolume(geradorReguaJSCAD({ ...base, profundidadeMarca: 0 }).geometria);
+    const pos = measurements.measureVolume(geradorReguaJSCAD({ ...base, relevoEscala: 'positivo' }).geometria);
+    const neg = measurements.measureVolume(geradorReguaJSCAD({ ...base, relevoEscala: 'negativo' }).geometria);
+    // No positivo sai quase toda a faixa (2 faixas de ~88 x 9 mm x 0,55); no negativo, só os traços.
+    expect(liso - pos).toBeGreaterThan(500);
+    expect(liso - neg).toBeGreaterThan(20);
+    expect(liso - neg).toBeLessThan(liso - pos);
   });
 
   test('recorte passante atravessa a régua inteira', () => {
     const quadrado = [[[40, 25], [50, 25], [50, 35], [40, 35]]];
-    const sem = geradorReguaJSCAD({}).geometria;
-    const com = geradorReguaJSCAD({}, [{ contornos: quadrado }]).geometria;
+    const sem = geradorReguaJSCAD({ espessura: 2 }).geometria;
+    const com = geradorReguaJSCAD({ espessura: 2 }, [{ contornos: quadrado }]).geometria;
     const volSem = measurements.measureVolume(sem);
     const volCom = measurements.measureVolume(com);
     // 10 x 10 mm atravessando 2 mm de espessura = 200 mm³ a menos
@@ -103,6 +121,14 @@ describe('Réguas: modelo 3D', () => {
   test('a assinatura cabe no comprimento mesmo na régua de 2 cm', () => {
     const r = geradorReguaJSCAD({ comprimentoCm: 2, larguraCm: 4 });
     expect(r.verso.largura).toBeLessThanOrEqual(20 - 2 * (MARGEM_ESCALA + 0.5) + 1e-6);
+  });
+
+  test('os recortes do modelo base cabem na área útil da régua padrão', () => {
+    const { area } = calcularMedidasRegua(PADROES_REGUA);
+    FORMAS_REGUA.filter(fm => fm.posicaoBase).forEach(fm => {
+      const [w, h] = fm.tamanho(1.2);
+      expect(foraDaArea({ x: fm.posicaoBase[0], y: fm.posicaoBase[1], w, h, rot: 0 }, area), fm.id).toBe(false);
+    });
   });
 });
 

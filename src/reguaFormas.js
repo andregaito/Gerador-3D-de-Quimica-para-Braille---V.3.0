@@ -7,6 +7,8 @@
 // o lápis contorna a borda de dentro. Formas de "traço" viram fendas.
 // ============================================================================
 
+import { FORMAS_REGUA_BASE } from './reguaFormasBase';
+
 const f = (n) => Number(n.toFixed(3));
 const pontos = (lista) => lista.map(([x, y]) => `${f(x)},${f(y)}`).join(' ');
 
@@ -146,7 +148,15 @@ export const FORMAS_REGUA = [
   { id: 'erlenmeyer', nome: 'Erlenmeyer', categoria: 'Vidraria', tipo: 'preenchido', tamanho: () => [12, 15], desenhar: polyPreenchido(ERLENMEYER) },
   { id: 'bequer', nome: 'Béquer', categoria: 'Vidraria', tipo: 'preenchido', tamanho: () => [11, 13], desenhar: polyPreenchido(BEQUER) },
   { id: 'tubo', nome: 'Tubo de ensaio', categoria: 'Vidraria', tipo: 'preenchido', tamanho: () => [5, 16], desenhar: tuboEnsaio },
-  { id: 'balao', nome: 'Balão volumétrico', categoria: 'Vidraria', tipo: 'preenchido', tamanho: () => [11, 18], desenhar: balaoVolumetrico }
+  { id: 'balao', nome: 'Balão volumétrico', categoria: 'Vidraria', tipo: 'preenchido', tamanho: () => [11, 18], desenhar: balaoVolumetrico },
+
+  // Recortes exatos da régua base (contornos tirados do STL do autor)
+  ...FORMAS_REGUA_BASE.map(b => ({
+    id: b.id, nome: b.nome, categoria: 'Régua base', tipo: 'preenchido',
+    tamanho: () => [b.w, b.h],
+    posicaoBase: [b.cx, b.cy],
+    desenhar: (w, h) => `<path transform="scale(${f(w / b.w)} ${f(h / b.h)})" d="${b.d}"/>`
+  }))
 ];
 
 export const formaPorId = (id) => FORMAS_REGUA.find(fm => fm.id === id) || null;

@@ -12,23 +12,30 @@ export const LIMITES_REGUA = {
   comprimentoCm: { min: 2, max: 20, passo: 0.5 },
   larguraCm: { min: 2, max: 20, passo: 0.5 },
   espessura: { min: 1.2, max: 6, passo: 0.1 },
-  larguraMarca: { min: 0.3, max: 0.6, passo: 0.05 },
+  larguraMarca: { min: 0.3, max: 0.8, passo: 0.05 },
   profundidadeMarca: { min: 0.2, max: 1.5, passo: 0.05 },
   tracoCaneta: { min: 0.6, max: 3, passo: 0.1 },
-  profundidadeVerso: { min: 0.2, max: 1.5, passo: 0.05 }
+  profundidadeVerso: { min: 0.2, max: 1.5, passo: 0.05 },
+  moldura: { min: 0, max: 2, passo: 0.1 }
 };
 
-/** Medidas da régua base (a das fotos: 8,5 x 5,5 cm, escala de 0 a 8 cm). */
+/**
+ * Medidas do modelo base enviado pelo autor ("Modelo base reguas
+ * quimicas.stl"): 9 x 6 cm, 1,8 mm, escala de 0 a 8 cm nas duas bordas com
+ * marcações em relevo positivo (faixa rebaixada 0,55 mm e borda elevada).
+ */
 export const PADROES_REGUA = {
-  comprimentoCm: 8.5,
-  larguraCm: 5.5,
-  espessura: 2.0,
+  comprimentoCm: 9,
+  larguraCm: 6,
+  espessura: 1.8,
   escalaSuperior: true,
   escalaInferior: true,
-  larguraMarca: 0.4,
-  profundidadeMarca: 0.6,
+  relevoEscala: 'positivo',  // 'positivo': marcações em alto, faixa rebaixada | 'negativo': marcações gravadas
+  moldura: 0.8,              // Borda elevada em volta da régua (só no relevo positivo)
+  larguraMarca: 0.5,
+  profundidadeMarca: 0.55,
   tracoCaneta: 1.2,
-  profundidadeVerso: 0.6
+  profundidadeVerso: 0.5
 };
 
 /** Espessura dos traços vazados sugerida para cada instrumento de escrita. */
@@ -39,16 +46,18 @@ export const SUGESTOES_TRACO = [
   { id: 'lapis', rotulo: 'Lápis', valor: 2.0 }
 ];
 
-// Desenho da escala (trena milimétrica)
-export const MARGEM_ESCALA = 2.5;   // Do canto da régua até o zero (e do fim da escala até a outra ponta)
-export const MARCA_CURTA = 1.5;     // Traço de cada milímetro
-export const MARCA_MEDIA = 2.5;     // Traço de cada meio centímetro
-export const MARCA_LONGA = 3.5;     // Traço de cada centímetro (com número)
-export const ALTURA_NUMERO = 2.4;   // Altura dos números (mm)
-export const VAO_NUMERO = 0.8;      // Entre a ponta do traço longo e o número
-export const ALTURA_FAIXA = MARCA_LONGA + VAO_NUMERO + ALTURA_NUMERO + 1.3; // Até a linha que separa a escala
-export const MARGEM_UTIL = 1.5;     // Folga entre a linha da escala e a área dos recortes
-export const RAIO_CANTO = 3;        // Cantos arredondados
+// Desenho da escala (trena milimétrica), medido no modelo base do autor.
+// Os comprimentos dos traços contam a partir da borda da régua.
+export const MARGEM_ESCALA = 5;     // Do canto da régua até o zero (e do fim da escala até a outra ponta)
+export const MARCA_CURTA = 2.95;    // Traço de cada milímetro
+export const MARCA_MEDIA = 3.95;    // Traço de cada meio centímetro
+export const MARCA_LONGA = 5.45;    // Traço de cada centímetro (com número)
+export const ALTURA_NUMERO = 3.5;   // Altura dos números (mm)
+export const VAO_NUMERO = 0.5;      // Entre a ponta do traço longo e o número
+export const ALTURA_FAIXA = 10;     // Faixa da escala, da borda até a linha (ou degrau) que a separa
+export const MARGEM_UTIL = 1;       // Folga entre a faixa da escala e a área dos recortes
+export const MARGEM_LATERAL = 1;    // Folga entre as pontas da régua e a área dos recortes
+export const RAIO_CANTO = 6;        // Cantos arredondados
 export const PAREDE_MINIMA = 0.4;   // Material mínimo entre as gravações da frente e do verso
 
 const arred = (n, casas = 2) => Math.round(n * 10 ** casas) / 10 ** casas;
@@ -77,17 +86,24 @@ export function calcularMedidasRegua(config = {}) {
   const profundidadeMarca = Math.min(Math.abs(parseFloat(c.profundidadeMarca) || 0), profMax);
   const profundidadeVerso = Math.min(Math.abs(parseFloat(c.profundidadeVerso) || 0), profMax);
 
+  const relevoEscala = c.relevoEscala === 'negativo' ? 'negativo' : 'positivo';
+  const moldura = relevoEscala === 'positivo'
+    ? Math.min(LIMITES_REGUA.moldura.max, Math.max(0, parseFloat(c.moldura) || 0))
+    : 0;
   const escalaSuperior = !!c.escalaSuperior;
   const escalaInferior = !!c.escalaInferior;
   const raio = Math.min(RAIO_CANTO, W / 4, L / 4);
 
   // Área útil para os recortes (entre as escalas, longe das bordas).
+  // Sem uma das escalas, os cantos arredondados entram na área: afasta dos cantos.
+  const semFaixa = !escalaSuperior || !escalaInferior;
+  const bordaLivre = Math.max(MARGEM_LATERAL, moldura + 0.2, semFaixa ? raio * 0.6 : 0);
   const area = {
-    x: MARGEM_ESCALA,
-    y: escalaSuperior ? ALTURA_FAIXA + MARGEM_UTIL : MARGEM_ESCALA,
-    largura: L - 2 * MARGEM_ESCALA
+    x: bordaLivre,
+    y: escalaSuperior ? ALTURA_FAIXA + MARGEM_UTIL : bordaLivre + 0.5,
+    largura: L - 2 * bordaLivre
   };
-  const yFim = escalaInferior ? W - ALTURA_FAIXA - MARGEM_UTIL : W - MARGEM_ESCALA;
+  const yFim = escalaInferior ? W - ALTURA_FAIXA - MARGEM_UTIL : W - bordaLivre - 0.5;
   area.altura = arred(yFim - area.y);
 
   const erros = [];
@@ -98,6 +114,7 @@ export function calcularMedidasRegua(config = {}) {
   return {
     L, W, espessura, raio, larguraMarca, tracoCaneta,
     profundidadeMarca, profundidadeVerso,
+    relevoEscala, moldura,
     escalaSuperior, escalaInferior,
     area, erros
   };
@@ -136,10 +153,12 @@ export function marcacoesEscala(comprimentoMM, larguraMarca = PADROES_REGUA.larg
  * vista pela frente.
  */
 export function caixaTextoVerso(m) {
-  const largura = m.L - 2 * (MARGEM_ESCALA + 0.5);
-  if (m.escalaSuperior) return { x: MARGEM_ESCALA + 0.5, y: 1, largura, altura: Math.min(3.2, ALTURA_FAIXA - 2) };
-  if (m.escalaInferior) return { x: MARGEM_ESCALA + 0.5, y: m.W - ALTURA_FAIXA + 1, largura, altura: Math.min(3.2, ALTURA_FAIXA - 2) };
-  return { x: MARGEM_ESCALA + 0.5, y: m.W / 2 - 1.6, largura, altura: 3.2 };
+  const x = Math.max(MARGEM_ESCALA, m.raio) + 0.5;
+  const largura = m.L - 2 * x;
+  const altura = 3.5;
+  if (m.escalaSuperior) return { x, y: (ALTURA_FAIXA - altura) / 2, largura, altura };
+  if (m.escalaInferior) return { x, y: m.W - (ALTURA_FAIXA + altura) / 2, largura, altura };
+  return { x, y: m.W / 2 - altura / 2, largura, altura };
 }
 
 /** Caixa (sem rotação) que contém um elemento girado: { x0, y0, x1, y1 }. */
