@@ -14,6 +14,24 @@ Categorias usadas em cada versão:
 - **Removido**: algo que saiu do site ou do código.
 - **Manutenção**: organização interna do código, sem efeito visível.
 
+## [3.7.0] - 2026-12-20
+
+Réguas Químicas a partir do modelo base do autor: escala em relevo positivo ou negativo e os recortes originais.
+
+### Adicionado
+- **Relevo da escala positivo ou negativo.** No positivo (novo padrão, igual ao modelo base), a faixa da escala é rebaixada e os traços, os números e uma borda elevada ficam em alto, na altura da régua, então a régua continua lisa para desenhar e a escala aparece bem com troca de filamento. No negativo, os traços e os números são gravados para dentro, como na versão 3.6.0. Rebaixo/profundidade de 0,2 a 1,5 mm (padrão 0,55 mm) e borda elevada de 0 a 2 mm (padrão 0,8 mm).
+- **Categoria "Régua base" na barra de formas**, com os 15 recortes do modelo base nos contornos exatos do STL enviado pelo autor: pentágono, hexágono, heptágono, octógono, círculo, cicloexano cadeira e barco, hexágono alongado, paralelogramo, cadeia carbônica, ramificação, projeção de Fischer, etano em cunhas tracejadas, geometria trigonal (com os ângulos) e geometria octaédrica (com cunhas cheias e tracejadas).
+- **"Voltar ao modelo base"** volta às medidas de 9 × 6 cm e coloca cada recorte na mesma posição do modelo base.
+
+### Alterado
+- **A régua padrão agora é o modelo base**: 9 × 6 cm, 1,8 mm de espessura, cantos com raio de 6 mm, escala de 0 a 8 cm com o zero a 5 mm da ponta, faixa de 10 mm, traços de 0,5 mm (2,95 mm por milímetro, 3,95 mm no meio centímetro e 5,45 mm no centímetro, contando da borda), números com 3,5 mm de altura e assinatura do verso a 0,5 mm de profundidade. O quadro 2D já abre com os recortes do modelo base.
+- A área útil dos recortes vai até 1 mm da faixa da escala e das pontas (como no modelo base). Sem uma das escalas, ela se afasta dos cantos arredondados.
+- A largura das marcações vai até 0,8 mm.
+
+### Manutenção
+- Contornos da régua base em `src/reguaFormasBase.js` (gerado a partir da face de cima do STL). Novos campos `relevoEscala` e `moldura` em `calcularMedidasRegua`.
+- Testes: medidas do padrão (90 × 60 × 1,8 mm), medidas externas iguais nos dois relevos, rebaixo do positivo maior que a gravação do negativo e todos os recortes do modelo base dentro da área útil.
+
 ## [3.6.0] - 2026-12-20
 
 Novo gerador: Réguas Químicas, com quadro 2D para montar os recortes.

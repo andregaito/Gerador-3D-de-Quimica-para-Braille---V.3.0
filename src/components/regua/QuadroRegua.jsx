@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { marcacoesEscala, foraDaArea } from '../../reguaLayout';
+import { marcacoesEscala, foraDaArea, ALTURA_FAIXA } from '../../reguaLayout';
 import { srcDoElemento } from '../../utils/silhueta';
 import { COR_X, COR_Y, mmTexto } from './coresRegua';
 
@@ -8,12 +8,14 @@ const COR_FURO = '#0f172a';
 const arred = (n) => Math.round(n * 10) / 10;
 
 /** Escala desenhada no quadro (só visual; o 3D usa as mesmas medidas). */
-function EscalaQuadro({ L, larguraMarca, cor }) {
+function EscalaQuadro({ L, larguraMarca, cor, positivo, moldura }) {
   const esc = marcacoesEscala(L, larguraMarca);
   return (
     <g fill={cor}>
+      {/* Relevo positivo: a faixa é rebaixada (mais escura) e as marcações ficam em alto */}
+      {positivo && <rect x={moldura} y={moldura} width={L - 2 * moldura} height={ALTURA_FAIXA - moldura} fill="#000000" fillOpacity={0.28} />}
       {esc.tracos.map(t => <rect key={t.x} x={t.x - t.largura / 2} y={0} width={t.largura} height={t.comprimento} />)}
-      <rect x={esc.linha.x0 - esc.linha.largura / 2} y={esc.linha.y - esc.linha.largura / 2} width={esc.linha.x1 - esc.linha.x0 + esc.linha.largura} height={esc.linha.largura} />
+      {!positivo && <rect x={esc.linha.x0 - esc.linha.largura / 2} y={esc.linha.y - esc.linha.largura / 2} width={esc.linha.x1 - esc.linha.x0 + esc.linha.largura} height={esc.linha.largura} />}
       {esc.numeros.map(n => (
         <text key={n.x} x={n.x} y={n.yTopo + n.altura} fontSize={n.altura * 1.36} fontWeight="bold" textAnchor="middle" fontFamily="Arial, sans-serif">{n.valor}</text>
       ))}
@@ -126,10 +128,13 @@ const QuadroRegua = ({
       >
         {/* Régua */}
         <rect x={0} y={0} width={L} height={W} rx={raio} fill={corPlaca} fillOpacity={0.9} stroke="#334155" strokeWidth={0.25} />
-        {medidas.escalaSuperior && <EscalaQuadro L={L} larguraMarca={medidas.larguraMarca} cor="#ffffff" />}
+        <clipPath id="reguaContorno"><rect x={0} y={0} width={L} height={W} rx={raio} /></clipPath>
+        <g clipPath="url(#reguaContorno)">
+        {medidas.escalaSuperior && <EscalaQuadro L={L} larguraMarca={medidas.larguraMarca} cor="#ffffff" positivo={medidas.relevoEscala === 'positivo'} moldura={medidas.moldura} />}
         {medidas.escalaInferior && (
-          <g transform={`rotate(180 ${L / 2} ${W / 2})`}><EscalaQuadro L={L} larguraMarca={medidas.larguraMarca} cor="#ffffff" /></g>
+          <g transform={`rotate(180 ${L / 2} ${W / 2})`}><EscalaQuadro L={L} larguraMarca={medidas.larguraMarca} cor="#ffffff" positivo={medidas.relevoEscala === 'positivo'} moldura={medidas.moldura} /></g>
         )}
+        </g>
         {/* Área útil */}
         <rect x={area.x} y={area.y} width={area.largura} height={Math.max(area.altura, 0)} fill="none" stroke="#ffffff" strokeOpacity={0.7} strokeWidth={0.2} strokeDasharray="1 1" pointerEvents="none" />
 

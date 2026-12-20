@@ -145,7 +145,7 @@ const ReguasQuimicasTab = ({ theme, corPrincipal, setCorPrincipal, autoRotate, s
                   <input type="checkbox" checked={config.escalaInferior} onChange={(e) => atualizar({ escalaInferior: e.target.checked })} className="w-4 h-4" /> Escala na borda de baixo (lê-se virando a régua)
                 </label>
               </div>
-              <p className="sm:col-span-3 text-xs text-slate-600">Comprimento e largura andam de <strong>0,5 em 0,5 cm</strong> (de 2 a 20 cm), para a escala sempre terminar num traço certo. A escala começa no zero a 2,5 mm da ponta: uma régua de 8,5 cm mede de 0 a 8 cm.</p>
+              <p className="sm:col-span-3 text-xs text-slate-600">Comprimento e largura andam de <strong>0,5 em 0,5 cm</strong> (de 2 a 20 cm), para a escala sempre terminar num traço certo. A escala começa no zero a 5 mm da ponta: a régua base, de 9 cm, mede de 0 a 8 cm.</p>
             </div>
           </fieldset>
 
@@ -166,9 +166,29 @@ const ReguasQuimicasTab = ({ theme, corPrincipal, setCorPrincipal, autoRotate, s
                 </div>
                 <p className="text-xs text-slate-600 mt-2">Fendas finas guiam bem canetas de 0,5 mm, mas a ponta de uma caneta de 1,0 mm ou de um lápis não entra. Aumente a largura para esses casos.</p>
               </div>
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-3 border-t border-slate-200">
+              <div className="pt-3 border-t border-slate-200">
+                <p className="text-xs font-bold text-slate-600 uppercase mb-2">Relevo das marcações da escala</p>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2" role="radiogroup" aria-label="Relevo das marcações da escala">
+                  {[
+                    { valor: 'positivo', titulo: 'Positivo (alto-relevo)', texto: 'Faixa da escala rebaixada; traços, números e borda ficam em alto, na altura da régua (como o modelo base).' },
+                    { valor: 'negativo', titulo: 'Negativo (baixo-relevo)', texto: 'Traços e números gravados para dentro da face de cima, com uma linha separando a escala.' }
+                  ].map(op => {
+                    const ativo = config.relevoEscala === op.valor;
+                    return (
+                      <label key={op.valor} className={`flex gap-2 p-3 rounded-lg border-2 cursor-pointer bg-white ${ativo ? '' : 'border-slate-200'}`} style={ativo ? { borderColor: theme.corPrincipal } : {}}>
+                        <input type="radio" name="reguaRelevo" value={op.valor} checked={ativo} onChange={() => atualizar({ relevoEscala: op.valor })} className="mt-0.5 w-4 h-4" />
+                        <span><span className="block text-sm font-bold text-slate-800">{op.titulo}</span><span className="block text-xs text-slate-600">{op.texto}</span></span>
+                      </label>
+                    );
+                  })}
+                </div>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 pt-3 border-t border-slate-200">
                 <ConfigSlider label="Largura das marcações" value={config.larguraMarca} min={String(lim.larguraMarca.min)} max={String(lim.larguraMarca.max)} step={String(lim.larguraMarca.passo)} unit="mm" onChange={setNumero('larguraMarca')} cor={theme.corPrincipal} />
-                <ConfigSlider label="Profundidade da escala" value={config.profundidadeMarca} min={String(lim.profundidadeMarca.min)} max={String(lim.profundidadeMarca.max)} step={String(lim.profundidadeMarca.passo)} unit="mm" onChange={setNumero('profundidadeMarca')} cor={theme.corPrincipal} />
+                {config.relevoEscala === 'positivo' && (
+                  <ConfigSlider label="Borda elevada" value={config.moldura} min={String(lim.moldura.min)} max={String(lim.moldura.max)} step={String(lim.moldura.passo)} unit="mm" onChange={setNumero('moldura')} cor={theme.corPrincipal} />
+                )}
+                <ConfigSlider label={config.relevoEscala === 'positivo' ? 'Rebaixo da faixa' : 'Profundidade da escala'} value={config.profundidadeMarca} min={String(lim.profundidadeMarca.min)} max={String(lim.profundidadeMarca.max)} step={String(lim.profundidadeMarca.passo)} unit="mm" onChange={setNumero('profundidadeMarca')} cor={theme.corPrincipal} />
                 <ConfigSlider label="Profundidade do verso" value={config.profundidadeVerso} min={String(lim.profundidadeVerso.min)} max={String(lim.profundidadeVerso.max)} step={String(lim.profundidadeVerso.passo)} unit="mm" onChange={setNumero('profundidadeVerso')} cor={theme.corPrincipal} />
               </div>
               {(medidas.profundidadeMarca < Math.abs(config.profundidadeMarca) - 1e-6 || medidas.profundidadeVerso < Math.abs(config.profundidadeVerso) - 1e-6) && (
@@ -224,7 +244,7 @@ const ReguasQuimicasTab = ({ theme, corPrincipal, setCorPrincipal, autoRotate, s
               )}
 
               <div className="flex flex-wrap gap-2">
-                <button type="button" onClick={restaurarExemplo} className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded border border-slate-300 bg-white hover:bg-slate-100 text-slate-700"><RotateCcw className="w-3.5 h-3.5" /> Voltar ao exemplo</button>
+                <button type="button" onClick={restaurarExemplo} className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded border border-slate-300 bg-white hover:bg-slate-100 text-slate-700"><RotateCcw className="w-3.5 h-3.5" /> Voltar ao modelo base</button>
                 <button type="button" onClick={limparQuadro} className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded border border-slate-300 bg-white hover:bg-slate-100 text-slate-700"><Eraser className="w-3.5 h-3.5" /> Limpar quadro</button>
               </div>
 

@@ -1,9 +1,9 @@
 import { primitives, booleans, transforms, extrusions } from '@jscad/modeling';
 import { gerarTextoContorno2D, contornosParaGeom2 } from './textoRelevo3d';
-import { calcularMedidasRegua, marcacoesEscala, caixaTextoVerso, TEXTO_VERSO_REGUA } from './reguaLayout';
+import { calcularMedidasRegua, marcacoesEscala, caixaTextoVerso, TEXTO_VERSO_REGUA, ALTURA_FAIXA } from './reguaLayout';
 
 const { roundedRectangle, rectangle } = primitives;
-const { union, subtract } = booleans;
+const { union, subtract, intersect } = booleans;
 const { translate, rotateZ, mirrorX } = transforms;
 const { extrudeLinear } = extrusions;
 
@@ -23,7 +23,7 @@ export class ErroMedidasRegua extends Error {
  * (Y para cima). A escala de baixo é a mesma forma girada 180° em volta do
  * centro da régua: lê-se virando a régua, com o zero do outro lado.
  */
-function escala2D(m) {
+function escala2D(m, comLinha) {
   const { L, W } = m;
   const esc = marcacoesEscala(L, m.larguraMarca);
   const formas = [];
@@ -32,8 +32,10 @@ function escala2D(m) {
     const alto = t.comprimento + 0.5;
     formas.push(translate([t.x, W - alto / 2 + 0.5], rectangle({ size: [t.largura, alto] })));
   });
-  const { linha } = esc;
-  formas.push(translate([(linha.x0 + linha.x1) / 2, W - linha.y], rectangle({ size: [linha.x1 - linha.x0 + linha.largura, linha.largura] })));
+  if (comLinha) {
+    const { linha } = esc;
+    formas.push(translate([(linha.x0 + linha.x1) / 2, W - linha.y], rectangle({ size: [linha.x1 - linha.x0 + linha.largura, linha.largura] })));
+  }
 
   esc.numeros.forEach(n => {
     const texto = gerarTextoContorno2D({ texto: n.valor, fonte: 'sans', alturaTextoMM: n.altura });
@@ -68,10 +70,22 @@ export function geradorReguaJSCAD(config = {}, recortes = []) {
   if (furos.length) placa = subtract(placa, ...furos);
   let malha = extrudeLinear({ height: espessura }, placa);
 
-  // 2. Escalas gravadas na face de cima.
+  // 2. Escalas na face de cima.
+  //    Negativo: traços e números gravados para dentro, com uma linha
+  //    separando a faixa. Positivo (como a régua base): a faixa é rebaixada e
+  //    os traços, os números e a borda elevada ficam na altura da régua; o
+  //    degrau da faixa faz o papel da linha.
   const cortesFrente = [];
   if (m.profundidadeMarca > 0 && (m.escalaSuperior || m.escalaInferior)) {
-    const sup = escala2D(m);
+    const positivo = m.relevoEscala === 'positivo';
+    let sup = escala2D(m, !positivo);
+    if (positivo) {
+      const faixa = translate([L / 2, W - ALTURA_FAIXA / 2], rectangle({ size: [L + 2, ALTURA_FAIXA] }));
+      const miolo = m.moldura > 0
+        ? translate([L / 2, W / 2], roundedRectangle({ size: [L - 2 * m.moldura, W - 2 * m.moldura], roundRadius: Math.max(raio - m.moldura, 0.2), segments: 48 }))
+        : translate([L / 2, W / 2], roundedRectangle({ size: [L + 2, W + 2], roundRadius: 0.2, segments: 8 }));
+      sup = subtract(intersect(faixa, miolo), sup);
+    }
     if (m.escalaSuperior) cortesFrente.push(sup);
     if (m.escalaInferior) cortesFrente.push(translate([L, W], rotateZ(Math.PI, sup)));
   }

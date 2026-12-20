@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import { PADROES_REGUA, calcularMedidasRegua } from '../reguaLayout';
-import { formaPorId } from '../reguaFormas';
+import { formaPorId, FORMAS_REGUA } from '../reguaFormas';
 
 let proximoId = 1;
 const novoId = () => `el${proximoId++}`;
@@ -20,18 +20,11 @@ export function criarElementoImagem(imagem, x, y, larguraMM = 15) {
   return { id: novoId(), tipo: 'imagem', imagemId: imagem.id, src: imagem.src, nome: imagem.nome, x: arred(x), y: arred(y), w, h, rot: 0, proporcional: true };
 }
 
-/** Disposição inicial (inspirada na régua base das fotos), para a régua padrão. */
+/** Disposição do modelo base do autor (régua de 9 x 6 cm), recorte por recorte. */
 function elementosIniciais(traco) {
-  return [
-    criarElementoForma('cadeia', 18, 15.5, traco),
-    criarElementoForma('cadeira', 45, 15.5, traco),
-    criarElementoForma('ramificada', 70, 16, traco),
-    criarElementoForma('hexagono', 12, 34.5, traco),
-    criarElementoForma('pentagono', 30, 35, traco),
-    criarElementoForma('circulo', 44, 35, traco),
-    criarElementoForma('aromatico', 59, 34.5, traco),
-    criarElementoForma('erlenmeyer', 75, 35, traco)
-  ].filter(Boolean);
+  return FORMAS_REGUA.filter(fm => fm.posicaoBase)
+    .map(fm => criarElementoForma(fm.id, fm.posicaoBase[0], fm.posicaoBase[1], traco))
+    .filter(Boolean);
 }
 
 /**
@@ -95,7 +88,12 @@ export const useRegua = (corPrincipal) => {
   };
 
   const limparQuadro = () => { setElementos([]); setSelecionadoId(null); };
-  const restaurarExemplo = () => { setElementos(elementosIniciais(config.tracoCaneta)); setSelecionadoId(null); };
+  /** Volta às medidas e aos recortes do modelo base (9 x 6 cm). */
+  const restaurarExemplo = () => {
+    setConfig(prev => ({ ...prev, comprimentoCm: PADROES_REGUA.comprimentoCm, larguraCm: PADROES_REGUA.larguraCm }));
+    setElementos(elementosIniciais(config.tracoCaneta));
+    setSelecionadoId(null);
+  };
 
   const adicionarImagem = (imagem) => {
     const nova = { ...imagem, id: `img${proximoId++}` };
