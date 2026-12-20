@@ -14,6 +14,13 @@ Categorias usadas em cada versão:
 - **Removido**: algo que saiu do site ou do código.
 - **Manutenção**: organização interna do código, sem efeito visível.
 
+## [3.8.1] - 2026-12-20
+
+As abas Parcerias, Equipe e Achou um Bug? voltam ao visual que tinham antes da 3.8.0.
+
+### Alterado
+- **Parcerias, Equipe e Achou um Bug? restauradas.** Essas três abas têm um estilo próprio (ícones grandes, texto centralizado, cartões da equipe separados) e ficam como estavam na versão 3.7.1, a pedido do autor. As demais abas continuam no padrão de "Sobre o Projeto".
+
 ## [3.8.0] - 2026-12-20
 
 Todas as abas passam a seguir o mesmo padrão visual da aba "Sobre o Projeto".
