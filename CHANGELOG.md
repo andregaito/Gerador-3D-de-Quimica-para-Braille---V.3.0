@@ -14,6 +14,27 @@ Categorias usadas em cada versão:
 - **Removido**: algo que saiu do site ou do código.
 - **Manutenção**: organização interna do código, sem efeito visível.
 
+## [3.8.0] - 2026-12-20
+
+Todas as abas passam a seguir o mesmo padrão visual da aba "Sobre o Projeto".
+
+### Alterado
+- **Visual padronizado em todas as abas.** Gerador Braille, Blocos Iônicos, Dados Radioativos, Giroscópio Atômico, Réguas Químicas, Instruções, Saiba Mais, Parcerias, Equipe, Achou um Bug?, QuimiCards e os materiais em desenvolvimento agora usam o mesmo cabeçalho (título grande + subtítulo na cor principal + linha divisória), o mesmo espaçamento interno, os mesmos subtítulos de seção e o mesmo texto de parágrafo (cinza-escuro, justificado, com entrelinha confortável).
+- **Gerador Braille ganhou título visível** ("Gerador Braille 3D") e subtítulo; antes o título existia só para leitores de tela.
+- **Parcerias e Achou um Bug? alinhadas à esquerda**, como as outras abas, sem os ícones grandes centralizados. O botão do PIX usa a cor principal do site.
+- **Equipe em uma caixa só**: cabeçalho e cartões dos membros ficam dentro do mesmo painel.
+- **Caixas de aviso** dos geradores (Blocos, Réguas, Giroscópio) usam a barra lateral na cor principal, igual às demais chamadas do site.
+- Tamanhos de letra das Instruções igualados ao restante do site (o texto pequeno ficou no tamanho normal).
+- Subtítulos das seções de Dados Radioativos e Blindagem de Chumbo com o mesmo tamanho e cor das outras abas.
+
+### Corrigido
+- **Materiais em desenvolvimento sem título.** Dados Iônicos, Kit Geometria Molecular, Carimbos Atômicos e Spinner Elementar mostravam a página sem o nome do material e sem a paleta de cores. Agora mostram o nome e seguem o padrão.
+- Erro de digitação "proprios" → "próprios" nos Blocos Iônicos.
+
+### Manutenção
+- Novo `src/components/common/PainelAba.jsx` com as peças do padrão (`PainelAba`, `CabecalhoAba`, `SecaoAba`, `DestaqueAba`, `TEXTO_ABA`). Para mudar o visual de todas as abas, edite só esse arquivo.
+- Novo `src/components/common/MaterialEmDesenvolvimento.jsx`, usado pelas quatro páginas de materiais ainda sem gerador.
+
 ## [3.7.1] - 2026-12-20
 
 Correção do quadro 2D das Réguas Químicas, que ficava gigante.

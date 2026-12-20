@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react';
 
 const SUBSCRITOS = ['₀', '₁', '₂', '₃', '₄', '₅', '₆', '₇', '₈', '₉'];
 import { Settings, ArrowRight, Download, Box, Copy, Check, Grip, Languages, Trash2, Mic, MicOff, Volume2, Sliders, ChevronDown, ChevronUp, Eye, EyeOff, RefreshCw, Type, AlertTriangle, Info } from 'lucide-react';
-import ColorTester from '../components/common/ColorTester';
+import { PainelAba, CabecalhoAba, DestaqueAba, TEXTO_ABA } from '../components/common/PainelAba';
 import ConfigSlider from '../components/common/ConfigSlider';
 import AlertaSugestao from '../components/common/AlertaSugestao';
 import BrailleCell from '../components/common/BrailleCell';
@@ -48,29 +48,22 @@ const GeradorBrailleTab = ({ theme, corPrincipal, setCorPrincipal, autoRotate, s
 
   return (
     <div id="painel-gerador" className="space-y-6 fade-in">
-      <h2 className="sr-only">Gerador Braille 3D</h2>
-
       {/* Região anunciada por leitores de tela a cada mudança de estado */}
       <p role="status" aria-live="polite" className="sr-only">{statusMensagem}</p>
       
-      <div className="relative p-6 rounded-xl shadow-sm transition-colors duration-500" style={{ backgroundColor: theme.fundoCaixa, border: `2px solid ${theme.bordaGeral}` }}>
-        
-        <div className="absolute top-6 right-6 sm:top-8 sm:right-8 z-10">
-          <ColorTester corPrincipal={corPrincipal} setCorPrincipal={setCorPrincipal} />
-        </div>
-
-        <div className="text-slate-600 space-y-3">
-          <div className="pr-16 sm:pr-[160px]">
-            <p className="leading-relaxed text-justify">
-              Converte fórmulas químicas em arquivos 3D (STL) para impressão 3D e leitura tátil, seguindo as normas estabelecidas pela <a href="https://www.gov.br/ibc/pt-br/pesquisa-e-tecnologia/materiais-especializados-1/livros-em-braille-1/o-sistema-braille-arquivos/grafia-quimica-braille-para-uso-no-brasil-pdf.pdf/@@display-file/file" target="_blank" rel="noopener noreferrer" className="font-semibold hover:underline transition-colors" style={{ color: theme.corPrincipal }}>Grafia Química Braille para Uso no Brasil (3ª edição, 2017)</a>.
-            </p>
-          </div>
-          
-          <div className="border-l-4 pl-3 py-2 pr-3 rounded-r text-sm transition-colors" style={{ borderColor: theme.corPrincipal, backgroundColor: 'rgba(255,255,255,0.4)' }}>
-            <p className="text-justify">Uma ferramenta de tecnologia assistiva desenvolvida por <a href="https://www.linkedin.com/in/andre-gaito-2a58151b1/" target="_blank" rel="noopener noreferrer" className="hover:underline cursor-pointer font-semibold text-slate-700">André Vinnicios S. Gaito</a> para facilitar a inclusão no ensino de ciências e tornar a química ao alcance de todos.</p>
-          </div>
-        </div>
-      </div>
+      <PainelAba theme={theme}>
+        <CabecalhoAba
+          theme={theme} corPrincipal={corPrincipal} setCorPrincipal={setCorPrincipal}
+          titulo="Gerador Braille 3D"
+          subtitulo="Tecnologia assistiva para levar a química à leitura tátil, de forma rápida e gratuita."
+        />
+        <p className={TEXTO_ABA}>
+          Converte fórmulas químicas em arquivos 3D (STL) para impressão 3D e leitura tátil, seguindo as normas estabelecidas pela <a href="https://www.gov.br/ibc/pt-br/pesquisa-e-tecnologia/materiais-especializados-1/livros-em-braille-1/o-sistema-braille-arquivos/grafia-quimica-braille-para-uso-no-brasil-pdf.pdf/@@display-file/file" target="_blank" rel="noopener noreferrer" className="font-semibold hover:underline transition-colors" style={{ color: theme.corPrincipal }}>Grafia Química Braille para Uso no Brasil (3ª edição, 2017)</a>.
+        </p>
+        <DestaqueAba theme={theme}>
+          <p className="text-justify">Uma ferramenta de tecnologia assistiva desenvolvida por <a href="https://www.linkedin.com/in/andre-gaito-2a58151b1/" target="_blank" rel="noopener noreferrer" className="hover:underline cursor-pointer font-semibold text-slate-700">André Vinnicios S. Gaito</a> para facilitar a inclusão no ensino de ciências e tornar a química ao alcance de todos.</p>
+        </DestaqueAba>
+      </PainelAba>
 
       <div className="p-6 rounded-xl shadow-sm transition-colors duration-500" style={{ backgroundColor: theme.fundoCaixa, border: `2px solid ${theme.bordaGeral}` }}>
         <form onSubmit={handleGenerate} className="flex flex-col gap-4">

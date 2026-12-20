@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo, useCallback } from 'react';
 import { track } from '@vercel/analytics';
-import ColorTester from '../../components/common/ColorTester';
+import { PainelAba, CabecalhoAba } from '../../components/common/PainelAba';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts';
 
 const MAX_RODADAS = 30;
@@ -190,20 +190,13 @@ const DadosRadioativosTab = ({ theme, corPrincipal, setCorPrincipal }) => {
   const limiteYAxis = Math.ceil(quantidadeInicial * 1.15);
 
   return (
-    <div id="painel-dados-radioativos" className="relative p-8 sm:p-12 rounded-xl shadow-sm transition-colors duration-500 text-slate-700 fade-in space-y-8 text-left" style={{ backgroundColor: theme.fundoCaixa, border: `2px solid ${theme.bordaGeral}` }}>
-      
-      <div className="border-b border-slate-200 pb-6">
-        <div className="absolute top-6 right-6 sm:top-8 sm:right-8 z-10">
-          <ColorTester corPrincipal={corPrincipal} setCorPrincipal={setCorPrincipal} />
-        </div>
-        <div className="pr-16 sm:pr-[140px]">
-          <h2 className="text-3xl font-extrabold text-slate-900 tracking-tight">Dados Radioativos</h2>
-          <p className="text-lg font-medium mt-2 transition-colors text-justify" style={{ color: theme.corPrincipal }}>
-            Simulação estatística de tempo de meia-vida e decaimento nuclear.
-          </p>
-        </div>
-      </div>
-      
+    <PainelAba id="painel-dados-radioativos" theme={theme}>
+      <CabecalhoAba
+        theme={theme} corPrincipal={corPrincipal} setCorPrincipal={setCorPrincipal}
+        titulo="Dados Radioativos"
+        subtitulo="Simulação estatística de tempo de meia-vida e decaimento nuclear."
+      />
+
       <div className="space-y-4">
         <h3 className="text-xl font-bold text-slate-800">O Experimento Estatístico</h3>
         <p className="leading-relaxed text-justify">
@@ -228,7 +221,7 @@ const DadosRadioativosTab = ({ theme, corPrincipal, setCorPrincipal }) => {
       <div className="pt-6 border-t border-slate-200">
         
         <div className="flex flex-col lg:flex-row items-center justify-between mb-8 bg-slate-50 p-5 rounded-lg border border-slate-200 shadow-sm gap-6">
-          <h3 className="text-2xl font-bold text-slate-800">Configurações da Simulação</h3>
+          <h3 className="text-xl font-bold text-slate-800">Configurações da Simulação</h3>
           <div className="flex flex-wrap items-center gap-4">
             <div className="flex items-center gap-3">
               <label htmlFor="input-faces" className="font-semibold text-slate-700">Faces Radioativas:</label>
@@ -421,11 +414,11 @@ const DadosRadioativosTab = ({ theme, corPrincipal, setCorPrincipal }) => {
 
         {/* === SEÇÃO FÍSICA E IMPRESSÃO 3D === */}
         <div className="mt-12 pt-8 border-t border-slate-200">
-          <h2 className="text-2xl font-bold mb-4" style={{ color: corPrincipal }}>
+          <h3 className="text-xl font-bold text-slate-800 mb-4">
             Versão Física: Fabricação em Impressão 3D
-          </h2>
+          </h3>
           
-          <p className="text-slate-700 mb-6 leading-relaxed">
+          <p className="text-slate-700 mb-6 leading-relaxed text-justify">
             Produza seu próprio conjunto de Dados Radioativos. O arquivo <strong>3MF</strong> disponibilizado contém todas as placas organizadas, numeradas e nomeadas por tipo de conjunto, além do case de armazenamento para os 216 dados. O estojo foi projetado com marcações em Braille para garantir acessibilidade a alunos com deficiência visual.
           </p>
 
@@ -511,7 +504,7 @@ const DadosRadioativosTab = ({ theme, corPrincipal, setCorPrincipal }) => {
         </div>
 
       </div>
-    </div>
+    </PainelAba>
   );
 };
 

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Download, Box, Ruler, Info, Palette, Eye, EyeOff, Copy, Trash2, RotateCcw, Crosshair, Eraser, PenLine } from 'lucide-react';
-import ColorTester from '../../components/common/ColorTester';
+import { PainelAba, CabecalhoAba, DestaqueAba, TEXTO_ABA } from '../../components/common/PainelAba';
 import ConfigSlider from '../../components/common/ConfigSlider';
 import StlViewer3D from '../../components/common/StlViewer3D';
 import QuadroRegua from '../../components/regua/QuadroRegua';
@@ -110,22 +110,20 @@ const ReguasQuimicasTab = ({ theme, corPrincipal, setCorPrincipal, autoRotate, s
     <div id="painel-reguas" className="space-y-6 fade-in min-w-0 max-w-full">
       <p role="status" aria-live="polite" className="sr-only">{statusMensagem}</p>
 
-      {/* Cabeçalho */}
-      <div className="relative p-6 rounded-xl shadow-sm transition-colors duration-500" style={{ backgroundColor: theme.fundoCaixa, border: `2px solid ${theme.bordaGeral}` }}>
-        <div className="absolute top-6 right-6 sm:top-8 sm:right-8 z-10">
-          <ColorTester corPrincipal={corPrincipal} setCorPrincipal={setCorPrincipal} />
-        </div>
-        <div className="pr-16 sm:pr-[140px]">
-          <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Gerador Didático: Réguas Químicas</h2>
-          <p className="text-sm sm:text-base text-slate-600 mt-2 text-justify leading-relaxed">
-            Monte uma <strong>régua estêncil</strong> para desenhar estruturas químicas, vidrarias e formas geométricas. A régua tem <strong>escala milimétrica gravada</strong> (como uma trena) e <strong>recortes vazados</strong> que atravessam a peça: é só passar a caneta ou o lápis por dentro. Arraste as formas prontas para o quadro, ou envie a sua própria silhueta em <strong>PNG, JPG ou SVG</strong>, e organize tudo do jeito que quiser.
-          </p>
-        </div>
-        <div className="mt-6 p-4 bg-blue-50/80 border border-blue-200 rounded-lg text-xs sm:text-sm text-blue-900 flex items-center gap-3 shadow-sm">
-          <Info className="w-6 h-6 text-blue-600 flex-shrink-0" />
-          <span className="leading-relaxed">A régua já sai <strong>deitada</strong>, na posição certa para imprimir, sem suporte. No verso fica gravado em baixo-relevo <strong>&ldquo;{TEXTO_VERSO_REGUA}&rdquo;</strong>. Para destacar a escala, troque o filamento na altura das marcações (impressão em duas cores).</span>
-        </div>
-      </div>
+      <PainelAba theme={theme}>
+        <CabecalhoAba
+          theme={theme} corPrincipal={corPrincipal} setCorPrincipal={setCorPrincipal}
+          titulo="Gerador Didático: Réguas Químicas"
+          subtitulo="Régua estêncil com escala milimétrica para desenhar estruturas químicas e vidrarias."
+        />
+        <p className={TEXTO_ABA}>
+          Monte uma <strong>régua estêncil</strong> para desenhar estruturas químicas, vidrarias e formas geométricas. A régua tem <strong>escala milimétrica gravada</strong> (como uma trena) e <strong>recortes vazados</strong> que atravessam a peça: é só passar a caneta ou o lápis por dentro. Arraste as formas prontas para o quadro, ou envie a sua própria silhueta em <strong>PNG, JPG ou SVG</strong>, e organize tudo do jeito que quiser.
+        </p>
+        <DestaqueAba theme={theme} className="flex items-center gap-3">
+          <Info className="w-6 h-6 flex-shrink-0" style={{ color: theme.corPrincipal }} aria-hidden="true" />
+          <span className="text-sm sm:text-base leading-relaxed text-justify">A régua já sai <strong>deitada</strong>, na posição certa para imprimir, sem suporte. No verso fica gravado em baixo-relevo <strong>&ldquo;{TEXTO_VERSO_REGUA}&rdquo;</strong>. Para destacar a escala, troque o filamento na altura das marcações (impressão em duas cores).</span>
+        </DestaqueAba>
+      </PainelAba>
 
       <div className="p-6 rounded-xl shadow-sm transition-colors duration-500" style={{ backgroundColor: theme.fundoCaixa, border: `2px solid ${theme.bordaGeral}` }}>
         <form onSubmit={gerar} className="space-y-6">

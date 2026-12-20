@@ -1,5 +1,5 @@
 import { Download, Box, Sliders, ChevronDown, ChevronUp, Info, Layers, Palette, Eye, EyeOff, Type } from 'lucide-react';
-import ColorTester from '../components/common/ColorTester';
+import { PainelAba, CabecalhoAba, DestaqueAba, TEXTO_ABA } from '../components/common/PainelAba';
 import ConfigSlider from '../components/common/ConfigSlider';
 import StlViewer3D from '../components/common/StlViewer3D';
 import { baixarModeloSTL } from '../utils/downloadStl';
@@ -31,28 +31,20 @@ const BlocosIonicosTab = ({ theme, corPrincipal, setCorPrincipal, autoRotate, se
     <div id="painel-ionicos" className="space-y-6 fade-in">
       <p role="status" aria-live="polite" className="sr-only">{statusMensagemIon}</p>
 
-      {/* Caixa do Cabeçalho - Agora com 'relative' para ancorar a paleta */}
-      <div className="relative p-6 rounded-xl shadow-sm transition-colors duration-500" style={{ backgroundColor: theme.fundoCaixa, border: `2px solid ${theme.bordaGeral}` }}>
-        
-        {/* Ícone com posicionamento absoluto padronizado */}
-        <div className="absolute top-6 right-6 sm:top-8 sm:right-8 z-10">
-          <ColorTester corPrincipal={corPrincipal} setCorPrincipal={setCorPrincipal} />
-        </div>
-
-        {/* Título e Texto com margem de segurança pr-[260px] e tamanhos aumentados (3xl / base) */}
-        <div className="pr-16 sm:pr-[140px]">
-          <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Gerador Didático: Blocos Iônicos com Encaixes</h2>
-          <p className="text-sm sm:text-base text-slate-600 mt-2 text-justify leading-relaxed">
-            Crie seus proprios <strong>Bloquinhos Iônicos</strong> para ensinar diversos conceitos de química, como: Tipos de Ligações Químicas, Estequiometria/Balanceamento, Número de Oxidação (NOX) e Valência. Em que os <strong>Cátions</strong> possuem <strong>encaixes positivos (+)</strong> na extremidade direita, enquanto os <strong>Ânions possuem encaixes negativos (-)</strong> na sua extremidade esquerda que se conectam perfeitamente nos Cátions. A altura do bloco multiplica dependendo da valência (ex: bloco +2 tem o dobro da altura base).
-          </p>
-        </div>
-
-        {/* Caixa de Atenção com espaçamento e texto ajustados para harmonizar com o novo cabeçalho */}
-        <div className="mt-6 p-4 bg-blue-50/80 border border-blue-200 rounded-lg text-xs sm:text-sm text-blue-900 flex items-center gap-3 shadow-sm">
-          <Info className="w-6 h-6 text-blue-600 flex-shrink-0" />
-          <span className="leading-relaxed"><strong>Atenção a Formatação:</strong> Para que a fórmula química saia correta no bloco, digite ou cole utilizando números sobrescritos (⁺, ⁻, ¹, ², ³, ⁴, ⁵, ⁶) e subscritos (₁, ₂, ₃, ₄, ₅, ₆). Exemplo: <strong>SO₄²⁻</strong> ou <strong>H⁺</strong>. Um sinal + ou - digitado no fim (ex.: H+) também sai sobrescrito. O texto e o Braille são centralizados na área livre do bloco.</span>
-        </div>
-      </div>
+      <PainelAba theme={theme}>
+        <CabecalhoAba
+          theme={theme} corPrincipal={corPrincipal} setCorPrincipal={setCorPrincipal}
+          titulo="Gerador Didático: Blocos Iônicos com Encaixes"
+          subtitulo="Peças de encaixe para ensinar ligações iônicas, NOX, valência e balanceamento."
+        />
+        <p className={TEXTO_ABA}>
+          Crie seus próprios <strong>Bloquinhos Iônicos</strong> para ensinar diversos conceitos de química, como: Tipos de Ligações Químicas, Estequiometria/Balanceamento, Número de Oxidação (NOX) e Valência. Em que os <strong>Cátions</strong> possuem <strong>encaixes positivos (+)</strong> na extremidade direita, enquanto os <strong>Ânions possuem encaixes negativos (-)</strong> na sua extremidade esquerda que se conectam perfeitamente nos Cátions. A altura do bloco multiplica dependendo da valência (ex: bloco +2 tem o dobro da altura base).
+        </p>
+        <DestaqueAba theme={theme} className="flex items-center gap-3">
+          <Info className="w-6 h-6 flex-shrink-0" style={{ color: theme.corPrincipal }} aria-hidden="true" />
+          <span className="text-sm sm:text-base leading-relaxed text-justify"><strong>Atenção a Formatação:</strong> Para que a fórmula química saia correta no bloco, digite ou cole utilizando números sobrescritos (⁺, ⁻, ¹, ², ³, ⁴, ⁵, ⁶) e subscritos (₁, ₂, ₃, ₄, ₅, ₆). Exemplo: <strong>SO₄²⁻</strong> ou <strong>H⁺</strong>. Um sinal + ou - digitado no fim (ex.: H+) também sai sobrescrito. O texto e o Braille são centralizados na área livre do bloco.</span>
+        </DestaqueAba>
+      </PainelAba>
 
       <div className="p-6 rounded-xl shadow-sm transition-colors duration-500" style={{ backgroundColor: theme.fundoCaixa, border: `2px solid ${theme.bordaGeral}` }}>
         <form onSubmit={handleGenerateIon} className="space-y-6">
