@@ -8,13 +8,16 @@ import { STLLoader, STLExporter } from 'three-stdlib';
  *
  * O arquivo é exportado em STL BINÁRIO (cerca de 5x menor que o STL em texto),
  * formato aceito por todos os fatiadores (OrcaSlicer, Cura, PrusaSlicer...).
+ *
+ * `reorientar: false` mantém a orientação do modelo (para peças que já são
+ * geradas deitadas, na posição de impressão, como as Réguas Químicas).
  */
-export const baixarModeloSTL = (urlModelo, nomeArquivo) => {
+export const baixarModeloSTL = (urlModelo, nomeArquivo, { reorientar = true } = {}) => {
   if (!urlModelo) return;
 
   const loader = new STLLoader();
   loader.load(urlModelo, (geometry) => {
-    geometry.rotateX(Math.PI / 2);
+    if (reorientar) geometry.rotateX(Math.PI / 2);
     geometry.computeBoundingBox();
     const box = geometry.boundingBox;
     const centerX = (box.max.x + box.min.x) / 2;

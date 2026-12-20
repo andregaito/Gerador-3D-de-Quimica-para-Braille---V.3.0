@@ -7,6 +7,7 @@ import { ROTAS, REDIRECIONAMENTOS, tituloDaRota } from './data/rotas';
 import { useBrailleGerador } from './hooks/useBrailleGerador';
 import { useBlocoIonico } from './hooks/useBlocoIonico';
 import { useGiroscopio } from './hooks/useGiroscopio';
+import { useRegua } from './hooks/useRegua';
 import { usePersistedState } from './hooks/usePersistedState';
 import { ModoRGBContext } from './context/ModoRGBContext';
 import { corDoCicloRGB, INTERVALO_CICLO_MS } from './utils/cicloRGB';
@@ -88,8 +89,9 @@ export default function App() {
   // A cor dos blocos segue a cor sólida, para o modelo 3D não ser recriado a cada passo do ciclo RGB.
   const ionico = useBlocoIonico(corSolida);
   const giroscopio = useGiroscopio(corSolida);
+  const regua = useRegua(corSolida);
 
-  const propsDasPaginas = { theme, corPrincipal, setCorPrincipal, autoRotate, setAutoRotate, gerador, ionico, giroscopio };
+  const propsDasPaginas = { theme, corPrincipal, setCorPrincipal, autoRotate, setAutoRotate, gerador, ionico, giroscopio, regua };
 
   return (
     <ModoRGBContext.Provider value={contextoRGB}>

@@ -295,8 +295,30 @@ function vetorizarTexto(linhas, fontFamily, alturaMaiusculaMM) {
  * se não houver texto.
  */
 export function gerarTextoRelevo({ texto, fonte = 'sans', alturaTextoMM = 6, espessura = 1.0 }) {
+  if (espessura === 0) return null;
+  const contorno = gerarTextoContorno2D({ texto, fonte, alturaTextoMM });
+  if (!contorno) return null;
+
+  const zSize = Math.abs(espessura);
+  const solido = extrudeLinear({ height: zSize }, contorno.forma);
+
+  return {
+    // extrudeLinear cria de Z=0 a Z=altura; centraliza em Z=0 como antes.
+    geometria: translate([0, 0, -zSize / 2], solido),
+    largura: contorno.largura,
+    altura: contorno.altura
+  };
+}
+
+/**
+ * Igual ao gerarTextoRelevo, mas devolve só o contorno 2D (geom2 do JSCAD),
+ * sem extrudar: { forma, largura, altura } em mm, origem no canto inferior
+ * esquerdo da tinta das letras. Serve para juntar vários textos e marcas
+ * numa forma só antes de extrudar (ex.: números da escala da régua).
+ */
+export function gerarTextoContorno2D({ texto, fonte = 'sans', alturaTextoMM = 6 }) {
   const textoLimpo = (texto || '').replace(/\r/g, '');
-  if (!textoLimpo.trim() || espessura === 0 || !(alturaTextoMM > 0)) return null;
+  if (!textoLimpo.trim() || !(alturaTextoMM > 0)) return null;
 
   const fontFamily = MAPA_FONTES_CSS[fonte] || MAPA_FONTES_CSS.sans;
   const linhas = textoLimpo.split('\n');
@@ -311,14 +333,5 @@ export function gerarTextoRelevo({ texto, fonte = 'sans', alturaTextoMM = 6, esp
   }));
   const contornosNaOrigem = contornos.map(c => c.map(([x, y]) => [x - minX, y - minY]));
 
-  const forma = contornosParaGeom2(contornosNaOrigem);
-  const zSize = Math.abs(espessura);
-  const solido = extrudeLinear({ height: zSize }, forma);
-
-  return {
-    // extrudeLinear cria de Z=0 a Z=altura; centraliza em Z=0 como antes.
-    geometria: translate([0, 0, -zSize / 2], solido),
-    largura: maxX - minX,
-    altura: maxY - minY
-  };
+  return { forma: contornosParaGeom2(contornosNaOrigem), largura: maxX - minX, altura: maxY - minY };
 }

@@ -1,0 +1,122 @@
+import { describe, expect, test, vi } from 'vitest';
+import { measurements, primitives } from '@jscad/modeling';
+
+// O texto vetorial precisa do canvas do navegador. Nos testes, cada texto
+// vira um retângulo com 0,6 x altura de largura por caractere.
+vi.mock('../textoRelevo3d', async (original) => {
+  const real = await original();
+  return {
+    ...real,
+    gerarTextoContorno2D: ({ texto, alturaTextoMM = 6 }) => {
+      if (!texto || !texto.trim()) return null;
+      const w = 0.6 * alturaTextoMM * texto.length;
+      return { forma: primitives.rectangle({ size: [w, alturaTextoMM], center: [w / 2, alturaTextoMM / 2] }), largura: w, altura: alturaTextoMM };
+    }
+  };
+});
+
+import {
+  calcularMedidasRegua, marcacoesEscala, ajustarMeioCm, caixaElemento, foraDaArea, PADROES_REGUA, MARGEM_ESCALA
+} from '../reguaLayout';
+import { geradorReguaJSCAD } from '../regua3d';
+import { FORMAS_REGUA, svgDaForma, formaPorId } from '../reguaFormas';
+
+const caixa = (geom) => {
+  const [[x0, y0, z0], [x1, y1, z1]] = measurements.measureBoundingBox(geom);
+  return { x: +(x1 - x0).toFixed(2), y: +(y1 - y0).toFixed(2), z: +(z1 - z0).toFixed(2), z0: +z0.toFixed(3) };
+};
+
+describe('Réguas: medidas de 0,5 em 0,5 cm', () => {
+  test('comprimento e largura sempre múltiplos de 0,5 cm, entre 2 e 20 cm', () => {
+    expect(ajustarMeioCm(8.3)).toBe(8.5);
+    expect(ajustarMeioCm(8.2)).toBe(8);
+    expect(ajustarMeioCm(1)).toBe(2);
+    expect(ajustarMeioCm(35)).toBe(20);
+    expect(ajustarMeioCm('abc')).toBe(2);
+  });
+
+  test('a escala começa a 2,5 mm da ponta e termina num traço de meio cm ou cm', () => {
+    for (let cm = 2; cm <= 20; cm += 0.5) {
+      const esc = marcacoesEscala(cm * 10);
+      const ultimo = esc.tracos[esc.tracos.length - 1];
+      expect(esc.tracos[0].x).toBe(MARGEM_ESCALA);
+      expect(ultimo.x).toBeCloseTo(cm * 10 - MARGEM_ESCALA, 6);
+      expect(['media', 'longa']).toContain(ultimo.tipo);
+      expect(esc.tracos.length).toBe(cm * 10 - 2 * MARGEM_ESCALA + 1);
+    }
+  });
+
+  test('régua padrão de 8,5 cm tem números de 0 a 8', () => {
+    const esc = marcacoesEscala(85);
+    expect(esc.numeros.map(n => n.valor)).toEqual(['0', '1', '2', '3', '4', '5', '6', '7', '8']);
+  });
+
+  test('gravações da frente e do verso nunca se encontram', () => {
+    const m = calcularMedidasRegua({ espessura: 1.2, profundidadeMarca: 1.5, profundidadeVerso: 1.5 });
+    expect(m.profundidadeMarca + m.profundidadeVerso).toBeLessThanOrEqual(1.2 - 0.4 + 1e-9);
+  });
+
+  test('largura pequena demais com duas escalas avisa', () => {
+    expect(calcularMedidasRegua({ larguraCm: 2 }).erros.length).toBe(1);
+    expect(calcularMedidasRegua({ larguraCm: 2, escalaInferior: false }).erros.length).toBe(0);
+  });
+});
+
+describe('Réguas: área útil dos recortes', () => {
+  test('caixa de um elemento girado 90° troca largura e altura', () => {
+    const b = caixaElemento({ x: 10, y: 10, w: 15, h: 17.32, rot: 90 });
+    expect(b.x1 - b.x0).toBeCloseTo(17.32, 6);
+    expect(b.y1 - b.y0).toBeCloseTo(15, 6);
+  });
+
+  test('elemento fora da área é detectado', () => {
+    const { area } = calcularMedidasRegua(PADROES_REGUA);
+    expect(foraDaArea({ x: 40, y: 27.5, w: 10, h: 10, rot: 0 }, area)).toBe(false);
+    expect(foraDaArea({ x: 40, y: 5, w: 10, h: 10, rot: 0 }, area)).toBe(true);
+  });
+});
+
+describe('Réguas: modelo 3D', () => {
+  test('sai deitada: L x W x espessura, apoiada em Z = 0', () => {
+    const { geometria } = geradorReguaJSCAD({ comprimentoCm: 8.5, larguraCm: 5.5, espessura: 2 });
+    const c = caixa(geometria);
+    expect(c).toMatchObject({ x: 85, y: 55, z: 2, z0: 0 });
+  });
+
+  test('recorte passante atravessa a régua inteira', () => {
+    const quadrado = [[[40, 25], [50, 25], [50, 35], [40, 35]]];
+    const sem = geradorReguaJSCAD({}).geometria;
+    const com = geradorReguaJSCAD({}, [{ contornos: quadrado }]).geometria;
+    const volSem = measurements.measureVolume(sem);
+    const volCom = measurements.measureVolume(com);
+    // 10 x 10 mm atravessando 2 mm de espessura = 200 mm³ a menos
+    expect(volSem - volCom).toBeCloseTo(200, 0);
+  });
+
+  test('o verso tem a assinatura gravada (volume menor que sem ela)', () => {
+    const com = geradorReguaJSCAD({ escalaSuperior: false, escalaInferior: false });
+    const sem = geradorReguaJSCAD({ escalaSuperior: false, escalaInferior: false, profundidadeVerso: 0 });
+    expect(com.verso.ativo).toBe(true);
+    expect(measurements.measureVolume(sem.geometria) - measurements.measureVolume(com.geometria)).toBeGreaterThan(5);
+  });
+
+  test('a assinatura cabe no comprimento mesmo na régua de 2 cm', () => {
+    const r = geradorReguaJSCAD({ comprimentoCm: 2, larguraCm: 4 });
+    expect(r.verso.largura).toBeLessThanOrEqual(20 - 2 * (MARGEM_ESCALA + 0.5) + 1e-6);
+  });
+});
+
+describe('Réguas: formas pré-carregadas', () => {
+  test('hexágono padrão mede 15 x 17,32 mm', () => {
+    expect(formaPorId('hexagono').tamanho(1.2)).toEqual([15, 17.32]);
+  });
+
+  test('toda forma gera SVG válido no tamanho pedido', () => {
+    FORMAS_REGUA.forEach(fm => {
+      const [w, h] = fm.tamanho(1.2);
+      const svg = svgDaForma(fm.id, w, h, 1.2);
+      expect(svg).toContain(`viewBox="0 0 ${w} ${h}"`);
+      expect(svg).not.toContain('NaN');
+    });
+  });
+});

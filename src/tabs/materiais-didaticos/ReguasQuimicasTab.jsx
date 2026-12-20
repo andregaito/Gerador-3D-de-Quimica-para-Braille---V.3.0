@@ -1,19 +1,295 @@
-import ColorTester from "../../components/common/ColorTester";
+import { useState } from 'react';
+import { Download, Box, Ruler, Info, Palette, Eye, EyeOff, Copy, Trash2, RotateCcw, Crosshair, Eraser, PenLine } from 'lucide-react';
+import ColorTester from '../../components/common/ColorTester';
+import ConfigSlider from '../../components/common/ConfigSlider';
+import StlViewer3D from '../../components/common/StlViewer3D';
+import QuadroRegua from '../../components/regua/QuadroRegua';
+import { COR_X, COR_Y, mmTexto } from '../../components/regua/coresRegua';
+import PaletaFormas from '../../components/regua/PaletaFormas';
+import { baixarModeloSTL } from '../../utils/downloadStl';
+import { LIMITES_REGUA, PADROES_REGUA, SUGESTOES_TRACO, TEXTO_VERSO_REGUA, foraDaArea, ajustarMeioCm } from '../../reguaLayout';
+import { criarElementoForma, criarElementoImagem } from '../../hooks/useRegua';
 
-export default function EmDesenvolvimentoTab({ theme, nomeMaterial }) {
+const virgula = (n, casas = 1) => n.toFixed(casas).replace('.', ',');
+
+/** Campo numérico em mm (aceita vírgula), aplicado ao sair do campo ou com Enter. */
+const CampoMM = ({ id, rotulo, valor, onMudar, cor, min = 1, max = 300 }) => {
+  const [rascunho, setRascunho] = useState(null);
+  const confirmar = () => {
+    if (rascunho === null) return;
+    const n = parseFloat(rascunho.replace(',', '.'));
+    if (Number.isFinite(n)) onMudar(Math.min(max, Math.max(min, Math.round(n * 100) / 100)));
+    setRascunho(null);
+  };
   return (
-    <div className="p-12 rounded-xl shadow-sm transition-colors duration-500 text-center fade-in" style={{ backgroundColor: theme.fundoCaixa, border: `2px solid ${theme.bordaGeral}` }}>
-      <div className="flex justify-center mb-6">
-        <div className="p-4 bg-slate-100 rounded-full text-slate-400">
-          <svg className="w-12 h-12" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
-          </svg>
-        </div>
+    <div>
+      <label htmlFor={id} className="block text-xs font-bold uppercase mb-1" style={{ color: cor || '#475569' }}>{rotulo}</label>
+      <div className="flex items-center rounded-lg border-2 bg-white px-2" style={{ borderColor: cor || '#cbd5e1' }}>
+        <input
+          id={id} type="text" inputMode="decimal"
+          value={rascunho ?? String(valor).replace('.', ',')}
+          onChange={(e) => setRascunho(e.target.value)}
+          onBlur={confirmar}
+          onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); confirmar(); } if (e.key === 'Escape') setRascunho(null); }}
+          className="w-full py-1.5 font-mono font-bold outline-none bg-transparent"
+          style={{ color: cor || '#0f172a' }}
+        />
+        <span className="text-xs text-slate-500" aria-hidden="true">mm</span>
       </div>
-      <h2 className="text-2xl font-bold text-slate-800 mb-4 tracking-tight">{nomeMaterial}</h2>
-      <p className="text-slate-600 max-w-2xl mx-auto leading-relaxed text-justify">
-        O gerador paramétrico para este material didático está em fase de modelagem e desenvolvimento. Em breve você poderá customizar as opções e baixar os arquivos 3D diretamente por aqui.
-      </p>
     </div>
   );
-}
+};
+
+const ReguasQuimicasTab = ({ theme, corPrincipal, setCorPrincipal, autoRotate, setAutoRotate, regua }) => {
+  const {
+    config, atualizar, setTraco, medidas,
+    elementos, selecionadoId, setSelecionadoId,
+    adicionarElemento, atualizarElemento, removerElemento, duplicarElemento, limparQuadro, restaurarExemplo,
+    imagens, adicionarImagem, removerImagem,
+    stlUrl, gerando, gerar,
+    dimensoes, setDimensoes, mostrarDimensoes, setMostrarDimensoes,
+    statusMensagem, erroMensagem
+  } = regua;
+
+  const [enviando, setEnviando] = useState(false);
+  const [erroEnvio, setErroEnvio] = useState('');
+
+  const { area } = medidas;
+  const centro = { x: area.x + area.largura / 2, y: area.y + area.altura / 2 };
+  const selecionado = elementos.find(el => el.id === selecionadoId) || null;
+  const foraDeArea = elementos.filter(el => foraDaArea(el, area));
+
+  const adicionarItem = (item, x = centro.x, y = centro.y) => {
+    if (item.tipo === 'forma') adicionarElemento(criarElementoForma(item.id, x, y, config.tracoCaneta));
+    else {
+      const img = imagens.find(i => i.id === item.id);
+      if (img) adicionarElemento(criarElementoImagem(img, x, y, Math.min(20, Math.max(area.altura * 0.6, 4) * img.proporcao)));
+    }
+  };
+
+  const enviarImagem = async (arquivo, inverter) => {
+    setEnviando(true); setErroEnvio('');
+    try {
+      const { processarImagemEnviada } = await import('../../utils/silhueta');
+      const silhueta = await processarImagemEnviada(arquivo, { inverter });
+      const nome = (arquivo.name || 'Imagem').replace(/\.[^.]+$/, '').slice(0, 40);
+      const img = adicionarImagem({ ...silhueta, nome });
+      // A imagem recém-criada ainda não está no estado: adiciona direto.
+      adicionarElemento(criarElementoImagem(img, centro.x, centro.y, Math.min(20, Math.max(area.altura * 0.6, 4) * img.proporcao)));
+      return true;
+    } catch (error) {
+      setErroEnvio(error && error.name === 'ErroSilhueta' ? error.message : 'Não foi possível usar essa imagem.');
+      return false;
+    } finally {
+      setEnviando(false);
+    }
+  };
+
+  const mudarTamanho = (campo, valor) => {
+    if (!selecionado) return;
+    if (selecionado.proporcional) {
+      const fator = valor / selecionado[campo];
+      atualizarElemento(selecionado.id, { w: Math.round(selecionado.w * fator * 100) / 100, h: Math.round(selecionado.h * fator * 100) / 100 });
+    } else {
+      atualizarElemento(selecionado.id, { [campo]: valor });
+    }
+  };
+
+  const setCm = (campo) => (e) => atualizar({ [campo]: ajustarMeioCm(e.target.value, LIMITES_REGUA[campo]) });
+  const setNumero = (campo) => (e) => atualizar({ [campo]: parseFloat(e.target.value) });
+  const lim = LIMITES_REGUA;
+
+  const handleDownload = () => {
+    if (!stlUrl) return;
+    const nome = `Regua_${virgula(medidas.L / 10)}x${virgula(medidas.W / 10)}cm`.replace(/,/g, '-');
+    // O modelo já sai deitado (pronto para imprimir): não reorientar.
+    baixarModeloSTL(stlUrl, `${nome}.stl`, { reorientar: false });
+  };
+
+  return (
+    <div id="painel-reguas" className="space-y-6 fade-in">
+      <p role="status" aria-live="polite" className="sr-only">{statusMensagem}</p>
+
+      {/* Cabeçalho */}
+      <div className="relative p-6 rounded-xl shadow-sm transition-colors duration-500" style={{ backgroundColor: theme.fundoCaixa, border: `2px solid ${theme.bordaGeral}` }}>
+        <div className="absolute top-6 right-6 sm:top-8 sm:right-8 z-10">
+          <ColorTester corPrincipal={corPrincipal} setCorPrincipal={setCorPrincipal} />
+        </div>
+        <div className="pr-16 sm:pr-[140px]">
+          <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Gerador Didático: Réguas Químicas</h2>
+          <p className="text-sm sm:text-base text-slate-600 mt-2 text-justify leading-relaxed">
+            Monte uma <strong>régua estêncil</strong> para desenhar estruturas químicas, vidrarias e formas geométricas. A régua tem <strong>escala milimétrica gravada</strong> (como uma trena) e <strong>recortes vazados</strong> que atravessam a peça: é só passar a caneta ou o lápis por dentro. Arraste as formas prontas para o quadro, ou envie a sua própria silhueta em <strong>PNG, JPG ou SVG</strong>, e organize tudo do jeito que quiser.
+          </p>
+        </div>
+        <div className="mt-6 p-4 bg-blue-50/80 border border-blue-200 rounded-lg text-xs sm:text-sm text-blue-900 flex items-center gap-3 shadow-sm">
+          <Info className="w-6 h-6 text-blue-600 flex-shrink-0" />
+          <span className="leading-relaxed">A régua já sai <strong>deitada</strong>, na posição certa para imprimir, sem suporte. No verso fica gravado em baixo-relevo <strong>&ldquo;{TEXTO_VERSO_REGUA}&rdquo;</strong>. Para destacar a escala, troque o filamento na altura das marcações (impressão em duas cores).</span>
+        </div>
+      </div>
+
+      <div className="p-6 rounded-xl shadow-sm transition-colors duration-500" style={{ backgroundColor: theme.fundoCaixa, border: `2px solid ${theme.bordaGeral}` }}>
+        <form onSubmit={gerar} className="space-y-6">
+
+          {/* 1. Medidas */}
+          <fieldset>
+            <legend className="block text-sm font-bold text-slate-700 mb-3 uppercase tracking-wide">1. Medidas da régua</legend>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 bg-slate-50 p-4 rounded-lg border border-slate-200 shadow-sm">
+              <ConfigSlider label="Comprimento (X)" value={config.comprimentoCm} min={String(lim.comprimentoCm.min)} max={String(lim.comprimentoCm.max)} step={String(lim.comprimentoCm.passo)} unit="cm" unidadeFalada="centímetros" onChange={setCm('comprimentoCm')} cor={COR_X} />
+              <ConfigSlider label="Largura (Y)" value={config.larguraCm} min={String(lim.larguraCm.min)} max={String(lim.larguraCm.max)} step={String(lim.larguraCm.passo)} unit="cm" unidadeFalada="centímetros" onChange={setCm('larguraCm')} cor={COR_Y} />
+              <ConfigSlider label="Espessura (Z)" value={config.espessura} min={String(lim.espessura.min)} max={String(lim.espessura.max)} step={String(lim.espessura.passo)} unit="mm" onChange={setNumero('espessura')} cor="#2563eb" />
+              <div className="sm:col-span-3 flex flex-wrap gap-x-6 gap-y-2 pt-2 border-t border-slate-200">
+                <label className="flex items-center gap-2 text-sm font-semibold text-slate-700 cursor-pointer">
+                  <input type="checkbox" checked={config.escalaSuperior} onChange={(e) => atualizar({ escalaSuperior: e.target.checked })} className="w-4 h-4" /> Escala na borda de cima
+                </label>
+                <label className="flex items-center gap-2 text-sm font-semibold text-slate-700 cursor-pointer">
+                  <input type="checkbox" checked={config.escalaInferior} onChange={(e) => atualizar({ escalaInferior: e.target.checked })} className="w-4 h-4" /> Escala na borda de baixo (lê-se virando a régua)
+                </label>
+              </div>
+              <p className="sm:col-span-3 text-xs text-slate-600">Comprimento e largura andam de <strong>0,5 em 0,5 cm</strong> (de 2 a 20 cm), para a escala sempre terminar num traço certo. A escala começa no zero a 2,5 mm da ponta: uma régua de 8,5 cm mede de 0 a 8 cm.</p>
+            </div>
+          </fieldset>
+
+          {/* 2. Linhas */}
+          <fieldset className="pt-4 border-t border-slate-200">
+            <legend className="block text-sm font-bold text-slate-700 mb-3 uppercase tracking-wide">2. Espessura das linhas</legend>
+            <div className="bg-slate-50 p-4 rounded-lg border border-slate-200 shadow-sm space-y-4">
+              <div>
+                <ConfigSlider label="Largura dos traços vazados (cadeias, ligações, anel)" value={config.tracoCaneta} min={String(lim.tracoCaneta.min)} max={String(lim.tracoCaneta.max)} step={String(lim.tracoCaneta.passo)} unit="mm" onChange={(e) => setTraco(parseFloat(e.target.value))} cor={theme.corPrincipal} />
+                <div className="flex flex-wrap gap-2 mt-2" aria-label="Sugestões por instrumento de escrita">
+                  {SUGESTOES_TRACO.map(s => (
+                    <button key={s.id} type="button" onClick={() => setTraco(s.valor)} aria-pressed={Math.abs(config.tracoCaneta - s.valor) < 0.01}
+                      className={`flex items-center gap-1 px-2.5 py-1 text-xs font-semibold rounded border ${Math.abs(config.tracoCaneta - s.valor) < 0.01 ? 'text-white' : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50'}`}
+                      style={Math.abs(config.tracoCaneta - s.valor) < 0.01 ? { backgroundColor: theme.corPrincipal, borderColor: theme.corPrincipal } : {}}>
+                      <PenLine className="w-3.5 h-3.5" /> {s.rotulo} → {virgula(s.valor)} mm
+                    </button>
+                  ))}
+                </div>
+                <p className="text-xs text-slate-600 mt-2">Fendas finas guiam bem canetas de 0,5 mm, mas a ponta de uma caneta de 1,0 mm ou de um lápis não entra. Aumente a largura para esses casos.</p>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-3 border-t border-slate-200">
+                <ConfigSlider label="Largura das marcações" value={config.larguraMarca} min={String(lim.larguraMarca.min)} max={String(lim.larguraMarca.max)} step={String(lim.larguraMarca.passo)} unit="mm" onChange={setNumero('larguraMarca')} cor={theme.corPrincipal} />
+                <ConfigSlider label="Profundidade da escala" value={config.profundidadeMarca} min={String(lim.profundidadeMarca.min)} max={String(lim.profundidadeMarca.max)} step={String(lim.profundidadeMarca.passo)} unit="mm" onChange={setNumero('profundidadeMarca')} cor={theme.corPrincipal} />
+                <ConfigSlider label="Profundidade do verso" value={config.profundidadeVerso} min={String(lim.profundidadeVerso.min)} max={String(lim.profundidadeVerso.max)} step={String(lim.profundidadeVerso.passo)} unit="mm" onChange={setNumero('profundidadeVerso')} cor={theme.corPrincipal} />
+              </div>
+              {(medidas.profundidadeMarca < Math.abs(config.profundidadeMarca) - 1e-6 || medidas.profundidadeVerso < Math.abs(config.profundidadeVerso) - 1e-6) && (
+                <p className="text-xs font-semibold text-amber-900">Com {virgula(medidas.espessura)} mm de espessura, cada gravação vai até {virgula(medidas.profundidadeMarca, 2)} mm, para sobrar material entre a frente e o verso.</p>
+              )}
+              <button type="button" onClick={() => { atualizar({ ...PADROES_REGUA }); setTraco(PADROES_REGUA.tracoCaneta); }} className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded border border-slate-300 bg-white hover:bg-slate-100 text-slate-700">
+                <RotateCcw className="w-3.5 h-3.5" /> Medidas da régua padrão
+              </button>
+            </div>
+          </fieldset>
+
+          {/* 3. Quadro 2D */}
+          <fieldset className="pt-4 border-t border-slate-200">
+            <legend className="block text-sm font-bold text-slate-700 mb-3 uppercase tracking-wide">3. Quadro 2D: monte os recortes</legend>
+            <div className="space-y-4">
+              <PaletaFormas
+                traco={config.tracoCaneta} imagens={imagens} cor={theme.corPrincipal}
+                onAdicionar={(item) => adicionarItem(item)} onRemoverImagem={removerImagem}
+                onEnviar={enviarImagem} enviando={enviando} erroEnvio={erroEnvio}
+              />
+
+              <QuadroRegua
+                medidas={medidas} elementos={elementos} selecionadoId={selecionadoId}
+                traco={config.tracoCaneta} corPlaca={config.corModelo}
+                onSelecionar={setSelecionadoId} onAtualizar={atualizarElemento}
+                onRemover={removerElemento} onSoltar={(item, x, y) => adicionarItem(item, x, y)}
+              />
+              <p className="text-xs text-slate-600">Arraste as formas da barra para o quadro (ou clique nelas). Clique numa forma do quadro para selecionar: aparecem o contorno pontilhado e as medidas <strong style={{ color: COR_X }}>X</strong> e <strong style={{ color: COR_Y }}>Y</strong>. Arraste para mover e puxe a bolinha do canto para mudar o tamanho. No teclado: Tab escolhe, setas movem (Shift + seta anda 5 mm), Delete apaga. O retângulo tracejado branco é a área útil, longe das escalas e das bordas.</p>
+
+              {selecionado ? (
+                <div className="p-4 rounded-lg border-2 bg-white space-y-3" style={{ borderColor: theme.corPrincipal }}>
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <p className="text-sm font-bold text-slate-800">Selecionado: {selecionado.nome}</p>
+                    <div className="flex flex-wrap gap-2">
+                      <button type="button" onClick={() => atualizarElemento(selecionado.id, { x: Math.round(centro.x * 10) / 10, y: Math.round(centro.y * 10) / 10 })} className="flex items-center gap-1 px-2.5 py-1 text-xs font-semibold rounded border border-slate-300 hover:bg-slate-50 text-slate-700"><Crosshair className="w-3.5 h-3.5" /> Centralizar</button>
+                      <button type="button" onClick={() => duplicarElemento(selecionado.id)} className="flex items-center gap-1 px-2.5 py-1 text-xs font-semibold rounded border border-slate-300 hover:bg-slate-50 text-slate-700"><Copy className="w-3.5 h-3.5" /> Duplicar</button>
+                      <button type="button" onClick={() => removerElemento(selecionado.id)} className="flex items-center gap-1 px-2.5 py-1 text-xs font-semibold rounded border border-red-300 hover:bg-red-50 text-red-800"><Trash2 className="w-3.5 h-3.5" /> Remover</button>
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                    <CampoMM id="reguaElW" rotulo="X (largura)" valor={selecionado.w} onMudar={(v) => mudarTamanho('w', v)} cor={COR_X} />
+                    <CampoMM id="reguaElH" rotulo="Y (altura)" valor={selecionado.h} onMudar={(v) => mudarTamanho('h', v)} cor={COR_Y} />
+                    <CampoMM id="reguaElX" rotulo="Posição X (centro)" valor={selecionado.x} min={-50} max={250} onMudar={(v) => atualizarElemento(selecionado.id, { x: v })} />
+                    <CampoMM id="reguaElY" rotulo="Posição Y (centro)" valor={selecionado.y} min={-50} max={250} onMudar={(v) => atualizarElemento(selecionado.id, { y: v })} />
+                  </div>
+                  <label className="flex items-center gap-2 text-sm font-semibold text-slate-700 cursor-pointer">
+                    <input type="checkbox" checked={selecionado.proporcional} onChange={(e) => atualizarElemento(selecionado.id, { proporcional: e.target.checked })} className="w-4 h-4" /> Manter a proporção ao mudar o tamanho
+                  </label>
+                  <ConfigSlider label="Giro" value={selecionado.rot || 0} min="-180" max="180" step="5" unit="°" unidadeFalada="graus" onChange={(e) => atualizarElemento(selecionado.id, { rot: parseFloat(e.target.value) })} cor={theme.corPrincipal} />
+                </div>
+              ) : (
+                <p className="text-xs text-slate-500 italic">Nenhuma forma selecionada.</p>
+              )}
+
+              <div className="flex flex-wrap gap-2">
+                <button type="button" onClick={restaurarExemplo} className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded border border-slate-300 bg-white hover:bg-slate-100 text-slate-700"><RotateCcw className="w-3.5 h-3.5" /> Voltar ao exemplo</button>
+                <button type="button" onClick={limparQuadro} className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded border border-slate-300 bg-white hover:bg-slate-100 text-slate-700"><Eraser className="w-3.5 h-3.5" /> Limpar quadro</button>
+              </div>
+
+              <div className="p-3 rounded-lg border border-slate-200 bg-white text-xs sm:text-sm text-slate-700 space-y-1" aria-live="polite">
+                <p><strong>Régua final:</strong> {mmTexto(medidas.L)} (X) × {mmTexto(medidas.W)} (Y) × {mmTexto(medidas.espessura)} (Z), com {elementos.length} recorte{elementos.length === 1 ? '' : 's'}.</p>
+                {foraDeArea.length > 0 && (
+                  <p className="text-amber-900 font-semibold">Passa{foraDeArea.length > 1 ? 'm' : ''} da área útil: {foraDeArea.map(el => el.nome).join(', ')}. O recorte pode apagar parte da escala ou abrir a borda da régua.</p>
+                )}
+                {medidas.erros.map(erro => <p key={erro} role="alert" className="font-semibold text-red-800">{erro}</p>)}
+              </div>
+            </div>
+          </fieldset>
+
+          {erroMensagem && (
+            <p role="alert" className="text-sm font-semibold text-red-800 bg-red-50 border border-red-300 rounded-lg p-3">{erroMensagem}</p>
+          )}
+
+          <button
+            type="submit" disabled={gerando || medidas.erros.length > 0}
+            className={`w-full py-4 text-white font-bold text-lg rounded-lg shadow-md transition-all flex items-center justify-center space-x-2 ${gerando || medidas.erros.length > 0 ? 'bg-slate-400 cursor-not-allowed' : 'hover:opacity-95'}`}
+            style={!gerando && medidas.erros.length === 0 ? { backgroundColor: theme.corPrincipal } : {}}
+          >
+            <Ruler className={`w-6 h-6 ${gerando ? 'animate-pulse' : ''}`} />
+            <span>{gerando ? 'Recortando as silhuetas e gravando a escala...' : 'Visualizar STL da régua'}</span>
+          </button>
+        </form>
+      </div>
+
+      {stlUrl && (
+        <div className="p-6 rounded-xl shadow-sm transition-colors duration-500 flex flex-col fade-in" style={{ backgroundColor: theme.fundoCaixa, border: `2px solid ${theme.bordaGeral}` }}>
+          <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-4">
+            <div className="flex items-center gap-3 flex-wrap">
+              <h2 className="text-lg font-bold text-slate-800 flex items-center"><Box className="w-5 h-5 mr-2 text-slate-500" />Pré-visualização 3D</h2>
+              <button type="button" onClick={() => setMostrarDimensoes(!mostrarDimensoes)} aria-pressed={mostrarDimensoes} className="flex items-center gap-1.5 px-2 py-1 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded text-xs font-semibold border border-slate-200 transition-colors">
+                {mostrarDimensoes ? <><EyeOff className="w-3.5 h-3.5" /> Ocultar Dimensões</> : <><Eye className="w-3.5 h-3.5" /> Mostrar Dimensões</>}
+              </button>
+              <div className="flex items-center gap-1.5 bg-slate-100 px-3 py-1 rounded-full border border-slate-300">
+                <Palette className="w-4 h-4 text-slate-600" />
+                <span className="text-xs font-semibold text-slate-700 hidden sm:inline">Cor (RGB):</span>
+                <input type="color" aria-label="Cor da régua na pré-visualização" value={config.corModelo} onChange={(e) => atualizar({ corModelo: e.target.value, corCustomizada: true })} className="w-6 h-6 rounded border-0 cursor-pointer p-0" title="Mudar cor da régua livremente" />
+              </div>
+            </div>
+            <button type="button" onClick={handleDownload} className="px-5 py-2.5 font-bold rounded-md shadow-sm transition-colors flex items-center space-x-2 text-white hover:opacity-90" style={{ backgroundColor: theme.btnBaixar }}>
+              <Download className="w-5 h-5" /><span>Baixar STL da Régua</span>
+            </button>
+          </div>
+
+          <StlViewer3D
+            url={stlUrl}
+            cor={config.corModelo}
+            dimensions={dimensoes}
+            onDimensionsParsed={setDimensoes}
+            mostrarDimensoes={mostrarDimensoes}
+            onToggleDimensoes={() => setMostrarDimensoes(!mostrarDimensoes)}
+            autoRotate={autoRotate}
+            onToggleAutoRotate={() => setAutoRotate(!autoRotate)}
+            height={450}
+            cameraPosition={[0, 110, 70]}
+            deitado
+            helpText="A régua já está deitada, como vai para a impressora • 2 cliques para ocultar dimensões XYZ"
+          />
+        </div>
+      )}
+    </div>
+  );
+};
+
+export default ReguasQuimicasTab;
