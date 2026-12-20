@@ -14,6 +14,32 @@ Categorias usadas em cada versão:
 - **Removido**: algo que saiu do site ou do código.
 - **Manutenção**: organização interna do código, sem efeito visível.
 
+## [3.6.0] - 2026-12-20
+
+Novo gerador: Réguas Químicas, com quadro 2D para montar os recortes.
+
+### Adicionado
+- **Réguas Químicas** (Materiais Didáticos → Réguas Químicas). Gera uma régua estêncil com escala milimétrica gravada e recortes vazados que atravessam a peça, para desenhar estruturas químicas, vidrarias e formas geométricas com caneta ou lápis. O modelo padrão segue a régua base das fotos: 8,5 × 5,5 cm, escala de 0 a 8 cm nas duas bordas.
+  - **Medidas de 0,5 em 0,5 cm**: comprimento (X) e largura (Y) de 2 a 20 cm, sempre em passos de 0,5 cm, e espessura (Z) de 1,2 a 6 mm. O zero fica a 2,5 mm da ponta, então a escala sempre termina num traço de meio centímetro ou de centímetro, sem marcação quebrada.
+  - **Escala tipo trena**: um traço por milímetro, traço médio a cada 0,5 cm e traço longo com número a cada centímetro. Escala na borda de cima e, opcionalmente, na de baixo (girada 180°, lê-se virando a régua). Largura e profundidade das marcações ajustáveis.
+  - **Espessura das linhas**: largura das fendas vazadas (cadeias, ligações, anel aromático) de 0,6 a 3 mm, com atalhos para caneta 0,5 mm, 0,7 mm, 1,0 mm e lápis. As formas de traço mudam de tamanho junto, para o desenho continuar proporcional.
+  - **Quadro 2D**: a régua desenhada em escala, com a área útil marcada. As formas são arrastadas da barra para o quadro (ou adicionadas com um clique/toque), movidas com o mouse ou o dedo e redimensionadas pela bolinha do canto. Ao clicar numa forma, ela ganha contorno pontilhado e mostra as medidas **X em vermelho e Y em verde** (as mesmas cores dos eixos da malha 3D). No painel da forma selecionada dá para digitar largura, altura e posição, manter a proporção, girar de 5 em 5°, duplicar, centralizar e remover. A tela avisa quando um recorte passa da área útil.
+  - **Barra deslizante com formas prontas**: triângulo, quadrado, pentágono, hexágono (15 × 17,32 mm), heptágono, octógono, círculo; cadeia carbônica simples, ramificação, ligações dupla e tripla, anel aromático (estilo estêncil, com pontes para o miolo não cair), cicloexano em cadeira e em barco, seta de reação; Erlenmeyer, béquer, tubo de ensaio e balão volumétrico.
+  - **Envio de silhuetas em PNG, JPG ou SVG**: as partes escuras (ou opacas, num PNG transparente) viram o recorte; opção "Inverter cores" para desenho claro em fundo escuro. A imagem é recortada rente à forma e entra na aba "Minhas imagens" da barra, para ser usada quantas vezes quiser. Scripts dentro de SVG são removidos.
+  - **Sai deitada**: a pré-visualização mostra a régua deitada sobre a grade e o STL baixado já vem na posição de impressão (apoiada em Z = 0, escala para cima), sem risco de imprimir na orientação errada.
+  - **Assinatura no verso**: "Criado por André Gaito" gravado em baixo-relevo na face de baixo, sob a faixa da escala (onde nunca há recortes), espelhado para ler certo ao virar a régua. O texto diminui sozinho em réguas curtas. Sempre sobra ao menos 0,4 mm de material entre as gravações da frente e do verso.
+
+### Acessibilidade
+- No quadro 2D cada recorte é focável pelo teclado: Tab escolhe, setas movem 0,5 mm (Shift + seta, 5 mm), Delete apaga, Esc tira a seleção. O leitor de tela anuncia nome, medidas e posição de cada recorte e avisa quando ele passa da área útil.
+
+### Alterado
+- `StlViewer3D` e `StlModel` aceitam `deitado` (mostra a peça deitada; as dimensões continuam nos eixos do arquivo STL) e `baixarModeloSTL` aceita `{ reorientar: false }`. As outras páginas não mudam.
+
+### Manutenção
+- Medidas e regras em `src/reguaLayout.js`; formas prontas em `src/reguaFormas.js`; geometria em `src/regua3d.js`; silhuetas (canvas) em `src/utils/silhueta.js`; estado em `src/hooks/useRegua.js`; quadro e barra em `src/components/regua/`.
+- Novo `gerarTextoContorno2D` em `src/textoRelevo3d.js` (o contorno do texto sem extrudar), usado pelos números da escala e pela assinatura.
+- Testes em `src/__tests__/regua.test.js`: passos de 0,5 cm, início e fim da escala em todos os comprimentos, números de 0 a 8 na régua padrão, gravações que não se encontram, peça deitada com as medidas certas, recorte passante, assinatura no verso e tamanho das formas.
+
 ## [3.5.0] - 2026-12-17
 
 Texto gravado no verso dos Blocos Iônicos.

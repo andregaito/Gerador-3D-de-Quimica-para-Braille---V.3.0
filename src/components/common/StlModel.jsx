@@ -4,7 +4,11 @@ import { STLLoader } from 'three-stdlib';
 
 // Renderiza uma malha STL centralizada na cena e reporta suas dimensões (X/Y/Z)
 // via callback, para alimentar o DimensionsOverlay.
-const StlModel = ({ url, cor, onDimensionsParsed }) => {
+// `deitado`: o STL já vem na posição de impressão (Z para cima, como no
+// fatiador). A cena do Three.js usa Y para cima, então a malha é girada para
+// aparecer deitada sobre a grade. As dimensões são medidas antes do giro,
+// nos eixos do arquivo STL.
+const StlModel = ({ url, cor, onDimensionsParsed, deitado = false }) => {
   const originalGeom = useLoader(STLLoader, url);
 
   const geom = useMemo(() => {
@@ -19,12 +23,17 @@ const StlModel = ({ url, cor, onDimensionsParsed }) => {
       onDimensionsParsed({ x: sizeX.toFixed(1), y: sizeY.toFixed(1), z: sizeZ.toFixed(1) });
     }
 
-    const centerX = (box.max.x + box.min.x) / 2;
-    const centerZ = (box.max.z + box.min.z) / 2;
-    clonedGeom.translate(-centerX, -box.min.y, -centerZ);
+    if (deitado) {
+      clonedGeom.rotateX(-Math.PI / 2);
+      clonedGeom.computeBoundingBox();
+    }
+    const b = clonedGeom.boundingBox;
+    const centerX = (b.max.x + b.min.x) / 2;
+    const centerZ = (b.max.z + b.min.z) / 2;
+    clonedGeom.translate(-centerX, -b.min.y, -centerZ);
     clonedGeom.computeBoundingBox();
     return clonedGeom;
-  }, [originalGeom, onDimensionsParsed]);
+  }, [originalGeom, onDimensionsParsed, deitado]);
 
   return (
     <mesh geometry={geom} castShadow receiveShadow position={[0, 0, 0]}>
