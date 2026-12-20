@@ -14,6 +14,16 @@ Categorias usadas em cada versão:
 - **Removido**: algo que saiu do site ou do código.
 - **Manutenção**: organização interna do código, sem efeito visível.
 
+## [3.7.1] - 2026-12-20
+
+Correção do quadro 2D das Réguas Químicas, que ficava gigante.
+
+### Corrigido
+- **Quadro 2D e página das Réguas Químicas muito largos.** Com as 15 formas da "Régua base", a barra de formas esticava a página inteira (num celular de 390 px, a página passava de 1.500 px de largura), o quadro 2D ficava enorme e a seleção das formas ficava difícil de usar. A causa: os blocos do formulário são `<fieldset>`, que por padrão do navegador não encolhem abaixo da largura do conteúdo. Agora eles ficam limitados à largura da página e a barra rola para o lado.
+
+### Alterado
+- **No máximo 9 formas por linha na barra** (na Régua base, de Pentágono até Cicloexano barco); as outras aparecem rolando a barra para o lado. Em telas estreitas os quadrinhos não ficam menores que 64 px, então cabem menos por vez.
+
 ## [3.7.0] - 2026-12-20
 
 Réguas Químicas a partir do modelo base do autor: escala em relevo positivo ou negativo e os recortes originais.

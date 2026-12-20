@@ -41,9 +41,10 @@ const PaletaFormas = ({ traco, imagens, onAdicionar, onRemoverImagem, onEnviar, 
         ))}
       </div>
 
-      <div className="flex gap-2 overflow-x-auto pb-2 snap-x" role="list" aria-label={`Formas: ${categoria}`}>
+      {/* No máximo 9 formas por linha; o resto aparece rolando a barra para o lado. */}
+      <div className="grid grid-flow-col auto-cols-[max(4rem,calc((100%-4rem)/9))] gap-2 overflow-x-auto pb-2 snap-x w-full" role="list" aria-label={`Formas: ${categoria}`}>
         {itens.map(({ chave, item, nome, src, removivel }) => (
-          <div key={chave} role="listitem" className="relative flex-shrink-0 snap-start">
+          <div key={chave} role="listitem" className="relative snap-start min-w-0">
             <button
               type="button"
               draggable
@@ -51,9 +52,9 @@ const PaletaFormas = ({ traco, imagens, onAdicionar, onRemoverImagem, onEnviar, 
               onClick={() => onAdicionar(item)}
               title={`${nome}: arraste para o quadro ou clique para adicionar`}
               aria-label={`Adicionar ${nome} ao quadro`}
-              className="w-24 h-24 flex flex-col items-center justify-between p-2 bg-white border border-slate-300 rounded-lg hover:border-slate-500 hover:shadow-sm cursor-grab active:cursor-grabbing"
+              className="w-full aspect-square flex flex-col items-center justify-between p-1.5 bg-white border border-slate-300 rounded-lg hover:border-slate-500 hover:shadow-sm cursor-grab active:cursor-grabbing"
             >
-              <img src={src} alt="" className="w-14 h-14 object-contain pointer-events-none" draggable={false} />
+              <img src={src} alt="" className="w-3/5 min-h-0 flex-1 object-contain pointer-events-none" draggable={false} />
               <span className="text-[10px] leading-tight font-semibold text-slate-700 text-center line-clamp-2">{nome}</span>
             </button>
             {removivel && (
@@ -64,7 +65,7 @@ const PaletaFormas = ({ traco, imagens, onAdicionar, onRemoverImagem, onEnviar, 
           </div>
         ))}
         {categoria === 'Minhas imagens' && !imagens.length && (
-          <p className="text-xs text-slate-600 py-6">Nenhuma imagem enviada ainda. Use o botão abaixo para enviar a silhueta que quer recortar.</p>
+          <p className="col-span-9 text-xs text-slate-600 py-6">Nenhuma imagem enviada ainda. Use o botão abaixo para enviar a silhueta que quer recortar.</p>
         )}
       </div>
 
