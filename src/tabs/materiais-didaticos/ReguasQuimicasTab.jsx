@@ -107,7 +107,7 @@ const ReguasQuimicasTab = ({ theme, corPrincipal, setCorPrincipal, autoRotate, s
   };
 
   return (
-    <div id="painel-reguas" className="space-y-6 fade-in">
+    <div id="painel-reguas" className="space-y-6 fade-in min-w-0 max-w-full">
       <p role="status" aria-live="polite" className="sr-only">{statusMensagem}</p>
 
       {/* Cabeçalho */}
@@ -131,7 +131,7 @@ const ReguasQuimicasTab = ({ theme, corPrincipal, setCorPrincipal, autoRotate, s
         <form onSubmit={gerar} className="space-y-6">
 
           {/* 1. Medidas */}
-          <fieldset>
+          <fieldset className="min-w-0">
             <legend className="block text-sm font-bold text-slate-700 mb-3 uppercase tracking-wide">1. Medidas da régua</legend>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 bg-slate-50 p-4 rounded-lg border border-slate-200 shadow-sm">
               <ConfigSlider label="Comprimento (X)" value={config.comprimentoCm} min={String(lim.comprimentoCm.min)} max={String(lim.comprimentoCm.max)} step={String(lim.comprimentoCm.passo)} unit="cm" unidadeFalada="centímetros" onChange={setCm('comprimentoCm')} cor={COR_X} />
@@ -150,7 +150,7 @@ const ReguasQuimicasTab = ({ theme, corPrincipal, setCorPrincipal, autoRotate, s
           </fieldset>
 
           {/* 2. Linhas */}
-          <fieldset className="pt-4 border-t border-slate-200">
+          <fieldset className="min-w-0 pt-4 border-t border-slate-200">
             <legend className="block text-sm font-bold text-slate-700 mb-3 uppercase tracking-wide">2. Espessura das linhas</legend>
             <div className="bg-slate-50 p-4 rounded-lg border border-slate-200 shadow-sm space-y-4">
               <div>
@@ -201,7 +201,7 @@ const ReguasQuimicasTab = ({ theme, corPrincipal, setCorPrincipal, autoRotate, s
           </fieldset>
 
           {/* 3. Quadro 2D */}
-          <fieldset className="pt-4 border-t border-slate-200">
+          <fieldset className="min-w-0 pt-4 border-t border-slate-200">
             <legend className="block text-sm font-bold text-slate-700 mb-3 uppercase tracking-wide">3. Quadro 2D: monte os recortes</legend>
             <div className="space-y-4">
               <PaletaFormas
