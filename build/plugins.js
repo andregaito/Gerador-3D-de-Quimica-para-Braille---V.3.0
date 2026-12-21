@@ -3,7 +3,7 @@
 // 1. paginasEstaticas: depois do build, cria um HTML por página (gerador.html,
 //    ionicos.html, ...) com título, descrição, endereço canônico e prévia de
 //    redes sociais próprios, além do sitemap.xml e do robots.txt. Na Vercel,
-//    com "cleanUrls", o endereço /ionicos entrega ionicos.html; o React assume
+//    com a regra do vercel.json, o endereço /ionicos entrega ionicos.html; o React assume
 //    a página normalmente depois de carregar.
 // 2. modoOffline: gera o service worker (sw.js) com a lista de arquivos do
 //    site, para ele abrir e gerar peças mesmo sem internet depois da 1ª visita.
@@ -83,7 +83,7 @@ export function modoOffline() {
         .map(p => ({ caminho: relative(pastaSaida, p).split('\\').join('/'), tamanho: statSync(p).size }))
         .filter(a => EXTENSOES_OFFLINE.test(a.caminho) && !FORA_DO_OFFLINE.test(a.caminho) && a.tamanho <= LIMITE_ARQUIVO)
         .filter(a => !/^(sw\.js|icone-512\.png|icone-maskable-512\.png|logo-preview\.png)$/.test(a.caminho))
-        // Páginas pelo endereço limpo (a Vercel usa cleanUrls: /gerador.html -> /gerador).
+        // Páginas pelo endereço limpo (o vercel.json entrega /gerador a partir de gerador.html).
         .map(a => (a.caminho === 'index.html' ? '/' : `/${a.caminho.replace(/\.html$/, '')}`))
         .sort();
       const versao = Date.now().toString(36);

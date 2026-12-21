@@ -14,6 +14,16 @@ Categorias usadas em cada versão:
 - **Removido**: algo que saiu do site ou do código.
 - **Manutenção**: organização interna do código, sem efeito visível.
 
+## [3.9.1] - 2026-12-21
+
+Correção urgente de endereços depois da publicação da 3.9.0.
+
+### Corrigido
+- **Páginas das cartas do QuimiCards (QR code) e página 404 voltaram a abrir.** A opção "cleanUrls" da Vercel, ligada na 3.9.0, fazia endereços como `/quimicards/blindagem-de-chumbo` e qualquer endereço errado darem a tela de erro da Vercel em vez do site. Agora cada página principal é entregue pelo seu próprio HTML (com título e descrição para o Google) e todo o resto vai para o site, que mostra a carta ou a página 404 temática.
+
+### Manutenção
+- Teste automático que confere se o `vercel.json` cobre todas as páginas do site.
+
 ## [3.9.0] - 2026-12-21
 
 Revisão completa do Braille pela Grafia Química, celas nas medidas da norma, geração 3D sem travar a página, modo offline e as melhorias do diagnóstico de 20/12/2026.
