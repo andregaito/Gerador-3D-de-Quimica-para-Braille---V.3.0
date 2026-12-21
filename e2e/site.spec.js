@@ -43,3 +43,15 @@ test('modo offline: depois da 1ª visita o gerador abre e gera sem internet', as
   await expect(page.getByRole('button', { name: /Baixar/ })).toBeVisible({ timeout: 60_000 });
   await context.setOffline(false);
 });
+
+test.describe('celular', () => {
+  test.use({ viewport: { width: 360, height: 740 }, hasTouch: true, isMobile: true });
+
+  test('menu Materiais Didáticos abre com um toque e a página não rola para o lado', async ({ page }) => {
+    await page.goto('/sobre');
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+    await page.getByRole('button', { name: /Materiais Didáticos/ }).tap();
+    await page.getByRole('link', { name: 'Réguas Químicas' }).first().tap();
+    await expect(page).toHaveURL(/\/reguas$/);
+  });
+});

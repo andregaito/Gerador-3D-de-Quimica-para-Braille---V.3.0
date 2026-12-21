@@ -14,6 +14,15 @@ Categorias usadas em cada versão:
 - **Removido**: algo que saiu do site ou do código.
 - **Manutenção**: organização interna do código, sem efeito visível.
 
+## [3.9.2] - 2026-12-21
+
+### Corrigido
+- **Menu "Materiais Didáticos" no celular.** Num toque, o menu abria e fechava na mesma hora (o toque contava como "passar o mouse" e depois como clique). Agora abrir passando o mouse vale só para mouse; no celular, um toque abre e outro fecha.
+- **Página "sobrando" para o lado no celular.** O submenu fechado continuava ocupando espaço invisível e deixava a página 21 px mais larga que a tela de 360 px, com rolagem horizontal. Fechado, ele agora não ocupa espaço, e aberto não passa de 85% da largura da tela.
+
+### Manutenção
+- Teste no navegador em tamanho de celular: sem rolagem horizontal e menu abrindo com um toque.
+
 ## [3.9.1] - 2026-12-21
 
 Correção urgente de endereços depois da publicação da 3.9.0.
