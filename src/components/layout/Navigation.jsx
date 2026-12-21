@@ -31,7 +31,7 @@ function GrupoMenu({ item, activeTabId, theme }) {
   };
 
   return (
-    <li ref={grupoRef} className="relative" onMouseEnter={() => setAberto(true)} onMouseLeave={() => setAberto(false)} onKeyDown={aoTeclar} onBlur={aoPerderFoco}>
+    <li ref={grupoRef} className="relative" onPointerEnter={(e) => { if (e.pointerType === 'mouse') setAberto(true); }} onPointerLeave={(e) => { if (e.pointerType === 'mouse') setAberto(false); }} onKeyDown={aoTeclar} onBlur={aoPerderFoco}>
       <button
         ref={botaoRef}
         type="button"
@@ -46,7 +46,7 @@ function GrupoMenu({ item, activeTabId, theme }) {
 
       <ul
         id={idSubmenu}
-        className={`absolute left-0 top-full w-64 shadow-xl transition-all duration-200 z-50 flex flex-col rounded-b-lg overflow-hidden border ${aberto ? 'opacity-100 visible' : 'opacity-0 invisible'}`}
+        className={`absolute left-0 top-full w-64 max-w-[85vw] shadow-xl z-50 flex-col rounded-b-lg overflow-hidden border ${aberto ? 'flex' : 'hidden'}`}
         style={{ backgroundColor: theme.abaAtiva, borderColor: theme.corPrincipal }}
       >
         {item.subItems.map((subTab) => {
