@@ -7,6 +7,7 @@ import AvisoTamanhoMesa from '../../components/common/AvisoTamanhoMesa';
 import GerandoModelo from '../../components/common/GerandoModelo';
 import BotaoBaixarSTL from '../../components/common/BotaoBaixarSTL';
 import { nomeArquivoSeguro } from '../../utils/formulaQuimica';
+import { useGiroscopioContexto } from '../../context/FerramentasContext';
 import { elementoPorNumero } from '../../data/elementosQuimicos';
 import { dadosDoElemento } from '../../hooks/useGiroscopio';
 import {
@@ -42,7 +43,8 @@ const EsquemaGiroscopio = ({ medidas, simbolo, massa, cor }) => {
   );
 };
 
-const GiroscopiosTab = ({ theme, corPrincipal, setCorPrincipal, autoRotate, setAutoRotate, giroscopio }) => {
+const GiroscopiosTab = ({ theme, corPrincipal, setCorPrincipal, autoRotate, setAutoRotate }) => {
+  const giroscopio = useGiroscopioContexto();
   const {
     config, atualizar, selecionarElemento, setEletrons, setFormatoMassa,
     stlUrl, gerando, gerar, cancelar, medidasModelo, desatualizado, baixar,

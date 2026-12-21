@@ -3,7 +3,7 @@
 
 Uma plataforma web open-source desenvolvida para democratizar o ensino acessível. Este sistema permite a conversão instantânea de fórmulas químicas e textos convencionais em modelos 3D de matrizes Braille, prontos para impressão. 
 
-O gerador segue rigorosamente as diretrizes oficiais da **[Grafia Química Braille para Uso no Brasil](http://portal.mec.gov.br/docman/agosto-2017-pdf/70081-grafia-quimica-braille-pdf/file)**, garantindo precisão técnica para educadores e alunos.
+O gerador segue rigorosamente as diretrizes oficiais da **[Grafia Química Braille para Uso no Brasil](https://www.gov.br/ibc/pt-br/pesquisa-e-tecnologia/materiais-especializados-1/livros-em-braille-1/o-sistema-braille-arquivos/grafia-quimica-braille-para-uso-no-brasil-pdf.pdf/@@display-file/file)**, garantindo precisão técnica para educadores e alunos.
 
 ---
 

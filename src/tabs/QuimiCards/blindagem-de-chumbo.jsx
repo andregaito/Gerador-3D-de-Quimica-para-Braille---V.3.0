@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import ARScanner from '../../components/ARScanner';
 import { PainelAba, CabecalhoAba } from '../../components/common/PainelAba';
 import BotaoAtivarAR from '../../components/quimicards/BotaoAtivarAR';
+import { arVisivel } from '../../data/recursosSecretos';
 
 // Carta de Defesa "Blindagem de Chumbo" (antigo endereço /quimicards/escudo-de-chumbo
 // continua funcionando: redireciona para cá).
@@ -22,12 +23,14 @@ const BlindagemDeChumboTab = ({ theme, corPrincipal, setCorPrincipal }) => {
         sobretitulo={<Link to="/quimicards" className="inline-block mb-4 text-sm font-semibold underline" style={{ color: theme.corPrincipal }}>← Voltar ao QuimiCards</Link>}
       />
 
-      <section className="rounded-xl p-5 border border-slate-200 bg-white/60 space-y-4">
-        <p className="leading-relaxed">
-          Aponte a câmera para a carta física para visualizar a estrutura tridimensional e a simulação de atenuação de radiação.
-        </p>
-        <BotaoAtivarAR onClick={() => setCameraAtiva(true)} />
-      </section>
+      {arVisivel() && (
+        <section className="rounded-xl p-5 border border-slate-200 bg-white/60 space-y-4">
+          <p className="leading-relaxed">
+            Aponte a câmera para a carta física para visualizar a estrutura tridimensional e a simulação de atenuação de radiação.
+          </p>
+          <BotaoAtivarAR onClick={() => setCameraAtiva(true)} />
+        </section>
+      )}
 
       <section className="space-y-4 leading-relaxed text-justify">
         <h3 className="text-xl font-bold text-slate-800">Princípio Químico e Físico</h3>

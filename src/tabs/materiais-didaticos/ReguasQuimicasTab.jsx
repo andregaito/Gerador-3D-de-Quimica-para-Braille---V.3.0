@@ -6,6 +6,7 @@ import Visualizador3D from '../../components/common/Visualizador3D';
 import AvisoTamanhoMesa from '../../components/common/AvisoTamanhoMesa';
 import GerandoModelo from '../../components/common/GerandoModelo';
 import BotaoBaixarSTL from '../../components/common/BotaoBaixarSTL';
+import { useReguaContexto } from '../../context/FerramentasContext';
 import QuadroRegua from '../../components/regua/QuadroRegua';
 import { COR_X, COR_Y, mmTexto } from '../../components/regua/coresRegua';
 import PaletaFormas from '../../components/regua/PaletaFormas';
@@ -42,7 +43,8 @@ const CampoMM = ({ id, rotulo, valor, onMudar, cor, min = 1, max = 300 }) => {
   );
 };
 
-const ReguasQuimicasTab = ({ theme, corPrincipal, setCorPrincipal, autoRotate, setAutoRotate, regua }) => {
+const ReguasQuimicasTab = ({ theme, corPrincipal, setCorPrincipal, autoRotate, setAutoRotate }) => {
+  const regua = useReguaContexto();
   const {
     config, atualizar, setTraco, medidas,
     elementos, selecionadoId, setSelecionadoId,

@@ -1,4 +1,8 @@
-const BotaoAtivarAR = ({ onClick }) => (
+import { arVisivel } from '../../data/recursosSecretos';
+
+// A Realidade Aumentada ainda está em teste: o botão só aparece para quem
+// ligou o modo secreto (ver src/data/recursosSecretos.js).
+const BotaoAtivarAR = ({ onClick }) => (!arVisivel() ? null : (
   <button
     type="button"
     onClick={onClick}
@@ -7,6 +11,6 @@ const BotaoAtivarAR = ({ onClick }) => (
     <span className="text-xl" aria-hidden="true">📱</span>
     Ativar Realidade Aumentada (AR)
   </button>
-);
+));
 
 export default BotaoAtivarAR;

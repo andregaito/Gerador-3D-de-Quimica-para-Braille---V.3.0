@@ -6,11 +6,13 @@ import AvisoTamanhoMesa from '../components/common/AvisoTamanhoMesa';
 import GerandoModelo from '../components/common/GerandoModelo';
 import BotaoBaixarSTL from '../components/common/BotaoBaixarSTL';
 import { nomeArquivoSeguro } from '../utils/formulaQuimica';
+import { useBlocoIonicoContexto } from '../context/FerramentasContext';
 import { calcularMedidasBlocoIonico } from '../blocoIonicoLayout';
 
 const mm = (n) => `${n.toFixed(1).replace('.', ',')} mm`;
 
-const BlocosIonicosTab = ({ theme, corPrincipal, setCorPrincipal, autoRotate, setAutoRotate, ionico }) => {
+const BlocosIonicosTab = ({ theme, corPrincipal, setCorPrincipal, autoRotate, setAutoRotate }) => {
+  const ionico = useBlocoIonicoContexto();
   const {
     ionConfig, setIonConfig, selecionarTipoValencia,
     ionStlUrl, isGeneratingIon, handleGenerateIon,

@@ -5,6 +5,7 @@
 
     <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
 
     <!-- width=device-width é obrigatório para que o WebAR e a câmera funcionem bem em celulares.
          O zoom continua liberado (até 5x) para pessoas com baixa visão. -->
@@ -12,6 +13,9 @@
     <meta name="theme-color" content="#511576" />
     <title>Química ao Alcance das Mãos</title>
     <meta name="description" content="Gerador 3D de Química para Braille: converte fórmulas químicas e textos em modelos STL para impressão 3D e leitura tátil, seguindo a Grafia Química Braille para Uso no Brasil." />
+    <meta name="robots" content="index, follow" />
+    <!-- Cada página ganha o próprio título, descrição e endereço canônico no build
+         (build/plugins.js) e ao trocar de página (App.jsx). -->
     <link rel="canonical" href="https://quimicaaoalcancedasmaos.vercel.app/gerador" />
 
     <meta property="og:type" content="website" />

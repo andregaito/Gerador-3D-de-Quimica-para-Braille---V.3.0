@@ -64,7 +64,7 @@ const InstrucoesTab = ({ theme, corPrincipal, setCorPrincipal }) => (
         <div className="pt-4 text-slate-700">
           <h4 className="font-bold mb-1">Ainda não possui um software fatiador?</h4>
           <p className="text-justify mb-4">Caso seja o seu primeiro contato com impressão 3D ou se você está estruturando um laboratório maker na sua escola, recomendamos o download do <strong>OrcaSlicer</strong>. Pois é uma das ferramentas de fatiamento de código aberto mais robusta e amigável no momento, já contendo perfis prontos e perfeitamente calibrados para praticamente todas as marcas do mercado.</p>
-          <a href="https://www.orcaslicer.com/download/" rel="noopener noreferrer" className="inline-flex mt-1 items-center px-5 py-3 font-bold text-white rounded-lg shadow-md hover:opacity-90 transition-opacity" style={{ backgroundColor: theme.corPrincipal }}>
+          <a href="https://www.orcaslicer.com/download/" target="_blank" rel="noopener noreferrer" className="inline-flex mt-1 items-center px-5 py-3 font-bold text-white rounded-lg shadow-md hover:opacity-90 transition-opacity" style={{ backgroundColor: theme.corPrincipal }}>
             <Download className="w-5 h-5 mr-2" /> Baixar OrcaSlicer
           </a>
         </div>

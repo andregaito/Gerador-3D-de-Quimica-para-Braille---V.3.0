@@ -1,6 +1,27 @@
 import { useState, useEffect, useMemo, useCallback } from 'react';
 import { track } from '@vercel/analytics';
 import { PainelAba, CabecalhoAba } from '../../components/common/PainelAba';
+
+// Arquivos 3MF do jogo (pasta public/downloads/dados-radioativos/).
+const ARQUIVOS_3MF = [
+  { arquivo: 'dados-radioativos-monocor.3mf', rotulo: 'Baixar 3MF Monocor', detalhe: 'impressoras de uma cor', tamanho: '14,8 MB' },
+  { arquivo: 'dados-radioativos-multicor.3mf', rotulo: 'Baixar 3MF Multicor', detalhe: 'AMS, Kobra X e similares', tamanho: '14,8 MB' }
+];
+
+// O PDF do manual entra em public/downloads/dados-radioativos/manual-regras.pdf.
+// Enquanto ele não existir, o botão mostra "em breve" em vez de um link quebrado.
+const URL_MANUAL = '/downloads/dados-radioativos/manual-regras.pdf';
+function useArquivoExiste(url) {
+  const [existe, setExiste] = useState(false);
+  useEffect(() => {
+    let ativo = true;
+    fetch(url, { method: 'HEAD' })
+      .then(r => { if (ativo) setExiste(r.ok && (r.headers.get('content-type') || '').includes('pdf')); })
+      .catch(() => {});
+    return () => { ativo = false; };
+  }, [url]);
+  return existe;
+}
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts';
 
 const MAX_RODADAS = 30;
@@ -18,6 +39,7 @@ const obterCorComplementar = (cor) => {
 };
 
 const DadosRadioativosTab = ({ theme, corPrincipal, setCorPrincipal }) => {
+  const manualDisponivel = useArquivoExiste(URL_MANUAL);
   useEffect(() => {
     track('Visualizou Aba', {
       aba: 'Dados Radioativos'
@@ -459,34 +481,44 @@ const DadosRadioativosTab = ({ theme, corPrincipal, setCorPrincipal }) => {
           {/* Instruções de Hardware */}
           <div className="bg-slate-50 p-6 rounded-lg mb-8 border border-slate-200">
             <h3 className="font-bold text-lg mb-3 text-slate-800">Compatibilidade de Impressão</h3>
+            <p className="text-slate-700 mb-3 text-justify">Há dois arquivos 3MF prontos, um para cada tipo de impressora. Escolha o da sua máquina:</p>
             <ul className="list-disc pl-5 text-slate-700 space-y-2">
-              <li><strong>Sistemas Multicores (Plug and Play):</strong> O arquivo 3MF está otimizado e pronto para fatiamento em impressoras modernas com sistemas multimaterial (ex: AMS ou ACE Pro).</li>
-              <li><strong>Sistemas Monocromáticos (Ex: Ender-3 V3 KE):</strong> É perfeitamente possível imprimir o jogo em máquinas tradicionais de uma única extrusora. Basta adicionar pausas no fatiador (comando M600) na camada dos textos/símbolos e realizar a troca de filamento manualmente.</li>
+              <li><strong>Impressoras de uma cor (ex.: Creality Ender-3 V3 KE, Bambu Lab sem AMS):</strong> use o arquivo <em>monocor</em>. Ele já vem preparado para imprimir com um único filamento; se quiser os símbolos coloridos, adicione uma pausa (M600) na camada dos textos e troque o filamento à mão.</li>
+              <li><strong>Impressoras multicoloridas (ex.: Bambu Lab com AMS, Anycubic Kobra X):</strong> use o arquivo <em>multicor</em>, com as cores já definidas para o sistema de vários filamentos.</li>
             </ul>
           </div>
 
           {/* Botões de Download */}
           <div className="flex flex-wrap gap-4 mb-10">
-            <a 
-              href="/downloads/dados-radioativos/dados-radioativos.3mf" 
-              download="dados-radioativos.3mf"
-              onClick={() => track('Download', { arquivo: 'dados-radioativos.3mf' })}
-              className="flex items-center gap-2 px-6 py-3 rounded-lg text-white font-semibold transition-opacity hover:opacity-90"
-              style={{ backgroundColor: corPrincipal }}
-            >
-              Baixar Arquivo 3MF
-            </a>
-            {/* O PDF do manual deve ser colocado em public/downloads/dados-radioativos/manual-regras.pdf */}
-            <a 
-              href="/downloads/dados-radioativos/manual-regras.pdf" 
-              target="_blank"
-              rel="noopener noreferrer"
-              onClick={() => track('Download', { arquivo: 'manual-regras.pdf' })}
-              className="flex items-center gap-2 px-6 py-3 rounded-lg text-slate-700 font-semibold border-2 bg-white hover:bg-slate-50 transition-colors"
-              style={{ borderColor: corPrincipal }}
-            >
-              Abrir Manual de Regras (PDF)
-            </a>
+            {ARQUIVOS_3MF.map(arq => (
+              <a
+                key={arq.arquivo}
+                href={`/downloads/dados-radioativos/${arq.arquivo}`}
+                download={arq.arquivo}
+                onClick={() => track('Download', { arquivo: arq.arquivo })}
+                className="flex flex-col items-start px-6 py-3 rounded-lg text-white font-semibold transition-opacity hover:opacity-90"
+                style={{ backgroundColor: corPrincipal }}
+              >
+                <span>{arq.rotulo}</span>
+                <span className="text-xs font-normal opacity-90">{arq.detalhe} · arquivo 3MF de {arq.tamanho}</span>
+              </a>
+            ))}
+            {manualDisponivel ? (
+              <a
+                href={URL_MANUAL}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => track('Download', { arquivo: 'manual-regras.pdf' })}
+                className="flex items-center gap-2 px-6 py-3 rounded-lg text-slate-700 font-semibold border-2 bg-white hover:bg-slate-50 transition-colors"
+                style={{ borderColor: corPrincipal }}
+              >
+                Abrir Manual de Regras (PDF)
+              </a>
+            ) : (
+              <span className="flex items-center gap-2 px-6 py-3 rounded-lg text-slate-600 font-semibold border-2 border-dashed border-slate-300 bg-white" aria-disabled="true">
+                Manual de Regras (PDF): em breve
+              </span>
+            )}
           </div>
 
           {/* Galeria: montagem e resultado impresso */}

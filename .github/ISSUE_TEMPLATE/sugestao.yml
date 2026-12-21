@@ -1,0 +1,14 @@
+name: Sugestão
+description: Ideia de melhoria ou de material didático novo.
+labels: ["sugestão"]
+body:
+  - type: textarea
+    id: ideia
+    attributes:
+      label: Qual é a ideia
+    validations:
+      required: true
+  - type: textarea
+    id: uso
+    attributes:
+      label: Como ela ajudaria em sala de aula

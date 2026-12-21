@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
-import { Palette } from 'lucide-react';
-import { CORES_LINHA_1, CORES_LINHA_2 } from '../../data/theme';
+import { Palette, Glasses } from 'lucide-react';
+import { CORES_LINHA_1, CORES_LINHA_2, CORES_ACESSIBILIDADE } from '../../data/theme';
 import { useModoRGB } from '../../context/ModoRGBContext';
 
 const ColorTester = ({ corPrincipal, setCorPrincipal }) => {
@@ -87,6 +87,31 @@ const ColorTester = ({ corPrincipal, setCorPrincipal }) => {
                 />
               ))}
             </div>
+
+            {/* Linha 3: acessibilidade (daltonismo e baixa visão) */}
+            <span className="text-xs font-bold text-slate-500 uppercase px-1 mt-1">Acessibilidade</span>
+            <div className="flex flex-nowrap items-center gap-2 px-1" role="group" aria-label="Cores para daltonismo e alto contraste">
+              {CORES_ACESSIBILIDADE.map(c => {
+                const ativo = corPrincipal === c.hex && !isRainbowMode;
+                return (
+                  <button
+                    key={c.hex}
+                    type="button"
+                    onClick={() => handleColorSelect(c.hex)}
+                    className={`relative w-7 h-7 rounded-full shadow-sm hover:scale-110 transition-transform flex-shrink-0 border border-slate-400 flex items-center justify-center ${ativo ? 'ring-2 ring-offset-2 ring-slate-500' : ''}`}
+                    style={{ background: `linear-gradient(90deg, ${c.metades[0]} 50%, ${c.metades[1]} 50%)` }}
+                    title={c.nome}
+                    aria-label={`Cores para ${c.nome}`}
+                    aria-pressed={ativo}
+                  >
+                    <span aria-hidden="true" className="w-4 h-4 rounded-full bg-white/90 text-slate-900 text-[10px] font-black leading-4 flex items-center justify-center shadow">
+                      {c.altoContraste ? <Glasses className="w-3 h-3" strokeWidth={3} /> : c.letra}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+            <p className="text-[11px] text-slate-500 px-1 max-w-[15rem] leading-snug">P: protanopia · D: deuteranopia · T: tritanopia · A: acromatopsia · óculos: alto contraste para baixa visão.</p>
 
             <div className="border-t border-slate-100 my-1"></div>
             

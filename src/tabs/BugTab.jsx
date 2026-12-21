@@ -1,5 +1,7 @@
 import { Bug, Mail, Github } from 'lucide-react';
 import ColorTester from '../components/common/ColorTester';
+import IconeImpressora3D from '../components/icons/IconeImpressora3D';
+import FormularioImpressao from '../components/bug/FormularioImpressao';
 
 // E-mails específicos para a equipe de suporte/desenvolvimento
 const BUG_EMAILS = "andrevinniciosgaito@gmail.com,quimicaaoalcancedasmaos@gmail.com,davidfiocchi.automacao@gmail.com";
@@ -36,6 +38,23 @@ const BugTab = ({ theme, corPrincipal, setCorPrincipal }) => (
     <p className="mt-6 text-sm text-slate-500 max-w-4xl mx-auto text-justify">
       Ou envie um e-mail para: <strong>{BUG_EMAILS_DISPLAY}</strong>. Se você usa o GitHub, também pode <a href={ISSUES_GITHUB} target="_blank" rel="noopener noreferrer" className="font-semibold underline inline-flex items-center gap-1" style={{ color: theme.corPrincipal }}><Github className="w-4 h-4" aria-hidden="true" />abrir uma issue no repositório</a>.
     </p>
+
+    {/* Imprimiu? Mostre para a gente! (fotos e relato para a pesquisa) */}
+    <div className="mt-12 pt-10 border-t border-slate-200">
+      <div className="flex justify-center mb-6">
+        <div className="p-5 rounded-full shadow-inner transition-colors inline-block" style={{ backgroundColor: `${theme.corPrincipal}1A`, color: theme.corPrincipal }} aria-hidden="true">
+          <IconeImpressora3D className="w-14 h-14" />
+        </div>
+      </div>
+      <h2 className="text-2xl font-bold text-slate-800 mb-4">Imprimiu? Mostre para a gente!</h2>
+      <p className="text-slate-600 max-w-4xl mx-auto leading-relaxed mb-4 text-justify">
+        Se você imprimiu alguma peça do site, queremos ver! Mande fotos das suas criações para compartilharmos com a comunidade e inspirar outras escolas. Conte também como foi o uso em sala de aula: os relatos de professores e estudantes ajudam a melhorar os modelos e fazem parte da pesquisa do projeto, que passa por um Comitê de Ética em Pesquisa.
+      </p>
+      <p className="text-slate-600 max-w-4xl mx-auto leading-relaxed mb-8 text-justify">
+        Você pode marcar o <a href="https://www.instagram.com/quimicaaoalcancedasmaos/" target="_blank" rel="noopener noreferrer" className="font-semibold underline" style={{ color: theme.corPrincipal }}>@quimicaaoalcancedasmaos</a> no Instagram ou preencher o formulário abaixo, que monta o e-mail para você.
+      </p>
+      <FormularioImpressao theme={theme} />
+    </div>
   </div>
 );
 

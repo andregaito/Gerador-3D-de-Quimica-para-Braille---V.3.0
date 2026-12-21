@@ -1,0 +1,22 @@
+name: Algo não funciona
+description: Erro no site, na geração da peça 3D ou no download.
+labels: ["bug"]
+body:
+  - type: textarea
+    id: passos
+    attributes:
+      label: O que você fez
+      placeholder: "1. Abri a aba...\n2. Digitei...\n3. Cliquei em..."
+    validations:
+      required: true
+  - type: textarea
+    id: resultado
+    attributes:
+      label: O que aconteceu e o que você esperava
+    validations:
+      required: true
+  - type: input
+    id: navegador
+    attributes:
+      label: Navegador e aparelho
+      placeholder: "Ex.: Chrome no Android, Safari no iPhone"

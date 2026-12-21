@@ -24,7 +24,7 @@ const CartaEmProducao = ({ cartaId, titulo, categoria, theme, corPrincipal, setC
       />
 
       <p className={TEXTO_ABA}>
-        O conteúdo explicativo desta carta está em produção. Você já pode apontar a câmera para a carta física e testar o reconhecimento em Realidade Aumentada.
+        O conteúdo explicativo desta carta está em produção e chega em breve.
       </p>
 
       <div className="flex flex-wrap items-center gap-4">

@@ -16,3 +16,36 @@ html {
     scroll-behavior: auto !important;
   }
 }
+
+/* ==========================================================================
+   ALTO CONTRASTE (bolinha com óculos na paleta de cores)
+   Para pessoas com baixa visão: textos cinza-claros viram preto, bordas
+   ficam grossas e pretas, links sublinhados e foco do teclado bem visível.
+   ========================================================================== */
+html[data-contraste="alto"] body {
+  background: #ffffff;
+}
+html[data-contraste="alto"] :is(.text-slate-300, .text-slate-400, .text-slate-500, .text-slate-600, .text-slate-700, .text-gray-400, .text-gray-500, .text-gray-600) {
+  color: #000000 !important;
+}
+html[data-contraste="alto"] #conteudo :is(.border, .border-2, .border-slate-200, .border-slate-300) {
+  border-color: #000000 !important;
+}
+html[data-contraste="alto"] #conteudo .rounded-xl {
+  border: 3px solid #000000 !important;
+}
+html[data-contraste="alto"] #conteudo a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+html[data-contraste="alto"] :focus-visible {
+  outline: 4px solid #000000 !important;
+  outline-offset: 3px !important;
+  box-shadow: 0 0 0 7px #ffff00 !important;
+}
+html[data-contraste="alto"] #conteudo :is(.bg-slate-50, .bg-slate-100, .bg-blue-50\/80, .bg-white\/50, .bg-white\/70) {
+  background-color: #ffffff !important;
+}
+html[data-contraste="alto"] #conteudo .opacity-80 {
+  opacity: 1 !important;
+}

@@ -11,6 +11,7 @@ import BotaoBaixarSTL from '../components/common/BotaoBaixarSTL';
 import { FONTES_TEXTO_3D } from '../data/fontes';
 import { nomeArquivoSeguro } from '../utils/formulaQuimica';
 import { CONFIG_3D_PADRAO } from '../hooks/useBrailleGerador';
+import { useGeradorBraille } from '../context/FerramentasContext';
 
 const SUBSCRITOS = ['₀', '₁', '₂', '₃', '₄', '₅', '₆', '₇', '₈', '₉'];
 // Sinais da Grafia Química que não estão no teclado (carga, setas, igualdade).
@@ -26,7 +27,8 @@ const SINAIS = [
 ];
 const mm = (n) => String(n).replace('.', ',');
 
-const GeradorBrailleTab = ({ theme, corPrincipal, setCorPrincipal, autoRotate, setAutoRotate, gerador }) => {
+const GeradorBrailleTab = ({ theme, corPrincipal, setCorPrincipal, autoRotate, setAutoRotate }) => {
+  const gerador = useGeradorBraille();
   const {
     input, setInput, cells, isGenerating, stlUrl,
     medidasModelo, modeloDesatualizado, baixarModelo, cancelarGeracao,
