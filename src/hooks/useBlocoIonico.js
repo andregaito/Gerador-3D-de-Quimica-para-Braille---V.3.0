@@ -1,4 +1,5 @@
-import { useRef, useState } from 'react';
+import { useState } from 'react';
+import { useModelo3D } from './useModelo3D';
 import { parseBraille } from '../utils/brailleParser';
 import { getIonColorBasedOnTheme } from '../data/theme';
 import { PADROES_BLOCO_IONICO, normalizarFormulaIonica } from '../blocoIonicoLayout';
@@ -23,8 +24,6 @@ export const useBlocoIonico = (corPrincipal) => {
     corCustomizada: false
   });
 
-  const [ionStlUrl, setIonStlUrl] = useState(null);
-  const [isGeneratingIon, setIsGeneratingIon] = useState(false);
   const [dimensoesIonico, setDimensoesIonico] = useState(null);
   const [mostrarDimensoesIonico, setMostrarDimensoesIonico] = useState(true);
   const [showDimensoesFisicasIonico, setShowDimensoesFisicasIonico] = useState(true);
@@ -40,7 +39,9 @@ export const useBlocoIonico = (corPrincipal) => {
     }
   }
 
-  const ionStlUrlAnterior = useRef(null);
+  // A cor só muda a pré-visualização: não deixa o arquivo "desatualizado".
+  const { corModelo: _cor, corCustomizada: _corPropria, ...pecaIon } = ionConfig;
+  const modelo3D = useModelo3D(JSON.stringify(pecaIon));
   const [statusMensagemIon, setStatusMensagemIon] = useState('');
   const [avisoTextoIon, setAvisoTextoIon] = useState('');
   const [erroMensagemIon, setErroMensagemIon] = useState('');
@@ -55,40 +56,39 @@ export const useBlocoIonico = (corPrincipal) => {
   };
 
   const handleGenerateIon = async (e) => {
-    e.preventDefault();
-    setIsGeneratingIon(true); setIonStlUrl(null); setDimensoesIonico(null); setErroMensagemIon(''); setAvisoTextoIon('');
+    e?.preventDefault();
+    setDimensoesIonico(null); setErroMensagemIon(''); setAvisoTextoIon('');
     setStatusMensagemIon('Gerando o bloco iônico, aguarde…');
-    await new Promise(resolve => setTimeout(resolve, 50));
-
     try {
-      // O gerador 3D só é baixado quando o visitante pede o primeiro modelo
-      const { geradorBlocoIonicoJSCAD, gerarUrlSTL } = await import('../braille3d');
-      const brailleGerado = ionConfig.incluirBraille ? parseBraille(normalizarFormulaIonica(ionConfig.formula)) : [];
-      const { geometria, texto, verso } = geradorBlocoIonicoJSCAD({ ...ionConfig, cellsBraille: brailleGerado });
-      const url = gerarUrlSTL(geometria);
-      if (texto.reduzido) {
-        setAvisoTextoIon(`A fórmula não cabia no bloco com ${texto.tamanhoPedido.toFixed(1).replace('.', ',')} mm e foi reduzida para ${texto.tamanhoFinal.toFixed(1).replace('.', ',')} mm. Para manter o tamanho, aumente a largura ou a altura da base.`);
+      const celasBraille = ionConfig.incluirBraille ? parseBraille(normalizarFormulaIonica(ionConfig.formula)) : [];
+      const r = await modelo3D.gerar('ionico', { ionConfig: pecaIon, celasBraille });
+      if (!r) return;
+      const { texto, verso } = r.info;
+      const f = (n) => n.toFixed(1).replace('.', ',');
+      if (texto && texto.reduzido) {
+        setAvisoTextoIon(`A fórmula não cabia no bloco com ${f(texto.tamanhoPedido)} mm e foi reduzida para ${f(texto.tamanhoFinal)} mm. Para manter o tamanho, aumente a largura ou a altura da base.`);
       }
       if (verso && verso.reduzido) {
-        setAvisoTextoIon(prev => `${prev ? prev + ' ' : ''}No verso, a fórmula foi reduzida para ${verso.tamanhoFinal.toFixed(1).replace('.', ',')} mm para caber no bloco.`);
+        setAvisoTextoIon(prev => `${prev ? prev + ' ' : ''}No verso, a fórmula foi reduzida para ${f(verso.tamanhoFinal)} mm para caber no bloco.`);
       }
-      if (ionStlUrlAnterior.current) URL.revokeObjectURL(ionStlUrlAnterior.current);
-      ionStlUrlAnterior.current = url;
-      setIonStlUrl(url);
       setStatusMensagemIon('Bloco iônico gerado. O botão Baixar Arquivo STL está disponível.');
     } catch (error) {
+      if (error?.name === 'GeracaoCancelada') { setStatusMensagemIon('Geração cancelada.'); return; }
       console.error('Erro no bloco iônico:', error);
       setErroMensagemIon(error && error.name === 'ErroMedidasIonico'
         ? error.message
         : 'Ocorreu um erro ao modelar o bloco iônico. Revise a fórmula e as medidas.');
       setStatusMensagemIon('');
     }
-    finally { setIsGeneratingIon(false); }
   };
+
+  const cancelarGeracaoIon = () => { modelo3D.cancelar(); setStatusMensagemIon('Geração cancelada.'); };
 
   return {
     ionConfig, setIonConfig, selecionarTipoValencia,
-    ionStlUrl, isGeneratingIon, handleGenerateIon,
+    ionStlUrl: modelo3D.stlUrl, isGeneratingIon: modelo3D.gerando, handleGenerateIon,
+    medidasModeloIon: modelo3D.medidas, modeloIonDesatualizado: modelo3D.desatualizado,
+    baixarModeloIon: modelo3D.baixar, cancelarGeracaoIon,
     dimensoesIonico, setDimensoesIonico,
     mostrarDimensoesIonico, setMostrarDimensoesIonico,
     showDimensoesFisicasIonico, setShowDimensoesFisicasIonico,

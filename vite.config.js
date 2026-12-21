@@ -1,6 +1,7 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import { readFileSync } from 'node:fs'
+import { paginasEstaticas, modoOffline } from './build/plugins.js'
 
 // Reaproveita os headers de segurança do vercel.json no `npm run preview`,
 // para testar localmente o mesmo comportamento da produção (inclusive a CSP).
@@ -11,11 +12,18 @@ const headersGlobais = Object.fromEntries(
 
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [react()],
+  // paginasEstaticas: um HTML por página (SEO), sitemap.xml e robots.txt.
+  // modoOffline: service worker que deixa o site funcionar sem internet.
+  plugins: [react(), paginasEstaticas(), modoOffline()],
   build: {
     // O maior pedaço (~820 KB) é o Three.js do visualizador 3D, que só é baixado
     // nas páginas Gerador Braille e Blocos Iônicos.
     chunkSizeWarningLimit: 900,
+  },
+  // O Web Worker da geração 3D carrega os geradores sob demanda (import
+  // dinâmico), o que só funciona com workers no formato de módulo ES.
+  worker: {
+    format: 'es',
   },
   preview: {
     headers: headersGlobais,

@@ -21,7 +21,7 @@ vi.mock('../textoRelevo3d', async (original) => {
   };
 });
 import {
-  calcularMedidasBlocoIonico, posicionarConteudoIonico, normalizarFormulaIonica, medidasBraille, PADROES_BLOCO_IONICO
+  calcularMedidasBlocoIonico, posicionarConteudoIonico, normalizarFormulaIonica, medidasBraille, PADROES_BLOCO_IONICO, BRAILLE_IONICO
 } from '../blocoIonicoLayout';
 import { geradorBlocoIonicoJSCAD } from '../braille3d';
 import { parseBraille, cellsToBrailleUnicode } from '../utils/brailleParser';
@@ -55,7 +55,7 @@ describe('Blocos iônicos: medidas padronizadas', () => {
   test('o Braille fica em relevo dentro da área livre do bloco', () => {
     const r = geradorBlocoIonicoJSCAD({ tipo: 'anion', valencia: 1, formula: '', incluirBraille: true, cellsBraille: parseBraille('Cl-') });
     const [[x0], [x1, , z1]] = measurements.measureBoundingBox(r.geometria);
-    expect(z1).toBeCloseTo(PADROES_BLOCO_IONICO.espessura + 0.75, 2);
+    expect(z1).toBeCloseTo(PADROES_BLOCO_IONICO.espessura + BRAILLE_IONICO.alturaPonto, 2);
     expect(x1 - x0).toBeCloseTo(PADROES_BLOCO_IONICO.largura, 2);
   });
 

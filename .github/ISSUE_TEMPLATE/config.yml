@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Contar como foi uma impressão
+    url: https://quimicaaoalcancedasmaos.vercel.app/bug
+    about: Formulário "Imprimiu? Mostre para a gente!" (relatos para a pesquisa do projeto).

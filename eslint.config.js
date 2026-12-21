@@ -24,7 +24,16 @@ export default defineConfig([
     },
   },
   {
-    files: ['**/*.test.{js,jsx}', 'vite.config.js', 'eslint.config.js'],
+    files: ['**/*.test.{js,jsx}', 'vite.config.js', 'eslint.config.js', 'playwright.config.js', 'build/plugins.js', 'e2e/**/*.js'],
     languageOptions: { globals: { ...globals.node } },
+  },
+  {
+    // Modelo do service worker: __ARQUIVOS__ é trocado pela lista de arquivos no build.
+    files: ['build/sw-modelo.js'],
+    languageOptions: { globals: { ...globals.serviceworker, __ARQUIVOS__: 'readonly' } },
+  },
+  {
+    files: ['src/workers/**/*.js'],
+    languageOptions: { globals: { ...globals.worker } },
   },
 ])

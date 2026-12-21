@@ -1,7 +1,7 @@
 {
   "name": "gerador-braille",
   "private": true,
-  "version": "3.8.1",
+  "version": "3.9.0",
   "type": "module",
   "engines": {
     "node": ">=20.19"
@@ -11,7 +11,8 @@
     "build": "vite build",
     "lint": "eslint .",
     "test": "vitest run",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test:e2e": "playwright test --trace off"
   },
   "dependencies": {
     "@jscad/modeling": "^2.13.0",
@@ -29,6 +30,7 @@
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@playwright/test": "1.63.0",
     "@types/react": "^18.3.32",
     "@types/react-dom": "^18.3.7",
     "@vitejs/plugin-react": "^6.3.1",

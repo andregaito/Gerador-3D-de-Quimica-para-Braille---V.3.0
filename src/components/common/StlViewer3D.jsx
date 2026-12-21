@@ -75,7 +75,8 @@ const StlViewer3D = ({
             </Bounds>
           </Suspense>
           <axesHelper args={[30]} />
-          <gridHelper args={[200, 20, '#94a3b8', '#475569']} position={[0, 0, 0]} />
+          {/* Grade de 25 x 25 cm (quadrados de 1 cm): o tamanho seguro da mesa da impressora. */}
+          <gridHelper args={[250, 25, '#94a3b8', '#475569']} position={[0, 0, 0]} />
           <OrbitControls autoRotate={autoRotate} autoRotateSpeed={2.0} makeDefault enablePan={true} enableZoom={true} />
         </Canvas>
       </div>

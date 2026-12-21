@@ -225,9 +225,23 @@ export function posicionarTrechos(trechos, larguras) {
   return { xs, empilhado, largura: fimPilha };
 }
 
+/**
+ * Canvas para desenhar o texto: na página usa um <canvas> comum; dentro do
+ * Web Worker (geração 3D fora da tela principal) usa o OffscreenCanvas, que
+ * enxerga as mesmas fontes do sistema. Sem nenhum dos dois, avisa quem chamou
+ * para refazer a geração na tela principal.
+ */
+function criarCanvas() {
+  if (typeof document !== 'undefined' && document.createElement) return document.createElement('canvas');
+  if (typeof OffscreenCanvas !== 'undefined') return new OffscreenCanvas(1, 1);
+  const erro = new Error('Este navegador não desenha texto fora da tela principal.');
+  erro.name = 'SemCanvas';
+  throw erro;
+}
+
 /** Desenha o texto no canvas e devolve os contornos em mm (y para cima). */
 function vetorizarTexto(linhas, fontFamily, alturaMaiusculaMM) {
-  const canvas = document.createElement('canvas');
+  const canvas = criarCanvas();
   const ctx = canvas.getContext('2d');
   const fonteCss = `bold ${FONTE_PX}px ${fontFamily}`;
   ctx.font = fonteCss;

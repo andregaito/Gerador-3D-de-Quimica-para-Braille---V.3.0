@@ -14,6 +14,61 @@ Categorias usadas em cada versão:
 - **Removido**: algo que saiu do site ou do código.
 - **Manutenção**: organização interna do código, sem efeito visível.
 
+## [3.9.0] - 2026-12-21
+
+Revisão completa do Braille pela Grafia Química, celas nas medidas da norma, geração 3D sem travar a página, modo offline e as melhorias do diagnóstico de 20/12/2026.
+
+### Corrigido
+- **Braille da química reescrito pela Grafia Química Braille (3ª ed., 2017).** Íons com carga (NH₄⁺ saía errado), coeficientes (2H₂O), índices, grupos entre parênteses, estado físico `(aq) (s) (l) (g)`, elétron (e⁻) e equações agora seguem a norma (issues #6, #7 e #8).
+- **Sinais de equação**: `+`, `=`, `→` (também digitado como `->`) e `⇌` (`<=>`), com uma cela vazia de cada lado; fórmula no meio do texto ganha duas celas vazias.
+- **Português**: "à", "ü", hífen, aspas, asterisco e porcentagem passam a sair no Braille correto; caracteres sem equivalente são avisados em vez de sumirem.
+- **Download antigo (issue #3).** Se você muda o texto ou as medidas depois de gerar, o botão de download vira "Você mudou a peça: gerar de novo"; não é mais possível baixar o modelo velho.
+- **Peças baixadas deitadas.** O STL agora sai na posição de impressão (deitado, centralizado, apoiado na mesa), igual ao visualizador. Antes algumas peças vinham em pé.
+- **Botão "Ouvir"** encontra a voz em português já no primeiro clique.
+- **Textos**: "Constant", "Ministério", "Ciências Matemáticas", e-mail da Eduarda, link do GitHub no rodapé (V.3.0) e link da Grafia no README.
+- **Sugestões químicas** conferem também fórmulas com grupos, como (NH₄)₂SO₄.
+
+### Acessibilidade
+- **Celas nas medidas das Normas Técnicas** por padrão: ponto de 2 mm, altura 0,65 mm, 2,7 mm entre pontos, 6,6 mm entre celas, 10,8 mm entre linhas. Botão "Voltar às medidas da norma".
+- **Prévia falada**: o botão "Ouvir as celas" lê cada cela e seus pontos; opção "Ler ao gerar".
+- **Paleta de acessibilidade**: bolinhas para protanopia (P), deuteranopia (D), tritanopia (T) e acromatopsia (A), e uma bolinha de alto contraste (óculos) para baixa visão, que reforça bordas, sublinha links e destaca o foco.
+- "Como o gerador entendeu": mostra a interpretação da fórmula antes de gerar e avisa quando ela é ambígua.
+
+### Desempenho
+- **Geração 3D em segundo plano (Web Worker, issue #10).** A página não trava mais durante a geração, e há um botão Cancelar.
+- **Geração mais rápida**: pontos Braille montados de uma vez só; um texto de 142 caracteres caiu de 7,8 s para 2,4 s (com quebra de linha).
+- **Visualizador 3D carregado só depois de gerar a peça**, deixando a primeira abertura do site mais leve.
+- **Logos coloridas e arquivos sem uso fora do site** (pasta `legado/`, 7,5 MB a menos no deploy).
+
+### Adicionado
+- **Quebra de linha automática** por largura, como numa reglete (padrão 25 celas, ajustável de 5 a 60), sem quebrar fórmulas; continuação de equação com recuo de 2 celas (issue #11).
+- **Aviso laranja de tamanho**: peça maior que 25 cm avisa que pode não caber na mesa (Bambu Lab A1/P1S 25,6 cm, Anycubic Kobra X 26 cm). Estimativa do tamanho da placa antes de gerar.
+- **Analisador de fórmulas** (ideia do David Fiocchi): reconhece coeficiente, elemento, índice, grupo, carga e estado físico; alimenta as sugestões e o nome do arquivo.
+- **Nome do arquivo pela fórmula**, com transliteração segura (ideia do PR #23): `MatrizBraille_NH4+.stl`, `BlocoIonico_Fe(3+)_cation3.stl`.
+- **Sinais rápidos** no gerador: ⁺ ⁻ ² ³ + = → ⇌.
+- **Modo offline (PWA)**: depois da primeira visita, o site abre e gera peças sem internet; aviso quando a conexão cai.
+- **Página 404 temática** ("Erro 404: teste negativo") com atalhos.
+- **SEO**: título, descrição, imagem e endereço canônico próprios em cada página, `sitemap.xml` e `robots.txt`.
+- **Parcerias**: bloco "Peça um Kit" (orçamento pelo WhatsApp, loja no Mercado Livre e Shopee em breve) e "Onde imprimir em 3D no Rio de Janeiro" (Casa Firjan, GETs, IFRJ, Naves do Conhecimento/JCC 2026, Fab Labs) com links do Google Maps.
+- **Achou um Bug?**: bloco "Imprimiu? Mostre para a gente!" com formulário de relato de uso em sala de aula, para a pesquisa do projeto.
+- **Dados Radioativos**: dois 3MF, monocor (Ender, Bambu sem AMS) e multicor (Bambu com AMS, Kobra X), com o tamanho no botão; botão do manual aparece quando o PDF estiver no site.
+- **Saiba Mais**: parceria formalizada com o Instituto Benjamin Constant, validação com pessoas cegas e daltônicas em 2027 e revisão por professor de química do IBC.
+- Ficha de revisão do Braille para o IBC (`docs/revisao-ibc.md`), `CONTRIBUTING.md` com o guia "como adicionar um material didático novo", modelos de issue e de pull request.
+
+### Alterado
+- Materiais em validação mostram um texto de prévia ("em teste em sala de aula") e ficam fora dos buscadores.
+- Grade do visualizador 3D com 25 cm, o tamanho de referência da mesa.
+- Área principal com altura mínima, evitando o rodapé "pulando" durante o carregamento.
+
+### Removido
+- Recurso de Realidade Aumentada escondido dos visitantes enquanto está em desenvolvimento.
+- Código antigo do cabeçalho (logos coloridas) e o arquivo `downloads/dados-radioativos/dados-radioativos.3mf`, substituído pelas versões monocor e multicor.
+
+### Manutenção
+- Um contexto React por ferramenta (Gerador, Blocos Iônicos, Giroscópio, Réguas): as peças não somem ao trocar de aba.
+- Arquivos sem uso movidos para `legado/` com nomes sem espaço e sem acento (tabela de correspondência em `legado/README.md`).
+- 161 testes Vitest (78 casos difíceis de Braille) e testes de navegador com Playwright no CI (gerar e baixar, issue #3, aviso de 25 cm, 404, SEO, alto contraste, modo offline).
+
 ## [3.8.1] - 2026-12-20
 
 As abas Parcerias, Equipe e Achou um Bug? voltam ao visual que tinham antes da 3.8.0.

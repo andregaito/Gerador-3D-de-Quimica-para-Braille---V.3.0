@@ -14,11 +14,11 @@ const QuimiCardsTab = ({ theme, corPrincipal, setCorPrincipal }) => (
     <CabecalhoAba
       theme={theme} corPrincipal={corPrincipal} setCorPrincipal={setCorPrincipal}
       titulo="QuimiCards"
-      subtitulo="Jogo de cartas de química com Realidade Aumentada."
+      subtitulo="Jogo de cartas de química."
     />
 
     <SecaoAba titulo="Escolha uma Carta">
-      <p className={TEXTO_ABA}>Escolha uma carta para ler a explicação e abrir a Realidade Aumentada.</p>
+      <p className={TEXTO_ABA}>Escolha uma carta para ler a explicação do conceito químico.</p>
       <ul className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         {CARTAS.map((carta) => (
           <li key={carta.path}>

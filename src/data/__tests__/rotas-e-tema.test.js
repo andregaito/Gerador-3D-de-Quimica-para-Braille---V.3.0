@@ -2,10 +2,6 @@ import { describe, expect, test, vi } from 'vitest';
 
 // As páginas são carregadas sob demanda; nos testes basta saber que existem.
 vi.mock('react', async (original) => ({ ...(await original()), lazy: (fn) => fn }));
-// Imagens não existem no ambiente de teste do Node
-vi.mock('../assets', () => Object.fromEntries(
-  ['logoPrincipal', 'logoAmarelo', 'logoAzul', 'logoLaranja', 'logoRosa', 'logoRoxo', 'logoVerde', 'logoVermelho'].map(n => [n, `${n}.webp`])
-));
 
 const { ROTAS, montarMenu, tituloDaRota, REDIRECIONAMENTOS } = await import('../rotas');
 const { getTheme, razaoContraste, CORES_LINHA_1, CORES_LINHA_2 } = await import('../theme');

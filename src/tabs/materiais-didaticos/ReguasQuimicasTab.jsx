@@ -1,12 +1,15 @@
 import { useState } from 'react';
-import { Download, Box, Ruler, Info, Palette, Eye, EyeOff, Copy, Trash2, RotateCcw, Crosshair, Eraser, PenLine } from 'lucide-react';
+import { Box, Ruler, Info, Palette, Eye, EyeOff, Copy, Trash2, RotateCcw, Crosshair, Eraser, PenLine } from 'lucide-react';
 import { PainelAba, CabecalhoAba, DestaqueAba, TEXTO_ABA } from '../../components/common/PainelAba';
 import ConfigSlider from '../../components/common/ConfigSlider';
-import StlViewer3D from '../../components/common/StlViewer3D';
+import Visualizador3D from '../../components/common/Visualizador3D';
+import AvisoTamanhoMesa from '../../components/common/AvisoTamanhoMesa';
+import GerandoModelo from '../../components/common/GerandoModelo';
+import BotaoBaixarSTL from '../../components/common/BotaoBaixarSTL';
+import { useReguaContexto } from '../../context/FerramentasContext';
 import QuadroRegua from '../../components/regua/QuadroRegua';
 import { COR_X, COR_Y, mmTexto } from '../../components/regua/coresRegua';
 import PaletaFormas from '../../components/regua/PaletaFormas';
-import { baixarModeloSTL } from '../../utils/downloadStl';
 import { LIMITES_REGUA, PADROES_REGUA, SUGESTOES_TRACO, TEXTO_VERSO_REGUA, foraDaArea, ajustarMeioCm } from '../../reguaLayout';
 import { criarElementoForma, criarElementoImagem } from '../../hooks/useRegua';
 
@@ -40,13 +43,14 @@ const CampoMM = ({ id, rotulo, valor, onMudar, cor, min = 1, max = 300 }) => {
   );
 };
 
-const ReguasQuimicasTab = ({ theme, corPrincipal, setCorPrincipal, autoRotate, setAutoRotate, regua }) => {
+const ReguasQuimicasTab = ({ theme, corPrincipal, setCorPrincipal, autoRotate, setAutoRotate }) => {
+  const regua = useReguaContexto();
   const {
     config, atualizar, setTraco, medidas,
     elementos, selecionadoId, setSelecionadoId,
     adicionarElemento, atualizarElemento, removerElemento, duplicarElemento, limparQuadro, restaurarExemplo,
     imagens, adicionarImagem, removerImagem,
-    stlUrl, gerando, gerar,
+    stlUrl, gerando, gerar, cancelar, medidasModelo, desatualizado, baixar,
     dimensoes, setDimensoes, mostrarDimensoes, setMostrarDimensoes,
     statusMensagem, erroMensagem
   } = regua;
@@ -100,10 +104,8 @@ const ReguasQuimicasTab = ({ theme, corPrincipal, setCorPrincipal, autoRotate, s
   const lim = LIMITES_REGUA;
 
   const handleDownload = () => {
-    if (!stlUrl) return;
     const nome = `Regua_${virgula(medidas.L / 10)}x${virgula(medidas.W / 10)}cm`.replace(/,/g, '-');
-    // O modelo já sai deitado (pronto para imprimir): não reorientar.
-    baixarModeloSTL(stlUrl, `${nome}.stl`, { reorientar: false });
+    baixar(`${nome}.stl`);
   };
 
   return (
@@ -266,8 +268,9 @@ const ReguasQuimicasTab = ({ theme, corPrincipal, setCorPrincipal, autoRotate, s
             style={!gerando && medidas.erros.length === 0 ? { backgroundColor: theme.corPrincipal } : {}}
           >
             <Ruler className={`w-6 h-6 ${gerando ? 'animate-pulse' : ''}`} />
-            <span>{gerando ? 'Recortando as silhuetas e gravando a escala...' : 'Visualizar STL da régua'}</span>
+            <span>{gerando ? 'Gerando…' : 'Visualizar STL da régua'}</span>
           </button>
+          <GerandoModelo gerando={gerando} onCancelar={cancelar} texto="Recortando as silhuetas e gravando a escala…" />
         </form>
       </div>
 
@@ -285,12 +288,10 @@ const ReguasQuimicasTab = ({ theme, corPrincipal, setCorPrincipal, autoRotate, s
                 <input type="color" aria-label="Cor da régua na pré-visualização" value={config.corModelo} onChange={(e) => atualizar({ corModelo: e.target.value, corCustomizada: true })} className="w-6 h-6 rounded border-0 cursor-pointer p-0" title="Mudar cor da régua livremente" />
               </div>
             </div>
-            <button type="button" onClick={handleDownload} className="px-5 py-2.5 font-bold rounded-md shadow-sm transition-colors flex items-center space-x-2 text-white hover:opacity-90" style={{ backgroundColor: theme.btnBaixar }}>
-              <Download className="w-5 h-5" /><span>Baixar STL da Régua</span>
-            </button>
+            <BotaoBaixarSTL theme={theme} desatualizado={desatualizado} onBaixar={handleDownload} onGerarDeNovo={gerar} gerando={gerando} />
           </div>
 
-          <StlViewer3D
+          <Visualizador3D
             url={stlUrl}
             cor={config.corModelo}
             dimensions={dimensoes}
@@ -304,6 +305,7 @@ const ReguasQuimicasTab = ({ theme, corPrincipal, setCorPrincipal, autoRotate, s
             deitado
             helpText="A régua já está deitada, como vai para a impressora • 2 cliques para ocultar dimensões XYZ"
           />
+          <AvisoTamanhoMesa medidas={medidasModelo} dica="Diminua o comprimento ou a largura da régua." />
         </div>
       )}
     </div>

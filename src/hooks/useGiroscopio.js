@@ -1,4 +1,5 @@
-import { useRef, useState } from 'react';
+import { useState } from 'react';
+import { useModelo3D } from './useModelo3D';
 import { elementoPorNumero } from '../data/elementosQuimicos';
 import { PADROES_GIROSCOPIO, formatarMassa, normalizarCamadas } from '../giroscopioLayout';
 
@@ -33,15 +34,15 @@ export const useGiroscopio = (corPrincipal) => {
     corCustomizada: false
   }));
 
-  const [stlUrl, setStlUrl] = useState(null);
-  const [gerando, setGerando] = useState(false);
   const [dimensoes, setDimensoes] = useState(null);
   const [mostrarDimensoes, setMostrarDimensoes] = useState(true);
   const [mostrarMedidas, setMostrarMedidas] = useState(false);
   const [statusMensagem, setStatusMensagem] = useState('');
   const [avisoTexto, setAvisoTexto] = useState('');
   const [erroMensagem, setErroMensagem] = useState('');
-  const urlAnterior = useRef(null);
+  // A cor só muda a pré-visualização: não deixa o arquivo "desatualizado".
+  const { corModelo: _cor, corCustomizada: _corPropria, ...peca } = config;
+  const modelo3D = useModelo3D(JSON.stringify(peca));
 
   // A cor do modelo acompanha o tema, a menos que o usuário tenha escolhido outra.
   const [corTemaAnterior, setCorTemaAnterior] = useState(corPrincipal);
@@ -74,38 +75,33 @@ export const useGiroscopio = (corPrincipal) => {
 
   const gerar = async (ev) => {
     ev?.preventDefault();
-    setGerando(true); setStlUrl(null); setDimensoes(null); setErroMensagem(''); setAvisoTexto('');
+    setDimensoes(null); setErroMensagem(''); setAvisoTexto('');
     setStatusMensagem('Gerando o giroscópio, aguarde…');
-    await new Promise(resolve => setTimeout(resolve, 50));
     try {
-      // O gerador 3D só é baixado quando o visitante pede o primeiro modelo.
-      const [{ geradorGiroscopioJSCAD }, { gerarUrlSTL }] = await Promise.all([
-        import('../giroscopio3d'), import('../braille3d')
-      ]);
-      const { geometria, texto } = geradorGiroscopioJSCAD(config);
-      const url = gerarUrlSTL(geometria);
-      if (texto.reduzido) {
+      const r = await modelo3D.gerar('giroscopio', { config: peca });
+      if (!r) return;
+      const { texto } = r.info;
+      if (texto && texto.reduzido) {
         const f = (n) => n.toFixed(1).replace('.', ',');
         setAvisoTexto(`O texto não cabia no núcleo e foi reduzido (símbolo com ${f(texto.tamanhoSimbolo)} mm e massa com ${f(texto.tamanhoMassa)} mm). Para manter o tamanho, aumente o raio do núcleo.`);
       }
-      if (urlAnterior.current) URL.revokeObjectURL(urlAnterior.current);
-      urlAnterior.current = url;
-      setStlUrl(url);
       setStatusMensagem('Giroscópio gerado. O botão Baixar STL está disponível.');
     } catch (error) {
+      if (error?.name === 'GeracaoCancelada') { setStatusMensagem('Geração cancelada.'); return; }
       console.error('Erro no giroscópio:', error);
       setErroMensagem(error && error.name === 'ErroMedidasGiroscopio'
         ? error.message
         : 'Ocorreu um erro ao modelar o giroscópio. Revise os textos e as medidas.');
       setStatusMensagem('');
-    } finally {
-      setGerando(false);
     }
   };
 
+  const cancelar = () => { modelo3D.cancelar(); setStatusMensagem('Geração cancelada.'); };
+
   return {
     config, atualizar, selecionarElemento, setEletrons, setFormatoMassa,
-    stlUrl, gerando, gerar,
+    stlUrl: modelo3D.stlUrl, gerando: modelo3D.gerando, gerar, cancelar,
+    medidasModelo: modelo3D.medidas, desatualizado: modelo3D.desatualizado, baixar: modelo3D.baixar,
     dimensoes, setDimensoes, mostrarDimensoes, setMostrarDimensoes,
     mostrarMedidas, setMostrarMedidas,
     statusMensagem, avisoTexto, erroMensagem

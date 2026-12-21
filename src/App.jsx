@@ -1,20 +1,23 @@
-import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { Analytics } from '@vercel/analytics/react';
 
-import { getTheme } from './data/theme';
-import { ROTAS, REDIRECIONAMENTOS, tituloDaRota } from './data/rotas';
+import { getTheme, ehAltoContraste } from './data/theme';
+import { ROTAS, REDIRECIONAMENTOS } from './data/rotas';
+import { dadosDaPagina } from './data/paginas';
 import { useBrailleGerador } from './hooks/useBrailleGerador';
 import { useBlocoIonico } from './hooks/useBlocoIonico';
 import { useGiroscopio } from './hooks/useGiroscopio';
 import { useRegua } from './hooks/useRegua';
 import { usePersistedState } from './hooks/usePersistedState';
 import { ModoRGBContext } from './context/ModoRGBContext';
+import { ProvedorFerramentas } from './context/FerramentasContext';
 import { corDoCicloRGB, INTERVALO_CICLO_MS } from './utils/cicloRGB';
 
 import Header from './components/layout/Header';
 import Navigation from './components/layout/Navigation';
 import Footer from './components/layout/Footer';
+import AvisoOffline from './components/layout/AvisoOffline';
 
 // ============================================================================
 // APP.JSX — Orquestrador principal do site
@@ -28,21 +31,37 @@ import Footer from './components/layout/Footer';
 // a rota e o item do menu sao gerados automaticamente a partir dele.
 // ============================================================================
 
-const TITULO_SITE = 'Química ao Alcance das Mãos';
+const NaoEncontradoTab = lazy(() => import('./tabs/NaoEncontradoTab'));
+
+/** Cria ou atualiza uma <meta>/<link> do <head>. */
+function definirNoHead(seletor, criar, atributo, valor) {
+  let el = document.head.querySelector(seletor);
+  if (!el) { el = criar(); document.head.appendChild(el); }
+  el.setAttribute(atributo, valor);
+}
+const meta = (atributo, nome) => () => { const m = document.createElement('meta'); m.setAttribute(atributo, nome); return m; };
 
 const CarregandoPagina = () => (
   <p role="status" className="p-8 text-center text-slate-700 font-medium">Carregando página…</p>
 );
 
-// Atualiza o título da aba do navegador e move o foco para o conteúdo a cada
-// troca de página, para que leitores de tela anunciem a nova página.
+// Atualiza o título da aba do navegador, a descrição e o endereço canônico de
+// cada página (SEO) e move o foco para o conteúdo a cada troca de página, para
+// que leitores de tela anunciem a nova página.
 function AnunciarTrocaDePagina({ mainRef }) {
   const { pathname } = useLocation();
   const primeiraRenderizacao = useRef(true);
 
   useEffect(() => {
-    const titulo = tituloDaRota(pathname);
-    document.title = titulo ? `${titulo} | ${TITULO_SITE}` : TITULO_SITE;
+    const conhecida = pathname === '/' || ROTAS.some(r => `/${r.path}` === pathname.replace(/\/+$/, ''));
+    const p = dadosDaPagina(conhecida ? pathname : '/404-nao-encontrada');
+    document.title = conhecida ? p.titulo : 'Página não encontrada | Química ao Alcance das Mãos';
+    definirNoHead('meta[name="description"]', meta('name', 'description'), 'content', p.descricao);
+    definirNoHead('link[rel="canonical"]', () => { const l = document.createElement('link'); l.rel = 'canonical'; return l; }, 'href', p.url);
+    definirNoHead('meta[property="og:url"]', meta('property', 'og:url'), 'content', p.url);
+    definirNoHead('meta[property="og:title"]', meta('property', 'og:title'), 'content', p.titulo);
+    definirNoHead('meta[property="og:description"]', meta('property', 'og:description'), 'content', p.descricao);
+    definirNoHead('meta[name="robots"]', meta('name', 'robots'), 'content', p.indexar ? 'index, follow' : 'noindex, follow');
 
     if (primeiraRenderizacao.current) { primeiraRenderizacao.current = false; return; }
     mainRef.current?.focus({ preventScroll: true });
@@ -85,16 +104,26 @@ export default function App() {
   const corPrincipal = modoRGB ? corRGB : corSolida;
   const theme = getTheme(corPrincipal);
 
+  // Alto contraste (bolinha com óculos na paleta): reforça bordas, textos
+  // claros e o foco do teclado em todo o site (regras em index.css).
+  const altoContraste = ehAltoContraste(corPrincipal);
+  useEffect(() => {
+    if (altoContraste) document.documentElement.dataset.contraste = 'alto';
+    else delete document.documentElement.dataset.contraste;
+  }, [altoContraste]);
+
   const gerador = useBrailleGerador();
   // A cor dos blocos segue a cor sólida, para o modelo 3D não ser recriado a cada passo do ciclo RGB.
   const ionico = useBlocoIonico(corSolida);
   const giroscopio = useGiroscopio(corSolida);
   const regua = useRegua(corSolida);
 
-  const propsDasPaginas = { theme, corPrincipal, setCorPrincipal, autoRotate, setAutoRotate, gerador, ionico, giroscopio, regua };
+  // Cada página recebe só o tema; o estado da sua ferramenta vem pelo contexto.
+  const propsDasPaginas = { theme, corPrincipal, setCorPrincipal, autoRotate, setAutoRotate };
 
   return (
     <ModoRGBContext.Provider value={contextoRGB}>
+    <ProvedorFerramentas gerador={gerador} ionico={ionico} giroscopio={giroscopio} regua={regua}>
       <Router>
         <AnunciarTrocaDePagina mainRef={mainRef} />
         <div className="flex flex-col min-h-screen font-sans text-slate-800 transition-colors duration-500" style={{ backgroundColor: theme.fundoPrincipal }}>
@@ -102,11 +131,12 @@ export default function App() {
             Pular para o conteúdo
           </a>
 
+          <AvisoOffline />
           <Header theme={theme} />
 
           <Navigation theme={theme} />
 
-          <main id="conteudo" ref={mainRef} tabIndex={-1} className="flex-grow p-4 sm:p-6 w-full max-w-5xl mx-auto focus:outline-none">
+          <main id="conteudo" ref={mainRef} tabIndex={-1} className="flex-grow min-h-[60vh] p-4 sm:p-6 w-full max-w-5xl mx-auto focus:outline-none">
             <Suspense fallback={<CarregandoPagina />}>
               <Routes>
                 <Route path="/" element={<Navigate to="/gerador" replace />} />
@@ -119,8 +149,8 @@ export default function App() {
                   <Route key={de} path={`/${de}`} element={<Navigate to={para} replace />} />
                 ))}
 
-                {/* Endereço desconhecido: volta para o gerador */}
-                <Route path="*" element={<Navigate to="/gerador" replace />} />
+                {/* Endereço desconhecido: página 404 com atalhos */}
+                <Route path="*" element={<NaoEncontradoTab {...propsDasPaginas} />} />
               </Routes>
             </Suspense>
           </main>
@@ -129,6 +159,7 @@ export default function App() {
           <Analytics />
         </div>
       </Router>
+    </ProvedorFerramentas>
     </ModoRGBContext.Provider>
   );
 }

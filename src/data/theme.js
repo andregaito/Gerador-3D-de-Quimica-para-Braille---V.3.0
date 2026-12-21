@@ -1,7 +1,3 @@
-import {
-  logoPrincipal, logoAmarelo, logoAzul, logoLaranja, logoRosa, logoRoxo, logoVerde, logoVermelho
-} from './assets';
-
 // Primeira linha: As 7 cores originais
 export const CORES_LINHA_1 = [
   { nome: 'Azul', hex: '#0e52c2' }, { nome: 'Roxo', hex: '#511576' }, { nome: 'Rosa', hex: '#db2777' },
@@ -16,26 +12,53 @@ export const CORES_LINHA_2 = [
   { nome: 'Arco-Íris (RGB)', hex: 'rainbow' } // Identificador especial
 ];
 
+// Terceira linha: paletas de acessibilidade. Cada bolinha tem as duas cores
+// que aquele tipo de visão confunde, com a inicial do nome no meio.
+// As cores dos temas vêm da paleta Okabe-Ito (segura para daltonismo) e todos
+// os textos e botões passam de 4,5:1 de contraste (WCAG AA).
+export const CORES_ACESSIBILIDADE = [
+  { nome: 'Protanopia e protanomalia (dificuldade com o vermelho)', letra: 'P', hex: '#0072b2', metades: ['#d62728', '#2ca02c'] },
+  { nome: 'Deuteranopia e deuteranomalia (dificuldade com o verde)', letra: 'D', hex: '#005a9c', metades: ['#2ca02c', '#d62728'] },
+  { nome: 'Tritanopia e tritanomalia (dificuldade com azul e amarelo)', letra: 'T', hex: '#ad1457', metades: ['#1f77b4', '#f2c94c'] },
+  { nome: 'Acromatopsia (visão sem cores)', letra: 'A', hex: '#3d3d3d', metades: ['#4d4d4d', '#bdbdbd'] },
+  { nome: 'Alto contraste (baixa visão)', letra: 'óculos', hex: '#010101', metades: ['#ffffff', '#000000'], altoContraste: true }
+];
+
+/** O tema escolhido é o de alto contraste? */
+export const ehAltoContraste = (hex) => hex === '#010101';
+
 // Paletas de tema completas para cada cor predefinida do site.
 const TEMAS_PREDEFINIDOS = {
-  '#0e52c2': { cabecalho: '#ffffff', abaNormal: '#0e52c2', abaAtiva: '#0a3d91', fundoPrincipal: '#869fd8', btnVisualizar: '#0e52c2', btnBaixar: '#059669', fundoCaixa: '#ffffff', fundoSubCaixa: '#f8fafc', textoAba: '#ffffff', textoAbaNormal: 'rgba(255,255,255,0.7)', textoBtnVis: '#ffffff', borderBtnVis: 'transparent', textoBtnBaixar: '#ffffff', borderBtnBaixar: 'transparent', bordaGeral: '#0e52c2', logo: logoAzul, textoSubCaixa: '#1e293b' },
-  '#1a8441': { cabecalho: '#ffffff', abaNormal: '#1a8441', abaAtiva: '#1c6030', fundoPrincipal: '#87a194', btnVisualizar: '#1c6030', btnBaixar: '#066a63', fundoCaixa: '#eaf6f0', fundoSubCaixa: '#c3e4d3', textoAba: '#ffffff', textoAbaNormal: 'rgba(255,255,255,0.7)', textoBtnVis: '#ffffff', borderBtnVis: 'transparent', textoBtnBaixar: '#ffffff', borderBtnBaixar: 'transparent', bordaGeral: '#1a8441', logo: logoVerde, textoSubCaixa: '#1e293b' },
-  '#511576': { cabecalho: '#d8cff6', abaNormal: '#511576', abaAtiva: '#380d60', fundoPrincipal: '#87a2da', btnVisualizar: '#591884', btnBaixar: '#93e450', fundoCaixa: '#ede9fe', fundoSubCaixa: '#e8dafd', textoAba: '#a0f658', textoAbaNormal: 'rgba(160,246,88,0.6)', textoBtnVis: '#a0f658', borderBtnVis: '#a0f658', textoBtnBaixar: '#591884', borderBtnBaixar: '#591884', bordaGeral: '#cdc7f3', logo: logoRoxo, textoSubCaixa: '#000000' },
-  '#db2777': { cabecalho: '#ffffff', abaNormal: '#db2777', abaAtiva: '#be185d', fundoPrincipal: '#f4a6c8', btnVisualizar: '#db2777', btnBaixar: '#059669', fundoCaixa: '#fdf2f8', fundoSubCaixa: '#fce7f3', textoAba: '#ffffff', textoAbaNormal: 'rgba(255,255,255,0.7)', textoBtnVis: '#ffffff', borderBtnVis: 'transparent', textoBtnBaixar: '#ffffff', borderBtnBaixar: 'transparent', bordaGeral: '#db2777', logo: logoRosa, textoSubCaixa: '#1e293b' },
-  '#dc2626': { cabecalho: '#ffffff', abaNormal: '#dc2626', abaAtiva: '#b91c1c', fundoPrincipal: '#f19e9e', btnVisualizar: '#dc2626', btnBaixar: '#059669', fundoCaixa: '#fef2f2', fundoSubCaixa: '#fee2e2', textoAba: '#ffffff', textoAbaNormal: 'rgba(255,255,255,0.7)', textoBtnVis: '#ffffff', borderBtnVis: 'transparent', textoBtnBaixar: '#ffffff', borderBtnBaixar: 'transparent', bordaGeral: '#dc2626', logo: logoVermelho, textoSubCaixa: '#1e293b' },
-  '#ea580c': { cabecalho: '#ffffff', abaNormal: '#ea580c', abaAtiva: '#c2410c', fundoPrincipal: '#f8bd9d', btnVisualizar: '#ea580c', btnBaixar: '#059669', fundoCaixa: '#fff7ed', fundoSubCaixa: '#ffedd5', textoAba: '#ffffff', textoAbaNormal: 'rgba(255,255,255,0.7)', textoBtnVis: '#ffffff', borderBtnVis: 'transparent', textoBtnBaixar: '#ffffff', borderBtnBaixar: 'transparent', bordaGeral: '#ea580c', logo: logoLaranja, textoSubCaixa: '#1e293b' },
-  '#ca8a04': { cabecalho: '#ffffff', abaNormal: '#ca8a04', abaAtiva: '#a16207', fundoPrincipal: '#f7dfa4', btnVisualizar: '#ca8a04', btnBaixar: '#059669', fundoCaixa: '#fefce8', fundoSubCaixa: '#fef9c3', textoAba: '#ffffff', textoAbaNormal: 'rgba(255,255,255,0.7)', textoBtnVis: '#ffffff', borderBtnVis: 'transparent', textoBtnBaixar: '#ffffff', borderBtnBaixar: 'transparent', bordaGeral: '#ca8a04', logo: logoAmarelo, textoSubCaixa: '#1e293b' },
+  '#0e52c2': { cabecalho: '#ffffff', abaNormal: '#0e52c2', abaAtiva: '#0a3d91', fundoPrincipal: '#869fd8', btnVisualizar: '#0e52c2', btnBaixar: '#047857', fundoCaixa: '#ffffff', fundoSubCaixa: '#f8fafc', textoAba: '#ffffff', textoAbaNormal: 'rgba(255,255,255,0.7)', textoBtnVis: '#ffffff', borderBtnVis: 'transparent', textoBtnBaixar: '#ffffff', borderBtnBaixar: 'transparent', bordaGeral: '#0e52c2', textoSubCaixa: '#1e293b' },
+  '#1a8441': { cabecalho: '#ffffff', abaNormal: '#1a8441', abaAtiva: '#1c6030', fundoPrincipal: '#87a194', btnVisualizar: '#1c6030', btnBaixar: '#066a63', fundoCaixa: '#eaf6f0', fundoSubCaixa: '#c3e4d3', textoAba: '#ffffff', textoAbaNormal: 'rgba(255,255,255,0.7)', textoBtnVis: '#ffffff', borderBtnVis: 'transparent', textoBtnBaixar: '#ffffff', borderBtnBaixar: 'transparent', bordaGeral: '#1a8441', textoSubCaixa: '#1e293b' },
+  '#511576': { cabecalho: '#d8cff6', abaNormal: '#511576', abaAtiva: '#380d60', fundoPrincipal: '#87a2da', btnVisualizar: '#591884', btnBaixar: '#93e450', fundoCaixa: '#ede9fe', fundoSubCaixa: '#e8dafd', textoAba: '#a0f658', textoAbaNormal: 'rgba(160,246,88,0.6)', textoBtnVis: '#a0f658', borderBtnVis: '#a0f658', textoBtnBaixar: '#591884', borderBtnBaixar: '#591884', bordaGeral: '#cdc7f3', textoSubCaixa: '#000000' },
+  '#db2777': { cabecalho: '#ffffff', abaNormal: '#db2777', abaAtiva: '#be185d', fundoPrincipal: '#f4a6c8', btnVisualizar: '#db2777', btnBaixar: '#047857', fundoCaixa: '#fdf2f8', fundoSubCaixa: '#fce7f3', textoAba: '#ffffff', textoAbaNormal: 'rgba(255,255,255,0.7)', textoBtnVis: '#ffffff', borderBtnVis: 'transparent', textoBtnBaixar: '#ffffff', borderBtnBaixar: 'transparent', bordaGeral: '#db2777', textoSubCaixa: '#1e293b' },
+  '#dc2626': { cabecalho: '#ffffff', abaNormal: '#dc2626', abaAtiva: '#b91c1c', fundoPrincipal: '#f19e9e', btnVisualizar: '#dc2626', btnBaixar: '#047857', fundoCaixa: '#fef2f2', fundoSubCaixa: '#fee2e2', textoAba: '#ffffff', textoAbaNormal: 'rgba(255,255,255,0.7)', textoBtnVis: '#ffffff', borderBtnVis: 'transparent', textoBtnBaixar: '#ffffff', borderBtnBaixar: 'transparent', bordaGeral: '#dc2626', textoSubCaixa: '#1e293b' },
+  '#ea580c': { cabecalho: '#ffffff', abaNormal: '#ea580c', abaAtiva: '#c2410c', fundoPrincipal: '#f8bd9d', btnVisualizar: '#ea580c', btnBaixar: '#047857', fundoCaixa: '#fff7ed', fundoSubCaixa: '#ffedd5', textoAba: '#ffffff', textoAbaNormal: 'rgba(255,255,255,0.7)', textoBtnVis: '#ffffff', borderBtnVis: 'transparent', textoBtnBaixar: '#ffffff', borderBtnBaixar: 'transparent', bordaGeral: '#ea580c', textoSubCaixa: '#1e293b' },
+  '#ca8a04': { cabecalho: '#ffffff', abaNormal: '#ca8a04', abaAtiva: '#a16207', fundoPrincipal: '#f7dfa4', btnVisualizar: '#ca8a04', btnBaixar: '#047857', fundoCaixa: '#fefce8', fundoSubCaixa: '#fef9c3', textoAba: '#ffffff', textoAbaNormal: 'rgba(255,255,255,0.7)', textoBtnVis: '#ffffff', borderBtnVis: 'transparent', textoBtnBaixar: '#ffffff', borderBtnBaixar: 'transparent', bordaGeral: '#ca8a04', textoSubCaixa: '#1e293b' },
   
   // NOVOS TEMAS
-  '#06b6d4': { cabecalho: '#ffffff', abaNormal: '#06b6d4', abaAtiva: '#0891b2', fundoPrincipal: '#a5f3fc', btnVisualizar: '#0891b2', btnBaixar: '#059669', fundoCaixa: '#ecfeff', fundoSubCaixa: '#cffafe', textoAba: '#ffffff', textoAbaNormal: 'rgba(255,255,255,0.7)', textoBtnVis: '#ffffff', borderBtnVis: 'transparent', textoBtnBaixar: '#ffffff', borderBtnBaixar: 'transparent', bordaGeral: '#06b6d4', logo: logoPrincipal, textoSubCaixa: '#1e293b' },
-  '#a855f7': { cabecalho: '#ffffff', abaNormal: '#a855f7', abaAtiva: '#9333ea', fundoPrincipal: '#e9d5ff', btnVisualizar: '#9333ea', btnBaixar: '#059669', fundoCaixa: '#faf5ff', fundoSubCaixa: '#f3e8ff', textoAba: '#ffffff', textoAbaNormal: 'rgba(255,255,255,0.7)', textoBtnVis: '#ffffff', borderBtnVis: 'transparent', textoBtnBaixar: '#ffffff', borderBtnBaixar: 'transparent', bordaGeral: '#a855f7', logo: logoPrincipal, textoSubCaixa: '#1e293b' },
-  '#f5f5dc': { cabecalho: '#ffffff', abaNormal: '#e5e5cb', abaAtiva: '#d5d5b9', fundoPrincipal: '#fefee2', btnVisualizar: '#8b7355', btnBaixar: '#059669', fundoCaixa: '#ffffff', fundoSubCaixa: '#f5f5dc', textoAba: '#4a3f35', textoAbaNormal: 'rgba(74,63,53,0.7)', textoBtnVis: '#ffffff', borderBtnVis: 'transparent', textoBtnBaixar: '#ffffff', borderBtnBaixar: 'transparent', bordaGeral: '#e5e5cb', logo: logoPrincipal, textoSubCaixa: '#1e293b' },
-  '#8b4513': { cabecalho: '#ffffff', abaNormal: '#8b4513', abaAtiva: '#6b340e', fundoPrincipal: '#d2b48c', btnVisualizar: '#6b340e', btnBaixar: '#059669', fundoCaixa: '#fff8dc', fundoSubCaixa: '#ffebcd', textoAba: '#ffffff', textoAbaNormal: 'rgba(255,255,255,0.7)', textoBtnVis: '#ffffff', borderBtnVis: 'transparent', textoBtnBaixar: '#ffffff', borderBtnBaixar: 'transparent', bordaGeral: '#8b4513', logo: logoPrincipal, textoSubCaixa: '#1e293b' },
+  '#06b6d4': { cabecalho: '#ffffff', abaNormal: '#06b6d4', abaAtiva: '#0891b2', fundoPrincipal: '#a5f3fc', btnVisualizar: '#0891b2', btnBaixar: '#047857', fundoCaixa: '#ecfeff', fundoSubCaixa: '#cffafe', textoAba: '#ffffff', textoAbaNormal: 'rgba(255,255,255,0.7)', textoBtnVis: '#ffffff', borderBtnVis: 'transparent', textoBtnBaixar: '#ffffff', borderBtnBaixar: 'transparent', bordaGeral: '#06b6d4', textoSubCaixa: '#1e293b' },
+  '#a855f7': { cabecalho: '#ffffff', abaNormal: '#a855f7', abaAtiva: '#9333ea', fundoPrincipal: '#e9d5ff', btnVisualizar: '#9333ea', btnBaixar: '#047857', fundoCaixa: '#faf5ff', fundoSubCaixa: '#f3e8ff', textoAba: '#ffffff', textoAbaNormal: 'rgba(255,255,255,0.7)', textoBtnVis: '#ffffff', borderBtnVis: 'transparent', textoBtnBaixar: '#ffffff', borderBtnBaixar: 'transparent', bordaGeral: '#a855f7', textoSubCaixa: '#1e293b' },
+  '#f5f5dc': { cabecalho: '#ffffff', abaNormal: '#e5e5cb', abaAtiva: '#d5d5b9', fundoPrincipal: '#fefee2', btnVisualizar: '#8b7355', btnBaixar: '#047857', fundoCaixa: '#ffffff', fundoSubCaixa: '#f5f5dc', textoAba: '#4a3f35', textoAbaNormal: 'rgba(74,63,53,0.7)', textoBtnVis: '#ffffff', borderBtnVis: 'transparent', textoBtnBaixar: '#ffffff', borderBtnBaixar: 'transparent', bordaGeral: '#e5e5cb', textoSubCaixa: '#1e293b' },
+  '#8b4513': { cabecalho: '#ffffff', abaNormal: '#8b4513', abaAtiva: '#6b340e', fundoPrincipal: '#d2b48c', btnVisualizar: '#6b340e', btnBaixar: '#047857', fundoCaixa: '#fff8dc', fundoSubCaixa: '#ffebcd', textoAba: '#ffffff', textoAbaNormal: 'rgba(255,255,255,0.7)', textoBtnVis: '#ffffff', borderBtnVis: 'transparent', textoBtnBaixar: '#ffffff', borderBtnBaixar: 'transparent', bordaGeral: '#8b4513', textoSubCaixa: '#1e293b' },
   
+  // TEMAS DE ACESSIBILIDADE (bolinhas P, D, T, A e alto contraste)
+  // Protan: azul + laranja/amarelo; o vermelho some (fica escuro) para quem é protan.
+  '#0072b2': { cabecalho: '#ffffff', abaNormal: '#0072b2', abaAtiva: '#004f7c', fundoPrincipal: '#9cc7e4', btnVisualizar: '#0072b2', btnBaixar: '#8a5a00', fundoCaixa: '#ffffff', fundoSubCaixa: '#f2f8fc', textoAba: '#ffffff', textoAbaNormal: 'rgba(255,255,255,0.85)', textoBtnVis: '#ffffff', borderBtnVis: 'transparent', textoBtnBaixar: '#ffffff', borderBtnBaixar: 'transparent', bordaGeral: '#0072b2', textoSubCaixa: '#0f172a' },
+  // Deutan: azul escuro + laranja; nada de verde contra vermelho.
+  '#005a9c': { cabecalho: '#ffffff', abaNormal: '#005a9c', abaAtiva: '#003f6e', fundoPrincipal: '#a8c5de', btnVisualizar: '#005a9c', btnBaixar: '#a64b00', fundoCaixa: '#ffffff', fundoSubCaixa: '#f1f6fb', textoAba: '#ffffff', textoAbaNormal: 'rgba(255,255,255,0.85)', textoBtnVis: '#ffffff', borderBtnVis: 'transparent', textoBtnBaixar: '#ffffff', borderBtnBaixar: 'transparent', bordaGeral: '#005a9c', textoSubCaixa: '#0f172a' },
+  // Tritan: magenta + cinza-azulado escuro; nada de azul contra amarelo.
+  '#ad1457': { cabecalho: '#ffffff', abaNormal: '#ad1457', abaAtiva: '#7a0e3d', fundoPrincipal: '#e8b3c8', btnVisualizar: '#ad1457', btnBaixar: '#37474f', fundoCaixa: '#ffffff', fundoSubCaixa: '#fcf2f6', textoAba: '#ffffff', textoAbaNormal: 'rgba(255,255,255,0.85)', textoBtnVis: '#ffffff', borderBtnVis: 'transparent', textoBtnBaixar: '#ffffff', borderBtnBaixar: 'transparent', bordaGeral: '#ad1457', textoSubCaixa: '#0f172a' },
+  // Acromatopsia: só tons de cinza, diferenças pela claridade.
+  '#3d3d3d': { cabecalho: '#ffffff', abaNormal: '#3d3d3d', abaAtiva: '#111111', fundoPrincipal: '#c8c8c8', btnVisualizar: '#1f1f1f', btnBaixar: '#000000', fundoCaixa: '#ffffff', fundoSubCaixa: '#f2f2f2', textoAba: '#ffffff', textoAbaNormal: 'rgba(255,255,255,0.85)', textoBtnVis: '#ffffff', borderBtnVis: 'transparent', textoBtnBaixar: '#ffffff', borderBtnBaixar: 'transparent', bordaGeral: '#3d3d3d', textoSubCaixa: '#000000' },
+  // Alto contraste: preto, branco e amarelo, bordas grossas (ver index.css).
+  '#010101': { cabecalho: '#ffffff', abaNormal: '#000000', abaAtiva: '#000000', fundoPrincipal: '#ffffff', btnVisualizar: '#000000', btnBaixar: '#000000', fundoCaixa: '#ffffff', fundoSubCaixa: '#ffffff', textoAba: '#ffff00', textoAbaNormal: '#ffffff', textoBtnVis: '#ffff00', borderBtnVis: '#000000', textoBtnBaixar: '#ffff00', borderBtnBaixar: '#000000', bordaGeral: '#000000', textoSubCaixa: '#000000' },
+
   // TEMA BRANCO (Com contraste forçado)
-  '#ffffff': { cabecalho: '#ffffff', abaNormal: '#ffffff', abaAtiva: '#f1f5f9', fundoPrincipal: '#e2e8f0', btnVisualizar: '#0f172a', btnBaixar: '#059669', fundoCaixa: '#ffffff', fundoSubCaixa: '#f8fafc', textoAba: '#0f172a', textoAbaNormal: 'rgba(15,23,42,0.6)', textoBtnVis: '#ffffff', borderBtnVis: 'transparent', textoBtnBaixar: '#ffffff', borderBtnBaixar: 'transparent', bordaGeral: '#cbd5e1', logo: logoPrincipal, textoSubCaixa: '#1e293b' },
+  '#ffffff': { cabecalho: '#ffffff', abaNormal: '#ffffff', abaAtiva: '#f1f5f9', fundoPrincipal: '#e2e8f0', btnVisualizar: '#0f172a', btnBaixar: '#047857', fundoCaixa: '#ffffff', fundoSubCaixa: '#f8fafc', textoAba: '#0f172a', textoAbaNormal: 'rgba(15,23,42,0.6)', textoBtnVis: '#ffffff', borderBtnVis: 'transparent', textoBtnBaixar: '#ffffff', borderBtnBaixar: 'transparent', bordaGeral: '#cbd5e1', textoSubCaixa: '#1e293b' },
   // TEMA PRETO (Com contraste forçado)
-  '#000000': { cabecalho: '#0f172a', abaNormal: '#000000', abaAtiva: '#1e293b', fundoPrincipal: '#334155', btnVisualizar: '#ffffff', btnBaixar: '#059669', fundoCaixa: '#1e293b', fundoSubCaixa: '#0f172a', textoAba: '#ffffff', textoAbaNormal: 'rgba(255,255,255,0.6)', textoBtnVis: '#000000', borderBtnVis: 'transparent', textoBtnBaixar: '#ffffff', borderBtnBaixar: 'transparent', bordaGeral: '#475569', logo: logoPrincipal, textoSubCaixa: '#f8fafc' }
+  '#000000': { cabecalho: '#0f172a', abaNormal: '#000000', abaAtiva: '#1e293b', fundoPrincipal: '#334155', btnVisualizar: '#ffffff', btnBaixar: '#047857', fundoCaixa: '#1e293b', fundoSubCaixa: '#0f172a', textoAba: '#ffffff', textoAbaNormal: 'rgba(255,255,255,0.6)', textoBtnVis: '#000000', borderBtnVis: 'transparent', textoBtnBaixar: '#ffffff', borderBtnBaixar: 'transparent', bordaGeral: '#475569', textoSubCaixa: '#f8fafc' }
 };
 
 /**
@@ -60,10 +83,10 @@ const montarTema = (idOrHex) => {
 
   return {
     corPrincipal: idOrHex, cabecalho: '#ffffff', abaNormal: idOrHex, abaAtiva: 'rgba(0,0,0,0.25)',
-    fundoPrincipal: `${idOrHex}20`, btnVisualizar: idOrHex, btnBaixar: '#059669', fundoCaixa: '#ffffff',
+    fundoPrincipal: `${idOrHex}20`, btnVisualizar: idOrHex, btnBaixar: '#047857', fundoCaixa: '#ffffff',
     fundoSubCaixa: '#f8fafc', textoAba: textColor, textoAbaNormal: textNormal, textoBtnVis: textColor,
     borderBtnVis: 'transparent', textoBtnBaixar: '#ffffff', borderBtnBaixar: 'transparent', bordaGeral: idOrHex,
-    logo: logoPrincipal, textoSubCaixa: '#1e293b'
+    textoSubCaixa: '#1e293b'
   };
 };
 
@@ -125,7 +148,13 @@ const MAPA_COR_ION = {
   '#dc2626': { cation: '#0e52c2', anion: '#dc2626' },
   '#ea580c': { cation: '#1a8441', anion: '#ea580c' },
   '#ca8a04': { cation: '#ca8a04', anion: '#ff4500' },
-  '#db2777': { cation: '#db2777', anion: '#a855f7' }
+  '#db2777': { cation: '#db2777', anion: '#a855f7' },
+  // Acessibilidade: pares que cada tipo de visão distingue bem.
+  '#0072b2': { cation: '#0072b2', anion: '#e69f00' },
+  '#005a9c': { cation: '#005a9c', anion: '#e69f00' },
+  '#ad1457': { cation: '#ad1457', anion: '#009e73' },
+  '#3d3d3d': { cation: '#222222', anion: '#bbbbbb' },
+  '#010101': { cation: '#000000', anion: '#ffd400' }
 };
 
 export const getIonColorBasedOnTheme = (themeHex, ionType) => {

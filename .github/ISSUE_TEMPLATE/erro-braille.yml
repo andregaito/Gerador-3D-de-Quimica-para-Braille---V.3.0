@@ -1,0 +1,28 @@
+name: Erro no Braille ou na química
+description: O gerador escreveu algo errado em Braille ou interpretou mal uma fórmula.
+labels: ["braille"]
+body:
+  - type: input
+    id: entrada
+    attributes:
+      label: O que você digitou
+      placeholder: "Ex.: NH4+ ou 2H2 + O2 -> 2H2O"
+    validations:
+      required: true
+  - type: textarea
+    id: gerado
+    attributes:
+      label: O que o site gerou
+      description: Copie as celas (⠨⠝...) ou descreva os pontos. Um print ajuda.
+    validations:
+      required: true
+  - type: textarea
+    id: esperado
+    attributes:
+      label: O que deveria sair
+      description: Se puder, cite a página da Grafia Química Braille ou das Normas Técnicas.
+  - type: dropdown
+    id: onde
+    attributes:
+      label: Onde apareceu
+      options: [Gerador Braille, Blocos Iônicos, Peça impressa, Outro]
