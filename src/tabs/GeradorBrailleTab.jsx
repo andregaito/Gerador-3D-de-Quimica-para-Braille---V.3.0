@@ -1,18 +1,36 @@
 import { useEffect, useRef } from 'react';
-
-const SUBSCRITOS = ['₀', '₁', '₂', '₃', '₄', '₅', '₆', '₇', '₈', '₉'];
-import { Settings, ArrowRight, Download, Box, Copy, Check, Grip, Languages, Trash2, Mic, MicOff, Volume2, Sliders, ChevronDown, ChevronUp, Eye, EyeOff, RefreshCw, Type, AlertTriangle, Info } from 'lucide-react';
+import { Settings, ArrowRight, Box, Copy, Check, Grip, Languages, Trash2, Mic, MicOff, Volume2, Sliders, ChevronDown, ChevronUp, Eye, EyeOff, RefreshCw, Type, AlertTriangle, Info, WrapText, Ear } from 'lucide-react';
 import { PainelAba, CabecalhoAba, DestaqueAba, TEXTO_ABA } from '../components/common/PainelAba';
 import ConfigSlider from '../components/common/ConfigSlider';
 import AlertaSugestao from '../components/common/AlertaSugestao';
 import BrailleCell from '../components/common/BrailleCell';
-import StlViewer3D from '../components/common/StlViewer3D';
-import { baixarModeloSTL } from '../utils/downloadStl';
+import Visualizador3D from '../components/common/Visualizador3D';
+import AvisoTamanhoMesa from '../components/common/AvisoTamanhoMesa';
+import GerandoModelo from '../components/common/GerandoModelo';
+import BotaoBaixarSTL from '../components/common/BotaoBaixarSTL';
 import { FONTES_TEXTO_3D } from '../data/fontes';
+import { nomeArquivoSeguro } from '../utils/formulaQuimica';
+import { CONFIG_3D_PADRAO } from '../hooks/useBrailleGerador';
+
+const SUBSCRITOS = ['₀', '₁', '₂', '₃', '₄', '₅', '₆', '₇', '₈', '₉'];
+// Sinais da Grafia Química que não estão no teclado (carga, setas, igualdade).
+const SINAIS = [
+  { char: '⁺', nome: 'carga positiva (sobrescrito)' },
+  { char: '⁻', nome: 'carga negativa (sobrescrito)' },
+  { char: '²', nome: '2 sobrescrito' },
+  { char: '³', nome: '3 sobrescrito' },
+  { char: ' + ', mostrar: '+', nome: 'sinal de mais' },
+  { char: ' = ', mostrar: '=', nome: 'sinal de igual' },
+  { char: ' → ', mostrar: '→', nome: 'seta de reação' },
+  { char: ' ⇌ ', mostrar: '⇌', nome: 'seta de equilíbrio' }
+];
+const mm = (n) => String(n).replace('.', ',');
 
 const GeradorBrailleTab = ({ theme, corPrincipal, setCorPrincipal, autoRotate, setAutoRotate, gerador }) => {
   const {
     input, setInput, cells, isGenerating, stlUrl,
+    medidasModelo, modeloDesatualizado, baixarModelo, cancelarGeracao,
+    estimativa, quebra, setQuebra, lerAoGerar, setLerAoGerar, ouvirCelas, interpretacoes,
     dimensoesGerador, setDimensoesGerador, mostrarDimensoesGerador, setMostrarDimensoesGerador,
     copiado, brailleInput, translatedText, isListening, showAdvanced, setShowAdvanced,
     config3D, setConfig3D, configTextoVerso, setConfigTextoVerso, sugestaoQuimica, handleAplicarSugestao, handleGenerate,
@@ -26,7 +44,7 @@ const GeradorBrailleTab = ({ theme, corPrincipal, setCorPrincipal, autoRotate, s
     if (stlUrl) tituloPreviewRef.current?.focus();
   }, [stlUrl]);
 
-  // Insere um número subscrito na posição do cursor do campo de fórmula.
+  // Insere um número subscrito ou um sinal na posição do cursor do campo de fórmula.
   const campoFormulaRef = useRef(null);
   const inserirSubscrito = (char) => {
     const campo = campoFormulaRef.current;
@@ -40,11 +58,12 @@ const GeradorBrailleTab = ({ theme, corPrincipal, setCorPrincipal, autoRotate, s
     });
   };
 
+  // Nome do arquivo com a fórmula legível (SO4(2-), Fe(OH)2, água...).
   const handleDownload = () => {
-    if (!stlUrl) return;
-    const nomeStr = input.replace(/[^a-zA-Z0-9]/g, '_');
-    baixarModeloSTL(stlUrl, `MatrizBraille_${nomeStr}.stl`);
+    baixarModelo(`MatrizBraille_${nomeArquivoSeguro(input, { padrao: 'texto' })}.stl`);
   };
+
+  const ambiguas = interpretacoes.filter(i => i.ambigua);
 
   return (
     <div id="painel-gerador" className="space-y-6 fade-in">
@@ -78,7 +97,7 @@ const GeradorBrailleTab = ({ theme, corPrincipal, setCorPrincipal, autoRotate, s
             <div className="flex items-end">
               <button type="submit" disabled={isGenerating} className={`w-full sm:w-auto px-6 py-3 font-medium rounded-lg shadow-sm transition-all flex items-center justify-center space-x-2 h-[52px] ${isGenerating ? 'bg-slate-400 cursor-not-allowed' : 'hover:opacity-90'}`} style={!isGenerating ? { backgroundColor: theme.btnVisualizar, color: theme.textoBtnVis, border: `2px solid ${theme.borderBtnVis}` } : {}}>
                 <Settings className={`w-5 h-5 inline-block ${isGenerating ? 'animate-spin' : ''}`} />
-                <span>{isGenerating ? 'Processando Malha...' : 'Visualizar STL'}</span>
+                <span>{isGenerating ? 'Gerando…' : 'Visualizar STL'}</span>
               </button>
             </div>
           </div>
@@ -94,7 +113,27 @@ const GeradorBrailleTab = ({ theme, corPrincipal, setCorPrincipal, autoRotate, s
                 <button key={char} type="button" onClick={() => inserirSubscrito(char)} aria-label={`Inserir ${n} subscrito`} className="w-8 h-8 rounded-md bg-white border border-blue-200 hover:bg-blue-100 font-mono text-lg text-slate-800 transition-colors">{char}</button>
               ))}
             </div>
+            <div className="flex flex-wrap items-center gap-1.5 pl-6" role="group" aria-label="Inserir sinal de carga ou de equação">
+              <span className="text-xs font-semibold mr-1">Sinais:</span>
+              {SINAIS.map(({ char, mostrar, nome }) => (
+                <button key={nome} type="button" onClick={() => inserirSubscrito(char)} aria-label={`Inserir ${nome}`} title={nome} className="min-w-8 h-8 px-1.5 rounded-md bg-white border border-blue-200 hover:bg-blue-100 font-mono text-lg text-slate-800 transition-colors">{mostrar || char}</button>
+              ))}
+            </div>
+            <p className="pl-6 text-xs leading-relaxed">Equações também podem ser digitadas com o teclado: <strong className="font-mono">-&gt;</strong> vira →, <strong className="font-mono">&lt;=&gt;</strong> vira ⇌. Exemplo: <strong className="font-mono">2H2 + O2 -&gt; 2H2O</strong>.</p>
           </div>
+
+          {interpretacoes.length > 0 && (
+            <div className="text-sm text-slate-700 bg-white/70 border border-slate-200 rounded-lg p-3" aria-live="polite">
+              <p><span className="font-semibold">Como o gerador entendeu:</span>{' '}
+                <span className="font-mono text-base">{interpretacoes.map(i => i.formatada).join('  ')}</span>
+              </p>
+              {ambiguas.length > 0 && (
+                <p className="text-xs text-slate-600 mt-1 text-justify">
+                  Em <strong className="font-mono">{ambiguas.map(i => i.formatada).join(', ')}</strong> o último algarismo foi lido como índice e a carga como 1. Se a carga tiver número, escreva-o antes do sinal (ex.: <strong className="font-mono">Sn4+</strong>, <strong className="font-mono">SO42-</strong>) ou use sobrescritos (<strong className="font-mono">⁴⁺</strong>).
+                </p>
+              )}
+            </div>
+          )}
 
           {caracteresIgnorados.length > 0 && (
             <p className="flex items-start gap-2 text-sm text-amber-900 bg-amber-50 border border-amber-300 rounded-lg p-3">
@@ -109,6 +148,24 @@ const GeradorBrailleTab = ({ theme, corPrincipal, setCorPrincipal, autoRotate, s
             <p role="alert" className="text-sm font-semibold text-red-800 bg-red-50 border border-red-300 rounded-lg p-3">{erroMensagem}</p>
           )}
 
+          <GerandoModelo gerando={isGenerating} onCancelar={cancelarGeracao} texto="Gerando a placa Braille…" />
+
+          {/* Quebra automática de linha */}
+          <div className="flex flex-col sm:flex-row sm:items-center gap-3 text-sm">
+            <label className="flex items-center gap-2 cursor-pointer w-fit">
+              <input type="checkbox" checked={quebra.ativa} onChange={(e) => setQuebra({ ...quebra, ativa: e.target.checked })} className="w-5 h-5 rounded cursor-pointer" style={{ accentColor: theme.corPrincipal }} />
+              <span className="font-semibold flex items-center gap-1.5" style={{ color: theme.corPrincipal }}><WrapText className="w-4 h-4" aria-hidden="true" /> Quebrar linhas automaticamente</span>
+            </label>
+            {quebra.ativa && (
+              <label className="flex items-center gap-2 text-slate-700">
+                <span>no máximo</span>
+                <input type="number" min="5" max="60" step="1" value={quebra.maxCelas} onChange={(e) => setQuebra({ ...quebra, maxCelas: Math.min(Math.max(parseInt(e.target.value, 10) || 25, 5), 60) })} className="w-16 px-2 py-1 border border-slate-300 rounded-md text-center" aria-label="Número máximo de celas por linha" />
+                <span>celas por linha</span>
+              </label>
+            )}
+          </div>
+          <p className="text-xs text-slate-500 -mt-2 text-justify">Como numa reglete: a linha quebra entre palavras e nunca no meio de uma fórmula. Na continuação de uma equação, a linha seguinte começa com duas celas vazias, como pede a Grafia Química.</p>
+
           <AlertaSugestao sugestaoDados={sugestaoQuimica} aoAplicarSugestao={handleAplicarSugestao} />
 
           <div className="border-t border-slate-200 pt-4 mt-2">
@@ -117,14 +174,18 @@ const GeradorBrailleTab = ({ theme, corPrincipal, setCorPrincipal, autoRotate, s
             </button>
             {showAdvanced && (
               <div id="painel-avancado" className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6 mt-6 bg-slate-50/50 p-5 rounded-lg border border-slate-200">
-                <ConfigSlider label="Altura do Ponto" value={config3D.alturaPonto} min="0.5" max="1.5" step="0.05" unit="mm" onChange={(e) => setConfig3D({ ...config3D, alturaPonto: parseFloat(e.target.value) })} cor={theme.corPrincipal} />
-                <ConfigSlider label="Diâmetro do Ponto" value={config3D.diametroPonto} min="1.0" max="2.0" step="0.05" unit="mm" onChange={(e) => setConfig3D({ ...config3D, diametroPonto: parseFloat(e.target.value) })} cor={theme.corPrincipal} />
+                <p className="sm:col-span-2 md:col-span-4 text-xs text-slate-600 text-justify -mb-2">Os valores iniciais seguem as Normas Técnicas para a Produção de Textos em Braille (ABNT NBR 9050): ponto de 2 mm de diâmetro e 0,65 mm de altura, 2,7 mm entre pontos, 6,6 mm entre celas e 10,8 mm entre linhas.</p>
+                <ConfigSlider label="Altura do Ponto" value={config3D.alturaPonto} min="0.4" max="1.5" step="0.05" unit="mm" onChange={(e) => setConfig3D({ ...config3D, alturaPonto: parseFloat(e.target.value) })} cor={theme.corPrincipal} />
+                <ConfigSlider label="Diâmetro do Ponto" value={config3D.diametroPonto} min="1.0" max="2.5" step="0.05" unit="mm" onChange={(e) => setConfig3D({ ...config3D, diametroPonto: parseFloat(e.target.value) })} cor={theme.corPrincipal} />
                 <ConfigSlider label="Espessura da Placa" value={config3D.espessuraPlaca} min="0.0" max="10.0" step="0.5" unit="mm" onChange={(e) => setConfig3D({ ...config3D, espessuraPlaca: parseFloat(e.target.value) })} cor={theme.corPrincipal} />
                 <ConfigSlider label="Bordas Arredondadas" value={config3D.borda} min="0.0" max="10.0" step="0.5" unit="mm" onChange={(e) => setConfig3D({ ...config3D, borda: parseFloat(e.target.value) })} cor={theme.corPrincipal} />
-                <ConfigSlider label="Dist. Pontos (X/Y)" value={config3D.distPontos} min="1.0" max="3.0" step="0.1" unit="mm" onChange={(e) => setConfig3D({ ...config3D, distPontos: parseFloat(e.target.value) })} cor={theme.corPrincipal} />
-                <ConfigSlider label="Dist. Celas" value={config3D.distCelas} min="3.0" max="8.0" step="0.1" unit="mm" onChange={(e) => setConfig3D({ ...config3D, distCelas: parseFloat(e.target.value) })} cor={theme.corPrincipal} />
-                <ConfigSlider label="Dist. Linhas" value={config3D.distLinhas} min="5.0" max="15.0" step="0.5" unit="mm" onChange={(e) => setConfig3D({ ...config3D, distLinhas: parseFloat(e.target.value) })} cor={theme.corPrincipal} />
+                <ConfigSlider label="Dist. Pontos (X/Y)" value={config3D.distPontos} min="2.0" max="3.5" step="0.1" unit="mm" onChange={(e) => setConfig3D({ ...config3D, distPontos: parseFloat(e.target.value) })} cor={theme.corPrincipal} />
+                <ConfigSlider label="Dist. Celas" value={config3D.distCelas} min="4.0" max="9.0" step="0.1" unit="mm" onChange={(e) => setConfig3D({ ...config3D, distCelas: parseFloat(e.target.value) })} cor={theme.corPrincipal} />
+                <ConfigSlider label="Dist. Linhas" value={config3D.distLinhas} min="7.0" max="16.0" step="0.1" unit="mm" onChange={(e) => setConfig3D({ ...config3D, distLinhas: parseFloat(e.target.value) })} cor={theme.corPrincipal} />
                 <ConfigSlider label="Margem Geral" value={config3D.margem} min="1.0" max="5.0" step="0.5" unit="mm" onChange={(e) => setConfig3D({ ...config3D, margem: parseFloat(e.target.value) })} cor={theme.corPrincipal} />
+                <div className="sm:col-span-2 md:col-span-4">
+                  <button type="button" onClick={() => setConfig3D(CONFIG_3D_PADRAO)} className="px-3 py-1.5 rounded-md bg-white border border-slate-300 hover:bg-slate-100 text-xs font-semibold text-slate-700">Voltar às medidas da norma</button>
+                </div>
               </div>
             )}
           </div>
@@ -184,14 +245,12 @@ const GeradorBrailleTab = ({ theme, corPrincipal, setCorPrincipal, autoRotate, s
 
             </div>
             
-            <button type="button" onClick={handleDownload} className="px-4 py-2 font-medium rounded-md shadow-sm transition-colors flex items-center space-x-2 hover:opacity-90" style={{ backgroundColor: theme.btnBaixar, color: theme.textoBtnBaixar, border: `2px solid ${theme.borderBtnBaixar}` }}>
-              <Download className="w-4 h-4" /><span className="hidden sm:inline">Baixar Arquivo STL</span><span className="sm:hidden">Baixar STL</span>
-            </button>
+            <BotaoBaixarSTL theme={theme} desatualizado={modeloDesatualizado} onBaixar={handleDownload} onGerarDeNovo={handleGenerate} gerando={isGenerating} />
           </div>
 
           <p className="sr-only text-justify">Modelo 3D gerado. Arquivo possui aproximadamente {celasFisicas.length} celas braille.</p>
 
-          <StlViewer3D
+          <Visualizador3D
             url={stlUrl}
             cor={theme.corPrincipal}
             dimensions={dimensoesGerador}
@@ -203,6 +262,7 @@ const GeradorBrailleTab = ({ theme, corPrincipal, setCorPrincipal, autoRotate, s
             height={350}
             cameraPosition={[0, 50, 100]}
           />
+          <AvisoTamanhoMesa medidas={medidasModelo} dica="Diminua o número de celas por linha (quebra automática) ou divida o texto em mais de uma placa." />
         </section>
       )}
 
@@ -217,8 +277,18 @@ const GeradorBrailleTab = ({ theme, corPrincipal, setCorPrincipal, autoRotate, s
               })}
             </div>
             <div className="mt-4 flex justify-between items-center text-xs sm:text-sm text-slate-500 border-t border-slate-200 pt-4 px-1">
-              <p>Largura estimada na impressão: <span className="font-bold text-slate-700">~{(celasFisicas.length * 6.5).toFixed(1)} mm</span></p>
+              <p>Placa estimada: <span className="font-bold text-slate-700">{estimativa ? `${mm(estimativa.x)} × ${mm(estimativa.y)} mm` : '—'}</span>{estimativa && estimativa.linhas > 1 ? ` (${estimativa.linhas} linhas)` : ''}</p>
               <p>Total: <span className="font-bold text-slate-700">{celasFisicas.length}</span> celas</p>
+            </div>
+            {!stlUrl && <AvisoTamanhoMesa medidas={estimativa} estimativa dica="Ative a quebra automática de linhas ou diminua o número de celas por linha." />}
+            <div className="mt-4 flex flex-col sm:flex-row sm:items-center gap-3">
+              <button type="button" onClick={() => ouvirCelas()} className="flex items-center justify-center gap-2 px-3 py-2 rounded-md text-sm font-semibold transition-colors" style={{ backgroundColor: `${theme.corPrincipal}20`, color: theme.corPrincipal }}>
+                <Ear className="w-4 h-4" aria-hidden="true" /> Ouvir as celas (prévia falada)
+              </button>
+              <label className="flex items-center gap-2 text-sm text-slate-700 cursor-pointer w-fit">
+                <input type="checkbox" checked={lerAoGerar} onChange={(e) => setLerAoGerar(e.target.checked)} className="w-4 h-4 rounded cursor-pointer" style={{ accentColor: theme.corPrincipal }} />
+                Ler as celas em voz alta ao gerar a peça
+              </label>
             </div>
             <div className="mt-6 flex flex-col md:flex-row gap-4">
               <div className="md:w-1/2 border border-slate-200 rounded-lg p-4 bg-slate-50/50 flex flex-col justify-between transition-colors">

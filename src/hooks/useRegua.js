@@ -1,4 +1,5 @@
-import { useRef, useState } from 'react';
+import { useState } from 'react';
+import { useModelo3D } from './useModelo3D';
 import { PADROES_REGUA, calcularMedidasRegua } from '../reguaLayout';
 import { formaPorId, FORMAS_REGUA } from '../reguaFormas';
 
@@ -38,13 +39,15 @@ export const useRegua = (corPrincipal) => {
   const [selecionadoId, setSelecionadoId] = useState(null);
   const [imagens, setImagens] = useState([]); // { id, nome, src, proporcao }
 
-  const [stlUrl, setStlUrl] = useState(null);
-  const [gerando, setGerando] = useState(false);
   const [dimensoes, setDimensoes] = useState(null);
   const [mostrarDimensoes, setMostrarDimensoes] = useState(true);
   const [statusMensagem, setStatusMensagem] = useState('');
   const [erroMensagem, setErroMensagem] = useState('');
-  const urlAnterior = useRef(null);
+  // A cor só muda a pré-visualização. As imagens entram pelo id (o conteúdo
+  // de cada imagem enviada não muda), sem copiar o arquivo inteiro na chave.
+  const { corModelo: _cor, corCustomizada: _corPropria, ...peca } = config;
+  const modelo3D = useModelo3D(JSON.stringify([peca, elementos.map(({ src: _src, ...el }) => el)]));
+  const [preparando, setPreparando] = useState(false);
 
   const [corTemaAnterior, setCorTemaAnterior] = useState(corPrincipal);
   if (corTemaAnterior !== corPrincipal) {
@@ -108,31 +111,31 @@ export const useRegua = (corPrincipal) => {
 
   const gerar = async (ev) => {
     ev?.preventDefault();
-    setGerando(true); setStlUrl(null); setDimensoes(null); setErroMensagem('');
+    setDimensoes(null); setErroMensagem('');
     setStatusMensagem('Gerando a régua, aguarde…');
-    await new Promise(resolve => setTimeout(resolve, 50));
     try {
-      const [{ geradorReguaJSCAD }, { gerarUrlSTL }, { contornosDoElemento }] = await Promise.all([
-        import('../regua3d'), import('../braille3d'), import('../utils/silhueta')
-      ]);
+      // As silhuetas das imagens precisam do canvas da página: são lidas
+      // aqui e só os contornos (números) vão para o gerador 3D no Worker.
+      setPreparando(true);
+      const { contornosDoElemento } = await import('../utils/silhueta');
       const recortes = [];
       for (const el of elementos) recortes.push({ contornos: await contornosDoElemento(el, config.tracoCaneta) });
-      const { geometria } = geradorReguaJSCAD(config, recortes);
-      const url = gerarUrlSTL(geometria);
-      if (urlAnterior.current) URL.revokeObjectURL(urlAnterior.current);
-      urlAnterior.current = url;
-      setStlUrl(url);
+      setPreparando(false);
+      const r = await modelo3D.gerar('regua', { config: peca, recortes });
+      if (!r) return;
       setStatusMensagem('Régua gerada. O botão Baixar STL está disponível.');
     } catch (error) {
+      setPreparando(false);
+      if (error?.name === 'GeracaoCancelada') { setStatusMensagem('Geração cancelada.'); return; }
       console.error('Erro na régua:', error);
       setErroMensagem(error && (error.name === 'ErroMedidasRegua' || error.name === 'ErroSilhueta')
         ? error.message
         : 'Ocorreu um erro ao modelar a régua. Revise as medidas e as imagens do quadro.');
       setStatusMensagem('');
-    } finally {
-      setGerando(false);
     }
   };
+
+  const cancelar = () => { modelo3D.cancelar(); setStatusMensagem('Geração cancelada.'); };
 
   const medidas = calcularMedidasRegua(config);
 
@@ -141,7 +144,8 @@ export const useRegua = (corPrincipal) => {
     elementos, selecionadoId, setSelecionadoId,
     adicionarElemento, atualizarElemento, removerElemento, duplicarElemento, limparQuadro, restaurarExemplo,
     imagens, adicionarImagem, removerImagem,
-    stlUrl, gerando, gerar,
+    stlUrl: modelo3D.stlUrl, gerando: modelo3D.gerando || preparando, gerar, cancelar,
+    medidasModelo: modelo3D.medidas, desatualizado: modelo3D.desatualizado, baixar: modelo3D.baixar,
     dimensoes, setDimensoes, mostrarDimensoes, setMostrarDimensoes,
     statusMensagem, erroMensagem
   };

@@ -1,14 +1,81 @@
-import { primitives, transforms, booleans } from '@jscad/modeling';
-import { serialize } from '@jscad/stl-serializer';
+import { primitives, transforms, booleans, extrusions, geometries } from '@jscad/modeling';
 import { gerarTextoRelevo } from './textoRelevo3d';
 import {
   BRAILLE_IONICO, PADROES_BLOCO_IONICO, calcularMedidasBlocoIonico,
   PAREDE_MINIMA_VERSO, medidasBraille, normalizarFormulaIonica, posicionarConteudoIonico
 } from './blocoIonicoLayout';
+import { MEDIDAS_BRAILLE_NORMA, LIMITE_MESA_MM } from './brailleMedidas';
 
-const { cuboid, roundedCuboid, sphere } = primitives;
+const { cuboid, roundedCuboid } = primitives;
 const { translate, mirrorY } = transforms;
 const { union, subtract } = booleans;
+const { extrudeRotate } = extrusions;
+const { geom2, geom3 } = geometries;
+
+// Medidas da norma e limite da mesa ficam em brailleMedidas.js (sem JSCAD).
+export { MEDIDAS_BRAILLE_NORMA, LIMITE_MESA_MM };
+
+// Precisão da calota do ponto Braille: 24 lados e 6 degraus do topo à base
+// (lado de ~0,26 mm num ponto de 2 mm, abaixo do que um bico de 0,4 mm reproduz).
+const SEGMENTOS_PONTO = 24;
+const DEGRAUS_PONTO = 6;
+// A calota entra um pouco na placa para a união ficar sólida (sem faces coincidentes).
+const AFUNDAMENTO_PONTO = 0.1;
+
+const calotasEmCache = new Map();
+
+/**
+ * Ponto Braille como calota esférica (só a parte que fica acima da placa),
+ * com a base no plano Z = 0 e o topo em Z = altura. Até a versão 3.8 cada
+ * ponto era uma esfera inteira: a metade de baixo ficava escondida dentro da
+ * placa, mas entrava no cálculo da união e deixava a geração ~3x mais lenta.
+ */
+export function calotaBraille(diametro, altura) {
+  const chave = `${diametro}|${altura}`;
+  if (calotasEmCache.has(chave)) return calotasEmCache.get(chave);
+  const raioBase = diametro / 2;
+  const raio = calcularRaioEsfera(diametro, altura);
+  const zCentro = altura - raio;
+  const anguloBase = Math.asin(Math.min(raioBase / raio, 1));
+  const perfil = [[0, altura]];
+  for (let i = 1; i <= DEGRAUS_PONTO; i++) {
+    const a = (anguloBase * i) / DEGRAUS_PONTO;
+    perfil.push([raio * Math.sin(a), zCentro + raio * Math.cos(a)]);
+  }
+  perfil.push([raioBase, -AFUNDAMENTO_PONTO], [0, -AFUNDAMENTO_PONTO]);
+  const forma = geom2.fromPoints(perfil.reverse());
+  const calota = extrudeRotate({ segments: SEGMENTOS_PONTO }, forma);
+  calotasEmCache.set(chave, calota);
+  return calota;
+}
+
+/**
+ * Junta os pontos Braille numa geometria só. Quando os pontos não se tocam
+ * (sempre, nas medidas da norma), basta somar os polígonos, sem cálculo de
+ * união: é isso que deixa a geração de um parágrafo cair de ~31 s para ~2 s.
+ * Se alguém aproximar os pontos a ponto de se sobreporem, usa a união normal.
+ */
+export function juntarPontosBraille(centros, zSuperficie, diametro, altura, sobrepoem = false) {
+  if (!centros.length) return null;
+  const calota = calotaBraille(diametro, altura);
+  const pontos = centros.map(([x, y]) => translate([x, y, zSuperficie], calota));
+  if (sobrepoem) return union(...pontos);
+  return geom3.create(pontos.flatMap(p => geom3.toPolygons(p)));
+}
+
+/** Quebra um texto comum em linhas de até `max` caracteres, sempre entre palavras. */
+export function quebrarTextoPorPalavras(texto, max) {
+  return String(texto).split('\n').map(paragrafo => {
+    const linhas = [];
+    let linha = '';
+    paragrafo.split(/\s+/).filter(Boolean).forEach(palavra => {
+      if (linha && (linha.length + 1 + palavra.length) > max) { linhas.push(linha); linha = palavra; }
+      else linha = linha ? `${linha} ${palavra}` : palavra;
+    });
+    linhas.push(linha);
+    return linhas.join('\n');
+  }).join('\n');
+}
 
 function calcularRaioEsfera(diametroBase, alturaCalota) {
   const raioBase = diametroBase / 2.0;
@@ -21,13 +88,14 @@ function calcularRaioEsfera(diametroBase, alturaCalota) {
 export function gerarModeloJSCAD(cells, config = {}, textoVerso = null) {
   if (!cells || cells.length === 0) return null;
 
-  const ALTURA_PONTO = config.alturaPonto !== undefined ? parseFloat(config.alturaPonto) : 0.75;
-  const DIAMETRO_PONTO = config.diametroPonto !== undefined ? parseFloat(config.diametroPonto) : 1.9;
+  const N = MEDIDAS_BRAILLE_NORMA;
+  const ALTURA_PONTO = config.alturaPonto !== undefined ? parseFloat(config.alturaPonto) : N.alturaPonto;
+  const DIAMETRO_PONTO = config.diametroPonto !== undefined ? parseFloat(config.diametroPonto) : N.diametroPonto;
   const ESPESSURA_PLACA = config.espessuraPlaca !== undefined ? parseFloat(config.espessuraPlaca) : 5.0;
-  const DIST_PONTOS_X = config.distPontos !== undefined ? parseFloat(config.distPontos) : 2.5;
-  const DIST_PONTOS_Y = config.distPontos !== undefined ? parseFloat(config.distPontos) : 2.5;
-  const DIST_CELAS = config.distCelas !== undefined ? parseFloat(config.distCelas) : 6.0;
-  const DIST_LINHAS = config.distLinhas !== undefined ? parseFloat(config.distLinhas) : 10.0;
+  const DIST_PONTOS_X = config.distPontos !== undefined ? parseFloat(config.distPontos) : N.distPontos;
+  const DIST_PONTOS_Y = DIST_PONTOS_X;
+  const DIST_CELAS = config.distCelas !== undefined ? parseFloat(config.distCelas) : N.distCelas;
+  const DIST_LINHAS = config.distLinhas !== undefined ? parseFloat(config.distLinhas) : N.distLinhas;
   const MARGEM = config.margem !== undefined ? parseFloat(config.margem) : 2.0;
   const RAIO_BORDA = config.borda !== undefined ? parseFloat(config.borda) : 0.0;
 
@@ -36,8 +104,8 @@ export function gerarModeloJSCAD(cells, config = {}, textoVerso = null) {
     4: [DIST_PONTOS_X, 2 * DIST_PONTOS_Y], 5: [DIST_PONTOS_X, DIST_PONTOS_Y], 6: [DIST_PONTOS_X, 0]
   };
 
-  const raioEsfera = calcularRaioEsfera(DIAMETRO_PONTO, ALTURA_PONTO);
-  let zOffset = ESPESSURA_PLACA > 0 ? ESPESSURA_PLACA - (raioEsfera - ALTURA_PONTO) : raioEsfera;
+  // Sem placa, os pontos ficam apoiados em Z = 0.
+  const zSuperficie = ESPESSURA_PLACA > 0 ? ESPESSURA_PLACA : 0;
 
   let maxCols = 0; let currentCol = 0; let numLines = 1;
   cells.forEach(cell => {
@@ -70,12 +138,29 @@ export function gerarModeloJSCAD(cells, config = {}, textoVerso = null) {
     espessuraTexto = espessuraBruta < 0 ? -Math.min(Math.abs(espessuraBruta), profundidadeMaxima) : espessuraBruta;
 
     if (espessuraTexto !== 0) {
-      textoGerado = gerarTextoRelevo({
-        texto: textoVerso.texto,
+      const gerarVerso = (texto) => gerarTextoRelevo({
+        texto,
         fonte: textoVerso.fonte,
         alturaTextoMM: parseFloat(textoVerso.tamanho ?? 6),
         espessura: espessuraTexto
       });
+      textoGerado = gerarVerso(textoVerso.texto);
+      // Com a quebra automática de linhas, o texto do verso também quebra
+      // entre palavras para caber na largura do Braille (senão uma frase
+      // longa esticaria a placa para muito além dos 25 cm da mesa).
+      if (textoVerso.quebrarLinhas && textoGerado && textoGerado.geometria) {
+        const larguraAlvo = Math.max(comprimentoPlaca - 2 * margemTexto, 20);
+        let tentativa = textoGerado;
+        let maxCaracteres = null;
+        for (let i = 0; i < 4 && tentativa.largura > larguraAlvo + 0.01; i++) {
+          const maiorLinha = Math.max(...textoVerso.texto.split('\n').map(l => l.length), 1);
+          const porCaractere = tentativa.largura / (maxCaracteres ?? maiorLinha);
+          maxCaracteres = Math.max(Math.floor(larguraAlvo / porCaractere) - i, 4);
+          tentativa = gerarVerso(quebrarTextoPorPalavras(textoVerso.texto, maxCaracteres));
+          if (!tentativa || !tentativa.geometria) break;
+          textoGerado = tentativa;
+        }
+      }
       if (textoGerado && textoGerado.geometria) {
         comprimentoPlaca = Math.max(comprimentoPlaca, textoGerado.largura + (2 * margemTexto));
         larguraPlaca = Math.max(larguraPlaca, textoGerado.altura + (2 * margemTexto));
@@ -99,25 +184,26 @@ export function gerarModeloJSCAD(cells, config = {}, textoVerso = null) {
     placa = translate([comprimentoPlaca / 2, larguraPlaca / 2, ESPESSURA_PLACA / 2], placa);
   }
 
-  const formasPontos = [];
+  const centros = [];
   let currentXIndex = 0; let currentYIndex = 0;
   cells.forEach((cell) => {
     if (cell.isNewline) { currentYIndex++; currentXIndex = 0; return; }
     const xOffsetCela = deslocBrailleX + MARGEM + (currentXIndex * DIST_CELAS);
     const yOffsetCela = deslocBrailleY + MARGEM + ((numLines - 1 - currentYIndex) * DIST_LINHAS);
-
-    if (cell.dots && cell.dots.length > 0) {
-      cell.dots.forEach(numeroDoPonto => {
-        const [px, py] = COORDS_PONTO[numeroDoPonto];
-        let ponto = sphere({ radius: raioEsfera, segments: 32 });
-        ponto = translate([xOffsetCela + px, yOffsetCela + py, zOffset], ponto);
-        formasPontos.push(ponto);
-      });
-    }
+    (cell.dots || []).forEach(numeroDoPonto => {
+      const [px, py] = COORDS_PONTO[numeroDoPonto];
+      centros.push([xOffsetCela + px, yOffsetCela + py]);
+    });
     currentXIndex++;
   });
 
-  let malhaBraille = placa ? union(placa, ...formasPontos) : union(...formasPontos);
+  // Os pontos se tocam? (só acontece se alguém mudar as distâncias nas opções avançadas)
+  const folgaMinima = Math.min(DIST_PONTOS_X, DIST_CELAS - DIST_PONTOS_X, DIST_LINHAS - 2 * DIST_PONTOS_Y);
+  const sobrepoem = folgaMinima < DIAMETRO_PONTO + 0.05;
+  const pontos = juntarPontosBraille(centros, zSuperficie, DIAMETRO_PONTO, ALTURA_PONTO, sobrepoem);
+
+  let malhaBraille = placa && pontos ? union(placa, pontos) : (placa || pontos);
+  if (!malhaBraille) return null;
 
   if (textoGerado && textoGerado.geometria) {
     const larguraFinal = textoGerado.largura;
@@ -153,22 +239,20 @@ export function gerarModeloJSCAD(cells, config = {}, textoVerso = null) {
 /** Linha Braille em relevo (pontos sempre para fora), canto inferior esquerdo em (x, y). */
 function gerarLinhaBraille(cells, x, y, zSuperficie) {
   const { alturaPonto, diametroPonto, distPontos, distCelas } = BRAILLE_IONICO;
-  const raio = calcularRaioEsfera(diametroPonto, alturaPonto);
-  const zCentro = zSuperficie - (raio - alturaPonto);
   // Coordenadas do centro de cada ponto a partir do canto da cela (com meio ponto de margem).
   const r0 = diametroPonto / 2;
   const coords = {
     1: [0, 2 * distPontos], 2: [0, distPontos], 3: [0, 0],
     4: [distPontos, 2 * distPontos], 5: [distPontos, distPontos], 6: [distPontos, 0]
   };
-  const pontos = [];
+  const centros = [];
   cells.forEach((cell, i) => {
     (cell.dots || []).forEach(n => {
       const [px, py] = coords[n];
-      pontos.push(translate([x + r0 + i * distCelas + px, y + r0 + py, zCentro], sphere({ radius: raio, segments: 24 })));
+      centros.push([x + r0 + i * distCelas + px, y + r0 + py]);
     });
   });
-  return pontos.length ? union(...pontos) : null;
+  return juntarPontosBraille(centros, zSuperficie, diametroPonto, alturaPonto);
 }
 
 /**
@@ -308,11 +392,4 @@ export class ErroMedidasIonico extends Error {
     this.name = 'ErroMedidasIonico';
     this.mensagens = mensagens;
   }
-}
-
-export function gerarUrlSTL(modelo3D) {
-  if (!modelo3D) return null;
-  const stlDados = serialize({ binary: true }, modelo3D);
-  const blob = new Blob(stlDados, { type: 'model/stl' });
-  return URL.createObjectURL(blob);
 }

@@ -1,73 +1,176 @@
-import {
-  REVERSE_LETTER_MAP, REVERSE_SYM_MAP, REVERSE_LOW_NUM_MAP,
-  UPPER_INDICATOR, NUMBER_INDICATOR, CHARGE_INDICATOR
-} from '../data/brailleMap';
+import { BRAILLE_MAP, getU, REVERSE_LETTER_MAP, REVERSE_LOW_NUM_MAP, REVERSE_UPPER_NUM_MAP } from '../data/brailleMap';
+import { SIMBOLOS_ELEMENTOS } from './formulaQuimica';
 
-// Símbolos de dois caracteres da tabela periódica. Usados para decidir se um
-// sinal ambíguo (ex.: ⠷ = "á" ou "[") vem logo depois de um elemento químico
-// (Fe, Na, Ca...) ou no meio de uma palavra comum (Olá, já...).
-const ELEMENTOS_DUAS_LETRAS = new Set([
-  'He', 'Li', 'Be', 'Ne', 'Na', 'Mg', 'Al', 'Si', 'Cl', 'Ar', 'Ca', 'Sc', 'Ti', 'Cr', 'Mn', 'Fe', 'Co', 'Ni', 'Cu', 'Zn',
-  'Ga', 'Ge', 'As', 'Se', 'Br', 'Kr', 'Rb', 'Sr', 'Zr', 'Nb', 'Mo', 'Tc', 'Ru', 'Rh', 'Pd', 'Ag', 'Cd', 'In', 'Sn', 'Sb',
-  'Te', 'Xe', 'Cs', 'Ba', 'La', 'Ce', 'Pr', 'Nd', 'Pm', 'Sm', 'Eu', 'Gd', 'Tb', 'Dy', 'Ho', 'Er', 'Tm', 'Yb', 'Lu', 'Hf',
-  'Ta', 'Re', 'Os', 'Ir', 'Pt', 'Au', 'Hg', 'Tl', 'Pb', 'Bi', 'Po', 'At', 'Rn', 'Fr', 'Ra', 'Ac', 'Th', 'Pa', 'Np', 'Pu',
-  'Am', 'Cm', 'Bk', 'Cf', 'Es', 'Fm', 'Md', 'No', 'Lr', 'Rf', 'Db', 'Sg', 'Bh', 'Hs', 'Mt', 'Ds', 'Rg', 'Cn', 'Nh', 'Fl',
-  'Mc', 'Lv', 'Ts', 'Og'
+// ============================================================================
+// TRADUTOR REVERSO: Braille Unicode -> português / fórmula química
+//
+// Várias celas têm dois significados (issue #8):
+//   ⠣ = "ê" ou "("    ⠜ = "ã" ou ")"    ⠷ = "á" ou "["    ⠾ = "ú" ou "]"
+//   ⠆ = índice 2 ou ";"    ⠖ = "!" ou "+"    ⠢ = índice 5 ou "?" ...
+// Por isso cada palavra é lida inteira: primeiro tentamos lê-la como fórmula
+// (gramática da Grafia Química); se não for fórmula, ela é lida como texto,
+// e os parênteses/colchetes só valem quando abrem e fecham na mesma linha.
+// ============================================================================
+
+const U = (dots) => getU(dots);
+const CAPS = U(BRAILLE_MAP.uppercaseIndicator);
+const NUM = U(BRAILLE_MAP.numberSign);
+const CARGA = U(BRAILLE_MAP.chargeIndicator);
+const MAIS = U(BRAILLE_MAP.plus);
+const MENOS = U(BRAILLE_MAP.minus);
+const IGUAL = U(BRAILLE_MAP.equals);
+const ABRE = U(BRAILLE_MAP.symbols['(']);
+const FECHA = U(BRAILLE_MAP.symbols[')']);
+const ABRE_C = U(BRAILLE_MAP.symbols['[']);
+const FECHA_C = U(BRAILLE_MAP.symbols[']']);
+
+const SINAIS_PALAVRA = new Map([
+  [BRAILLE_MAP.arrows['→'].map(U).join(''), '→'],
+  [BRAILLE_MAP.arrows['←'].map(U).join(''), '←'],
+  [BRAILLE_MAP.arrows['⇌'].map(U).join(''), '⇌'],
+  [BRAILLE_MAP.arrows['↔'].map(U).join(''), '↔'],
+  [MAIS, '+'], [IGUAL, '='], [MENOS, '-'],
+  [BRAILLE_MAP.electron.map(U).join(''), 'e-']
 ]);
 
-const NUM_MAP = { 'a': '1', 'b': '2', 'c': '3', 'd': '4', 'e': '5', 'f': '6', 'g': '7', 'h': '8', 'i': '9', 'j': '0' };
+// Pontuação no texto comum (as celas de baixo têm outro sentido nas fórmulas).
+const PONTUACAO_TEXTO = {
+  [U([2])]: ',', [U([2, 3])]: ';', [U([2, 5])]: ':', [U([2, 3, 5])]: '!', [U([2, 6])]: '?',
+  [U([3])]: '.', [U([3, 6])]: '-', [U([2, 3, 6])]: '"', [U([3, 5])]: '*', [U([2, 3, 5, 6])]: '='
+};
+
+const ESTADOS = new Set(['aq', 's', 'l', 'g', 'v']);
+
+/** Lê uma palavra como fórmula. Devolve o texto ou null se a gramática não fecha. */
+function lerFormula(cs) {
+  let i = 0;
+  let out = '';
+  let elementos = 0;
+  let temIndiceOuCarga = false;
+  const lerNumeroCima = () => {
+    let n = '';
+    while (i < cs.length && REVERSE_UPPER_NUM_MAP[cs[i]]) { n += REVERSE_UPPER_NUM_MAP[cs[i]]; i++; }
+    return n;
+  };
+  // Coeficiente
+  if (cs[i] === NUM) {
+    i++;
+    const n = lerNumeroCima();
+    if (!n || cs[i] !== CAPS) return null;
+    out += n; temIndiceOuCarga = true;
+  }
+  let profundidade = 0;
+  while (i < cs.length) {
+    const c = cs[i];
+    if (c === CAPS) {
+      const l1 = REVERSE_LETTER_MAP[cs[i + 1]];
+      if (!l1 || !/^[a-z]$/.test(l1)) return null;
+      const l2 = REVERSE_LETTER_MAP[cs[i + 2]];
+      const duas = l2 && /^[a-z]$/.test(l2) ? l1.toUpperCase() + l2 : null;
+      if (duas && SIMBOLOS_ELEMENTOS.has(duas)) { out += duas; i += 3; }
+      else if (SIMBOLOS_ELEMENTOS.has(l1.toUpperCase())) { out += l1.toUpperCase(); i += 2; }
+      else return null;
+      elementos++;
+    } else if (REVERSE_LOW_NUM_MAP[c] && out && /[A-Za-z)\]]$|\d$/.test(out)) {
+      out += REVERSE_LOW_NUM_MAP[c]; i++; temIndiceOuCarga = true;
+    } else if (c === ABRE && cs[i + 1] === CAPS) { out += '('; profundidade++; i++;
+    } else if (c === ABRE_C && (cs[i + 1] === CAPS || cs[i + 1] === ABRE)) { out += '['; profundidade++; i++;
+    } else if ((c === FECHA || c === FECHA_C) && profundidade > 0) { out += c === FECHA ? ')' : ']'; profundidade--; i++;
+    } else if (c === CARGA) {
+      i++;
+      let valor = '';
+      if (cs[i] === NUM) { i++; valor = lerNumeroCima(); }
+      if (cs[i] === MAIS) out += `${valor}+`; else if (cs[i] === MENOS) out += `${valor}-`; else return null;
+      i++; temIndiceOuCarga = true;
+    } else if (c === ABRE && profundidade === 0) {
+      // Estado físico: ⠣ + abreviatura + ⠜
+      let j = i + 1; let ab = '';
+      while (j < cs.length && cs[j] !== FECHA && REVERSE_LETTER_MAP[cs[j]]) { ab += REVERSE_LETTER_MAP[cs[j]]; j++; }
+      if (cs[j] !== FECHA || !ESTADOS.has(ab)) return null;
+      out += `(${ab})`; i = j + 1; temIndiceOuCarga = true;
+    } else {
+      return null;
+    }
+  }
+  if (!elementos || profundidade !== 0) return null;
+  // "⠨⠋⠑" (Fe) sozinho também é texto válido ("Fe"): o resultado é o mesmo.
+  return { texto: out, forte: temIndiceOuCarga || elementos >= 2 };
+}
+
+/** Lê uma palavra como texto comum. `parenteses` guarda os abre/fecha pendentes da linha. */
+function lerTexto(cs, contexto) {
+  let out = '';
+  let maiuscula = false;
+  let caixaAlta = false;
+  let i = 0;
+  if (cs[0] === CAPS && cs[1] === CAPS) { caixaAlta = true; i = 2; }
+  for (; i < cs.length; i++) {
+    const c = cs[i];
+    if (c === CAPS) { maiuscula = true; continue; }
+    if (c === NUM) {
+      i++;
+      while (i < cs.length) {
+        if (REVERSE_UPPER_NUM_MAP[cs[i]]) out += REVERSE_UPPER_NUM_MAP[cs[i]];
+        else if ((cs[i] === U([2]) || cs[i] === U([3])) && REVERSE_UPPER_NUM_MAP[cs[i + 1]]) out += cs[i] === U([2]) ? ',' : '.';
+        else break;
+        i++;
+      }
+      i--;
+      continue;
+    }
+    if (c === U([4, 5, 6]) && cs[i + 1] === U([3, 5, 6])) { out += '%'; i++; continue; }
+    // Parênteses e colchetes: só se fecham na mesma linha; senão são letras acentuadas.
+    // Abre só no começo da palavra (depois de aspas); fecha só no fim (antes de pontuação).
+    const noComeco = cs.slice(caixaAlta ? 2 : 0, i).every(x => x === U([2, 3, 6]));
+    const noFim = cs.slice(i + 1).every(x => PONTUACAO_TEXTO[x] || x === FECHA || x === FECHA_C);
+    if ((c === ABRE || c === ABRE_C) && noComeco && contexto.temFechamento(c === ABRE ? FECHA : FECHA_C, i)) {
+      out += c === ABRE ? '(' : '['; contexto.abertos.push(c); continue;
+    }
+    if ((c === FECHA || c === FECHA_C) && noFim && contexto.abertos[contexto.abertos.length - 1] === (c === FECHA ? ABRE : ABRE_C)) {
+      out += c === FECHA ? ')' : ']'; contexto.abertos.pop(); continue;
+    }
+    const letra = REVERSE_LETTER_MAP[c];
+    if (letra) {
+      out += (maiuscula || caixaAlta) ? letra.toUpperCase() : letra;
+      maiuscula = false;
+      continue;
+    }
+    if (PONTUACAO_TEXTO[c]) { out += PONTUACAO_TEXTO[c]; continue; }
+    out += c; // caractere que não é Braille: mantém como está
+  }
+  return out;
+}
 
 /**
  * Traduz um texto em caracteres Unicode Braille de volta para português/fórmula química.
  * Função pura usada pelo tradutor reverso na aba "Gerador Braille".
  */
 export const translateBrailleToText = (text) => {
-  let result = ''; let isUpper = false; let isNumber = false; let isCharge = false;
-
-  for (let i = 0; i < text.length; i++) {
-    const char = text[i];
-    if (char === ' ' || char === '⠀') { result += ' '; isNumber = false; isCharge = false; continue; }
-    if (char === '\n') { result += '\n'; isNumber = false; isCharge = false; continue; }
-    if (char === UPPER_INDICATOR) { isUpper = true; continue; }
-    if (char === NUMBER_INDICATOR) { isNumber = true; continue; }
-    if (char === CHARGE_INDICATOR) { isCharge = true; continue; }
-
-    const mappedLetter = REVERSE_LETTER_MAP[char];
-    const mappedSym = REVERSE_SYM_MAP[char];
-    const mappedLowNum = REVERSE_LOW_NUM_MAP[char];
-
-    const prevChar = result.slice(-1);
-    const prevPrevChar = result.length > 1 ? result.slice(-2, -1) : ' ';
-    const isPrevLower = /[a-zçáàâãéêíóôõú]/.test(prevChar);
-    const isPrevPrevUpper = /[A-Z]/.test(prevPrevChar);
-    const isChemicalElement = isPrevLower && isPrevPrevUpper && ELEMENTOS_DUAS_LETRAS.has(prevPrevChar + prevChar);
-
-    if (mappedLetter && mappedSym) {
-      let useSymbol = true;
-      if (isUpper) { useSymbol = false; } else {
-        let nextBraille = text[i + 1];
-        let nextIsLowerLetter = nextBraille && REVERSE_LETTER_MAP[nextBraille] && !REVERSE_SYM_MAP[nextBraille] && nextBraille !== UPPER_INDICATOR && nextBraille !== NUMBER_INDICATOR;
-        if (isPrevLower && !isChemicalElement && (nextIsLowerLetter || !nextBraille || nextBraille === ' ' || nextBraille === '⠀' || nextBraille === '\n' || REVERSE_SYM_MAP[nextBraille])) {
-          useSymbol = false;
-          if (mappedSym === '(' && nextBraille) {
-            let nL = REVERSE_LETTER_MAP[nextBraille];
-            if (nL === 's' || nL === 'l' || nL === 'g' || nL === 'a') useSymbol = true;
-          }
-        } else if ((prevChar === ' ' || prevChar === '') && nextIsLowerLetter) { useSymbol = false; }
+  return (text || '').split('\n').map(linha => {
+    const palavras = linha.split(/[ \u2800]+/);
+    const todas = palavras.join(' ');
+    let deslocamento = 0;
+    const contexto = {
+      abertos: [],
+      // Existe um fechamento correspondente adiante na linha?
+      temFechamento: (fecha, i) => todas.indexOf(fecha, deslocamento + i + 1) !== -1
+    };
+    const saida = palavras.map(p => {
+      const cs = [...p];
+      let resultado;
+      if (!cs.length) resultado = '';
+      else if (SINAIS_PALAVRA.has(p)) resultado = SINAIS_PALAVRA.get(p);
+      else if (cs[0] === NUM && REVERSE_UPPER_NUM_MAP[cs[1]] && cs.slice(2).every(c => REVERSE_UPPER_NUM_MAP[c]) && cs.length >= 2) {
+        resultado = cs.slice(1).map(c => REVERSE_UPPER_NUM_MAP[c]).join('');
+        // "⠼⠑ ⠑⠐⠤" = 5e-: o coeficiente do elétron vem separado por uma cela vazia
+      } else {
+        const formula = lerFormula(cs);
+        resultado = formula && formula.forte ? formula.texto : lerTexto(cs, contexto);
       }
-      if (useSymbol) { result += mappedSym; } else { result += isUpper ? mappedLetter.toUpperCase() : mappedLetter; isUpper = false; }
-      continue;
-    }
-
-    if (mappedLowNum && mappedSym) {
-      if (isCharge) { result += mappedSym; if (mappedSym === '+' || mappedSym === '-') isCharge = false; }
-      else { let useNumber = true; if ((isPrevLower && !isChemicalElement) || prevChar === ' ') useNumber = false; result += useNumber ? mappedLowNum : mappedSym; }
-      continue;
-    }
-
-    if (mappedLetter) {
-      if (isNumber && NUM_MAP[mappedLetter]) { result += NUM_MAP[mappedLetter]; } else { result += isUpper ? mappedLetter.toUpperCase() : mappedLetter; isUpper = false; isNumber = false; }
-    } else if (mappedLowNum) { result += mappedLowNum; } else if (mappedSym) { result += mappedSym; if (isCharge && (mappedSym === '+' || mappedSym === '-')) isCharge = false; } else { result += char; }
-  }
-  return result;
+      deslocamento += p.length + 1;
+      return resultado;
+    });
+    // Coeficiente do elétron ("5 e-") volta a ficar colado: "5e-".
+    return saida.join(' ').replace(/(\d) e-/g, '$1e-');
+  }).join('\n');
 };

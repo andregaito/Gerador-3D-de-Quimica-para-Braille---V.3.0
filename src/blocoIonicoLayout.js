@@ -32,12 +32,13 @@ export const PAREDE_MINIMA = 1.5;     // Material mínimo acima/abaixo de cada p
 export const PAREDE_MINIMA_VERSO = 0.6;  // Material mínimo entre a gravação do verso e a face de cima (mm)
 export const ESPACO_TEXTO_BRAILLE = 3.0; // Espaço vertical entre o texto e a linha Braille (mm)
 
-// Mesmas medidas Braille do Gerador Braille (padrão do site).
+// Mesmas medidas Braille do Gerador Braille: as da norma (Normas Técnicas para
+// a Produção de Textos em Braille, Apêndice D / ABNT NBR 9050).
 export const BRAILLE_IONICO = {
-  alturaPonto: 0.75,
-  diametroPonto: 1.9,
-  distPontos: 2.5,
-  distCelas: 6.0
+  alturaPonto: 0.65,
+  diametroPonto: 2.0,
+  distPontos: 2.7,
+  distCelas: 6.6
 };
 
 const num = (v, padrao) => {
@@ -131,8 +132,10 @@ export function posicionarConteudoIonico(area, texto, braille) {
   const temBraille = braille && braille.largura > 0;
   const erros = [];
 
-  if (temBraille && braille.largura > area.largura) {
-    erros.push(`A escrita Braille (${braille.largura.toFixed(1)} mm) não cabe na largura livre do bloco (${area.largura.toFixed(1)} mm). Aumente a largura da base.`);
+  // Tolerância de 0,001 mm para erros de arredondamento (8 celas cabem exatas na base padrão).
+  if (temBraille && braille.largura > area.largura + 1e-3) {
+    const falta = Math.ceil((braille.largura - area.largura) * 10) / 10;
+    erros.push(`A escrita Braille (${braille.largura.toFixed(1)} mm, na medida da norma) não cabe na largura livre do bloco (${area.largura.toFixed(1)} mm). Aumente a largura da base em pelo menos ${falta.toFixed(1)} mm.`);
   }
   const alturaParaTexto = area.altura - (temBraille ? braille.altura + ESPACO_TEXTO_BRAILLE : 0);
   if (temTexto && alturaParaTexto <= 0) {

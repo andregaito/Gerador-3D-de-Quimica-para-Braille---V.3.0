@@ -1,8 +1,11 @@
-import { Download, Box, Sliders, ChevronDown, ChevronUp, Info, Layers, Palette, Eye, EyeOff, Type } from 'lucide-react';
+import { Box, Sliders, ChevronDown, ChevronUp, Info, Layers, Palette, Eye, EyeOff, Type } from 'lucide-react';
 import { PainelAba, CabecalhoAba, DestaqueAba, TEXTO_ABA } from '../components/common/PainelAba';
 import ConfigSlider from '../components/common/ConfigSlider';
-import StlViewer3D from '../components/common/StlViewer3D';
-import { baixarModeloSTL } from '../utils/downloadStl';
+import Visualizador3D from '../components/common/Visualizador3D';
+import AvisoTamanhoMesa from '../components/common/AvisoTamanhoMesa';
+import GerandoModelo from '../components/common/GerandoModelo';
+import BotaoBaixarSTL from '../components/common/BotaoBaixarSTL';
+import { nomeArquivoSeguro } from '../utils/formulaQuimica';
 import { calcularMedidasBlocoIonico } from '../blocoIonicoLayout';
 
 const mm = (n) => `${n.toFixed(1).replace('.', ',')} mm`;
@@ -11,6 +14,7 @@ const BlocosIonicosTab = ({ theme, corPrincipal, setCorPrincipal, autoRotate, se
   const {
     ionConfig, setIonConfig, selecionarTipoValencia,
     ionStlUrl, isGeneratingIon, handleGenerateIon,
+    medidasModeloIon, modeloIonDesatualizado, baixarModeloIon, cancelarGeracaoIon,
     dimensoesIonico, setDimensoesIonico,
     mostrarDimensoesIonico, setMostrarDimensoesIonico,
     showDimensoesFisicasIonico, setShowDimensoesFisicasIonico,
@@ -21,10 +25,11 @@ const BlocosIonicosTab = ({ theme, corPrincipal, setCorPrincipal, autoRotate, se
   const medidas = calcularMedidasBlocoIonico(ionConfig);
   const setNumero = (campo) => (e) => setIonConfig({ ...ionConfig, [campo]: parseFloat(e.target.value) });
 
+  // Nome único por peça (issue #9): fórmula com a carga legível + tipo e valência
+  // do encaixe, ex.: BlocoIonico_Fe(3+)_cation3.stl, BlocoIonico_SO4(2-)_anion2.stl.
   const handleDownload = () => {
-    if (!ionStlUrl) return;
-    const nomeStr = ionConfig.formula.replace(/[^a-zA-Z0-9]/g, '_');
-    baixarModeloSTL(ionStlUrl, `BlocoIonico_${nomeStr}.stl`);
+    const formula = nomeArquivoSeguro(ionConfig.formula, { padrao: 'ion' });
+    baixarModeloIon(`BlocoIonico_${formula}_${ionConfig.tipo === 'cation' ? 'cation' : 'anion'}${ionConfig.valencia}.stl`);
   };
 
   return (
@@ -215,9 +220,10 @@ const BlocosIonicosTab = ({ theme, corPrincipal, setCorPrincipal, autoRotate, se
               style={!isGeneratingIon && medidas.erros.length === 0 ? { backgroundColor: theme.corPrincipal } : {}}
             >
               <Layers className={`w-6 h-6 ${isGeneratingIon ? 'animate-spin' : ''}`} />
-              <span>{isGeneratingIon ? 'Modelando Blocos e Vetores...' : `Visualizar STL (Íon ${ionConfig.tipo === 'cation' ? '+' : '-'}${ionConfig.valencia})`}</span>
+              <span>{isGeneratingIon ? 'Gerando…' : `Visualizar STL (Íon ${ionConfig.tipo === 'cation' ? '+' : '-'}${ionConfig.valencia})`}</span>
             </button>
           </div>
+          <GerandoModelo gerando={isGeneratingIon} onCancelar={cancelarGeracaoIon} texto="Gerando o bloco iônico…" />
 
         </form>
       </div>
@@ -240,12 +246,10 @@ const BlocosIonicosTab = ({ theme, corPrincipal, setCorPrincipal, autoRotate, se
               </div>
             </div>
 
-            <button type="button" onClick={handleDownload} className="px-5 py-2.5 font-bold rounded-md shadow-sm transition-colors flex items-center space-x-2 text-white hover:opacity-90" style={{ backgroundColor: theme.btnBaixar }}>
-              <Download className="w-5 h-5" /><span>Baixar STL do Bloco</span>
-            </button>
+            <BotaoBaixarSTL theme={theme} desatualizado={modeloIonDesatualizado} onBaixar={handleDownload} onGerarDeNovo={handleGenerateIon} gerando={isGeneratingIon} />
           </div>
 
-          <StlViewer3D
+          <Visualizador3D
             url={ionStlUrl}
             cor={ionConfig.corModelo}
             dimensions={dimensoesIonico}
@@ -258,6 +262,7 @@ const BlocosIonicosTab = ({ theme, corPrincipal, setCorPrincipal, autoRotate, se
             cameraPosition={[0, 60, 110]}
             helpText="Gire a peça para inspecionar os pinos e rasgos • 2 cliques para ocultar dimensões XYZ"
           />
+          <AvisoTamanhoMesa medidas={medidasModeloIon} dica="Diminua a largura ou a altura da base do bloco." />
         </div>
       )}
 

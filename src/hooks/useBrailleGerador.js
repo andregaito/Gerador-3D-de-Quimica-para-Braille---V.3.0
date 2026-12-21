@@ -1,28 +1,37 @@
-import { useRef, useState } from 'react';
-import { parseBraille as parseBrailleTexto, cellsToBrailleUnicode, caracteresIgnorados } from '../utils/brailleParser';
+import { useMemo, useState } from 'react';
+import {
+  traduzirParaBraille, cellsToBrailleUnicode, quebrarLinhas, descreverCelasParaVoz
+} from '../utils/brailleParser';
 import { translateBrailleToText } from '../utils/brailleTranslator';
 import { checarSugestaoQuimica } from '../utils/chemSuggestions';
+import { falar } from '../utils/voz';
+import { MEDIDAS_BRAILLE_NORMA, estimarPlacaBraille } from '../brailleMedidas';
+import { usePersistedState } from './usePersistedState';
+import { useModelo3D } from './useModelo3D';
 
-const CONFIG_3D_PADRAO = {
-  alturaPonto: 0.75, diametroPonto: 1.9, espessuraPlaca: 5.0, borda: 0.0,
-  distPontos: 2.5, distCelas: 6.0, distLinhas: 10.0, margem: 2.0
+// Medidas da cela pela norma técnica (ABNT NBR 9050 / Normas Técnicas do IBC).
+export const CONFIG_3D_PADRAO = {
+  ...MEDIDAS_BRAILLE_NORMA,
+  espessuraPlaca: 5.0, borda: 0.0, margem: 2.0
 };
+
+// Quebra automática: 25 celas por linha, como uma linha curta de reglete.
+export const QUEBRA_PADRAO = { ativa: true, maxCelas: 25 };
 
 const TEXTO_INICIAL = 'Fe(OH)2';
 
 /**
  * Encapsula todo o estado e as ações da aba "Gerador Braille": digitação/reconhecimento de fórmulas,
- * geração da malha 3D, tradutor reverso Braille -> português e leitura por voz.
+ * geração da malha 3D (num Web Worker), tradutor reverso Braille -> português e leitura por voz.
  *
- * O gerador 3D (JSCAD, ~500 KB) só é baixado quando o visitante clica em
- * "Visualizar STL", para que as outras páginas do site abram mais rápido.
+ * O gerador 3D (JSCAD) só é baixado quando o visitante clica em "Visualizar STL",
+ * para que as outras páginas do site abram mais rápido.
  */
 export const useBrailleGerador = () => {
-  const [input, setInput] = useState(TEXTO_INICIAL);
-  const [cells, setCells] = useState(() => parseBrailleTexto(TEXTO_INICIAL));
-  const [isGenerating, setIsGenerating] = useState(false);
-  const [stlUrl, setStlUrl] = useState(null);
-  const stlUrlAnterior = useRef(null);
+  const [input, setInputBruto] = useState(TEXTO_INICIAL);
+  const [config3D, setConfig3D] = useState(CONFIG_3D_PADRAO);
+  const [quebra, setQuebra] = useState(QUEBRA_PADRAO);
+  const [lerAoGerar, setLerAoGerar] = usePersistedState('qam:lerCelasAoGerar', false);
 
   const [dimensoesGerador, setDimensoesGerador] = useState(null);
   const [mostrarDimensoesGerador, setMostrarDimensoesGerador] = useState(true);
@@ -32,7 +41,6 @@ export const useBrailleGerador = () => {
   const [translatedText, setTranslatedText] = useState('');
   const [isListening, setIsListening] = useState(false);
   const [showAdvanced, setShowAdvanced] = useState(false);
-  const [config3D, setConfig3D] = useState(CONFIG_3D_PADRAO);
 
   // Mensagens para leitores de tela (aria-live) e erros visíveis
   const [statusMensagem, setStatusMensagem] = useState('');
@@ -47,57 +55,55 @@ export const useBrailleGerador = () => {
     fonte: 'sans'
   });
 
-  const sugestaoQuimica = checarSugestaoQuimica(input);
-  const ignorados = caracteresIgnorados(input);
+  // Tradução do que foi digitado (recalculada só quando o texto muda).
+  const traducao = useMemo(() => traduzirParaBraille(input), [input]);
+  const cells = useMemo(
+    () => (quebra.ativa ? quebrarLinhas(traducao.celas, quebra.maxCelas) : traducao.celas),
+    [traducao, quebra]
+  );
+  const sugestaoQuimica = useMemo(() => checarSugestaoQuimica(input), [input]);
+  const estimativa = useMemo(() => estimarPlacaBraille(cells, config3D), [cells, config3D]);
 
-  const parseBraille = (rawText) => {
-    const result = parseBrailleTexto(rawText);
-    setCells(result);
-    return result;
-  };
+  // Tudo o que muda a peça: se mudar depois de gerar, o download fica bloqueado.
+  const chave = JSON.stringify([input, config3D, configTextoVerso, quebra]);
+  const modelo3D = useModelo3D(chave);
+
+  const setInput = (novoValor) => setInputBruto(novoValor);
 
   const handleAplicarSugestao = (novaFormula) => {
-    setInput(novaFormula);
-    parseBraille(novaFormula);
+    setInputBruto(novaFormula);
     setStatusMensagem(`Sugestão aplicada: ${novaFormula}`);
   };
 
-  const handleInputChange = (novoValor) => {
-    setInput(novoValor);
-    parseBraille(novoValor);
+  const ouvirCelas = (celas = cells) => {
+    const frases = descreverCelasParaVoz(celas);
+    if (!frases.length) return;
+    falar(frases.join('. '), { velocidade: 0.95 }).then(ok => {
+      if (!ok) setStatusMensagem('Seu navegador não tem leitura em voz alta.');
+    });
   };
 
   const handleGenerate = async (e) => {
-    e.preventDefault();
-    const blocosGerados = parseBraille(input);
-    if (!blocosGerados || blocosGerados.length === 0) return;
-
-    setIsGenerating(true); setStlUrl(null); setDimensoesGerador(null); setErroMensagem('');
+    e?.preventDefault();
+    if (!cells.length) return;
+    setDimensoesGerador(null); setErroMensagem('');
     setStatusMensagem('Gerando o modelo 3D, aguarde…');
-    // Dá tempo do navegador desenhar o estado "Processando" antes do cálculo pesado
-    await new Promise(resolve => setTimeout(resolve, 50));
-
     try {
-      const { gerarModeloJSCAD, gerarUrlSTL } = await import('../braille3d');
-      const textoVerso = configTextoVerso.ativo ? { ...configTextoVerso, texto: input } : null;
-      const modelo3D = gerarModeloJSCAD(blocosGerados, config3D, textoVerso);
-      const url = gerarUrlSTL(modelo3D);
-
-      // Libera da memória o arquivo STL da geração anterior
-      if (stlUrlAnterior.current) URL.revokeObjectURL(stlUrlAnterior.current);
-      stlUrlAnterior.current = url;
-
-      setStlUrl(url);
-      const celas = blocosGerados.filter(c => !c.isNewline).length;
-      setStatusMensagem(`Modelo 3D gerado com ${celas} celas Braille. O botão Baixar Arquivo STL está disponível.`);
+      const textoVerso = configTextoVerso.ativo ? { ...configTextoVerso, texto: input, quebrarLinhas: quebra.ativa } : null;
+      const r = await modelo3D.gerar('braille', { celas: cells, config3D, textoVerso }, chave);
+      if (!r) return;
+      const n = cells.filter(c => !c.isNewline).length;
+      setStatusMensagem(`Modelo 3D gerado com ${n} celas Braille. O botão Baixar Arquivo STL está disponível.`);
+      if (lerAoGerar) ouvirCelas(cells);
     } catch (error) {
+      if (error?.name === 'GeracaoCancelada') { setStatusMensagem('Geração cancelada.'); return; }
       console.error('Erro ao gerar modelo:', error);
       setErroMensagem('Ocorreu um erro ao gerar a malha 3D. Tente um texto menor ou outras configurações.');
       setStatusMensagem('');
-    } finally {
-      setIsGenerating(false);
     }
   };
+
+  const cancelarGeracao = () => { modelo3D.cancelar(); setStatusMensagem('Geração cancelada.'); };
 
   const brailleUnicodeText = cellsToBrailleUnicode(cells);
 
@@ -138,8 +144,7 @@ export const useBrailleGerador = () => {
     recognition.onstart = () => { setIsListening(true); setStatusMensagem('Ouvindo. Fale o texto.'); };
     recognition.onresult = (event) => {
       const transcript = event.results[0][0].transcript;
-      const newText = input ? `${input} ${transcript}` : transcript;
-      handleInputChange(newText);
+      setInputBruto(prev => (prev ? `${prev} ${transcript}` : transcript));
       setStatusMensagem(`Texto ditado: ${transcript}`);
     };
     recognition.onerror = () => setIsListening(false);
@@ -149,24 +154,24 @@ export const useBrailleGerador = () => {
 
   const handleSpeak = () => {
     if (!translatedText) return;
-    window.speechSynthesis.cancel();
-    const utterance = new SpeechSynthesisUtterance(translatedText);
-    utterance.lang = 'pt-BR'; utterance.rate = 0.92; utterance.pitch = 1.0;
-    const vozes = window.speechSynthesis.getVoices();
-    const vozNatural = vozes.find(v => v.lang.includes('pt') && (v.name.includes('Natural') || v.name.includes('Online') || v.name.includes('Google') || v.name.includes('Luciana') || v.name.includes('Francisca') || v.name.includes('Antonio'))) || vozes.find(v => v.lang.includes('pt'));
-    if (vozNatural) { utterance.voice = vozNatural; }
-    window.speechSynthesis.speak(utterance);
+    falar(translatedText).then(ok => {
+      if (!ok) setStatusMensagem('Seu navegador não tem leitura em voz alta.');
+    });
   };
 
   const celasFisicas = cells.filter(c => !c.isNewline);
 
   return {
-    input, setInput: handleInputChange, cells, isGenerating, stlUrl,
+    input, setInput, cells, isGenerating: modelo3D.gerando, stlUrl: modelo3D.stlUrl,
+    medidasModelo: modelo3D.medidas, modeloDesatualizado: modelo3D.desatualizado,
+    baixarModelo: modelo3D.baixar, cancelarGeracao,
+    estimativa, quebra, setQuebra, lerAoGerar, setLerAoGerar, ouvirCelas,
+    interpretacoes: traducao.interpretacoes,
     dimensoesGerador, setDimensoesGerador, mostrarDimensoesGerador, setMostrarDimensoesGerador,
     copiado, brailleInput, translatedText, isListening, showAdvanced, setShowAdvanced,
     config3D, setConfig3D,
     configTextoVerso, setConfigTextoVerso,
-    sugestaoQuimica, caracteresIgnorados: ignorados, handleAplicarSugestao, handleGenerate,
+    sugestaoQuimica, caracteresIgnorados: traducao.ignorados, handleAplicarSugestao, handleGenerate,
     brailleUnicodeText, handleCopy, handleCopyTraducao, handleBrailleTranslate, handleClearTranslator,
     handleDictation, handleSpeak, celasFisicas,
     statusMensagem, erroMensagem

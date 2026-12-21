@@ -17,6 +17,11 @@ export default defineConfig({
     // nas páginas Gerador Braille e Blocos Iônicos.
     chunkSizeWarningLimit: 900,
   },
+  // O Web Worker da geração 3D carrega os geradores sob demanda (import
+  // dinâmico), o que só funciona com workers no formato de módulo ES.
+  worker: {
+    format: 'es',
+  },
   preview: {
     headers: headersGlobais,
   },
