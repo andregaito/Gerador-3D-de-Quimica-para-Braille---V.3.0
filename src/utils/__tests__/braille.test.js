@@ -275,3 +275,17 @@ describe('checarSugestaoQuimica', () => {
       expect(checarSugestaoQuimica(formula)).toBeNull();
     });
 });
+
+describe('leitura mostrada em "Como o gerador entendeu"', () => {
+  test('mostra a equação inteira, com os sinais e a seta', () => {
+    expect(traduzirParaBraille('NaOH(s) + HCl(aq) → NaCl(aq) + H₂O(l)').leitura).toBe('NaOH(s) + HCl(aq) → NaCl(aq) + H₂O(l)');
+    expect(traduzirParaBraille('2H2+O2->2H2O').leitura).toBe('2H₂ + O₂ → 2H₂O');
+    expect(traduzirParaBraille('SO4 2-\nFe3+ + e- <=> Fe2+').leitura).toBe('SO₄²⁻\nFe³⁺ + e⁻ ⇌ Fe²⁺');
+  });
+});
+
+test('equação inicial do site: o Unicode copiado volta igual, sem quebra de linha', () => {
+  const unicode = cellsToBrailleUnicode(traduzirParaBraille('NaOH(s) + HCl(aq) → NaCl(aq) + H₂O(l)').celas);
+  expect(unicode).not.toContain('\n');
+  expect(translateBrailleToText(unicode)).toBe('NaOH(s) + HCl(aq) → NaCl(aq) + H2O(l)');
+});

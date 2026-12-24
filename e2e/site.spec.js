@@ -40,7 +40,7 @@ test('modo offline: depois da 1ª visita o gerador abre e gera sem internet', as
   await expect(campo).toBeVisible();
   await campo.fill('CO2');
   await page.getByRole('button', { name: 'Visualizar STL' }).click();
-  await expect(page.getByRole('button', { name: /Baixar/ })).toBeVisible({ timeout: 60_000 });
+  await expect(page.getByRole('button', { name: 'Baixar Monocor STL' })).toBeVisible({ timeout: 60_000 });
   await context.setOffline(false);
 });
 

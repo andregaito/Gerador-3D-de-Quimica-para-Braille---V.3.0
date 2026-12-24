@@ -18,7 +18,8 @@ export const CONFIG_3D_PADRAO = {
 // Quebra automática: 25 celas por linha, como uma linha curta de reglete.
 export const QUEBRA_PADRAO = { ativa: true, maxCelas: 25 };
 
-const TEXTO_INICIAL = 'Fe(OH)2';
+// Neutralização clássica: mostra de cara índices, estados físicos, sinais e seta.
+const TEXTO_INICIAL = 'NaOH(s) + HCl(aq) → NaCl(aq) + H₂O(l)';
 
 /**
  * Encapsula todo o estado e as ações da aba "Gerador Braille": digitação/reconhecimento de fórmulas,
@@ -52,8 +53,11 @@ export const useBrailleGerador = () => {
     // Padrões práticos para impressão 3D (gravado 0,6 mm para dentro, letra de 6,3 mm).
     espessura: -0.6,
     tamanho: 6.3,
-    fonte: 'sans'
+    fonte: 'arial' // Arial Black: traço grosso, sai bem na impressão
   });
+  const [showTextoVerso, setShowTextoVerso] = useState(false);
+  // Visualizador: peça de uma cor só ou colorida (não muda a malha).
+  const [pecaColorida, setPecaColorida] = useState(false);
 
   // Tradução do que foi digitado (recalculada só quando o texto muda).
   const traducao = useMemo(() => traduzirParaBraille(input), [input]);
@@ -93,7 +97,7 @@ export const useBrailleGerador = () => {
       const r = await modelo3D.gerar('braille', { celas: cells, config3D, textoVerso }, chave);
       if (!r) return;
       const n = cells.filter(c => !c.isNewline).length;
-      setStatusMensagem(`Modelo 3D gerado com ${n} celas Braille. O botão Baixar Arquivo STL está disponível.`);
+      setStatusMensagem(`Modelo 3D gerado com ${n} celas Braille. Os botões Baixar Monocor STL e Baixar Colorido OBJ estão disponíveis.`);
       if (lerAoGerar) ouvirCelas(cells);
     } catch (error) {
       if (error?.name === 'GeracaoCancelada') { setStatusMensagem('Geração cancelada.'); return; }
@@ -105,7 +109,9 @@ export const useBrailleGerador = () => {
 
   const cancelarGeracao = () => { modelo3D.cancelar(); setStatusMensagem('Geração cancelada.'); };
 
-  const brailleUnicodeText = cellsToBrailleUnicode(cells);
+  // O texto para copiar é o que foi digitado: a quebra automática de linhas
+  // existe só para a peça caber na impressora e não entra aqui.
+  const brailleUnicodeText = useMemo(() => cellsToBrailleUnicode(traducao.celas), [traducao]);
 
   const copiarTexto = async (texto, mensagem) => {
     try {
@@ -164,9 +170,10 @@ export const useBrailleGerador = () => {
   return {
     input, setInput, cells, isGenerating: modelo3D.gerando, stlUrl: modelo3D.stlUrl,
     medidasModelo: modelo3D.medidas, modeloDesatualizado: modelo3D.desatualizado,
-    baixarModelo: modelo3D.baixar, cancelarGeracao,
+    baixarModelo: modelo3D.baixar, baixarModeloColorido: modelo3D.baixarColorido, coresModelo: modelo3D.cores, cancelarGeracao,
+    pecaColorida, setPecaColorida, showTextoVerso, setShowTextoVerso,
     estimativa, quebra, setQuebra, lerAoGerar, setLerAoGerar, ouvirCelas,
-    interpretacoes: traducao.interpretacoes,
+    interpretacoes: traducao.interpretacoes, leitura: traducao.leitura,
     dimensoesGerador, setDimensoesGerador, mostrarDimensoesGerador, setMostrarDimensoesGerador,
     copiado, brailleInput, translatedText, isListening, showAdvanced, setShowAdvanced,
     config3D, setConfig3D,

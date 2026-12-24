@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { gerarNoWorker, cancelarGeracao } from '../gerador3d/cliente';
+import { objColorido } from '../gerador3d/cores';
 
 /**
  * Estado do modelo 3D de uma ferramenta (Gerador Braille, Blocos Iônicos,
@@ -11,9 +12,11 @@ import { gerarNoWorker, cancelarGeracao } from '../gerador3d/cliente';
  *   O botão de download fica bloqueado até gerar de novo, para nunca baixar
  *   uma peça diferente da que está na tela (issue #3).
  * - `baixar(nomeArquivo)`: baixa exatamente o STL que está no visualizador.
+ * - `baixarColorido(nomeArquivo, corPeca, corDetalhes)`: a mesma malha em OBJ,
+ *   com as cores do visualizador (só nas peças que têm `cores`).
  */
 export function useModelo3D(chaveAtual) {
-  const [modelo, setModelo] = useState(null); // { url, stl, medidas, info, chave }
+  const [modelo, setModelo] = useState(null); // { url, stl, cores, medidas, info, chave }
   const [gerando, setGerando] = useState(false);
   const urlAtual = useRef(null);
   const geracaoAtual = useRef(0);
@@ -37,7 +40,7 @@ export function useModelo3D(chaveAtual) {
       if (minhaGeracao !== geracaoAtual.current) return null; // outra geração começou depois
       const url = URL.createObjectURL(new Blob([r.stl], { type: 'model/stl' }));
       urlAtual.current = url;
-      setModelo({ url, stl: r.stl, medidas: r.medidas, info: r.info, chave });
+      setModelo({ url, stl: r.stl, cores: r.cores ?? null, medidas: r.medidas, info: r.info, chave });
       return r;
     } finally {
       if (minhaGeracao === geracaoAtual.current) setGerando(false);
@@ -50,9 +53,8 @@ export function useModelo3D(chaveAtual) {
     setGerando(false);
   };
 
-  const baixar = (nomeArquivo) => {
-    if (!modelo || modelo.chave !== chaveAtual) return false;
-    const url = URL.createObjectURL(new Blob([modelo.stl], { type: 'model/stl' }));
+  const salvarArquivo = (nomeArquivo, conteudo, type) => {
+    const url = URL.createObjectURL(new Blob([conteudo], { type }));
     const link = document.createElement('a');
     link.href = url;
     link.download = nomeArquivo;
@@ -64,12 +66,18 @@ export function useModelo3D(chaveAtual) {
     return true;
   };
 
+  const podeBaixar = !!modelo && modelo.chave === chaveAtual;
+  const baixar = (nomeArquivo) => podeBaixar && salvarArquivo(nomeArquivo, modelo.stl, 'model/stl');
+  const baixarColorido = (nomeArquivo, corPeca, corDetalhes) => podeBaixar && !!modelo.cores
+    && salvarArquivo(nomeArquivo, objColorido(modelo.stl, modelo.cores, corPeca, corDetalhes), 'model/obj');
+
   return {
     modelo,
     stlUrl: modelo?.url ?? null,
+    cores: modelo?.cores ?? null,
     medidas: modelo?.medidas ?? null,
     gerando,
     desatualizado: !!modelo && modelo.chave !== chaveAtual,
-    gerar, cancelar, baixar, descartar
+    gerar, cancelar, baixar, baixarColorido, descartar
   };
 }

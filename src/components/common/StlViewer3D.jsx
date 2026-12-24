@@ -16,7 +16,7 @@ import iconeRotacao from '../../assets/icone-rotacao.svg';
 const StlViewer3D = ({
   url, cor, dimensions, onDimensionsParsed, mostrarDimensoes, onToggleDimensoes,
   autoRotate, onToggleAutoRotate, height = 350, cameraPosition = [0, 50, 100],
-  deitado = false,
+  deitado = false, emPe = false, coresTriangulos = null, corDetalhes = null,
   helpText = 'Arraste para girar • Role para aproximar • 2 cliques para ocultar dimensões'
 }) => {
   return (
@@ -71,7 +71,7 @@ const StlViewer3D = ({
             <directionalLight position={[10, 20, 10]} intensity={1.5} castShadow />
             <directionalLight position={[-15, 10, -10]} intensity={0.6} />
             <Bounds fit clip observe margin={1.2}>
-              <StlModel url={url} cor={cor} onDimensionsParsed={onDimensionsParsed} deitado={deitado} />
+              <StlModel url={url} cor={cor} onDimensionsParsed={onDimensionsParsed} deitado={deitado} emPe={emPe} coresTriangulos={coresTriangulos} corDetalhes={corDetalhes} />
             </Bounds>
           </Suspense>
           <axesHelper args={[30]} />

@@ -26,7 +26,7 @@ O CI do GitHub roda lint, testes, build e os testes no navegador em cada pull re
 ## Regras do projeto
 
 1. **Braille segue a norma.** A escrita química segue a *Grafia Química Braille para Uso no Brasil* (3ª ed., 2017) e as medidas das celas seguem as *Normas Técnicas para a Produção de Textos em Braille*. Toda mudança em `src/utils/brailleParser.js`, `src/data/brailleMap.js` ou `src/brailleMedidas.js` precisa de um teste em `src/utils/__tests__/braille.test.js` mostrando a entrada e as celas esperadas.
-2. **Uma peça, um STL.** O que aparece no visualizador 3D é exatamente o arquivo baixado. A geração roda num Web Worker (`src/workers/gerador3d.worker.js`) para não travar a página.
+2. **Uma peça, um STL.** O que aparece no visualizador 3D é exatamente o arquivo baixado (o OBJ colorido usa a mesma malha do STL, ver `src/gerador3d/cores.js`). Placas Braille e blocos iônicos saem em pé; giroscópios e réguas, deitados. A geração roda num Web Worker (`src/workers/gerador3d.worker.js`) para não travar a página.
 3. **Visual das abas.** Abas novas usam `src/components/common/PainelAba.jsx` (o mesmo visual de "Sobre o Projeto"). Parcerias, Equipe e Achou um Bug? têm estilo próprio e não devem ser padronizadas.
 4. **Acessibilidade.** Todo botão tem texto ou `aria-label`; imagens têm `alt`; nada depende só de cor.
 5. **Arquivos.** Nomes sem espaço e sem acento. Arquivos grandes de download ficam em `public/downloads/`. Arquivos antigos que não são usados vão para `legado/`, fora do site.

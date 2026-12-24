@@ -11,7 +11,7 @@ O gerador segue rigorosamente as diretrizes oficiais da **[Grafia Química Brail
 Veja como extrair o máximo potencial do gerador digital e realizar a impressão 3D das suas matrizes em Braille.
 
 1. Como Usar os Recursos do Site
-Gerador Braille 3D: Digite qualquer fórmula química, palavra ou texto longo no campo principal. O sistema aplicará as normas de grafia instantaneamente e montará o modelo 3D em tempo real. Clicando em "Visualizar STL" você avalia o resultado e, em seguida, basta clicar em Baixar Arquivo STL para levar à impressora.
+Gerador Braille 3D: Digite qualquer fórmula química, palavra ou texto longo no campo principal. O sistema aplicará as normas de grafia instantaneamente e montará o modelo 3D em tempo real. Clicando em "Visualizar STL" você avalia o resultado e, em seguida, basta clicar em Baixar Monocor STL (uma cor) ou Baixar Colorido OBJ (Braille e letras em outra cor) para levar à impressora.
 
 Leitura Tátil 2D: Abaixo do modelo 3D, você verá um mapa bidimensional das celas geradas, em que as bolinhas pretas indicam os pontos em relevo. É uma forma simples e visual de validar o que foi escrito e ajudar alunos ou educadores a se familiarizarem com a grafia Braille num primeiro momento.
 

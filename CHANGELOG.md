@@ -14,6 +14,29 @@ Categorias usadas em cada versão:
 - **Removido**: algo que saiu do site ou do código.
 - **Manutenção**: organização interna do código, sem efeito visível.
 
+## [3.10.0] - 2026-12-24
+
+Peças baixadas em pé, versão colorida em OBJ e um gerador Braille mais claro para quem chega.
+
+### Adicionado
+- **Baixar Colorido OBJ** (Gerador Braille e Blocos Iônicos): a mesma peça do STL, com os pontos Braille e as letras em outra cor. É um arquivo só, com a cor gravada em cada vértice, formato que o OrcaSlicer e o Bambu Studio leem ao abrir. O download de sempre passa a se chamar **Baixar Monocor STL**.
+- **Switch Monocor/Colorida** no visualizador 3D, no estilo do switch azul/roxo da paleta. A segunda cor é escolhida para contrastar com a cor da peça.
+- **Números sobrescritos** (⁰ a ⁹) no texto explicativo e como botões clicáveis, ao lado dos subscritos.
+
+### Corrigido
+- **"Como o gerador entendeu" mostra a equação inteira.** Antes os sinais (`+`, `=`) e as setas sumiam: "NaOH(s) + HCl(aq) → ..." aparecia sem o "+" e sem a "→". O Braille e a peça já saíam certos.
+- **Texto Braille (Unicode) sem quebra que ninguém digitou.** A quebra automática em 25 celas existe para a peça caber na impressora e não entra mais no texto copiado.
+- **Quadro 2D**: a seta de duas celas não se separa mais entre duas linhas, e a quebra automática é identificada ("linha 2 da peça", "Recuo").
+- **Equipe**: David Fiocchi é graduando em Ciências Matemáticas e da Terra.
+
+### Alterado
+- **STL em pé.** Placas Braille e Blocos Iônicos voltam a ser baixados em pé, com o Braille virado para a frente da mesa, como no visualizador e nas Instruções (desde a 3.9.0 saíam deitados). Giroscópios e réguas continuam deitados.
+- **Texto inicial** do gerador: "NaOH(s) + HCl(aq) → NaCl(aq) + H₂O(l)" no lugar de "Fe(OH)2".
+- **Texto em Relevo no Verso**: os parâmetros começam minimizados, com um botão "⌄" para abrir, e a fonte inicial é Arial Black.
+
+### Manutenção
+- Testes da posição em pé, das cores do OBJ, da leitura da equação e do Unicode sem quebra.
+
 ## [3.9.2] - 2026-12-21
 
 ### Corrigido

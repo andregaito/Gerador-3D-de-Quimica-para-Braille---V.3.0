@@ -43,6 +43,7 @@ export const useBlocoIonico = (corPrincipal) => {
   const { corModelo: _cor, corCustomizada: _corPropria, ...pecaIon } = ionConfig;
   const modelo3D = useModelo3D(JSON.stringify(pecaIon));
   const [statusMensagemIon, setStatusMensagemIon] = useState('');
+  const [pecaColoridaIon, setPecaColoridaIon] = useState(false); // só a visualização
   const [avisoTextoIon, setAvisoTextoIon] = useState('');
   const [erroMensagemIon, setErroMensagemIon] = useState('');
 
@@ -71,7 +72,7 @@ export const useBlocoIonico = (corPrincipal) => {
       if (verso && verso.reduzido) {
         setAvisoTextoIon(prev => `${prev ? prev + ' ' : ''}No verso, a fórmula foi reduzida para ${f(verso.tamanhoFinal)} mm para caber no bloco.`);
       }
-      setStatusMensagemIon('Bloco iônico gerado. O botão Baixar Arquivo STL está disponível.');
+      setStatusMensagemIon('Bloco iônico gerado. Os botões Baixar Monocor STL e Baixar Colorido OBJ estão disponíveis.');
     } catch (error) {
       if (error?.name === 'GeracaoCancelada') { setStatusMensagemIon('Geração cancelada.'); return; }
       console.error('Erro no bloco iônico:', error);
@@ -88,7 +89,8 @@ export const useBlocoIonico = (corPrincipal) => {
     ionConfig, setIonConfig, selecionarTipoValencia,
     ionStlUrl: modelo3D.stlUrl, isGeneratingIon: modelo3D.gerando, handleGenerateIon,
     medidasModeloIon: modelo3D.medidas, modeloIonDesatualizado: modelo3D.desatualizado,
-    baixarModeloIon: modelo3D.baixar, cancelarGeracaoIon,
+    baixarModeloIon: modelo3D.baixar, baixarModeloColoridoIon: modelo3D.baixarColorido, coresModeloIon: modelo3D.cores,
+    pecaColoridaIon, setPecaColoridaIon, cancelarGeracaoIon,
     dimensoesIonico, setDimensoesIonico,
     mostrarDimensoesIonico, setMostrarDimensoesIonico,
     showDimensoesFisicasIonico, setShowDimensoesFisicasIonico,

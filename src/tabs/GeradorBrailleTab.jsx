@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { Fragment, useEffect, useRef } from 'react';
 import { Settings, ArrowRight, Box, Copy, Check, Grip, Languages, Trash2, Mic, MicOff, Volume2, Sliders, ChevronDown, ChevronUp, Eye, EyeOff, RefreshCw, Type, AlertTriangle, Info, WrapText, Ear } from 'lucide-react';
 import { PainelAba, CabecalhoAba, DestaqueAba, TEXTO_ABA } from '../components/common/PainelAba';
 import ConfigSlider from '../components/common/ConfigSlider';
@@ -8,18 +8,19 @@ import Visualizador3D from '../components/common/Visualizador3D';
 import AvisoTamanhoMesa from '../components/common/AvisoTamanhoMesa';
 import GerandoModelo from '../components/common/GerandoModelo';
 import BotaoBaixarSTL from '../components/common/BotaoBaixarSTL';
+import SwitchPecaColorida from '../components/common/SwitchPecaColorida';
+import { corDosDetalhes } from '../gerador3d/cores';
 import { FONTES_TEXTO_3D } from '../data/fontes';
 import { nomeArquivoSeguro } from '../utils/formulaQuimica';
 import { CONFIG_3D_PADRAO } from '../hooks/useBrailleGerador';
 import { useGeradorBraille } from '../context/FerramentasContext';
 
 const SUBSCRITOS = ['₀', '₁', '₂', '₃', '₄', '₅', '₆', '₇', '₈', '₉'];
+const SOBRESCRITOS = ['⁰', '¹', '²', '³', '⁴', '⁵', '⁶', '⁷', '⁸', '⁹'];
 // Sinais da Grafia Química que não estão no teclado (carga, setas, igualdade).
 const SINAIS = [
   { char: '⁺', nome: 'carga positiva (sobrescrito)' },
   { char: '⁻', nome: 'carga negativa (sobrescrito)' },
-  { char: '²', nome: '2 sobrescrito' },
-  { char: '³', nome: '3 sobrescrito' },
   { char: ' + ', mostrar: '+', nome: 'sinal de mais' },
   { char: ' = ', mostrar: '=', nome: 'sinal de igual' },
   { char: ' → ', mostrar: '→', nome: 'seta de reação' },
@@ -27,12 +28,28 @@ const SINAIS = [
 ];
 const mm = (n) => String(n).replace('.', ',');
 
+/**
+ * Organiza as celas para o quadro 2D: linhas da peça e, em cada linha, sinais.
+ * As celas de um mesmo sinal (a seta tem duas) ficam juntas na tela.
+ */
+const organizarCelas = (celas) => {
+  const linhas = [{ automatica: false, sinais: [] }];
+  celas.forEach(c => {
+    if (c.isNewline) { linhas.push({ automatica: !!c.automatica, sinais: [] }); return; }
+    const { sinais } = linhas[linhas.length - 1];
+    const ultimo = sinais[sinais.length - 1];
+    if (c.grupo && ultimo && ultimo[0].grupo === c.grupo) ultimo.push(c); else sinais.push([c]);
+  });
+  return linhas;
+};
+
 const GeradorBrailleTab = ({ theme, corPrincipal, setCorPrincipal, autoRotate, setAutoRotate }) => {
   const gerador = useGeradorBraille();
   const {
     input, setInput, cells, isGenerating, stlUrl,
-    medidasModelo, modeloDesatualizado, baixarModelo, cancelarGeracao,
-    estimativa, quebra, setQuebra, lerAoGerar, setLerAoGerar, ouvirCelas, interpretacoes,
+    medidasModelo, modeloDesatualizado, baixarModelo, baixarModeloColorido, coresModelo, cancelarGeracao,
+    pecaColorida, setPecaColorida, showTextoVerso, setShowTextoVerso,
+    estimativa, quebra, setQuebra, lerAoGerar, setLerAoGerar, ouvirCelas, interpretacoes, leitura,
     dimensoesGerador, setDimensoesGerador, mostrarDimensoesGerador, setMostrarDimensoesGerador,
     copiado, brailleInput, translatedText, isListening, showAdvanced, setShowAdvanced,
     config3D, setConfig3D, configTextoVerso, setConfigTextoVerso, sugestaoQuimica, handleAplicarSugestao, handleGenerate,
@@ -46,9 +63,9 @@ const GeradorBrailleTab = ({ theme, corPrincipal, setCorPrincipal, autoRotate, s
     if (stlUrl) tituloPreviewRef.current?.focus();
   }, [stlUrl]);
 
-  // Insere um número subscrito ou um sinal na posição do cursor do campo de fórmula.
+  // Insere um número subscrito, sobrescrito ou um sinal na posição do cursor do campo de fórmula.
   const campoFormulaRef = useRef(null);
-  const inserirSubscrito = (char) => {
+  const inserirCaractere = (char) => {
     const campo = campoFormulaRef.current;
     const inicio = campo ? campo.selectionStart : input.length;
     const fim = campo ? campo.selectionEnd : input.length;
@@ -61,9 +78,10 @@ const GeradorBrailleTab = ({ theme, corPrincipal, setCorPrincipal, autoRotate, s
   };
 
   // Nome do arquivo com a fórmula legível (SO4(2-), Fe(OH)2, água...).
-  const handleDownload = () => {
-    baixarModelo(`MatrizBraille_${nomeArquivoSeguro(input, { padrao: 'texto' })}.stl`);
-  };
+  const nomeArquivo = `MatrizBraille_${nomeArquivoSeguro(input, { padrao: 'texto' })}`;
+  const corDetalhes = corDosDetalhes(theme.corPrincipal);
+  const handleDownload = () => baixarModelo(`${nomeArquivo}.stl`);
+  const handleDownloadColorido = () => baixarModeloColorido(`${nomeArquivo}_colorido.obj`, theme.corPrincipal, corDetalhes);
 
   const ambiguas = interpretacoes.filter(i => i.ambigua);
 
@@ -91,7 +109,7 @@ const GeradorBrailleTab = ({ theme, corPrincipal, setCorPrincipal, autoRotate, s
           <div className="flex flex-col sm:flex-row gap-4">
             <div className="flex-1 relative">
               <label htmlFor="ionInput" className="block text-sm font-medium text-slate-700 mb-1">Digite a fórmula do Íon, Composto Químico ou Texto</label>
-              <textarea id="ionInput" ref={campoFormulaRef} value={input} onChange={(e) => setInput(e.target.value)} className="w-full px-4 py-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-slate-400 outline-none text-lg font-mono resize-y min-h-[80px] pr-12 transition-colors duration-500" style={{ backgroundColor: theme.fundoSubCaixa, color: theme.textoSubCaixa }} rows={2} placeholder="Ex: Fe(OH)2 ou qualquer texto multilinhas..." />
+              <textarea id="ionInput" ref={campoFormulaRef} value={input} onChange={(e) => setInput(e.target.value)} className="w-full px-4 py-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-slate-400 outline-none text-lg font-mono resize-y min-h-[80px] pr-12 transition-colors duration-500" style={{ backgroundColor: theme.fundoSubCaixa, color: theme.textoSubCaixa }} rows={2} placeholder="Ex: NaOH(s) + HCl(aq) → NaCl(aq) + H₂O(l) ou qualquer texto multilinhas..." />
               <button type="button" onClick={handleDictation} title="Ditar por voz" aria-label={isListening ? 'Ouvindo, fale o texto' : 'Ditar texto por voz'} aria-pressed={isListening} className={`absolute bottom-3 right-3 p-2 rounded-full transition-all duration-300 ${isListening ? 'bg-red-100 text-red-600 animate-pulse ring-2 ring-red-400' : 'bg-white/50 text-slate-500 hover:text-slate-800 backdrop-blur'}`}>
                 {isListening ? <MicOff className="w-5 h-5" /> : <Mic className="w-5 h-5" />}
               </button>
@@ -107,18 +125,24 @@ const GeradorBrailleTab = ({ theme, corPrincipal, setCorPrincipal, autoRotate, s
           <div className="p-3 bg-blue-50/80 border border-blue-200 rounded-lg text-xs sm:text-sm text-blue-900 flex flex-col gap-2 shadow-sm">
             <p className="flex items-start gap-2 leading-relaxed">
               <Info className="w-4 h-4 mt-0.5 text-blue-600 flex-shrink-0" aria-hidden="true" />
-              <span><strong>Atenção à Formatação:</strong> Para que a fórmula química saia correta no texto do verso, digite ou cole os índices utilizando números subscritos (₀, ₁, ₂, ₃, ₄, ₅, ₆, ₇, ₈, ₉). Exemplo: <strong>Fe(OH)₂</strong> ou <strong>H₂SO₄</strong>. No Braille, o índice sai igual com número comum ou subscrito.</span>
+              <span><strong>Atenção à Formatação:</strong> Para que a fórmula química saia correta no texto do verso, digite ou cole os índices utilizando números subscritos (₀, ₁, ₂, ₃, ₄, ₅, ₆, ₇, ₈, ₉) e as cargas utilizando números sobrescritos (⁰, ¹, ², ³, ⁴, ⁵, ⁶, ⁷, ⁸, ⁹) antes do sinal (⁺ ou ⁻). Exemplo: <strong>Fe(OH)₂</strong>, <strong>H₂SO₄</strong> ou <strong>SO₄²⁻</strong>. No Braille, o índice sai igual com número comum ou subscrito.</span>
             </p>
             <div className="flex flex-wrap items-center gap-1.5 pl-6" role="group" aria-label="Inserir número subscrito na fórmula">
-              <span className="text-xs font-semibold mr-1">Inserir:</span>
+              <span className="text-xs font-semibold mr-1 w-20">Subscritos:</span>
               {SUBSCRITOS.map((char, n) => (
-                <button key={char} type="button" onClick={() => inserirSubscrito(char)} aria-label={`Inserir ${n} subscrito`} className="w-8 h-8 rounded-md bg-white border border-blue-200 hover:bg-blue-100 font-mono text-lg text-slate-800 transition-colors">{char}</button>
+                <button key={char} type="button" onClick={() => inserirCaractere(char)} aria-label={`Inserir ${n} subscrito`} className="w-8 h-8 rounded-md bg-white border border-blue-200 hover:bg-blue-100 font-mono text-lg text-slate-800 transition-colors">{char}</button>
+              ))}
+            </div>
+            <div className="flex flex-wrap items-center gap-1.5 pl-6" role="group" aria-label="Inserir número sobrescrito na fórmula">
+              <span className="text-xs font-semibold mr-1 w-20">Sobrescritos:</span>
+              {SOBRESCRITOS.map((char, n) => (
+                <button key={char} type="button" onClick={() => inserirCaractere(char)} aria-label={`Inserir ${n} sobrescrito`} className="w-8 h-8 rounded-md bg-white border border-blue-200 hover:bg-blue-100 font-mono text-lg text-slate-800 transition-colors">{char}</button>
               ))}
             </div>
             <div className="flex flex-wrap items-center gap-1.5 pl-6" role="group" aria-label="Inserir sinal de carga ou de equação">
-              <span className="text-xs font-semibold mr-1">Sinais:</span>
+              <span className="text-xs font-semibold mr-1 w-20">Sinais:</span>
               {SINAIS.map(({ char, mostrar, nome }) => (
-                <button key={nome} type="button" onClick={() => inserirSubscrito(char)} aria-label={`Inserir ${nome}`} title={nome} className="min-w-8 h-8 px-1.5 rounded-md bg-white border border-blue-200 hover:bg-blue-100 font-mono text-lg text-slate-800 transition-colors">{mostrar || char}</button>
+                <button key={nome} type="button" onClick={() => inserirCaractere(char)} aria-label={`Inserir ${nome}`} title={nome} className="min-w-8 h-8 px-1.5 rounded-md bg-white border border-blue-200 hover:bg-blue-100 font-mono text-lg text-slate-800 transition-colors">{mostrar || char}</button>
               ))}
             </div>
             <p className="pl-6 text-xs leading-relaxed">Equações também podem ser digitadas com o teclado: <strong className="font-mono">-&gt;</strong> vira →, <strong className="font-mono">&lt;=&gt;</strong> vira ⇌. Exemplo: <strong className="font-mono">2H2 + O2 -&gt; 2H2O</strong>.</p>
@@ -127,7 +151,7 @@ const GeradorBrailleTab = ({ theme, corPrincipal, setCorPrincipal, autoRotate, s
           {interpretacoes.length > 0 && (
             <div className="text-sm text-slate-700 bg-white/70 border border-slate-200 rounded-lg p-3" aria-live="polite">
               <p><span className="font-semibold">Como o gerador entendeu:</span>{' '}
-                <span className="font-mono text-base">{interpretacoes.map(i => i.formatada).join('  ')}</span>
+                <span className="font-mono text-base whitespace-pre-wrap">{leitura}</span>
               </p>
               {ambiguas.length > 0 && (
                 <p className="text-xs text-slate-600 mt-1 text-justify">
@@ -166,7 +190,7 @@ const GeradorBrailleTab = ({ theme, corPrincipal, setCorPrincipal, autoRotate, s
               </label>
             )}
           </div>
-          <p className="text-xs text-slate-500 -mt-2 text-justify">Como numa reglete: a linha quebra entre palavras e nunca no meio de uma fórmula. Na continuação de uma equação, a linha seguinte começa com duas celas vazias, como pede a Grafia Química.</p>
+          <p className="text-xs text-slate-500 -mt-2 text-justify">Como numa reglete: a linha quebra entre palavras e nunca no meio de uma fórmula. Na continuação de uma equação, a linha seguinte começa com duas celas vazias, como pede a Grafia Química. A quebra vale só para a peça: o texto Braille para copiar sai como você digitou.</p>
 
           <AlertaSugestao sugestaoDados={sugestaoQuimica} aoAplicarSugestao={handleAplicarSugestao} />
 
@@ -194,14 +218,21 @@ const GeradorBrailleTab = ({ theme, corPrincipal, setCorPrincipal, autoRotate, s
 
           {/* NOVO BLOCO REINTEGRADO V 2.8: TEXTO NO VERSO DA PLACA */}
           <div className="border-t border-slate-200 pt-4 mt-2">
-            <label className="flex items-center gap-2 cursor-pointer w-fit">
-              <input type="checkbox" checked={configTextoVerso.ativo} onChange={(e) => setConfigTextoVerso({ ...configTextoVerso, ativo: e.target.checked })} className="w-5 h-5 rounded cursor-pointer" style={{ accentColor: theme.corPrincipal }} />
-              <span className="text-sm font-semibold flex items-center gap-1.5" style={{ color: theme.corPrincipal }}><Type className="w-4 h-4" /> Texto em Relevo no Verso</span>
-            </label>
+            <div className="flex items-center gap-2">
+              <label className="flex items-center gap-2 cursor-pointer w-fit">
+                <input type="checkbox" checked={configTextoVerso.ativo} onChange={(e) => setConfigTextoVerso({ ...configTextoVerso, ativo: e.target.checked })} className="w-5 h-5 rounded cursor-pointer" style={{ accentColor: theme.corPrincipal }} />
+                <span className="text-sm font-semibold flex items-center gap-1.5" style={{ color: theme.corPrincipal }}><Type className="w-4 h-4" /> Texto em Relevo no Verso</span>
+              </label>
+              {configTextoVerso.ativo && (
+                <button type="button" onClick={() => setShowTextoVerso(!showTextoVerso)} aria-expanded={showTextoVerso} aria-controls="painel-texto-verso" aria-label="Parâmetros do texto no verso" title={showTextoVerso ? 'Minimizar os parâmetros' : 'Mostrar os parâmetros'} className="p-1 rounded hover:bg-slate-100 transition-colors" style={{ color: theme.corPrincipal }}>
+                  {showTextoVerso ? <ChevronUp className="w-4 h-4" aria-hidden="true" /> : <ChevronDown className="w-4 h-4" aria-hidden="true" />}
+                </button>
+              )}
+            </div>
             <p className="text-xs text-slate-500 mt-1.5 text-justify">Grava a mesma fórmula/texto digitado em letras comuns na parte de trás da peça, tornando-a legível tanto para pessoas cegas (Braille na frente) quanto para pessoas videntes (texto no verso).</p>
 
-            {configTextoVerso.ativo && (
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 mt-4 bg-slate-50/50 p-5 rounded-lg border border-slate-200">
+            {configTextoVerso.ativo && showTextoVerso && (
+              <div id="painel-texto-verso" className="grid grid-cols-1 sm:grid-cols-2 gap-6 mt-4 bg-slate-50/50 p-5 rounded-lg border border-slate-200">
                 <div>
                   <ConfigSlider label="Altura do Relevo" value={configTextoVerso.espessura} min="-2.0" max="2.0" step="0.05" unit="mm" onChange={(e) => setConfigTextoVerso({ ...configTextoVerso, espessura: parseFloat(e.target.value) })} cor={configTextoVerso.espessura < 0 ? '#dc2626' : theme.corPrincipal} />
                   <span className="text-xs text-slate-500 block mt-1.5 text-justify">
@@ -210,7 +241,7 @@ const GeradorBrailleTab = ({ theme, corPrincipal, setCorPrincipal, autoRotate, s
                 </div>
                 <div>
                   <ConfigSlider label="Tamanho do Texto" value={configTextoVerso.tamanho} min="2.0" max="40.0" step="0.5" unit="mm" onChange={(e) => setConfigTextoVerso({ ...configTextoVerso, tamanho: parseFloat(e.target.value) })} cor={theme.corPrincipal} />
-                  <span className="text-xs text-slate-500 block mt-1.5 text-justify">Altura das letras maiúsculas, em milímetros (ex: o "F" de Fe). O texto sai sempre nesse tamanho e centralizado; se não couber, a placa aumenta automaticamente.</span>
+                  <span className="text-xs text-slate-500 block mt-1.5 text-justify">Altura das letras maiúsculas, em milímetros (ex: o "N" de NaOH). O texto sai sempre nesse tamanho e centralizado; se não couber, a placa aumenta automaticamente.</span>
                 </div>
                 <div className="sm:col-span-2">
                   <label htmlFor="fonteTextoVerso" className="block text-xs font-bold text-slate-600 uppercase mb-1">Fonte do Texto</label>
@@ -245,9 +276,11 @@ const GeradorBrailleTab = ({ theme, corPrincipal, setCorPrincipal, autoRotate, s
                 {autoRotate ? 'Parar Rotação' : 'Girar Peça'}
               </button>
 
+              <SwitchPecaColorida colorida={pecaColorida} onChange={setPecaColorida} corPeca={theme.corPrincipal} corDetalhes={corDetalhes} />
+
             </div>
             
-            <BotaoBaixarSTL theme={theme} desatualizado={modeloDesatualizado} onBaixar={handleDownload} onGerarDeNovo={handleGenerate} gerando={isGenerating} />
+            <BotaoBaixarSTL theme={theme} desatualizado={modeloDesatualizado} onBaixar={handleDownload} onBaixarColorido={handleDownloadColorido} onGerarDeNovo={handleGenerate} gerando={isGenerating} />
           </div>
 
           <p className="sr-only text-justify">Modelo 3D gerado. Arquivo possui aproximadamente {celasFisicas.length} celas braille.</p>
@@ -255,6 +288,9 @@ const GeradorBrailleTab = ({ theme, corPrincipal, setCorPrincipal, autoRotate, s
           <Visualizador3D
             url={stlUrl}
             cor={theme.corPrincipal}
+            emPe
+            coresTriangulos={pecaColorida ? coresModelo : null}
+            corDetalhes={corDetalhes}
             dimensions={dimensoesGerador}
             onDimensionsParsed={setDimensoesGerador}
             mostrarDimensoes={mostrarDimensoesGerador}
@@ -273,10 +309,20 @@ const GeradorBrailleTab = ({ theme, corPrincipal, setCorPrincipal, autoRotate, s
         {cells.length > 0 && (
           <div>
             <div className="grid grid-cols-4 sm:flex sm:flex-wrap items-start gap-y-4 gap-x-1 sm:gap-x-0 p-4 sm:p-6 rounded-lg border border-slate-200 min-h-[180px] transition-colors duration-500" style={{ backgroundColor: theme.fundoSubCaixa }}>
-              {cells.map((cell, index) => {
-                if (cell.isNewline) return <div key={`nl-${index}`} className="col-span-4 sm:w-full h-2 sm:h-4"></div>;
-                return <BrailleCell key={index} dots={cell.dots} label={cell.label} description={cell.description} />;
-              })}
+              {organizarCelas(cells).map((linha, i) => (
+                <Fragment key={i}>
+                  {i > 0 && (
+                    <div className="col-span-4 sm:w-full min-h-2 sm:min-h-4 flex items-center gap-2 text-xs text-slate-500">
+                      {linha.automatica && <><WrapText className="w-3.5 h-3.5 flex-shrink-0" aria-hidden="true" /><span>Quebra automática: linha {i + 1} da peça</span></>}
+                    </div>
+                  )}
+                  {linha.sinais.map((celas, k) => (
+                    <div key={k} className="flex justify-center" style={{ gridColumn: `span ${Math.min(celas.length, 4)}` }}>
+                      {celas.map((cell, n) => <BrailleCell key={n} dots={cell.dots} label={cell.label} description={cell.recuo ? 'Recuo' : cell.description} />)}
+                    </div>
+                  ))}
+                </Fragment>
+              ))}
             </div>
             <div className="mt-4 flex justify-between items-center text-xs sm:text-sm text-slate-500 border-t border-slate-200 pt-4 px-1">
               <p>Placa estimada: <span className="font-bold text-slate-700">{estimativa ? `${mm(estimativa.x)} × ${mm(estimativa.y)} mm` : '—'}</span>{estimativa && estimativa.linhas > 1 ? ` (${estimativa.linhas} linhas)` : ''}</p>
@@ -296,8 +342,9 @@ const GeradorBrailleTab = ({ theme, corPrincipal, setCorPrincipal, autoRotate, s
               <div className="md:w-1/2 border border-slate-200 rounded-lg p-4 bg-slate-50/50 flex flex-col justify-between transition-colors">
                 <div>
                   <span className="block text-xs font-bold text-slate-500 mb-2 uppercase">Texto Braille (Unicode)</span>
-                  <div className="text-4xl tracking-widest font-mono mb-4 break-all min-h-[3rem] whitespace-pre-wrap p-2 rounded-md transition-colors duration-500 text-justify" style={{ backgroundColor: theme.fundoSubCaixa, color: theme.textoSubCaixa }}>
-                    {brailleUnicodeText}
+                  <div className="text-4xl tracking-widest font-mono mb-4 min-h-[3rem] whitespace-pre-wrap [overflow-wrap:anywhere] p-2 rounded-md transition-colors duration-500" style={{ backgroundColor: theme.fundoSubCaixa, color: theme.textoSubCaixa }}>
+                    {/* <wbr>: na tela, a linha só dobra depois de um espaço Braille, não no meio de uma fórmula. */}
+                    {(brailleUnicodeText.match(/[^\u2800]*\u2800?/g) || []).map((trecho, i) => <Fragment key={i}>{trecho}<wbr /></Fragment>)}
                   </div>
                 </div>
                 <button type="button" onClick={handleCopy} className="w-full py-2 bg-slate-200 hover:bg-slate-300 text-slate-700 font-medium rounded-md flex items-center justify-center space-x-2 transition-colors">
