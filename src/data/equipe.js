@@ -18,7 +18,7 @@ export const EQUIPE = [
   { nome: "Ricardo Cunha Michel", titulo: "Professor Doutor em Química", descricao: "Apoio à concepção dos materiais, orientação quanto à correção dos conceitos químicos e normas Braille, produção de recursos e estratégias de aplicação e coleta de dados.", email: "michel@iq.ufrj.br", lattes: "http://lattes.cnpq.br/7631294110820860", foto: fotoRicardoMichel },
   { nome: "Pedro Faria Xavier", titulo: "Mestrando em Ciência e Tecnologia de Polímeros", descricao: "Assistência técnica e pedagógica para implementação da tecnologia assistiva, impressão 3D e Modelagem dos materiais.", email: "pedrofariax@ima.ufrj.br", lattes: "http://lattes.cnpq.br/3367215215251168", foto: fotoPedroXavier },
   { nome: "Maria Eduarda Gonçalves Carvalho", titulo: "Graduanda em Farmácia", descricao: "Co-mediação nas intervenções educacionais e suporte metodológico/ criativo", email: "dudagoncaveis@gradu.iq.ufrj.br", lattes: "http://lattes.cnpq.br/6231303007289233", foto: fotoEduardaGoncalves },
-  { nome: "David Raphael Loureiro Fiocchi", titulo: "Graduando em Ciências Matemáticas", descricao: "Assistência técnica e desenvolvimento da plataforma do projeto, com foco na otimização e segurança do site/códigos.", email: "davidfiocchi.automacao@gmail.com", lattes: "http://lattes.cnpq.br/1124634173483610", foto: fotoDavidFiocchi }
+  { nome: "David Raphael Loureiro Fiocchi", titulo: "Graduando em Ciências Matemáticas e da Terra", descricao: "Assistência técnica e desenvolvimento da plataforma do projeto, com foco na otimização e segurança do site/códigos.", email: "davidfiocchi.automacao@gmail.com", lattes: "http://lattes.cnpq.br/1124634173483610", foto: fotoDavidFiocchi }
 
 ];
 

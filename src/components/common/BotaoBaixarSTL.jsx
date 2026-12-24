@@ -1,11 +1,12 @@
-import { Download, RefreshCw } from 'lucide-react';
+import { Download, Palette, RefreshCw } from 'lucide-react';
 
 /**
  * Botão de download do STL. Se o visitante mudou o texto ou as medidas
  * depois de gerar, o botão vira "Gerar de novo": assim nunca se baixa uma
  * peça diferente da que aparece no visualizador (issue #3).
+ * Com `onBaixarColorido`, oferece as duas versões: monocor (STL) e colorida (OBJ).
  */
-const BotaoBaixarSTL = ({ theme, desatualizado, onBaixar, onGerarDeNovo, gerando = false }) => {
+const BotaoBaixarSTL = ({ theme, desatualizado, onBaixar, onBaixarColorido, onGerarDeNovo, gerando = false }) => {
   if (desatualizado) {
     return (
       <button
@@ -15,6 +16,19 @@ const BotaoBaixarSTL = ({ theme, desatualizado, onBaixar, onGerarDeNovo, gerando
         <RefreshCw className={`w-4 h-4 ${gerando ? 'animate-spin' : ''}`} aria-hidden="true" />
         <span>Você mudou a peça: gerar de novo</span>
       </button>
+    );
+  }
+  if (onBaixarColorido) {
+    const classe = 'px-4 py-2 font-medium rounded-md shadow-sm transition-colors flex items-center justify-center space-x-2 hover:opacity-90';
+    return (
+      <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto flex-shrink-0">
+        <button type="button" onClick={onBaixar} className={classe} style={{ backgroundColor: theme.btnBaixar, color: theme.textoBtnBaixar, border: `2px solid ${theme.borderBtnBaixar}` }}>
+          <Download className="w-4 h-4" aria-hidden="true" /><span>Baixar Monocor STL</span>
+        </button>
+        <button type="button" onClick={onBaixarColorido} className={classe} style={{ backgroundColor: theme.btnVisualizar, color: theme.textoBtnVis, border: `2px solid ${theme.borderBtnVis}` }}>
+          <Palette className="w-4 h-4" aria-hidden="true" /><span>Baixar Colorido OBJ</span>
+        </button>
+      </div>
     );
   }
   return (

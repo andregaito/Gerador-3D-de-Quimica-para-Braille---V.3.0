@@ -211,7 +211,7 @@ function classificar(palavra) {
 // ---------------------------------------------------------------------------
 // Tradução de uma linha
 // ---------------------------------------------------------------------------
-function traduzirLinha(linha, ignorados, interpretacoes) {
+function traduzirLinha(linha, ignorados, interpretacoes, leitura) {
   // 1. Palavras e espaços, com as setas separadas por espaços.
   let normal = linha;
   SETAS_DIGITADAS.forEach(([re, troca]) => { normal = normal.replace(re, troca); });
@@ -244,6 +244,7 @@ function traduzirLinha(linha, ignorados, interpretacoes) {
   const ehSinalEquacao = (t) => t && (t.tipo === 'seta' || t.tipo === 'operador');
 
   const out = [];
+  let lida = ''; // a linha inteira como foi entendida, com sinais e setas
   const palavras = tokens.filter(t => t.tipo !== 'espaco');
   palavras.forEach((t, k) => {
     if (k > 0) {
@@ -255,11 +256,13 @@ function traduzirLinha(linha, ignorados, interpretacoes) {
       if (ehSinalEquacao(t) || ehSinalEquacao(anterior)) n = Math.max(n, 1); // sinais sempre entre celas vazias
       if (temTexto && (formulaNoTexto(t) || formulaNoTexto(anterior)) && n > 0) n = Math.max(n, 2);
       for (let s = 0; s < n; s++) out.push(espaco());
+      if (n > 0) lida += ' ';
     } else {
       const idx = tokens.indexOf(t);
       if (tokens[idx - 1]?.tipo === 'espaco') for (let s = 0; s < tokens[idx - 1].n; s++) out.push(espaco());
     }
 
+    lida += textoEntendido(t);
     if (t.tipo === 'especie') {
       if (t.antes) out.push(...celasDoTexto(t.antes, ignorados));
       out.push(...celasDaEspecie(t.especie));
@@ -282,30 +285,43 @@ function traduzirLinha(linha, ignorados, interpretacoes) {
     }
   });
 
+  leitura.push(lida);
+
   // Espaços no fim da linha também viram celas vazias.
   const ultimo = tokens[tokens.length - 1];
   if (ultimo && ultimo.tipo === 'espaco' && palavras.length) for (let s = 0; s < ultimo.n; s++) out.push(espaco());
   return out;
 }
 
+/** Como um pedaço da linha foi entendido, escrito em tinta: "H₂O(l)", "→", "+". */
+function textoEntendido(t) {
+  if (t.tipo === 'especie') return `${t.antes}${formatarEspecie(t.especie)}${t.depois}`;
+  if (t.tipo === 'seta') return t.seta;
+  if (t.tipo === 'operador') return t.op;
+  if (t.tipo === 'eletron') return `${t.coeficiente}e⁻`;
+  return t.texto;
+}
+
 /**
- * Tradução completa: { celas, ignorados, interpretacoes }.
+ * Tradução completa: { celas, ignorados, interpretacoes, leitura }.
  * - celas: lista de { dots, label, description, isNewline?, grupo?, modo? }
  * - ignorados: caracteres digitados que não têm representação e ficaram de fora
  * - interpretacoes: como cada fórmula foi entendida (ex.: "NH₄⁺"), para conferir na tela
+ * - leitura: o texto inteiro como foi entendido, com os sinais e as setas da equação
  */
 export function traduzirParaBraille(rawText) {
   const ignorados = new Set();
   const interpretacoes = [];
   const texto = (rawText || '').replace(/\r/g, '');
-  if (!texto.trim()) return { celas: [], ignorados: [], interpretacoes: [] };
+  if (!texto.trim()) return { celas: [], ignorados: [], interpretacoes: [], leitura: '' };
 
   const celas = [];
+  const leitura = [];
   texto.split('\n').forEach((linha, i) => {
     if (i > 0) celas.push({ isNewline: true, dots: [], label: '↵', description: 'Parágrafo' });
-    celas.push(...traduzirLinha(linha, ignorados, interpretacoes));
+    celas.push(...traduzirLinha(linha, ignorados, interpretacoes, leitura));
   });
-  return { celas, ignorados: [...ignorados], interpretacoes };
+  return { celas, ignorados: [...ignorados], interpretacoes, leitura: leitura.join('\n') };
 }
 
 /** Converte um texto em lista de celas Braille (compatível com a versão anterior). */

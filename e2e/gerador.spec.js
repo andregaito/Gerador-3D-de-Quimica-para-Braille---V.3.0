@@ -26,18 +26,48 @@ test('Gerador Braille: digitar, ver o Braille, gerar e baixar o STL certo', asyn
   await expect(page.getByText('⠨⠝⠨⠓⠲⠐⠖')).toBeVisible();
 
   await page.getByRole('button', { name: 'Visualizar STL' }).click();
-  const baixar = page.getByRole('button', { name: /Baixar/ });
+  const baixar = page.getByRole('button', { name: 'Baixar Monocor STL' });
   await expect(baixar).toBeVisible({ timeout: 60_000 });
 
   const [download] = await Promise.all([page.waitForEvent('download'), baixar.click()]);
   expect(download.suggestedFilename()).toBe('MatrizBraille_NH4+.stl');
   const caixa = caixaDoStl(await readFile(await download.path()));
   expect(caixa.n).toBeGreaterThan(100);
-  // Deitada na mesa: espessura = placa de 5 mm + ponto de 0,65 mm.
-  expect(caixa.z).toBeCloseTo(5.65, 1);
+  // Em pé na mesa: espessura (placa de 5 mm + ponto de 0,65 mm) no eixo Y.
+  expect(caixa.y).toBeCloseTo(5.65, 1);
+  expect(caixa.z).toBeGreaterThan(9);
   expect(caixa.zMin).toBeCloseTo(0, 2);
   // 7 celas na medida da norma: 6 x 6,6 + 2,7 + 2 x 2 (margem) = 46,3 mm.
   expect(caixa.x).toBeCloseTo(46.3, 1);
+
+  // Versão colorida: OBJ com duas cores (corpo e Braille/letras).
+  await page.getByRole('switch', { name: /Ver a peça colorida/ }).click();
+  await expect(page.getByRole('switch', { name: /Ver a peça colorida/ })).toHaveAttribute('aria-checked', 'true');
+  const [colorido] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Baixar Colorido OBJ' }).click()]);
+  expect(colorido.suggestedFilename()).toBe('MatrizBraille_NH4+_colorido.obj');
+  const obj = await readFile(await colorido.path(), 'utf8');
+  expect(new Set(obj.split('\n').filter(l => l.startsWith('v ')).map(l => l.split(' ').slice(4).join(' '))).size).toBe(2);
+});
+
+test('equação inicial: leitura completa, Unicode sem quebra e verso minimizado', async ({ page }) => {
+  await page.goto('/gerador');
+  const equacao = 'NaOH(s) + HCl(aq) → NaCl(aq) + H₂O(l)';
+  await expect(page.locator('#ionInput')).toHaveValue(equacao);
+  await expect(page.getByText(equacao, { exact: true }).last()).toBeVisible();
+  await expect(page.getByText('Quebra automática: linha 2 da peça')).toBeVisible();
+  await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
+  await page.getByRole('button', { name: 'Copiar Texto Braille' }).click();
+  await expect(page.getByText('Copiado!')).toBeVisible();
+  expect(await page.evaluate(() => navigator.clipboard.readText())).not.toContain('\n');
+
+  await expect(page.getByLabel('Fonte do Texto')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Parâmetros do texto no verso' }).click();
+  await expect(page.getByLabel('Fonte do Texto')).toHaveValue('arial');
+
+  await page.locator('#ionInput').fill('SO₄');
+  await page.getByRole('button', { name: 'Inserir 2 sobrescrito' }).click();
+  await page.getByRole('button', { name: /Inserir carga negativa/ }).click();
+  await expect(page.locator('#ionInput')).toHaveValue('SO₄²⁻');
 });
 
 test('mudar o texto depois de gerar bloqueia o download do modelo antigo (issue #3)', async ({ page }) => {
@@ -45,7 +75,7 @@ test('mudar o texto depois de gerar bloqueia o download do modelo antigo (issue 
   const campo = page.getByLabel('Digite a fórmula do Íon, Composto Químico ou Texto');
   await campo.fill('H2O');
   await page.getByRole('button', { name: 'Visualizar STL' }).click();
-  await expect(page.getByRole('button', { name: /Baixar/ })).toBeVisible({ timeout: 60_000 });
+  await expect(page.getByRole('button', { name: 'Baixar Monocor STL' })).toBeVisible({ timeout: 60_000 });
   await campo.fill('CO2');
   await expect(page.getByRole('button', { name: /gerar de novo/ })).toBeVisible();
   await expect(page.getByRole('button', { name: /Baixar/ })).toHaveCount(0);

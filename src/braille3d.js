@@ -82,10 +82,22 @@ function calcularRaioEsfera(diametroBase, alturaCalota) {
   return (Math.pow(raioBase, 2) + Math.pow(alturaCalota, 2)) / (2 * alturaCalota);
 }
 
+/**
+ * Regiões da peça que ganham a segunda cor (pontos Braille e letras), nas
+ * coordenadas do gerador. Ver src/gerador3d/cores.js.
+ */
+const regiaoTexto = (x, y, largura, altura, zMin, zMax) => ({
+  x0: x, x1: x + largura, y0: y, y1: y + altura, z0: zMin, z1: zMax
+});
+
 // ============================================================================
 // GERADOR ORIGINAL BRAILLE (MANTIDO)
 // ============================================================================
-export function gerarModeloJSCAD(cells, config = {}, textoVerso = null) {
+/** Só a geometria da placa (sem as informações de cor). */
+export const gerarModeloJSCAD = (...args) => gerarPlacaBraille(...args)?.geometria ?? null;
+
+/** Placa Braille completa: { geometria, detalhes } ou null se não houver celas. */
+export function gerarPlacaBraille(cells, config = {}, textoVerso = null) {
   if (!cells || cells.length === 0) return null;
 
   const N = MEDIDAS_BRAILLE_NORMA;
@@ -204,6 +216,8 @@ export function gerarModeloJSCAD(cells, config = {}, textoVerso = null) {
 
   let malhaBraille = placa && pontos ? union(placa, pontos) : (placa || pontos);
   if (!malhaBraille) return null;
+  // Tudo que passa da face da frente é ponto Braille; a gravação vem abaixo.
+  const detalhes = { acimaDe: zSuperficie, abaixoDe: 0, gravados: [] };
 
   if (textoGerado && textoGerado.geometria) {
     const larguraFinal = textoGerado.largura;
@@ -226,9 +240,10 @@ export function gerarModeloJSCAD(cells, config = {}, textoVerso = null) {
 
     geometriaTexto = translate([offsetX, offsetY, zPos], geometriaTexto);
     malhaBraille = espessuraTexto > 0 ? union(malhaBraille, geometriaTexto) : subtract(malhaBraille, geometriaTexto);
+    if (espessuraTexto < 0) detalhes.gravados.push(regiaoTexto(offsetX, offsetY, larguraFinal, alturaFinal, 0, -espessuraTexto));
   }
 
-  return malhaBraille;
+  return { geometria: malhaBraille, detalhes };
 }
 
 // ============================================================================
@@ -256,7 +271,7 @@ function gerarLinhaBraille(cells, x, y, zSuperficie) {
 }
 
 /**
- * Gera o bloco iônico. Retorna { geometria, medidas, texto } ou lança um
+ * Gera o bloco iônico. Retorna { geometria, detalhes, medidas, texto, verso } ou lança um
  * Error com mensagem amigável quando as medidas não formam uma peça válida.
  * `texto.tamanhoFinal` informa a altura da maiúscula realmente usada (o texto
  * é reduzido automaticamente quando não cabe no bloco).
@@ -311,6 +326,9 @@ export function geradorBlocoIonicoJSCAD(params) {
     ? gerarTextoRelevo({ texto: textoNormalizado, fonte, alturaTextoMM: tamanho, espessura: espessuraRelevo > 0 ? espessuraRelevo + 0.1 : espessuraRelevo - 0.2 })
     : null);
 
+  // Regiões da segunda cor (letras e Braille), para a versão colorida.
+  const detalhes = { acimaDe: espessura, abaixoDe: 0, gravados: [] };
+
   let texto = gerarTexto(tamanhoPedido);
   const cells = incluirBraille ? cellsBraille.filter(c => !c.isNewline) : [];
   const braille = medidasBraille(cells.length);
@@ -331,6 +349,7 @@ export function geradorBlocoIonicoJSCAD(params) {
     const ty = pos.texto.y + (pos.texto.altura - texto.altura) / 2;
     const geomTexto = translate([tx, ty, zTexto], texto.geometria);
     malha = espessuraRelevo > 0 ? union(malha, geomTexto) : subtract(malha, geomTexto);
+    if (espessuraRelevo < 0) detalhes.gravados.push(regiaoTexto(tx, ty, texto.largura, texto.altura, espessura + espessuraRelevo, espessura));
   }
 
   // 4. Texto no verso (face de baixo, Z = 0): sempre gravado para dentro
@@ -364,6 +383,7 @@ export function geradorBlocoIonicoJSCAD(params) {
       const ty = alturaTotal - tyFrente - textoV.altura;
       const zVerso = profVerso / 2 - 0.1;
       malha = subtract(malha, translate([tx, ty, zVerso], espelhado));
+      detalhes.gravados.push(regiaoTexto(tx, ty, textoV.largura, textoV.altura, 0, profVerso));
       Object.assign(verso, { ativo: true, tamanhoFinal: tamanhoV, reduzido: posV.reducao < 1, profundidade: profVerso });
     }
   }
@@ -376,9 +396,14 @@ export function geradorBlocoIonicoJSCAD(params) {
 
   // Centraliza a peça na mesa de impressão (X e Y), apoiada em Z = 0.
   malha = translate([-m.larguraPeca / 2, -alturaTotal / 2, 0], malha);
+  detalhes.gravados.forEach(g => {
+    g.x0 -= m.larguraPeca / 2; g.x1 -= m.larguraPeca / 2;
+    g.y0 -= alturaTotal / 2; g.y1 -= alturaTotal / 2;
+  });
 
   return {
     geometria: malha,
+    detalhes,
     medidas: m,
     texto: { tamanhoPedido, tamanhoFinal, reduzido: !!texto && pos.reducao < 1 },
     verso

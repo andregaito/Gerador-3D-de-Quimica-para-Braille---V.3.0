@@ -5,6 +5,8 @@ import Visualizador3D from '../components/common/Visualizador3D';
 import AvisoTamanhoMesa from '../components/common/AvisoTamanhoMesa';
 import GerandoModelo from '../components/common/GerandoModelo';
 import BotaoBaixarSTL from '../components/common/BotaoBaixarSTL';
+import SwitchPecaColorida from '../components/common/SwitchPecaColorida';
+import { corDosDetalhes } from '../gerador3d/cores';
 import { nomeArquivoSeguro } from '../utils/formulaQuimica';
 import { useBlocoIonicoContexto } from '../context/FerramentasContext';
 import { calcularMedidasBlocoIonico } from '../blocoIonicoLayout';
@@ -16,7 +18,8 @@ const BlocosIonicosTab = ({ theme, corPrincipal, setCorPrincipal, autoRotate, se
   const {
     ionConfig, setIonConfig, selecionarTipoValencia,
     ionStlUrl, isGeneratingIon, handleGenerateIon,
-    medidasModeloIon, modeloIonDesatualizado, baixarModeloIon, cancelarGeracaoIon,
+    medidasModeloIon, modeloIonDesatualizado, baixarModeloIon, baixarModeloColoridoIon, coresModeloIon, cancelarGeracaoIon,
+    pecaColoridaIon, setPecaColoridaIon,
     dimensoesIonico, setDimensoesIonico,
     mostrarDimensoesIonico, setMostrarDimensoesIonico,
     showDimensoesFisicasIonico, setShowDimensoesFisicasIonico,
@@ -29,10 +32,13 @@ const BlocosIonicosTab = ({ theme, corPrincipal, setCorPrincipal, autoRotate, se
 
   // Nome único por peça (issue #9): fórmula com a carga legível + tipo e valência
   // do encaixe, ex.: BlocoIonico_Fe(3+)_cation3.stl, BlocoIonico_SO4(2-)_anion2.stl.
-  const handleDownload = () => {
+  const nomeArquivo = () => {
     const formula = nomeArquivoSeguro(ionConfig.formula, { padrao: 'ion' });
-    baixarModeloIon(`BlocoIonico_${formula}_${ionConfig.tipo === 'cation' ? 'cation' : 'anion'}${ionConfig.valencia}.stl`);
+    return `BlocoIonico_${formula}_${ionConfig.tipo === 'cation' ? 'cation' : 'anion'}${ionConfig.valencia}`;
   };
+  const corDetalhes = corDosDetalhes(ionConfig.corModelo);
+  const handleDownload = () => baixarModeloIon(`${nomeArquivo()}.stl`);
+  const handleDownloadColorido = () => baixarModeloColoridoIon(`${nomeArquivo()}_colorido.obj`, ionConfig.corModelo, corDetalhes);
 
   return (
     <div id="painel-ionicos" className="space-y-6 fade-in">
@@ -234,7 +240,7 @@ const BlocosIonicosTab = ({ theme, corPrincipal, setCorPrincipal, autoRotate, se
       {ionStlUrl && (
         <div className="p-6 rounded-xl shadow-sm transition-colors duration-500 flex flex-col fade-in" style={{ backgroundColor: theme.fundoCaixa, border: `2px solid ${theme.bordaGeral}` }}>
           <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-4">
-            <div className="flex items-center gap-3">
+            <div className="flex flex-wrap items-center gap-3">
               <h2 className="text-lg font-bold text-slate-800 flex items-center"><Box className="w-5 h-5 mr-2 text-slate-500" />Pré-visualização 3D</h2>
 
               <button type="button" onClick={() => setMostrarDimensoesIonico(!mostrarDimensoesIonico)} aria-pressed={mostrarDimensoesIonico} className="flex items-center gap-1.5 px-2 py-1 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded text-xs font-semibold border border-slate-200 transition-colors">
@@ -246,14 +252,19 @@ const BlocosIonicosTab = ({ theme, corPrincipal, setCorPrincipal, autoRotate, se
                 <span className="text-xs font-semibold text-slate-700 hidden sm:inline">Cor (RGB):</span>
                 <input type="color" aria-label="Cor do bloco na pré-visualização" value={ionConfig.corModelo} onChange={(e) => setIonConfig({ ...ionConfig, corModelo: e.target.value, corCustomizada: true })} className="w-6 h-6 rounded border-0 cursor-pointer p-0" title="Mudar cor do bloco livremente" />
               </div>
+
+              <SwitchPecaColorida colorida={pecaColoridaIon} onChange={setPecaColoridaIon} corPeca={ionConfig.corModelo} corDetalhes={corDetalhes} />
             </div>
 
-            <BotaoBaixarSTL theme={theme} desatualizado={modeloIonDesatualizado} onBaixar={handleDownload} onGerarDeNovo={handleGenerateIon} gerando={isGeneratingIon} />
+            <BotaoBaixarSTL theme={theme} desatualizado={modeloIonDesatualizado} onBaixar={handleDownload} onBaixarColorido={handleDownloadColorido} onGerarDeNovo={handleGenerateIon} gerando={isGeneratingIon} />
           </div>
 
           <Visualizador3D
             url={ionStlUrl}
             cor={ionConfig.corModelo}
+            emPe
+            coresTriangulos={pecaColoridaIon ? coresModeloIon : null}
+            corDetalhes={corDetalhes}
             dimensions={dimensoesIonico}
             onDimensionsParsed={setDimensoesIonico}
             mostrarDimensoes={mostrarDimensoesIonico}
