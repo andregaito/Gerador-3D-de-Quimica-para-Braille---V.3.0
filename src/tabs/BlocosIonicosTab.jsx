@@ -18,7 +18,7 @@ const BlocosIonicosTab = ({ theme, corPrincipal, setCorPrincipal, autoRotate, se
   const {
     ionConfig, setIonConfig, selecionarTipoValencia,
     ionStlUrl, isGeneratingIon, handleGenerateIon,
-    medidasModeloIon, modeloIonDesatualizado, baixarModeloIon, baixarModeloColoridoIon, coresModeloIon, cancelarGeracaoIon,
+    medidasModeloIon, modeloIonDesatualizado, baixarModeloIon, baixarModeloColoridoIon, partesModeloIon, cancelarGeracaoIon,
     pecaColoridaIon, setPecaColoridaIon,
     dimensoesIonico, setDimensoesIonico,
     mostrarDimensoesIonico, setMostrarDimensoesIonico,
@@ -38,7 +38,7 @@ const BlocosIonicosTab = ({ theme, corPrincipal, setCorPrincipal, autoRotate, se
   };
   const corDetalhes = corDosDetalhes(ionConfig.corModelo);
   const handleDownload = () => baixarModeloIon(`${nomeArquivo()}.stl`);
-  const handleDownloadColorido = () => baixarModeloColoridoIon(`${nomeArquivo()}_colorido.obj`, ionConfig.corModelo, corDetalhes);
+  const handleDownloadColorido = () => baixarModeloColoridoIon(`${nomeArquivo()}_colorido.3mf`, ionConfig.corModelo, corDetalhes);
 
   return (
     <div id="painel-ionicos" className="space-y-6 fade-in">
@@ -263,7 +263,7 @@ const BlocosIonicosTab = ({ theme, corPrincipal, setCorPrincipal, autoRotate, se
             url={ionStlUrl}
             cor={ionConfig.corModelo}
             emPe
-            coresTriangulos={pecaColoridaIon ? coresModeloIon : null}
+            partes={pecaColoridaIon ? partesModeloIon : null}
             corDetalhes={corDetalhes}
             dimensions={dimensoesIonico}
             onDimensionsParsed={setDimensoesIonico}

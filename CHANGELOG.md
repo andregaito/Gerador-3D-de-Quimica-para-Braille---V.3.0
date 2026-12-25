@@ -14,6 +14,26 @@ Categorias usadas em cada versão:
 - **Removido**: algo que saiu do site ou do código.
 - **Manutenção**: organização interna do código, sem efeito visível.
 
+## [3.11.0] - 2026-12-25
+
+Peça colorida refeita: texto branco na frente, verso sem cor e arquivo separado em partes.
+
+### Alterado
+- **Placa Braille colorida.** O texto do verso continua gravado, mas sem cor. O mesmo texto agora aparece também na frente, na segunda cor, nivelado com a face reta da placa (0,65 mm de profundidade, sem relevo que atrapalhe a leitura tátil dos pontos). Com o texto no verso desligado, a peça colorida ainda leva o texto na frente.
+- **Baixar Colorido 3MF** no lugar do OBJ. O corpo (com o verso gravado), o texto da frente e os pontos Braille são partes separadas, cada uma de uma cor só.
+- **Blocos Iônicos coloridos** seguem a mesma regra: fórmula da frente e Braille na segunda cor, verso sem cor. Fórmula gravada na frente recebe um fundo colorido de 0,4 mm.
+- **Segunda cor sempre branca**, também no tema roxo (antes, verde-limão). Só muda para cinza-escuro quando a própria peça é clara.
+- O **Monocor STL** não mudou.
+
+### Desempenho
+- **Importação no Bambu Studio.** No OBJ, o programa junta tudo num objeto só e calcula e pinta a cor triângulo por triângulo. No 3MF, uma parte de cor única recebe o filamento inteiro, sem essa etapa.
+
+### Corrigido
+- **Malha fechada na peça colorida.** As emendas deixadas pelo corte das letras são costuradas, e as partes chegam ao fatiador sem arestas abertas.
+
+### Manutenção
+- Geração das partes em `src/gerador3d/partes.js` e do 3MF em `src/gerador3d/arquivo3mf.js` (com `fflate`, que já vinha junto do visualizador). Saem a classificação de triângulos por cor e o OBJ.
+
 ## [3.10.0] - 2026-12-24
 
 Peças baixadas em pé, versão colorida em OBJ e um gerador Braille mais claro para quem chega.

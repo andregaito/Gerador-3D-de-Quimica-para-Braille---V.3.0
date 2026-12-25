@@ -72,7 +72,7 @@ export const useBlocoIonico = (corPrincipal) => {
       if (verso && verso.reduzido) {
         setAvisoTextoIon(prev => `${prev ? prev + ' ' : ''}No verso, a fórmula foi reduzida para ${f(verso.tamanhoFinal)} mm para caber no bloco.`);
       }
-      setStatusMensagemIon('Bloco iônico gerado. Os botões Baixar Monocor STL e Baixar Colorido OBJ estão disponíveis.');
+      setStatusMensagemIon('Bloco iônico gerado. Os botões Baixar Monocor STL e Baixar Colorido 3MF estão disponíveis.');
     } catch (error) {
       if (error?.name === 'GeracaoCancelada') { setStatusMensagemIon('Geração cancelada.'); return; }
       console.error('Erro no bloco iônico:', error);
@@ -89,7 +89,7 @@ export const useBlocoIonico = (corPrincipal) => {
     ionConfig, setIonConfig, selecionarTipoValencia,
     ionStlUrl: modelo3D.stlUrl, isGeneratingIon: modelo3D.gerando, handleGenerateIon,
     medidasModeloIon: modelo3D.medidas, modeloIonDesatualizado: modelo3D.desatualizado,
-    baixarModeloIon: modelo3D.baixar, baixarModeloColoridoIon: modelo3D.baixarColorido, coresModeloIon: modelo3D.cores,
+    baixarModeloIon: modelo3D.baixar, baixarModeloColoridoIon: modelo3D.baixarColorido, partesModeloIon: modelo3D.partes,
     pecaColoridaIon, setPecaColoridaIon, cancelarGeracaoIon,
     dimensoesIonico, setDimensoesIonico,
     mostrarDimensoesIonico, setMostrarDimensoesIonico,

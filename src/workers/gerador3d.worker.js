@@ -7,7 +7,9 @@ self.onmessage = async ({ data }) => {
   const { id, tipo, dados } = data;
   try {
     const r = await executarGeracao(tipo, dados);
-    self.postMessage({ id, ok: true, resultado: r }, r.cores ? [r.stl, r.cores.buffer] : [r.stl]);
+    // Entrega os arquivos sem copiar (transferência de memória).
+    const malhas = (r.partes ?? []).flatMap(p => [p.vertices.buffer, p.indices.buffer]);
+    self.postMessage({ id, ok: true, resultado: r }, [r.stl, ...malhas]);
   } catch (e) {
     self.postMessage({ id, ok: false, erro: { name: e?.name || 'Error', message: e?.message || String(e) } });
   }

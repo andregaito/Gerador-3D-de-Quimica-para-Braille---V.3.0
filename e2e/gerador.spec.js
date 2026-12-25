@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { strFromU8, unzipSync } from 'fflate';
 import { readFile } from 'node:fs/promises';
 
 // Lê as medidas de um STL binário (caixa envolvente em mm).
@@ -40,13 +41,13 @@ test('Gerador Braille: digitar, ver o Braille, gerar e baixar o STL certo', asyn
   // 7 celas na medida da norma: 6 x 6,6 + 2,7 + 2 x 2 (margem) = 46,3 mm.
   expect(caixa.x).toBeCloseTo(46.3, 1);
 
-  // Versão colorida: OBJ com duas cores (corpo e Braille/letras).
+  // Versão colorida: 3MF com corpo, texto da frente e Braille separados.
   await page.getByRole('switch', { name: /Ver a peça colorida/ }).click();
   await expect(page.getByRole('switch', { name: /Ver a peça colorida/ })).toHaveAttribute('aria-checked', 'true');
-  const [colorido] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Baixar Colorido OBJ' }).click()]);
-  expect(colorido.suggestedFilename()).toBe('MatrizBraille_NH4+_colorido.obj');
-  const obj = await readFile(await colorido.path(), 'utf8');
-  expect(new Set(obj.split('\n').filter(l => l.startsWith('v ')).map(l => l.split(' ').slice(4).join(' '))).size).toBe(2);
+  const [colorido] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Baixar Colorido 3MF' }).click()]);
+  expect(colorido.suggestedFilename()).toBe('MatrizBraille_NH4+_colorido.3mf');
+  const xml = strFromU8(unzipSync(new Uint8Array(await readFile(await colorido.path())))['3D/3dmodel.model']);
+  expect([...xml.matchAll(/<object id="\d+" type="model" name="([^"]+)" pid/g)].map(m => m[1])).toEqual(['Corpo', 'Texto da frente', 'Braille']);
 });
 
 test('equação inicial: leitura completa, Unicode sem quebra e verso minimizado', async ({ page }) => {
