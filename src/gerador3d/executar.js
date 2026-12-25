@@ -1,6 +1,6 @@
 import { transforms, measurements } from '@jscad/modeling';
 import { serialize } from '@jscad/stl-serializer';
-import { classificarTriangulos } from './cores';
+import { montarPartes } from './partes';
 
 /**
  * Núcleo da geração 3D, igual para o Web Worker e para a tela principal
@@ -12,18 +12,27 @@ import { classificarTriangulos } from './cores';
  * em pé; giroscópios e réguas deitados. O visualizador e o
  * botão de download usam este mesmo arquivo: o que se baixa é sempre o que
  * aparece na tela (issue #3: o download entregava a peça antiga).
+ *
+ * Placas Braille e blocos iônicos devolvem também `partes`, a peça colorida em
+ * sólidos separados (corpo, texto da frente e Braille). Ver partes.js.
  */
 
 const GERADORES = {
   async braille({ celas, config3D, textoVerso }) {
     const { gerarPlacaBraille } = await import('../braille3d');
-    const placa = gerarPlacaBraille(celas, config3D, textoVerso);
-    return { geometria: placa?.geometria, detalhes: placa?.detalhes, info: {} };
+    const temVerso = !!textoVerso?.ativo && parseFloat(textoVerso.espessura) !== 0;
+    const placa = gerarPlacaBraille(celas, config3D, temVerso ? textoVerso : null);
+    // Sem texto no verso, a peça colorida ainda leva o texto na frente (e a
+    // placa dela cresce, se preciso); a peça de uma cor não muda.
+    const colorida = temVerso || !textoVerso
+      ? placa
+      : gerarPlacaBraille(celas, config3D, { ...textoVerso, ativo: true, espessura: -0.6, soFrente: true });
+    return { geometria: placa?.geometria, partes: colorida?.partes, info: {} };
   },
   async ionico({ ionConfig, celasBraille }) {
     const { geradorBlocoIonicoJSCAD } = await import('../braille3d');
-    const { geometria, detalhes, texto, verso } = geradorBlocoIonicoJSCAD({ ...ionConfig, cellsBraille: celasBraille });
-    return { geometria, detalhes, info: { texto, verso } };
+    const { geometria, partes, texto, verso } = geradorBlocoIonicoJSCAD({ ...ionConfig, cellsBraille: celasBraille });
+    return { geometria, partes, info: { texto, verso } };
   },
   async giroscopio({ config }) {
     const { geradorGiroscopioJSCAD } = await import('../giroscopio3d');
@@ -63,9 +72,14 @@ const PECAS_EM_PE = new Set(['braille', 'ionico']);
  * funcionam ou ficam instáveis na mesa.
  */
 export function posicaoDeImpressao(geometria, emPe = false) {
-  const girada = emPe ? transforms.rotateX(Math.PI / 2, geometria) : geometria;
-  const [[x0, y0, z0], [x1, y1]] = measurements.measureBoundingBox(girada);
-  return transforms.translate([-(x0 + x1) / 2, -(y0 + y1) / 2, -z0], girada);
+  return posicionarJuntas([geometria], emPe)[0];
+}
+
+/** Igual a posicaoDeImpressao, movendo várias geometrias como uma peça só. */
+export function posicionarJuntas(geometrias, emPe = false) {
+  const giradas = emPe ? geometrias.map(g => transforms.rotateX(Math.PI / 2, g)) : geometrias;
+  const [[x0, y0, z0], [x1, y1]] = measurements.measureAggregateBoundingBox(giradas);
+  return giradas.map(g => transforms.translate([-(x0 + x1) / 2, -(y0 + y1) / 2, -z0], g));
 }
 
 const arredonda = (n) => Math.round(n * 10) / 10;
@@ -73,7 +87,7 @@ const arredonda = (n) => Math.round(n * 10) / 10;
 export async function executarGeracao(tipo, dados) {
   const gerador = GERADORES[tipo];
   if (!gerador) throw new Error(`Tipo de peça desconhecido: ${tipo}`);
-  const { geometria, detalhes, info } = await gerador(dados);
+  const { geometria, partes, info } = await gerador(dados);
   if (!geometria) {
     const erro = new Error('Nada para gerar: confira o texto e as medidas.');
     erro.name = 'ErroModeloVazio';
@@ -82,19 +96,16 @@ export async function executarGeracao(tipo, dados) {
   const emPe = PECAS_EM_PE.has(tipo);
   const impressao = posicaoDeImpressao(geometria, emPe);
   const [[x0, y0, z0], [x1, y1, z1]] = measurements.measureBoundingBox(impressao);
-  const stl = stlBinario(impressao);
-  let cores = null;
-  if (detalhes) {
-    // Desfaz a posição de impressão para comparar com as regiões do gerador.
-    const [[gx0, gy0, gz0], [gx1, , gz1]] = measurements.measureBoundingBox(geometria);
-    const cx = (gx0 + gx1) / 2; const cz = (gz0 + gz1) / 2;
-    cores = classificarTriangulos(stl, detalhes, ([x, y, z]) => [x + cx, z + gy0, cz - y]);
+  let pecaColorida = null;
+  if (partes) {
+    const posicionadas = posicionarJuntas(partes.map(p => p.geometria), emPe);
+    pecaColorida = montarPartes(partes.map((p, i) => ({ ...p, geometria: posicionadas[i] })));
   }
   return {
-    stl,
-    // Um byte por triângulo do STL: 0 = corpo da peça, 1 = Braille e letras.
-    // null nas peças sem versão colorida.
-    cores,
+    stl: stlBinario(impressao),
+    // Peça colorida: [{ nome, detalhe, vertices, indices }], ou null nas peças
+    // sem versão colorida.
+    partes: pecaColorida,
     // Medidas da peça como ela vai para a mesa da impressora (mm).
     medidas: { x: arredonda(x1 - x0), y: arredonda(y1 - y0), z: arredonda(z1 - z0) },
     info

@@ -4,7 +4,7 @@ import { Download, Palette, RefreshCw } from 'lucide-react';
  * Botão de download do STL. Se o visitante mudou o texto ou as medidas
  * depois de gerar, o botão vira "Gerar de novo": assim nunca se baixa uma
  * peça diferente da que aparece no visualizador (issue #3).
- * Com `onBaixarColorido`, oferece as duas versões: monocor (STL) e colorida (OBJ).
+ * Com `onBaixarColorido`, oferece as duas versões: monocor (STL) e colorida (3MF).
  */
 const BotaoBaixarSTL = ({ theme, desatualizado, onBaixar, onBaixarColorido, onGerarDeNovo, gerando = false }) => {
   if (desatualizado) {
@@ -26,7 +26,7 @@ const BotaoBaixarSTL = ({ theme, desatualizado, onBaixar, onBaixarColorido, onGe
           <Download className="w-4 h-4" aria-hidden="true" /><span>Baixar Monocor STL</span>
         </button>
         <button type="button" onClick={onBaixarColorido} className={classe} style={{ backgroundColor: theme.btnVisualizar, color: theme.textoBtnVis, border: `2px solid ${theme.borderBtnVis}` }}>
-          <Palette className="w-4 h-4" aria-hidden="true" /><span>Baixar Colorido OBJ</span>
+          <Palette className="w-4 h-4" aria-hidden="true" /><span>Baixar Colorido 3MF</span>
         </button>
       </div>
     );

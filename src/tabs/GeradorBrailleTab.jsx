@@ -47,7 +47,7 @@ const GeradorBrailleTab = ({ theme, corPrincipal, setCorPrincipal, autoRotate, s
   const gerador = useGeradorBraille();
   const {
     input, setInput, cells, isGenerating, stlUrl,
-    medidasModelo, modeloDesatualizado, baixarModelo, baixarModeloColorido, coresModelo, cancelarGeracao,
+    medidasModelo, modeloDesatualizado, baixarModelo, baixarModeloColorido, partesModelo, cancelarGeracao,
     pecaColorida, setPecaColorida, showTextoVerso, setShowTextoVerso,
     estimativa, quebra, setQuebra, lerAoGerar, setLerAoGerar, ouvirCelas, interpretacoes, leitura,
     dimensoesGerador, setDimensoesGerador, mostrarDimensoesGerador, setMostrarDimensoesGerador,
@@ -81,7 +81,7 @@ const GeradorBrailleTab = ({ theme, corPrincipal, setCorPrincipal, autoRotate, s
   const nomeArquivo = `MatrizBraille_${nomeArquivoSeguro(input, { padrao: 'texto' })}`;
   const corDetalhes = corDosDetalhes(theme.corPrincipal);
   const handleDownload = () => baixarModelo(`${nomeArquivo}.stl`);
-  const handleDownloadColorido = () => baixarModeloColorido(`${nomeArquivo}_colorido.obj`, theme.corPrincipal, corDetalhes);
+  const handleDownloadColorido = () => baixarModeloColorido(`${nomeArquivo}_colorido.3mf`, theme.corPrincipal, corDetalhes);
 
   const ambiguas = interpretacoes.filter(i => i.ambigua);
 
@@ -289,7 +289,7 @@ const GeradorBrailleTab = ({ theme, corPrincipal, setCorPrincipal, autoRotate, s
             url={stlUrl}
             cor={theme.corPrincipal}
             emPe
-            coresTriangulos={pecaColorida ? coresModelo : null}
+            partes={pecaColorida ? partesModelo : null}
             corDetalhes={corDetalhes}
             dimensions={dimensoesGerador}
             onDimensionsParsed={setDimensoesGerador}

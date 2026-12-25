@@ -1,18 +1,26 @@
-import { describe, expect, test } from 'vitest';
+import { describe, expect, test, vi } from 'vitest';
+import { booleans, primitives, transforms } from '@jscad/modeling';
+
+// O texto vetorial precisa do canvas do navegador: aqui ele vira um "L".
+vi.mock('../textoRelevo3d', async (original) => ({
+  ...(await original()),
+  gerarTextoRelevo: ({ alturaTextoMM: h, espessura }) => {
+    const e = Math.abs(espessura);
+    const barra = transforms.translate([h, h / 4, 0], primitives.cuboid({ size: [2 * h, h / 2, e] }));
+    const canto = transforms.translate([h / 4, h / 2, 0], primitives.cuboid({ size: [h / 2, h, e] }));
+    return { geometria: booleans.union(barra, canto), largura: 2 * h, altura: h };
+  }
+}));
+
 import { executarGeracao } from '../gerador3d/executar';
-import { corDosDetalhes, objColorido } from '../gerador3d/cores';
+import { corDosDetalhes } from '../gerador3d/cores';
+import { arquivo3mf, modelo3mfXml } from '../gerador3d/arquivo3mf';
+import { strFromU8, unzipSync } from 'fflate';
 import { estimarPlacaBraille, passaDaMesa, LIMITE_MESA_MM, MEDIDAS_BRAILLE_NORMA } from '../brailleMedidas';
 import { parseBraille, quebrarLinhas } from '../utils/brailleParser';
 import { PADROES_BLOCO_IONICO } from '../blocoIonicoLayout';
 
 // Núcleo da geração 3D (o mesmo que roda no Web Worker).
-
-/** Vértices de cada triângulo de um STL binário. */
-const lerTriangulos = (stl) => {
-  const d = new DataView(stl);
-  return Array.from({ length: d.getUint32(80, true) }, (_, t) => [0, 1, 2]
-    .map(v => [0, 1, 2].map(e => d.getFloat32(84 + t * 50 + 12 + v * 12 + e * 4, true))));
-};
 
 describe('executarGeracao', () => {
   test('placa Braille: STL binário em pé, apoiado na mesa, nas medidas da norma', async () => {
@@ -47,7 +55,8 @@ describe('executarGeracao', () => {
 
   test('em pé, o Braille fica virado para a frente da mesa e não espelhado', async () => {
     const r = await executarGeracao('braille', { celas: [{ dots: [1] }], config3D: {}, textoVerso: null });
-    const pontos = lerTriangulos(r.stl).filter((_, t) => r.cores[t] === 1).flat();
+    const { vertices } = r.partes.find(p => p.nome === 'Braille');
+    const pontos = Array.from({ length: vertices.length / 3 }, (_, i) => [...vertices.slice(i * 3, i * 3 + 3)]);
     const media = (e) => pontos.reduce((s, p) => s + p[e], 0) / pontos.length;
     expect(media(0)).toBeLessThan(0); // ponto 1: à esquerda...
     expect(media(2)).toBeGreaterThan(r.medidas.z / 2); // ...e em cima
@@ -75,33 +84,75 @@ describe('aviso de tamanho da mesa (25 cm)', () => {
   });
 });
 
-describe('peça colorida (OBJ)', () => {
-  test('só os pontos Braille recebem a segunda cor, e a malha é a mesma do STL', async () => {
-    const r = await executarGeracao('braille', { celas: parseBraille('H2O'), config3D: {}, textoVerso: null });
-    const triangulos = lerTriangulos(r.stl);
-    expect(r.cores).toHaveLength(triangulos.length);
-    // A face da frente fica em Y = -(espessura total)/2 + altura do ponto.
-    const frente = -r.medidas.y / 2 + MEDIDAS_BRAILLE_NORMA.alturaPonto;
-    triangulos.forEach((t, i) => {
-      const passaDaFace = Math.min(...t.map(p => p[1])) < frente - 0.05;
-      expect(r.cores[i]).toBe(passaDaFace ? 1 : 0);
+/** Arestas sem a face vizinha: 0 quando o sólido está fechado. */
+const arestasAbertas = ({ indices }) => {
+  const saldo = new Map();
+  for (let i = 0; i < indices.length; i += 3) {
+    const t = indices.slice(i, i + 3);
+    t.forEach((a, k) => {
+      const b = t[(k + 1) % 3];
+      const [chave, sentido] = a < b ? [`${a} ${b}`, 1] : [`${b} ${a}`, -1];
+      saldo.set(chave, (saldo.get(chave) || 0) + sentido);
     });
+  }
+  return [...saldo.values()].filter(n => n !== 0).length;
+};
+const limitesY = ({ vertices }) => {
+  const ys = vertices.filter((_, i) => i % 3 === 1);
+  return [ys.reduce((a, b) => Math.min(a, b)), ys.reduce((a, b) => Math.max(a, b))];
+};
+const parteDe = (r, nome) => r.partes.find(p => p.nome === nome);
 
-    const linhas = objColorido(r.stl, r.cores, '#0e52c2', '#ffffff').split('\n');
-    const v = linhas.filter(l => l.startsWith('v '));
-    const f = linhas.filter(l => l.startsWith('f '));
-    expect(f.length).toBeGreaterThan(triangulos.length * 0.99);
-    // x y z r g b: exatamente duas cores no arquivo.
-    expect(v.every(l => l.split(' ').length === 7)).toBe(true);
-    expect(new Set(v.map(l => l.split(' ').slice(4).join(' '))).size).toBe(2);
-    // Nenhum triângulo mistura as duas cores.
-    const corDoVertice = v.map(l => l.split(' ').slice(4).join(' '));
-    f.forEach(l => expect(new Set(l.split(' ').slice(1).map(i => corDoVertice[i - 1])).size).toBe(1));
+describe('peça colorida (3MF)', () => {
+  const verso = { ativo: true, espessura: -0.6, tamanho: 6.3, fonte: 'arial', texto: 'H₂O', quebrarLinhas: true };
+  const gerar = (textoVerso) => executarGeracao('braille', { celas: parseBraille('H2O'), config3D: {}, textoVerso });
+
+  test('texto da frente nivelado com a face, verso só no corpo, tudo fechado', async () => {
+    const r = await gerar(verso);
+    expect(r.partes.map(p => [p.nome, p.detalhe])).toEqual([['Corpo', false], ['Texto da frente', true], ['Braille', true]]);
+    r.partes.forEach(p => expect(arestasAbertas(p)).toBe(0));
+
+    const [frente, fundo] = limitesY(parteDe(r, 'Corpo'));
+    const [frenteTexto, fundoTexto] = limitesY(parteDe(r, 'Texto da frente'));
+    expect(frenteTexto).toBeCloseTo(frente, 3);
+    expect(fundoTexto - frenteTexto).toBeCloseTo(0.65, 3);
+    expect(fundo - frente).toBeCloseTo(5, 3); // gravação do verso não sai da placa
+    expect(limitesY(parteDe(r, 'Braille'))[0]).toBeCloseTo(frente - MEDIDAS_BRAILLE_NORMA.alturaPonto, 2);
+  });
+
+  test('com o verso desligado, a frente ainda leva o texto e o STL fica sem ele', async () => {
+    const desligado = await gerar({ ...verso, ativo: false });
+    const semTexto = await gerar(null);
+    expect(new Uint8Array(desligado.stl)).toEqual(new Uint8Array(semTexto.stl));
+    expect(parteDe(desligado, 'Texto da frente').indices.length).toBeGreaterThan(0);
+    expect(arestasAbertas(parteDe(desligado, 'Corpo'))).toBe(0);
+  });
+
+  test('o 3MF traz uma peça com três partes, cada uma de uma cor só', async () => {
+    const r = await gerar(verso);
+    const zip = unzipSync(arquivo3mf(r.partes, '#0e52c2', '#ffffff', 'MatrizBraille_H2O'));
+    expect(Object.keys(zip).sort()).toEqual(['3D/3dmodel.model', 'Metadata/model_settings.config', '[Content_Types].xml', '_rels/.rels']);
+    const xml = strFromU8(zip['3D/3dmodel.model']);
+    expect([...xml.matchAll(/<m:color color="([^"]+)"/g)].map(m => m[1])).toEqual(['#0E52C2FF', '#FFFFFFFF']);
+    expect([...xml.matchAll(/<object id="(\d+)" type="model" name="([^"]+)" pid="(\d+)"/g)].map(m => m.slice(1)))
+      .toEqual([['3', 'Corpo', '1'], ['4', 'Texto da frente', '2'], ['5', 'Braille', '2']]);
+    // Nome e filamento de cada parte para o OrcaSlicer.
+    const config = strFromU8(zip['Metadata/model_settings.config']);
+    expect([...config.matchAll(/<part id="(\d+)".*?key="name" value="([^"]+)".*?key="extruder" value="(\d)"/g)].map(m => m.slice(1)))
+      .toEqual([['3', 'Corpo', '1'], ['4', 'Texto da frente', '2'], ['5', 'Braille', '2']]);
+    expect(xml.match(/<component /g)).toHaveLength(3);
+    expect(xml.match(/<item /g)).toHaveLength(1);
+    expect(xml.match(/<triangle /g)).toHaveLength(r.partes.reduce((n, p) => n + p.indices.length / 3, 0));
+  });
+
+  test('caracteres especiais do XML no nome não quebram o arquivo', () => {
+    const parte = { nome: 'A<B', detalhe: false, vertices: new Float32Array(9), indices: new Uint32Array([0, 1, 2]) };
+    expect(modelo3mfXml([parte], '#000000', '#ffffff', 'X&"Y')).toContain('name="X&amp;&quot;Y"');
   });
 
   test('a cor dos detalhes contrasta com a peça', () => {
     expect(corDosDetalhes('#0e52c2')).toBe('#ffffff');
     expect(corDosDetalhes('#ffffff')).toBe('#1e293b');
-    expect(corDosDetalhes('#511576')).toBe('#a0f658');
+    expect(corDosDetalhes('#511576')).toBe('#ffffff');
   });
 });

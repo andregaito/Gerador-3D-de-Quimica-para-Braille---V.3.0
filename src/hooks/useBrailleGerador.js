@@ -93,11 +93,12 @@ export const useBrailleGerador = () => {
     setDimensoesGerador(null); setErroMensagem('');
     setStatusMensagem('Gerando o modelo 3D, aguarde…');
     try {
-      const textoVerso = configTextoVerso.ativo ? { ...configTextoVerso, texto: input, quebrarLinhas: quebra.ativa } : null;
+      // Vai mesmo desligado: a peça colorida leva o texto também na frente.
+      const textoVerso = { ...configTextoVerso, texto: input, quebrarLinhas: quebra.ativa };
       const r = await modelo3D.gerar('braille', { celas: cells, config3D, textoVerso }, chave);
       if (!r) return;
       const n = cells.filter(c => !c.isNewline).length;
-      setStatusMensagem(`Modelo 3D gerado com ${n} celas Braille. Os botões Baixar Monocor STL e Baixar Colorido OBJ estão disponíveis.`);
+      setStatusMensagem(`Modelo 3D gerado com ${n} celas Braille. Os botões Baixar Monocor STL e Baixar Colorido 3MF estão disponíveis.`);
       if (lerAoGerar) ouvirCelas(cells);
     } catch (error) {
       if (error?.name === 'GeracaoCancelada') { setStatusMensagem('Geração cancelada.'); return; }
@@ -170,7 +171,7 @@ export const useBrailleGerador = () => {
   return {
     input, setInput, cells, isGenerating: modelo3D.gerando, stlUrl: modelo3D.stlUrl,
     medidasModelo: modelo3D.medidas, modeloDesatualizado: modelo3D.desatualizado,
-    baixarModelo: modelo3D.baixar, baixarModeloColorido: modelo3D.baixarColorido, coresModelo: modelo3D.cores, cancelarGeracao,
+    baixarModelo: modelo3D.baixar, baixarModeloColorido: modelo3D.baixarColorido, partesModelo: modelo3D.partes, cancelarGeracao,
     pecaColorida, setPecaColorida, showTextoVerso, setShowTextoVerso,
     estimativa, quebra, setQuebra, lerAoGerar, setLerAoGerar, ouvirCelas,
     interpretacoes: traducao.interpretacoes, leitura: traducao.leitura,
