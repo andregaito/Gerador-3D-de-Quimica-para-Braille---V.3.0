@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo, useCallback } from 'react';
-import { track } from '@vercel/analytics';
+import { registrar } from '../../utils/metricas';
 import { PainelAba, CabecalhoAba } from '../../components/common/PainelAba';
 
 // Arquivos 3MF do jogo (pasta public/downloads/dados-radioativos/).
@@ -40,12 +40,6 @@ const obterCorComplementar = (cor) => {
 
 const DadosRadioativosTab = ({ theme, corPrincipal, setCorPrincipal }) => {
   const manualDisponivel = useArquivoExiste(URL_MANUAL);
-  useEffect(() => {
-    track('Visualizou Aba', {
-      aba: 'Dados Radioativos'
-    });
-  }, []); 
-
   const [quantidadeInicial, setQuantidadeInicial] = useState(() => {
     const salvo = sessionStorage.getItem('dados_rad_qtd_inicial');
     return salvo !== null ? Number(salvo) : 42;
@@ -104,7 +98,7 @@ const DadosRadioativosTab = ({ theme, corPrincipal, setCorPrincipal }) => {
   }, []);
 
   const handleJogarDados = useCallback(() => {
-    track('Clicou Jogar Dados', {
+    registrar('jogar-dados', {
       faces_radioativas: facesRadioativas,
       dados_iniciais: quantidadeInicial
     });
@@ -495,7 +489,7 @@ const DadosRadioativosTab = ({ theme, corPrincipal, setCorPrincipal }) => {
                 key={arq.arquivo}
                 href={`/downloads/dados-radioativos/${arq.arquivo}`}
                 download={arq.arquivo}
-                onClick={() => track('Download', { arquivo: arq.arquivo })}
+                onClick={() => registrar('download', { ferramenta: 'dados-radioativos', item: arq.arquivo })}
                 className="flex flex-col items-start px-6 py-3 rounded-lg text-white font-semibold transition-opacity hover:opacity-90"
                 style={{ backgroundColor: corPrincipal }}
               >
@@ -508,7 +502,7 @@ const DadosRadioativosTab = ({ theme, corPrincipal, setCorPrincipal }) => {
                 href={URL_MANUAL}
                 target="_blank"
                 rel="noopener noreferrer"
-                onClick={() => track('Download', { arquivo: 'manual-regras.pdf' })}
+                onClick={() => registrar('download', { ferramenta: 'dados-radioativos', item: 'manual-regras.pdf' })}
                 className="flex items-center gap-2 px-6 py-3 rounded-lg text-slate-700 font-semibold border-2 bg-white hover:bg-slate-50 transition-colors"
                 style={{ borderColor: corPrincipal }}
               >

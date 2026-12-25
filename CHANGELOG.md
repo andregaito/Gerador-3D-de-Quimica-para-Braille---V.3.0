@@ -14,6 +14,21 @@ Categorias usadas em cada versão:
 - **Removido**: algo que saiu do site ou do código.
 - **Manutenção**: organização interna do código, sem efeito visível.
 
+## [3.12.0] - 2026-12-25
+
+Métricas de uso com Umami, para saber o que é baixado e quais páginas são usadas.
+
+### Adicionado
+- Contagem de visitas, páginas e duração com Umami Cloud, sem cookies.
+- Evento a cada download (STL, 3MF e manual). O texto digitado no gerador Braille não é enviado.
+- `?metricas=off` deixa o navegador fora da contagem do Umami; `?metricas=on` volta a contar.
+
+### Alterado
+- Os eventos dos Dados Radioativos passam do Vercel Analytics para o Umami.
+
+### Segurança
+- A CSP libera somente `cloud.umami.is` (script) e `gateway.umami.is` (envio).
+
 ## [3.11.0] - 2026-12-25
 
 Peça colorida refeita: texto branco na frente, verso sem cor e arquivo separado em partes.
