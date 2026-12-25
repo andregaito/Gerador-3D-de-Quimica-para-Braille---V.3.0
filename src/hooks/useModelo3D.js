@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { gerarNoWorker, cancelarGeracao } from '../gerador3d/cliente';
 import { arquivo3mf } from '../gerador3d/arquivo3mf';
+import { registrar, dadosDoDownload } from '../utils/metricas';
 
 /**
  * Estado do modelo 3D de uma ferramenta (Gerador Braille, Blocos Iônicos,
@@ -41,7 +42,7 @@ export function useModelo3D(chaveAtual) {
       if (minhaGeracao !== geracaoAtual.current) return null; // outra geração começou depois
       const url = URL.createObjectURL(new Blob([r.stl], { type: 'model/stl' }));
       urlAtual.current = url;
-      setModelo({ url, stl: r.stl, partes: r.partes ?? null, medidas: r.medidas, info: r.info, chave });
+      setModelo({ url, tipo, dados, stl: r.stl, partes: r.partes ?? null, medidas: r.medidas, info: r.info, chave });
       return r;
     } finally {
       if (minhaGeracao === geracaoAtual.current) setGerando(false);
@@ -62,6 +63,7 @@ export function useModelo3D(chaveAtual) {
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
+    registrar('download', dadosDoDownload(modelo.tipo, nomeArquivo, modelo.dados));
     // Alguns navegadores (Safari) ainda leem o arquivo logo após o clique.
     setTimeout(() => URL.revokeObjectURL(url), 4000);
     return true;
