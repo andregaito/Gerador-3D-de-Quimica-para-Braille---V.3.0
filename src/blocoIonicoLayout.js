@@ -38,7 +38,8 @@ export const BRAILLE_IONICO = {
   alturaPonto: 0.65,
   diametroPonto: 2.0,
   distPontos: 2.7,
-  distCelas: 6.6
+  distCelas: 6.6,
+  distLinhas: 10.8
 };
 
 const num = (v, padrao) => {
@@ -61,14 +62,43 @@ export function normalizarFormulaIonica(formula) {
     .replace(/([⁺⁻])([⁰¹²³⁴⁵⁶⁷⁸⁹]+)$/, (_, sinal, numero) => numero + sinal);
 }
 
-/** Largura e altura (mm) de uma linha Braille com `numCelas` celas. */
-export function medidasBraille(numCelas) {
+/** Largura e altura (mm) do Braille com `numCelas` celas por linha. */
+export function medidasBraille(numCelas, numLinhas = 1) {
   if (!numCelas) return { largura: 0, altura: 0 };
-  const { diametroPonto, distPontos, distCelas } = BRAILLE_IONICO;
+  const { diametroPonto, distPontos, distCelas, distLinhas } = BRAILLE_IONICO;
   return {
     largura: (numCelas - 1) * distCelas + distPontos + diametroPonto,
-    altura: 2 * distPontos + diametroPonto
+    altura: (numLinhas - 1) * distLinhas + 2 * distPontos + diametroPonto
   };
+}
+
+/**
+ * Divide o Braille em linhas que cabem na largura livre do bloco (ex.: SO₄²⁻
+ * num ânion). Só quebra entre elementos ou antes da carga: o sinal de
+ * maiúscula, o índice e a carga nunca se separam do que acompanham.
+ */
+export function quebrarBrailleIonico(celas, larguraLivre) {
+  const { diametroPonto, distPontos, distCelas } = BRAILLE_IONICO;
+  const maxCelas = Math.floor((larguraLivre + 1e-3 - distPontos - diametroPonto) / distCelas) + 1;
+  if (celas.length <= maxCelas) return [celas];
+
+  const blocos = [];
+  let naCarga = false;
+  let depoisDeMaiuscula = false;
+  celas.forEach(c => {
+    const d = c.description || '';
+    const continua = naCarga || depoisDeMaiuscula || d.startsWith('Índice');
+    if (blocos.length && continua) blocos[blocos.length - 1].push(c); else blocos.push([c]);
+    if (d === 'Indicador de carga') naCarga = true;
+    depoisDeMaiuscula = d === 'Maiúscula';
+  });
+
+  const linhas = [[]];
+  blocos.forEach(b => {
+    const atual = linhas[linhas.length - 1];
+    if (atual.length && atual.length + b.length > maxCelas) linhas.push([...b]); else atual.push(...b);
+  });
+  return linhas;
 }
 
 /**
@@ -126,8 +156,10 @@ export function calcularMedidasBlocoIonico(params = {}) {
  * livre. Recebe as medidas (mm) do texto já gerado e da linha Braille.
  * Devolve o fator para reduzir o texto quando ele não cabe (1 = cabe) e o
  * canto inferior esquerdo de cada um.
+ * `centralizado`: texto e Braille ficam os dois no centro, um sobre o outro
+ * (o texto é plano, nivelado com a face), como no Gerador Braille.
  */
-export function posicionarConteudoIonico(area, texto, braille) {
+export function posicionarConteudoIonico(area, texto, braille, centralizado = false) {
   const temTexto = texto && texto.largura > 0 && texto.altura > 0;
   const temBraille = braille && braille.largura > 0;
   const erros = [];
@@ -137,9 +169,12 @@ export function posicionarConteudoIonico(area, texto, braille) {
     const falta = Math.ceil((braille.largura - area.largura) * 10) / 10;
     erros.push(`A escrita Braille (${braille.largura.toFixed(1)} mm, na medida da norma) não cabe na largura livre do bloco (${area.largura.toFixed(1)} mm). Aumente a largura da base em pelo menos ${falta.toFixed(1)} mm.`);
   }
-  const alturaParaTexto = area.altura - (temBraille ? braille.altura + ESPACO_TEXTO_BRAILLE : 0);
-  if (temTexto && alturaParaTexto <= 0) {
-    erros.push('Não sobra altura para o texto junto com o Braille. Aumente a altura da base.');
+  if (temBraille && braille.altura > area.altura + 1e-3) {
+    erros.push(`A escrita Braille precisa de mais de uma linha (${braille.altura.toFixed(1)} mm) e não cabe na altura livre do bloco (${area.altura.toFixed(1)} mm). Aumente a largura ou a altura da base.`);
+  }
+  const alturaParaTexto = area.altura - (temBraille && !centralizado ? braille.altura + ESPACO_TEXTO_BRAILLE : 0);
+  if (temTexto && alturaParaTexto <= 0 && !erros.length) {
+    erros.push('Não sobra altura para o texto junto com o Braille. Escolha o Braille centralizado ou aumente a altura da base.');
   }
 
   let reducao = 1;
@@ -149,9 +184,19 @@ export function posicionarConteudoIonico(area, texto, braille) {
   const larguraTexto = temTexto ? texto.largura * reducao : 0;
   const alturaTexto = temTexto ? texto.altura * reducao : 0;
 
-  const alturaGrupo = alturaTexto + (temBraille ? braille.altura + (temTexto ? ESPACO_TEXTO_BRAILLE : 0) : 0);
+  const centroY = (area.y0 + area.y1) / 2;
   const centroX = (area.x0 + area.x1) / 2;
-  const baseGrupo = (area.y0 + area.y1) / 2 - alturaGrupo / 2;
+  if (centralizado) {
+    return {
+      reducao,
+      erros,
+      braille: temBraille ? { x: centroX - braille.largura / 2, y: centroY - braille.altura / 2 } : null,
+      texto: temTexto ? { x: centroX - larguraTexto / 2, y: centroY - alturaTexto / 2, largura: larguraTexto, altura: alturaTexto } : null
+    };
+  }
+
+  const alturaGrupo = alturaTexto + (temBraille ? braille.altura + (temTexto ? ESPACO_TEXTO_BRAILLE : 0) : 0);
+  const baseGrupo = centroY - alturaGrupo / 2;
 
   return {
     reducao,

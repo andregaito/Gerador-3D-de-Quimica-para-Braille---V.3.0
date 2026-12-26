@@ -21,7 +21,7 @@ vi.mock('../textoRelevo3d', async (original) => {
   };
 });
 import {
-  calcularMedidasBlocoIonico, posicionarConteudoIonico, normalizarFormulaIonica, medidasBraille, PADROES_BLOCO_IONICO, BRAILLE_IONICO
+  calcularMedidasBlocoIonico, quebrarBrailleIonico, posicionarConteudoIonico, normalizarFormulaIonica, medidasBraille, PADROES_BLOCO_IONICO, BRAILLE_IONICO
 } from '../blocoIonicoLayout';
 import { geradorBlocoIonicoJSCAD } from '../braille3d';
 import { parseBraille, cellsToBrailleUnicode } from '../utils/brailleParser';
@@ -114,6 +114,49 @@ describe('Blocos iônicos: fórmula', () => {
     expect(p.empilhado).toEqual([false, true, true]);
     const ca = [{ texto: 'Ca', tipo: 'normal' }, { texto: '2+', tipo: 'sup' }];
     expect(posicionarTrechos(ca, [80, 40])).toEqual({ xs: [0, 80], empilhado: [false, false], largura: 120 });
+  });
+});
+
+describe('Blocos iônicos: posição do Braille e segunda cor', () => {
+  const base = { tipo: 'cation', valencia: 1, formula: 'Na⁺', espessuraTexto: 1.0, incluirBraille: true, cellsBraille: parseBraille('Na⁺') };
+  const limites = (r, nome) => measurements.measureBoundingBox(r.partes.find(p => p.nome === nome).geometria);
+  const E = PADROES_BLOCO_IONICO.espessura;
+
+  test('centralizado (padrão): fórmula nivelada e Braille no centro; na peça de uma cor, a frente só tem Braille', () => {
+    const r = geradorBlocoIonicoJSCAD(base);
+    const [t0, t1] = limites(r, 'Texto da frente');
+    const [b0, b1] = limites(r, 'Braille');
+    expect(t1[2]).toBeCloseTo(E, 4);
+    expect(t0[2]).toBeCloseTo(E - 1.5, 4);
+    expect(b1[2]).toBeCloseTo(E + BRAILLE_IONICO.alturaPonto, 4);
+    expect(b0[2]).toBeCloseTo(E - 1.5, 4);
+    expect((b0[1] + b1[1]) / 2).toBeCloseTo(0, 4);
+    expect((t0[1] + t1[1]) / 2).toBeCloseTo(0, 4);
+    expect(measurements.measureBoundingBox(r.geometria)[1][2]).toBeCloseTo(E + BRAILLE_IONICO.alturaPonto, 4);
+  });
+
+  test('abaixo: Braille embaixo da fórmula em relevo, que também entra 1,5 mm no corpo', () => {
+    const r = geradorBlocoIonicoJSCAD({ ...base, posicaoBraille: 'abaixo' });
+    const [t0, t1] = limites(r, 'Texto da frente');
+    expect(limites(r, 'Braille')[1][1]).toBeLessThan(t0[1]);
+    expect(t1[2]).toBeCloseTo(E + 1, 4);
+    expect(t0[2]).toBeCloseTo(E - 1.5, 4);
+  });
+
+  test('a segunda cor não encontra a gravação funda do verso', () => {
+    const r = geradorBlocoIonicoJSCAD({ ...base, espessura: 3, profundidadeVerso: -2 });
+    expect(limites(r, 'Texto da frente')[0][2]).toBeGreaterThanOrEqual(2.4);
+    expect(limites(r, 'Braille')[0][2]).toBeGreaterThanOrEqual(2.4);
+  });
+
+  test('SO₄²⁻ num ânion: o Braille quebra antes da carga e cabe no bloco padrão', () => {
+    const celas = parseBraille('SO₄²⁻');
+    const { area } = calcularMedidasBlocoIonico({ tipo: 'anion', valencia: 1 });
+    const linhas = quebrarBrailleIonico(celas, area.largura);
+    expect(linhas.map(l => l.length)).toEqual([5, 4]);
+    expect(linhas[1][0].description).toBe('Indicador de carga');
+    expect(quebrarBrailleIonico(celas, 200)).toEqual([celas]);
+    expect(() => geradorBlocoIonicoJSCAD({ ...base, tipo: 'anion', formula: 'SO₄²⁻', cellsBraille: celas })).not.toThrow();
   });
 });
 
