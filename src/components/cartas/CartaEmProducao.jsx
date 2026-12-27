@@ -29,7 +29,7 @@ const CartaEmProducao = ({ cartaId, titulo, categoria, theme, corPrincipal, setC
 
       <div className="flex flex-wrap items-center gap-4">
         <BotaoAtivarAR onClick={() => setCameraAtiva(true)} />
-        <Link to="/quimicards" className="font-semibold underline" style={{ color: theme.corPrincipal }}>Ver todas as cartas</Link>
+        <Link to="/quimicards" className="font-semibold underline" style={{ color: theme.corTexto }}>Ver todas as cartas</Link>
       </div>
     </PainelAba>
   );

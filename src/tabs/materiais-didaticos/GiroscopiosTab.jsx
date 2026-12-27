@@ -20,28 +20,28 @@ import {
 const mm = (n) => `${n.toFixed(1).replace('.', ',')} mm`;
 
 /** Desenho de cima do giroscópio, atualizado na hora a cada mudança. */
-const EsquemaGiroscopio = ({ medidas, simbolo, massa, cor }) => {
+const EsquemaGiroscopio = ({ medidas, simbolo, massa, cor, corSobre }) => {
   const r = medidas.diametroTotal / 2 + 2;
   return (
-    <svg viewBox={`${-r} ${-r} ${2 * r} ${2 * r}`} className="w-full max-w-[280px] mx-auto" role="img"
+    <svg viewBox={`${-r} ${-r} ${2 * r} ${2 * r}`} className="w-full max-w-[280px] mx-auto text-slate-900" role="img"
       aria-label={`Desenho do giroscópio visto de cima: núcleo com ${simbolo}${massa ? ` e massa ${massa}` : ''}, ${medidas.pecas.length - 1} anéis. ${medidas.pecas.filter(p => p.tipo === 'anel').map(p => `Camada ${p.camada}: ${p.eletrons} elétrons`).join('; ')}.`}>
       {medidas.pecas.map((p, k) => (
         <g key={k}>
           {p.tipo === 'nucleo'
             ? <circle r={p.raioExterno} fill={cor} fillOpacity={0.18} />
-            : <circle r={(p.raioInterno + p.raioExterno) / 2} fill="none" stroke={cor} strokeOpacity={0.55} strokeWidth={p.raioExterno - p.raioInterno} />}
+            : <circle r={(p.raioInterno + p.raioExterno) / 2} fill="none" stroke={cor} strokeOpacity={0.85} strokeWidth={p.raioExterno - p.raioInterno} />}
           {p.tipo === 'nucleo' && <circle r={p.raioExterno} fill="none" stroke={cor} strokeWidth={0.6} />}
           {p.tipo === 'anel' && Array.from({ length: p.eletrons }, (_, i) => {
             const a = Math.PI / 4 + (2 * Math.PI * i) / p.eletrons;
             return <circle key={i} cx={p.raioEletrons * Math.cos(a)} cy={-p.raioEletrons * Math.sin(a)} r={medidas.diametroEletron / 2} fill="#ffffff" stroke="#0f172a" strokeWidth={0.25} />;
           })}
           {p.tipo === 'anel' && (
-            <text x={0} y={-(p.raioInterno + p.raioExterno) / 2} dy={0.9} textAnchor="middle" fontSize={2.4} fontWeight="bold" fill="#ffffff">{p.camada}</text>
+            <text x={0} y={-(p.raioInterno + p.raioExterno) / 2} dy={0.9} textAnchor="middle" fontSize={2.4} fontWeight="bold" fill={corSobre}>{p.camada}</text>
           )}
         </g>
       ))}
-      <text x={0} y={massa ? -1 : 2.5} textAnchor="middle" fontSize={Math.min(7, medidas.raioNucleo * 0.6)} fontWeight="bold" fill="#0f172a">{simbolo}</text>
-      {massa && <text x={0} y={Math.min(6, medidas.raioNucleo * 0.5)} textAnchor="middle" fontSize={Math.min(3, medidas.raioNucleo * 0.25)} fill="#0f172a">{massa}</text>}
+      <text x={0} y={massa ? -1 : 2.5} textAnchor="middle" fontSize={Math.min(7, medidas.raioNucleo * 0.6)} fontWeight="bold" fill="currentColor">{simbolo}</text>
+      {massa && <text x={0} y={Math.min(6, medidas.raioNucleo * 0.5)} textAnchor="middle" fontSize={Math.min(3, medidas.raioNucleo * 0.25)} fill="currentColor">{massa}</text>}
     </svg>
   );
 };
@@ -96,7 +96,7 @@ const GiroscopiosTab = ({ theme, corPrincipal, setCorPrincipal, autoRotate, setA
           Crie um <strong>giroscópio</strong> que representa o átomo pelo <strong>modelo de camadas</strong>: no centro, o <strong>núcleo</strong> com o símbolo, o número atômico e a massa atômica em relevo; em volta, <strong>um anel para cada camada eletrônica</strong> (K, L, M, N, O, P, Q), com <strong>uma bolinha em relevo para cada elétron</strong>. Os anéis giram uns dentro dos outros, e a peça sai da impressora já montada, sem cola e sem suporte. Escolha um dos 118 elementos ou crie um elemento fictício, com a distribuição, o nome e a massa que quiser.
         </p>
         <DestaqueAba theme={theme} className="flex items-center gap-3">
-          <Info className="w-6 h-6 flex-shrink-0" style={{ color: theme.corPrincipal }} aria-hidden="true" />
+          <Info className="w-6 h-6 flex-shrink-0" style={{ color: theme.corTexto }} aria-hidden="true" />
           <span className="text-sm sm:text-base leading-relaxed text-justify"><strong>Massas atômicas:</strong> valores padrão da IUPAC (tabela de 2024). Para elementos sem massa padrão (ex.: Tc, Po, Og), aparece entre colchetes o número de massa do isótopo mais estável. A distribuição eletrônica segue o estado fundamental real, inclusive as exceções (ex.: Cr = 2-8-13-1; Cu = 2-8-18-1; Pd = 2-8-18-18).</span>
         </DestaqueAba>
       </PainelAba>
@@ -109,7 +109,7 @@ const GiroscopiosTab = ({ theme, corPrincipal, setCorPrincipal, autoRotate, setA
             <div className="space-y-6">
               <div>
                 <p className="block text-sm font-bold text-slate-700 mb-2 uppercase tracking-wide">1. Escolha um elemento (ou personalize abaixo)</p>
-                <SeletorElemento valor={config.elemento} onSelecionar={selecionarElemento} modificado={modificado} cor={theme.corPrincipal} />
+                <SeletorElemento valor={config.elemento} onSelecionar={selecionarElemento} modificado={modificado} cor={theme.corTexto} corSobre={theme.fundoCaixa} />
                 <div className="flex flex-wrap gap-2 mt-2">
                   {modificado && (
                     <button type="button" onClick={() => selecionarElemento(config.elemento)} className="flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold rounded border border-slate-300 bg-white hover:bg-slate-50 text-slate-700">
@@ -186,7 +186,7 @@ const GiroscopiosTab = ({ theme, corPrincipal, setCorPrincipal, autoRotate, setA
             {/* Desenho ao vivo */}
             <div className="md:w-[300px] p-3 rounded-lg border border-slate-200 bg-white shadow-sm">
               <p className="text-xs font-bold text-slate-600 uppercase mb-2 text-center">Vista de cima (atualiza na hora)</p>
-              <EsquemaGiroscopio medidas={medidas} simbolo={simboloTela} massa={config.massa} cor={theme.corPrincipal} />
+              <EsquemaGiroscopio medidas={medidas} simbolo={simboloTela} massa={config.massa} cor={theme.corTexto} corSobre={theme.fundoCaixa} />
               <p className="text-xs text-slate-600 mt-2 text-center font-mono">{medidas.pecas.filter(p => p.tipo === 'anel').map(p => `${p.camada}${p.eletrons}`).join(' · ') || '—'}</p>
               <p className="text-xs text-slate-600 text-center">Diâmetro: <strong>{mm(medidas.diametroTotal)}</strong></p>
             </div>
@@ -196,7 +196,7 @@ const GiroscopiosTab = ({ theme, corPrincipal, setCorPrincipal, autoRotate, setA
           <fieldset className="pt-4 border-t border-slate-200">
             <legend className="block text-sm font-bold text-slate-700 mb-3 uppercase tracking-wide">3. Distribuição eletrônica (um anel por camada)</legend>
             <div className="bg-slate-50 p-4 rounded-lg border border-slate-200 shadow-sm space-y-4">
-              <ConfigSlider label="Número de camadas" value={config.numCamadas} min="1" max="7" step="1" unit="" unidadeFalada="camadas" onChange={(e) => atualizar({ numCamadas: parseInt(e.target.value, 10) })} cor={theme.corPrincipal} />
+              <ConfigSlider label="Número de camadas" value={config.numCamadas} min="1" max="7" step="1" unit="" unidadeFalada="camadas" onChange={(e) => atualizar({ numCamadas: parseInt(e.target.value, 10) })} cor={theme.corTexto} />
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-slate-200">
                 {CAMADAS.slice(0, config.numCamadas).map((camada, i) => (
                   <ConfigSlider
@@ -205,7 +205,7 @@ const GiroscopiosTab = ({ theme, corPrincipal, setCorPrincipal, autoRotate, setA
                     value={config.camadas[i]} min="0" max={String(MAX_ELETRONS_CAMADA[i])} step="1"
                     unit="e⁻" unidadeFalada="elétrons"
                     onChange={(e) => setEletrons(i, parseInt(e.target.value, 10))}
-                    cor={config.camadas[i] === 0 ? '#64748b' : theme.corPrincipal}
+                    cor={config.camadas[i] === 0 ? '#64748b' : theme.corTexto}
                   />
                 ))}
               </div>
@@ -220,19 +220,19 @@ const GiroscopiosTab = ({ theme, corPrincipal, setCorPrincipal, autoRotate, setA
 
           {/* 4. Medidas (minimizável) */}
           <div className="pt-4 border-t border-slate-200">
-            <button type="button" onClick={() => setMostrarMedidas(!mostrarMedidas)} aria-expanded={mostrarMedidas} className="flex items-center text-sm font-semibold hover:opacity-80 transition-opacity uppercase tracking-wide mb-3" style={{ color: theme.corPrincipal }}>
+            <button type="button" onClick={() => setMostrarMedidas(!mostrarMedidas)} aria-expanded={mostrarMedidas} className="flex items-center text-sm font-semibold hover:opacity-80 transition-opacity uppercase tracking-wide mb-3" style={{ color: theme.corTexto }}>
               <Sliders className="w-4 h-4 mr-2" /> 4. Medidas da peça {mostrarMedidas ? <ChevronUp className="w-4 h-4 ml-1" /> : <ChevronDown className="w-4 h-4 ml-1" />}
             </button>
             {mostrarMedidas && (
               <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 bg-slate-50 p-4 rounded-lg border border-slate-200 shadow-sm animate-fadeIn">
-                <ConfigSlider label="Raio do núcleo" value={config.raioNucleo} min="8.0" max="30.0" step="0.5" unit="mm" onChange={setNumero('raioNucleo')} cor={theme.corPrincipal} />
-                <ConfigSlider label="Largura dos anéis" value={config.larguraAnel} min="3.0" max="10.0" step="0.1" unit="mm" onChange={setNumero('larguraAnel')} cor={theme.corPrincipal} />
-                <ConfigSlider label="Espessura (altura)" value={config.espessura} min="5.0" max="15.0" step="0.1" unit="mm" onChange={setNumero('espessura')} cor={theme.corPrincipal} />
-                <ConfigSlider label="Folga entre anéis" value={config.folga} min="0.2" max="1.2" step="0.05" unit="mm" onChange={setNumero('folga')} cor={theme.corPrincipal} />
-                <ConfigSlider label="Diâmetro do elétron" value={config.diametroEletron} min="1.0" max="6.0" step="0.1" unit="mm" onChange={setNumero('diametroEletron')} cor={theme.corPrincipal} />
-                <ConfigSlider label="Relevo do texto" value={config.espessuraTexto} min="0.0" max="2.0" step="0.1" unit="mm" onChange={setNumero('espessuraTexto')} cor={theme.corPrincipal} />
-                <ConfigSlider label="Tamanho do símbolo" value={config.tamanhoSimbolo} min="2.0" max="20.0" step="0.1" unit="mm" onChange={setNumero('tamanhoSimbolo')} cor={theme.corPrincipal} />
-                <ConfigSlider label="Tamanho da massa" value={config.tamanhoMassa} min="1.5" max="10.0" step="0.1" unit="mm" onChange={setNumero('tamanhoMassa')} cor={theme.corPrincipal} />
+                <ConfigSlider label="Raio do núcleo" value={config.raioNucleo} min="8.0" max="30.0" step="0.5" unit="mm" onChange={setNumero('raioNucleo')} cor={theme.corTexto} />
+                <ConfigSlider label="Largura dos anéis" value={config.larguraAnel} min="3.0" max="10.0" step="0.1" unit="mm" onChange={setNumero('larguraAnel')} cor={theme.corTexto} />
+                <ConfigSlider label="Espessura (altura)" value={config.espessura} min="5.0" max="15.0" step="0.1" unit="mm" onChange={setNumero('espessura')} cor={theme.corTexto} />
+                <ConfigSlider label="Folga entre anéis" value={config.folga} min="0.2" max="1.2" step="0.05" unit="mm" onChange={setNumero('folga')} cor={theme.corTexto} />
+                <ConfigSlider label="Diâmetro do elétron" value={config.diametroEletron} min="1.0" max="6.0" step="0.1" unit="mm" onChange={setNumero('diametroEletron')} cor={theme.corTexto} />
+                <ConfigSlider label="Relevo do texto" value={config.espessuraTexto} min="0.0" max="2.0" step="0.1" unit="mm" onChange={setNumero('espessuraTexto')} cor={theme.corTexto} />
+                <ConfigSlider label="Tamanho do símbolo" value={config.tamanhoSimbolo} min="2.0" max="20.0" step="0.1" unit="mm" onChange={setNumero('tamanhoSimbolo')} cor={theme.corTexto} />
+                <ConfigSlider label="Tamanho da massa" value={config.tamanhoMassa} min="1.5" max="10.0" step="0.1" unit="mm" onChange={setNumero('tamanhoMassa')} cor={theme.corTexto} />
                 <div className="flex items-end">
                   <button type="button" onClick={() => atualizar({ ...PADROES_GIROSCOPIO })} className="w-full flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-semibold rounded border border-slate-300 bg-white hover:bg-slate-100 text-slate-700">
                     <RotateCcw className="w-3.5 h-3.5" /> Medidas padrão
@@ -242,7 +242,7 @@ const GiroscopiosTab = ({ theme, corPrincipal, setCorPrincipal, autoRotate, setA
             )}
             <div className="mt-3 p-3 rounded-lg border border-slate-200 bg-white text-xs sm:text-sm text-slate-700 space-y-1" aria-live="polite">
               <p><strong>Peça final:</strong> {mm(medidas.diametroTotal)} de diâmetro × {mm(medidas.espessura + (config.espessuraTexto || 0))} de altura (com o relevo).</p>
-              <p className="text-slate-500">Imprime deitada, sem suporte. Os pinos cônicos e a folga de {mm(medidas.folga)} deixam cada anel girar livre depois de impresso; se algum anel sair preso, gire com cuidado para soltar ou aumente a folga.</p>
+              <p className="text-slate-600">Imprime deitada, sem suporte. Os pinos cônicos e a folga de {mm(medidas.folga)} deixam cada anel girar livre depois de impresso; se algum anel sair preso, gire com cuidado para soltar ou aumente a folga.</p>
               {medidas.erros.map((erro) => (
                 <p key={erro} role="alert" className="font-semibold text-red-800">{erro}</p>
               ))}
@@ -259,8 +259,8 @@ const GiroscopiosTab = ({ theme, corPrincipal, setCorPrincipal, autoRotate, setA
           <div className="pt-2">
             <button
               type="submit" disabled={gerando || medidas.erros.length > 0}
-              className={`w-full py-4 text-white font-bold text-lg rounded-lg shadow-md transition-all flex items-center justify-center space-x-2 ${gerando || medidas.erros.length > 0 ? 'bg-slate-400 cursor-not-allowed' : 'hover:opacity-95'}`}
-              style={!gerando && medidas.erros.length === 0 ? { backgroundColor: theme.corPrincipal } : {}}
+              className={`w-full py-4 text-white font-bold text-lg rounded-lg shadow-md transition-all flex items-center justify-center space-x-2 ${gerando || medidas.erros.length > 0 ? 'bg-slate-500 cursor-not-allowed' : 'hover:opacity-95'}`}
+              style={!gerando && medidas.erros.length === 0 ? { backgroundColor: theme.corSolida, color: theme.textoSolido } : {}}
             >
               <Atom className={`w-6 h-6 ${gerando ? 'animate-spin' : ''}`} />
               <span>{gerando ? 'Gerando…' : `Visualizar STL (${simboloTela || 'giroscópio'})`}</span>
@@ -274,7 +274,7 @@ const GiroscopiosTab = ({ theme, corPrincipal, setCorPrincipal, autoRotate, setA
         <div className="p-6 rounded-xl shadow-sm transition-colors duration-500 flex flex-col fade-in" style={{ backgroundColor: theme.fundoCaixa, border: `2px solid ${theme.bordaGeral}` }}>
           <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-4">
             <div className="flex items-center gap-3 flex-wrap">
-              <h2 className="text-lg font-bold text-slate-800 flex items-center"><Box className="w-5 h-5 mr-2 text-slate-500" />Pré-visualização 3D</h2>
+              <h2 className="text-lg font-bold text-slate-800 flex items-center"><Box className="w-5 h-5 mr-2 text-slate-600" />Pré-visualização 3D</h2>
               <button type="button" onClick={() => setMostrarDimensoes(!mostrarDimensoes)} aria-pressed={mostrarDimensoes} className="flex items-center gap-1.5 px-2 py-1 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded text-xs font-semibold border border-slate-200 transition-colors">
                 {mostrarDimensoes ? <><EyeOff className="w-3.5 h-3.5" /> Ocultar Dimensões</> : <><Eye className="w-3.5 h-3.5" /> Mostrar Dimensões</>}
               </button>

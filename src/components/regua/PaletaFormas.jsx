@@ -9,7 +9,7 @@ const CATEGORIAS = ['Régua base', 'Geometria', 'Estruturas', 'Vidraria', 'Minha
  * Cada item pode ser arrastado para o quadro (mouse) ou clicado/tocado
  * (adiciona no centro da área útil, bom para celular e teclado).
  */
-const PaletaFormas = ({ traco, imagens, onAdicionar, onRemoverImagem, onEnviar, enviando, erroEnvio, cor }) => {
+const PaletaFormas = ({ traco, imagens, onAdicionar, onRemoverImagem, onEnviar, enviando, erroEnvio, cor, corSobre = '#ffffff' }) => {
   const [categoria, setCategoria] = useState('Régua base');
   const [inverter, setInverter] = useState(false);
 
@@ -33,8 +33,8 @@ const PaletaFormas = ({ traco, imagens, onAdicionar, onRemoverImagem, onEnviar, 
           <button
             key={c} type="button" role="tab" aria-selected={categoria === c}
             onClick={() => setCategoria(c)}
-            className={`px-3 py-1.5 text-xs font-bold rounded-full border transition-colors ${categoria === c ? 'text-white' : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50'}`}
-            style={categoria === c ? { backgroundColor: cor, borderColor: cor } : {}}
+            className={`px-3 py-1.5 text-xs font-bold rounded-full border transition-colors ${categoria === c ? '' : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50'}`}
+            style={categoria === c ? { backgroundColor: cor, borderColor: cor, color: corSobre } : {}}
           >
             {c}{c === 'Minhas imagens' && imagens.length ? ` (${imagens.length})` : ''}
           </button>
@@ -54,8 +54,8 @@ const PaletaFormas = ({ traco, imagens, onAdicionar, onRemoverImagem, onEnviar, 
               aria-label={`Adicionar ${nome} ao quadro`}
               className="w-full aspect-square flex flex-col items-center justify-between p-1.5 bg-white border border-slate-300 rounded-lg hover:border-slate-500 hover:shadow-sm cursor-grab active:cursor-grabbing"
             >
-              <img src={src} alt="" className="w-3/5 min-h-0 flex-1 object-contain pointer-events-none" draggable={false} />
-              <span className="text-[10px] leading-tight font-semibold text-slate-700 text-center line-clamp-2">{nome}</span>
+              <img src={src} alt="" className="w-3/5 min-h-0 flex-1 object-contain desenho-escuro pointer-events-none" draggable={false} />
+              <span className="text-[0.625rem] leading-tight font-semibold text-slate-700 text-center line-clamp-2">{nome}</span>
             </button>
             {removivel && (
               <button type="button" onClick={() => onRemoverImagem(item.id)} aria-label={`Remover a imagem ${nome}`} className="absolute -top-1.5 -right-1.5 p-0.5 rounded-full bg-white border border-slate-300 text-slate-600 hover:text-red-700">
@@ -70,7 +70,7 @@ const PaletaFormas = ({ traco, imagens, onAdicionar, onRemoverImagem, onEnviar, 
       </div>
 
       <div className="flex flex-wrap items-center gap-3 p-3 rounded-lg border border-dashed border-slate-300 bg-white">
-        <label className={`flex items-center gap-2 px-3 py-2 text-sm font-bold rounded-md text-white cursor-pointer ${enviando ? 'opacity-60' : 'hover:opacity-90'}`} style={{ backgroundColor: cor }}>
+        <label className={`flex items-center gap-2 px-3 py-2 text-sm font-bold rounded-md cursor-pointer ${enviando ? 'opacity-60' : 'hover:opacity-90'}`} style={{ backgroundColor: cor, color: corSobre }}>
           <Upload className="w-4 h-4" />
           {enviando ? 'Processando…' : 'Enviar imagem (PNG, JPG ou SVG)'}
           <input type="file" accept=".png,.jpg,.jpeg,.svg,image/png,image/jpeg,image/svg+xml" className="sr-only" onChange={aoEscolherArquivo} disabled={enviando} />

@@ -20,7 +20,7 @@ const BlindagemDeChumboTab = ({ theme, corPrincipal, setCorPrincipal }) => {
         theme={theme} corPrincipal={corPrincipal} setCorPrincipal={setCorPrincipal}
         titulo="Blindagem de Chumbo"
         subtitulo="Carta de Habilidade · Defesa"
-        sobretitulo={<Link to="/quimicards" className="inline-block mb-4 text-sm font-semibold underline" style={{ color: theme.corPrincipal }}>← Voltar às cartas</Link>}
+        sobretitulo={<Link to="/quimicards" className="inline-block mb-4 text-sm font-semibold underline" style={{ color: theme.corTexto }}>← Voltar às cartas</Link>}
       />
 
       {arVisivel() && (
@@ -43,7 +43,7 @@ const BlindagemDeChumboTab = ({ theme, corPrincipal, setCorPrincipal }) => {
           Devido ao seu alto número atômico, a interação da radiação com os elétrons das camadas internas do átomo de chumbo ocorre predominantemente por <strong className="text-slate-900">Efeito Fotoelétrico</strong> e <strong className="text-slate-900">Espalhamento Compton</strong>, reduzindo a intensidade do feixe incidente.
         </p>
 
-        <div className="border-l-4 bg-slate-50 p-4 rounded-r-lg" style={{ borderColor: theme.corPrincipal }}>
+        <div className="border-l-4 bg-slate-50 p-4 rounded-r-lg" style={{ borderColor: theme.corTexto }}>
           <h4 className="font-bold text-slate-900">Efeito no Jogo:</h4>
           <p className="mt-1 text-slate-700">
             Anula o dano de ataques baseados em decaimento radioativo (alfa, beta ou gama) desferidos contra o jogador nesta rodada.

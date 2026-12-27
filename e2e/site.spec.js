@@ -20,9 +20,29 @@ test('paleta: bolinha de alto contraste liga o modo para baixa visão', async ({
   await page.getByRole('button', { name: 'Escolher cor do site' }).click();
   await page.getByRole('button', { name: /Alto contraste/ }).click();
   await expect(page.locator('html')).toHaveAttribute('data-contraste', 'alto');
+  // Letras bem maiores e rodapé preto com links amarelos, só neste modo.
+  const letraMenu = () => page.locator('nav a').first().evaluate(a => parseFloat(getComputedStyle(a).fontSize));
+  await expect.poll(letraMenu).toBeGreaterThan(18);
+  await expect(page.locator('footer')).toHaveCSS('background-color', 'rgb(0, 0, 0)');
+  await expect(page.locator('footer').getByRole('link', { name: /André/ })).toHaveCSS('color', 'rgb(255, 255, 0)');
   await page.getByRole('button', { name: 'Escolher cor do site' }).click();
   await page.getByRole('button', { name: /Deuteranopia/ }).click();
   await expect(page.locator('html')).not.toHaveAttribute('data-contraste', 'alto');
+  await expect.poll(letraMenu).toBe(14);
+});
+
+test('tema preto: textos claros nas caixas escuras; branco: subtítulo aparece', async ({ page }) => {
+  await page.goto('/sobre');
+  const escolher = async (nome) => {
+    await page.getByRole('button', { name: 'Escolher cor do site' }).click();
+    await page.getByRole('button', { name: nome, exact: true }).click();
+  };
+  const titulo = page.locator('#conteudo h2').first();
+  await escolher('Cor Preto');
+  await expect(titulo).toHaveCSS('color', 'rgb(248, 250, 252)');
+  await escolher('Cor Branco');
+  await expect(titulo).toHaveCSS('color', 'rgb(15, 23, 42)');
+  await expect(titulo.locator('+ p')).toHaveCSS('color', 'rgb(15, 23, 42)');
 });
 
 test('modo offline: depois da 1ª visita o gerador abre e gera sem internet', async ({ page, context }) => {
@@ -56,6 +76,15 @@ test.describe('celular', () => {
     await page.getByRole('button', { name: /Materiais Didáticos/ }).tap();
     await page.getByRole('link', { name: 'Réguas Químicas' }).first().tap();
     await expect(page).toHaveURL(/\/reguas$/);
+  });
+
+  test('alto contraste: página menos encolhida, com letra grande e sem rolar para o lado', async ({ page }) => {
+    await page.addInitScript(() => localStorage.setItem('qam:corEscolhida', '"#010101"'));
+    for (const rota of ['/gerador', '/parcerias', '/saiba-mais', '/bug']) {
+      await page.goto(rota);
+      await expect(page.locator('#conteudo h2').first()).toBeVisible();
+      await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(451);
+    }
   });
 
   test('rodapé: links ao lado do nome do projeto e versão do site visível', async ({ page }) => {

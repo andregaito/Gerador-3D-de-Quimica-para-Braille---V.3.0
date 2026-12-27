@@ -14,6 +14,25 @@ Categorias usadas em cada versão:
 - **Removido**: algo que saiu do site ou do código.
 - **Manutenção**: organização interna do código, sem efeito visível.
 
+## [3.23.0] - 2026-12-27
+
+Textos legíveis em todas as paletas e letras grandes no alto contraste.
+
+### Acessibilidade
+- **Rodapé**: o nome do autor passa a ter contraste de pelo menos 7:1 em qualquer cor do site (no azul era 2,55:1) e fica sublinhado.
+- **Paletas bege e branca**: subtítulos, links, ícones e botões que sumiam na caixa branca agora aparecem em marrom e em azul-escuro.
+- **Paleta preta**: textos claros em todas as caixas, avisos, campos, tabelas, gráficos e celas Braille. Antes, boa parte das letras era escura sobre fundo escuro.
+- **Demais cores e Cor Livre**: todo texto na cor do tema atinge o mínimo de 4,5:1 (WCAG AA). Quando a cor escolhida é clara demais para escrever, só o texto escurece; a cor do site continua a mesma. Resolve a issue #14.
+- **Alto contraste (óculos)**: letras 37,5% maiores no computador e mais que o dobro no celular; as miúdas crescem ainda mais. Rodapé preto com textos brancos e links amarelos, texto alinhado à esquerda e controles em duas colunas. O tamanho das letras nas outras cores não mudou.
+
+### Corrigido
+- **Réguas**: a escala aparece no quadro 2D quando a régua é branca ou bege, e os recortes aparecem quando ela é preta.
+- **Cor Livre**: o submenu Materiais Didáticos deixava ver a página por trás.
+- **Paleta de cores**: em telas baixas o menu fechava ao rolar, antes de chegar às últimas bolinhas. Agora continua aberto quando não cabe inteiro na tela.
+
+### Manutenção
+- As cores para escrever ficam em `src/data/theme.js` (`corTexto`, `corSolida` com `textoSolido`, `corNoEscuro`) e as trocas do tema preto em `tailwind.config.js`. Um teste confere o contraste de todas as paletas.
+
 ## [3.21.2] - 2026-12-27
 
 Ajustes para o Google e para as prévias de links no domínio novo.

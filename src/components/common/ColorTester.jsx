@@ -1,6 +1,6 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { Palette, Glasses } from 'lucide-react';
-import { CORES_LINHA_1, CORES_LINHA_2, CORES_ACESSIBILIDADE } from '../../data/theme';
+import { getTheme, CORES_LINHA_1, CORES_LINHA_2, CORES_ACESSIBILIDADE } from '../../data/theme';
 import { useModoRGB } from '../../context/ModoRGBContext';
 import SeletorCor from './SeletorCor';
 
@@ -9,6 +9,7 @@ const ColorTester = ({ corPrincipal, setCorPrincipal }) => {
   const [corLivreAberta, setCorLivreAberta] = useState(false);
   // O ciclo RGB roda no App (ver src/App.jsx) para não parar ao trocar de página.
   const { modoRGB: isRainbowMode, ativarModoRGB } = useModoRGB();
+  const { corTexto } = getTheme(corPrincipal);
   const isRoxo = corPrincipal === '#511576' && !isRainbowMode;
 
   // Quem ativou "reduzir movimento" no sistema (sensibilidade visual, enxaqueca,
@@ -16,10 +17,17 @@ const ColorTester = ({ corPrincipal, setCorPrincipal }) => {
   const reduzirMovimento = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
   const coresLinha2 = reduzirMovimento ? CORES_LINHA_2.filter(c => c.hex !== 'rainbow') : CORES_LINHA_2;
 
-  // Fecha o menu ao dar scroll, menos com a Cor Livre aberta: no celular, o
-  // teclado que abre para digitar os números rola a página sozinho.
+  // Fecha o menu ao dar scroll, menos com a Cor Livre aberta (no celular, o
+  // teclado que abre para digitar os números rola a página sozinho) e quando o
+  // menu não cabe na tela, como nas letras grandes do alto contraste: aí é
+  // preciso rolar para alcançar as últimas cores.
+  const menuRef = useRef(null);
   useEffect(() => {
-    const handleScroll = () => { if (menuAberto && !corLivreAberta) setMenuAberto(false); };
+    if (!menuAberto || corLivreAberta) return undefined;
+    const cabeNaTela = menuRef.current.getBoundingClientRect().bottom <= window.innerHeight;
+    const handleScroll = () => {
+      if (cabeNaTela || menuRef.current.getBoundingClientRect().bottom < 0) setMenuAberto(false);
+    };
     window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
   }, [menuAberto, corLivreAberta]);
@@ -45,19 +53,19 @@ const ColorTester = ({ corPrincipal, setCorPrincipal }) => {
         className="w-11 h-6 rounded-full p-0.5 transition-colors duration-300 relative cursor-pointer flex-shrink-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-700" 
         style={{ backgroundColor: isRoxo ? '#511576' : '#0e52c2' }}
       >
-        <div aria-hidden="true" className={`w-5 h-5 bg-white rounded-full shadow-md transform transition-transform duration-300 ${isRoxo ? 'translate-x-5' : 'translate-x-0'}`} />
+        <div aria-hidden="true" className={`w-5 h-5 bg-[#ffffff] rounded-full shadow-md transform transition-transform duration-300 ${isRoxo ? 'translate-x-5' : 'translate-x-0'}`} />
       </button>
 
       {/* Ícone da Paleta */}
       <div className="relative">
         <button type="button" onClick={() => setMenuAberto(!menuAberto)} aria-expanded={menuAberto} aria-haspopup="true" aria-label="Escolher cor do site" className="cursor-pointer text-slate-600 hover:text-slate-800 transition-colors flex items-center justify-center p-1">
-          <Palette aria-hidden="true" className="w-5 h-5 transition-colors" style={{ color: (!isRoxo && corPrincipal !== '#0e52c2' && !isRainbowMode) ? corPrincipal : undefined }} />
+          <Palette aria-hidden="true" className="w-5 h-5 transition-colors" style={{ color: (!isRoxo && corPrincipal !== '#0e52c2' && !isRainbowMode) ? corTexto : undefined }} />
         </button>
 
         {/* Menu Expandido */}
         {menuAberto && (
-          <div className="absolute top-full right-0 mt-2 p-3 bg-white rounded-xl shadow-xl border-2 flex flex-col gap-3 w-max z-50 animate-fadeIn transition-colors duration-500" style={{ borderColor: corPrincipal }}>
-            <span className="text-xs font-bold text-slate-500 uppercase px-1">Cores Predefinidas</span>
+          <div ref={menuRef} className="absolute top-full right-0 mt-2 p-3 bg-white rounded-xl shadow-xl border-2 flex flex-col gap-3 w-max z-50 animate-fadeIn transition-colors duration-500" style={{ borderColor: corTexto }}>
+            <span className="text-xs font-bold text-slate-600 uppercase px-1">Cores Predefinidas</span>
             
             {/* Linha 1 */}
             <div className="flex flex-nowrap items-center gap-2 px-1">
@@ -92,7 +100,7 @@ const ColorTester = ({ corPrincipal, setCorPrincipal }) => {
             </div>
 
             {/* Linha 3: acessibilidade (daltonismo e baixa visão) */}
-            <span className="text-xs font-bold text-slate-500 uppercase px-1 mt-1">Acessibilidade</span>
+            <span className="text-xs font-bold text-slate-600 uppercase px-1 mt-1">Acessibilidade</span>
             <div className="flex flex-nowrap items-center gap-2 px-1" role="group" aria-label="Cores para daltonismo e alto contraste">
               {CORES_ACESSIBILIDADE.map(c => {
                 const ativo = corPrincipal === c.hex && !isRainbowMode;
@@ -107,14 +115,14 @@ const ColorTester = ({ corPrincipal, setCorPrincipal }) => {
                     aria-label={`Cores para ${c.nome}`}
                     aria-pressed={ativo}
                   >
-                    <span aria-hidden="true" className="w-4 h-4 rounded-full bg-white/90 text-slate-900 text-[10px] font-black leading-4 flex items-center justify-center shadow">
+                    <span aria-hidden="true" className="w-4 h-4 rounded-full bg-white/90 text-slate-900 text-[0.625rem] font-black leading-4 flex items-center justify-center shadow">
                       {c.altoContraste ? <Glasses className="w-3 h-3" strokeWidth={3} /> : c.letra}
                     </span>
                   </button>
                 );
               })}
             </div>
-            <p className="text-[11px] text-slate-500 px-1 max-w-[15rem] leading-snug">P: protanopia · D: deuteranopia · T: tritanopia · A: acromatopsia · óculos: alto contraste para baixa visão.</p>
+            <p className="text-[0.6875rem] text-slate-600 px-1 max-w-[15rem] leading-snug">P: protanopia · D: deuteranopia · T: tritanopia · A: acromatopsia · óculos: alto contraste para baixa visão.</p>
 
             <div className="border-t border-slate-100 my-1"></div>
             

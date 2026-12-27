@@ -2,6 +2,8 @@ import { useRef, useState } from 'react';
 import { marcacoesEscala, foraDaArea, ALTURA_FAIXA } from '../../reguaLayout';
 import { srcDoElemento } from '../../utils/silhueta';
 import { COR_X, COR_Y, mmTexto } from './coresRegua';
+import { someNoVisualizador } from '../../data/theme';
+import { corDosDetalhes } from '../../gerador3d/cores';
 
 const COR_FURO = '#0f172a';
 
@@ -109,12 +111,17 @@ const QuadroRegua = ({
     } catch { /* arrasto de outra coisa */ }
   };
 
+  // Branca, ou escura quando a régua é clara (branca, bege...), como na peça 3D.
+  const corEscala = corDosDetalhes(corPlaca);
+  // Numa régua preta, os recortes escuros não apareceriam.
+  const corFuro = someNoVisualizador(corPlaca) ? '#cbd5e1' : COR_FURO;
+
   return (
     <div className="relative">
       <svg
         ref={svgRef}
         viewBox={`${-pad} ${-pad} ${L + 2 * pad} ${W + 2 * pad}`}
-        className={`w-full h-auto rounded-lg border-2 touch-none select-none ${soltando ? 'border-dashed border-slate-500 bg-slate-100' : 'border-slate-200 bg-slate-50'}`}
+        className={`w-full h-auto rounded-lg border-2 touch-none select-none ${soltando ? 'border-dashed border-slate-500 bg-[#f1f5f9]' : 'border-slate-200 bg-[#f8fafc]'}`}
         style={{ maxHeight: '70vh' }}
         role="group"
         aria-label={`Quadro 2D da régua, ${String(L / 10).replace('.', ',')} por ${String(W / 10).replace('.', ',')} centímetros, com ${elementos.length} recorte${elementos.length === 1 ? '' : 's'}. Use Tab para escolher um recorte e as setas para movê-lo.`}
@@ -130,13 +137,13 @@ const QuadroRegua = ({
         <rect x={0} y={0} width={L} height={W} rx={raio} fill={corPlaca} fillOpacity={0.9} stroke="#334155" strokeWidth={0.25} />
         <clipPath id="reguaContorno"><rect x={0} y={0} width={L} height={W} rx={raio} /></clipPath>
         <g clipPath="url(#reguaContorno)">
-        {medidas.escalaSuperior && <EscalaQuadro L={L} larguraMarca={medidas.larguraMarca} cor="#ffffff" positivo={medidas.relevoEscala === 'positivo'} moldura={medidas.moldura} />}
+        {medidas.escalaSuperior && <EscalaQuadro L={L} larguraMarca={medidas.larguraMarca} cor={corEscala} positivo={medidas.relevoEscala === 'positivo'} moldura={medidas.moldura} />}
         {medidas.escalaInferior && (
-          <g transform={`rotate(180 ${L / 2} ${W / 2})`}><EscalaQuadro L={L} larguraMarca={medidas.larguraMarca} cor="#ffffff" positivo={medidas.relevoEscala === 'positivo'} moldura={medidas.moldura} /></g>
+          <g transform={`rotate(180 ${L / 2} ${W / 2})`}><EscalaQuadro L={L} larguraMarca={medidas.larguraMarca} cor={corEscala} positivo={medidas.relevoEscala === 'positivo'} moldura={medidas.moldura} /></g>
         )}
         </g>
         {/* Área útil */}
-        <rect x={area.x} y={area.y} width={area.largura} height={Math.max(area.altura, 0)} fill="none" stroke="#ffffff" strokeOpacity={0.7} strokeWidth={0.2} strokeDasharray="1 1" pointerEvents="none" />
+        <rect x={area.x} y={area.y} width={area.largura} height={Math.max(area.altura, 0)} fill="none" stroke={corEscala} strokeOpacity={0.7} strokeWidth={0.2} strokeDasharray="1 1" pointerEvents="none" />
 
         {/* Recortes */}
         {elementos.map(el => {
@@ -156,7 +163,7 @@ const QuadroRegua = ({
               onFocus={() => onSelecionar(el.id)}
               className="cursor-move outline-none"
             >
-              <image href={srcDoElemento(el, traco, COR_FURO)} x={-el.w / 2} y={-el.h / 2} width={el.w} height={el.h} preserveAspectRatio="none" />
+              <image href={srcDoElemento(el, traco, corFuro)} x={-el.w / 2} y={-el.h / 2} width={el.w} height={el.h} preserveAspectRatio="none" />
               {/* Área de toque: a caixa inteira pega o clique, não só o traço fino */}
               <rect x={-el.w / 2} y={-el.h / 2} width={el.w} height={el.h} fill="transparent" />
               {fora && !sel && <rect x={-el.w / 2} y={-el.h / 2} width={el.w} height={el.h} fill="none" stroke="#f59e0b" strokeWidth={0.35} strokeDasharray="0.8 0.6" pointerEvents="none" />}

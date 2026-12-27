@@ -40,7 +40,7 @@ export const CabecalhoAba = ({ theme, corPrincipal, setCorPrincipal, titulo, sub
       {sobretitulo}
       <h2 className="text-3xl font-extrabold text-slate-900 tracking-tight">{titulo}</h2>
       {subtitulo && (
-        <p className="text-lg font-medium mt-2 transition-colors" style={{ color: theme.corPrincipal }}>{subtitulo}</p>
+        <p className="text-lg font-medium mt-2 transition-colors" style={{ color: theme.corTexto }}>{subtitulo}</p>
       )}
     </div>
     {children}
@@ -51,7 +51,7 @@ export const SecaoAba = ({ titulo, icone: Icone, className = '', children }) => 
   <section className={`space-y-4 ${className}`}>
     {titulo && (
       <h3 className={`${TITULO_SECAO_ABA} flex items-center gap-2`}>
-        {Icone && <Icone className="w-5 h-5 text-slate-500" aria-hidden="true" />}
+        {Icone && <Icone className="w-5 h-5 text-slate-600" aria-hidden="true" />}
         {titulo}
       </h3>
     )}
@@ -61,7 +61,7 @@ export const SecaoAba = ({ titulo, icone: Icone, className = '', children }) => 
 
 // Caixa de destaque com barra lateral na cor principal (avisos e chamadas).
 export const DestaqueAba = ({ theme, className = '', children }) => (
-  <div className={`border-l-4 bg-white/50 p-4 rounded-r-lg shadow-sm transition-colors ${className}`} style={{ borderColor: theme.corPrincipal }}>
+  <div className={`border-l-4 bg-white/50 p-4 rounded-r-lg shadow-sm transition-colors ${className}`} style={{ borderColor: theme.corTexto }}>
     {children}
   </div>
 );

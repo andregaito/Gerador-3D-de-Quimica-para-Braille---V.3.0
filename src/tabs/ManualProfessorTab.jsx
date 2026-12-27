@@ -14,7 +14,7 @@ const PlanoDeAula = ({ plano, theme }) => (
     {plano.passos?.length > 0 && <ol className="list-decimal pl-6 space-y-1">{plano.passos.map(p => <li key={p}>{p}</li>)}</ol>}
     {plano.adaptacoes && <p><strong>Acessibilidade:</strong> {plano.adaptacoes}</p>}
     {plano.avaliacao && <p><strong>Avaliação:</strong> {plano.avaliacao}</p>}
-    {plano.arquivo && <a href={plano.arquivo} download className="font-semibold underline" style={{ color: theme.corPrincipal }}>Baixar o plano de aula: {plano.titulo}</a>}
+    {plano.arquivo && <a href={plano.arquivo} download className="font-semibold underline" style={{ color: theme.corTexto }}>Baixar o plano de aula: {plano.titulo}</a>}
   </article>
 );
 
@@ -40,7 +40,7 @@ const ManualProfessorTab = ({ theme, corPrincipal, setCorPrincipal }) => (
             {kit.planos.length === 0
               ? <p className="text-sm text-slate-600">Plano de aula em preparação.</p>
               : kit.planos.map(plano => <PlanoDeAula key={plano.titulo} plano={plano} theme={theme} />)}
-            <Link to={`/${kit.path}`} className="inline-block font-semibold underline" style={{ color: theme.corPrincipal }}>Abrir {kit.nome}</Link>
+            <Link to={`/${kit.path}`} className="inline-block font-semibold underline" style={{ color: theme.corTexto }}>Abrir {kit.nome}</Link>
           </li>
         ))}
       </ul>
@@ -55,7 +55,7 @@ const ManualProfessorTab = ({ theme, corPrincipal, setCorPrincipal }) => (
     <SecaoAba titulo="Compartilhe a sua atividade" icone={Mail}>
       <p className={TEXTO_ABA}>
         Usou um dos kits em sala de aula? Conte como foi ou sugira uma atividade pelo e-mail{' '}
-        <a href={LINK_SUGESTAO} className="font-semibold underline" style={{ color: theme.corPrincipal }}>{EMAIL_PROJETO}</a>.
+        <a href={LINK_SUGESTAO} className="font-semibold underline" style={{ color: theme.corTexto }}>{EMAIL_PROJETO}</a>.
       </p>
     </SecaoAba>
   </PainelAba>

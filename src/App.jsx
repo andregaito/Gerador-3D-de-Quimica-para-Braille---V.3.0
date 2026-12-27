@@ -2,7 +2,7 @@ import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } fro
 import { BrowserRouter as Router, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { Analytics } from '@vercel/analytics/react';
 
-import { getTheme, ehAltoContraste } from './data/theme';
+import { getTheme, ehAltoContraste, ehTemaEscuro } from './data/theme';
 import { ROTAS, REDIRECIONAMENTOS } from './data/rotas';
 import { dadosDaPagina } from './data/paginas';
 import { useBrailleGerador } from './hooks/useBrailleGerador';
@@ -13,6 +13,7 @@ import { usePersistedState } from './hooks/usePersistedState';
 import { ModoRGBContext } from './context/ModoRGBContext';
 import { ProvedorFerramentas } from './context/FerramentasContext';
 import { CHAVE_COR, COR_PADRAO } from './utils/corInicial';
+import { definirLetrasGrandes } from './utils/janelaCelular';
 import { corDoCicloRGB, INTERVALO_CICLO_MS } from './utils/cicloRGB';
 
 import Header from './components/layout/Header';
@@ -105,13 +106,22 @@ export default function App() {
   const corPrincipal = modoRGB ? corRGB : corSolida;
   const theme = getTheme(corPrincipal);
 
-  // Alto contraste (bolinha com óculos na paleta): reforça bordas, textos
-  // claros e o foco do teclado em todo o site (regras em index.css).
+  // Alto contraste (bolinha com óculos na paleta): reforça bordas, textos e o
+  // foco do teclado e aumenta as letras em todo o site (regras em index.css).
   const altoContraste = ehAltoContraste(corPrincipal);
   useEffect(() => {
     if (altoContraste) document.documentElement.dataset.contraste = 'alto';
     else delete document.documentElement.dataset.contraste;
+    definirLetrasGrandes(altoContraste);
   }, [altoContraste]);
+
+  // Tema preto: avisos, campos e textos cinza trocam para as versões de fundo
+  // escuro (cores em tailwind.config.js).
+  const temaEscuro = ehTemaEscuro(theme);
+  useEffect(() => {
+    if (temaEscuro) document.documentElement.dataset.tema = 'escuro';
+    else delete document.documentElement.dataset.tema;
+  }, [temaEscuro]);
 
   const gerador = useBrailleGerador();
   // As peças seguem a cor do site, inclusive no modo RGB (ver useCorDaPeca).

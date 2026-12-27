@@ -1,5 +1,5 @@
 const Dot = ({ active }) => (
-  <div className={`w-2.5 h-2.5 sm:w-4 sm:h-4 rounded-full transition-colors duration-300 ${active ? 'bg-slate-800 shadow-sm' : 'bg-transparent border-[1.5px] sm:border-2 border-slate-300'}`} />
+  <div className={`w-2.5 h-2.5 sm:w-4 sm:h-4 rounded-full transition-colors duration-300 ${active ? 'text-slate-800 bg-current shadow-sm' : 'bg-transparent border-[1.5px] sm:border-2 border-slate-400'}`} />
 );
 
 // Texto lido pelo leitor de tela: "Letra F, pontos 1 2 4" (ajuda quem está aprendendo Braille)
@@ -19,7 +19,7 @@ const BrailleCell = ({ dots, label, description }) => {
       </div>
       <div className="mt-1.5 sm:mt-2 text-center flex flex-col items-center justify-center" aria-hidden="true">
         <span className="block text-xs sm:text-sm font-bold text-slate-700 h-3 sm:h-5 leading-none">{label}</span>
-        <span className="block text-xs text-slate-600 w-[56px] sm:w-16 leading-tight break-words">{description}</span>
+        <span className="block text-xs text-slate-600 nome-da-cela w-[3.5rem] sm:w-16 leading-tight break-words">{description}</span>
       </div>
     </div>
   );

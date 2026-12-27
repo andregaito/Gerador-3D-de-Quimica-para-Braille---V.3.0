@@ -3,6 +3,8 @@ import { Canvas } from '@react-three/fiber';
 import { OrbitControls, Bounds } from '@react-three/drei';
 import StlModel from './StlModel';
 import DimensionsOverlay from './DimensionsOverlay';
+import { corDosDetalhes } from '../../gerador3d/cores';
+import { someNoVisualizador } from '../../data/theme';
 import iconeRotacao from '../../assets/icone-rotacao.svg';
 
 /**
@@ -19,6 +21,7 @@ const StlViewer3D = ({
   deitado = false, emPe = false, partes = null, corDetalhes = null,
   helpText = 'Arraste para girar • Role para aproximar • 2 cliques para ocultar dimensões'
 }) => {
+  const corBotao = someNoVisualizador(cor) ? '#cbd5e1' : cor;
   return (
     <div
       className="w-full bg-slate-900 rounded-lg overflow-hidden relative cursor-move"
@@ -38,10 +41,10 @@ const StlViewer3D = ({
           onClick={onToggleAutoRotate}
           aria-label={autoRotate ? 'Parar rotação automática da peça' : 'Girar a peça automaticamente'}
           aria-pressed={!!autoRotate}
-          className="absolute top-4 right-4 z-10 p-1 rounded-full shadow-lg transition-all duration-300 hover:scale-105 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
+          className="botao-girar absolute top-4 right-4 z-10 p-1 rounded-full shadow-lg transition-all duration-300 hover:scale-105 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
           style={{
             backgroundColor: autoRotate ? cor : 'transparent', // Fundo totalmente transparente quando inativo
-            border: `2px solid ${cor}`
+            border: `2px solid ${corBotao}`
           }}
           title={autoRotate ? 'Parar rotação' : 'Iniciar rotação'}
         >
@@ -49,7 +52,7 @@ const StlViewer3D = ({
             aria-hidden="true"
             className="w-12 h-12 transition-all duration-500"
             style={{
-              backgroundColor: autoRotate ? '#ffffff' : cor, // Ícone branco se ativo, pintado com a paleta se inativo
+              backgroundColor: autoRotate ? corDosDetalhes(cor) : corBotao, // Ícone na cor dos detalhes se ativo, pintado com a paleta se inativo
               maskImage: `url(${iconeRotacao})`,
               WebkitMaskImage: `url(${iconeRotacao})`,
               maskSize: 'contain',
@@ -81,7 +84,7 @@ const StlViewer3D = ({
         </Canvas>
       </div>
 
-      <p aria-hidden="true" className="absolute bottom-3 left-0 w-full text-center text-xs text-slate-300 font-medium pointer-events-none drop-shadow-md">{helpText}</p>
+      <p aria-hidden="true" className="ajuda-visualizador absolute bottom-3 left-0 w-full text-center text-xs text-slate-300 font-medium pointer-events-none drop-shadow-md">{helpText}</p>
     </div>
   );
 };

@@ -19,13 +19,13 @@ const SaibaMaisTab = ({ theme, corPrincipal, setCorPrincipal }) => (
       <ul className="list-none space-y-2 pt-2 text-slate-700 font-medium pl-2">
         <li className="flex items-center gap-2">
           📱 <strong>Projeto Oficial:</strong> 
-          <a href="https://www.instagram.com/quimicaaoalcancedasmaos/" target="_blank" rel="noopener noreferrer" className="hover:underline transition-colors" style={{ color: theme.corPrincipal }}>
+          <a href="https://www.instagram.com/quimicaaoalcancedasmaos/" target="_blank" rel="noopener noreferrer" className="hover:underline transition-colors" style={{ color: theme.corTexto }}>
             @quimicaaoalcancedasmaos
           </a>
         </li>
         <li className="flex items-center gap-2">
           🤝 <strong>Projeto Parceiro:</strong> 
-          <a href="https://www.instagram.com/projetoatomizando/" target="_blank" rel="noopener noreferrer" className="hover:underline transition-colors" style={{ color: theme.corPrincipal }}>
+          <a href="https://www.instagram.com/projetoatomizando/" target="_blank" rel="noopener noreferrer" className="hover:underline transition-colors" style={{ color: theme.corTexto }}>
             @projetoatomizando
           </a>
         </li>
@@ -54,7 +54,7 @@ const SaibaMaisTab = ({ theme, corPrincipal, setCorPrincipal }) => (
     {/* Seção 2: Força-Tarefa */}
     <SecaoAba titulo="Uma Força-Tarefa pela Divulgação Científica e Inclusão">
       <p className={TEXTO_ABA}>
-        Com grande satisfação, atuamos em estreita parceria com o <a href="https://www.instagram.com/projetoatomizando/" target="_blank" rel="noopener noreferrer" className="font-semibold hover:underline" style={{ color: theme.corPrincipal }}>Projeto Atomizando (@projetoatomizando)</a>, uma brilhante iniciativa de extensão e divulgação científica da Universidade Federal do Rio de Janeiro (UFRJ). O Atomizando se destaca por aproximar a química do dia a dia e das escolas através de dinâmicas lúdicas, metodologias ativas e experimentação, tornando a aprendizagem muito mais interativa e estimulante.
+        Com grande satisfação, atuamos em estreita parceria com o <a href="https://www.instagram.com/projetoatomizando/" target="_blank" rel="noopener noreferrer" className="font-semibold hover:underline" style={{ color: theme.corTexto }}>Projeto Atomizando (@projetoatomizando)</a>, uma brilhante iniciativa de extensão e divulgação científica da Universidade Federal do Rio de Janeiro (UFRJ). O Atomizando se destaca por aproximar a química do dia a dia e das escolas através de dinâmicas lúdicas, metodologias ativas e experimentação, tornando a aprendizagem muito mais interativa e estimulante.
       </p>
       <p className={TEXTO_ABA}>
         Na parceria com o Instituto Benjamin Constant (IBC), a <strong>Profa. Dra. Fernanda das Neves Costa</strong> (IPPN/UFRJ), coordenadora do Atomizando, responde pela documentação institucional que autoriza as atividades do projeto no Instituto.

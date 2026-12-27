@@ -12,7 +12,7 @@ const Aviso = ({ children }) => (
 );
 
 /** Visualizador 3D dos dados radioativos: escolher o tipo (1 a 5 faces), montar, desmontar e virar. */
-const MontagemDado3D = ({ corPrincipal }) => {
+const MontagemDado3D = ({ theme }) => {
   const [caixa, setCaixa] = useState(null);
   const [visivel, setVisivel] = useState(false);
   const [tentativa, setTentativa] = useState(0);
@@ -54,7 +54,7 @@ const MontagemDado3D = ({ corPrincipal }) => {
                 className="sr-only peer" aria-label={`${t.faces} ${t.faces === 1 ? 'face radioativa' : 'faces radioativas'}, dado ${t.nomeCor}`} />
               <span
                 className="flex items-center justify-center gap-2 py-2 rounded-md border-2 font-bold bg-white text-slate-800 peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-slate-900"
-                style={{ borderColor: t.faces === faces ? corPrincipal : '#cbd5e1' }}
+                style={{ borderColor: t.faces === faces ? theme.corTexto : '#cbd5e1' }}
               >
                 <span aria-hidden="true" className="w-3.5 h-3.5 rounded-sm border border-slate-400" style={{ backgroundColor: t.cor }} />
                 {t.faces}
@@ -83,7 +83,7 @@ const MontagemDado3D = ({ corPrincipal }) => {
       <p aria-live="polite" className="text-sm text-slate-700 text-center min-h-[2.5rem] flex items-center justify-center">{PASSOS[passo]}</p>
 
       <div className="flex flex-wrap justify-center gap-3">
-        <button type="button" disabled={!pecas} className={`${BOTAO} text-white disabled:opacity-50`} style={{ backgroundColor: corPrincipal }}
+        <button type="button" disabled={!pecas} className={`${BOTAO} text-white disabled:opacity-50`} style={{ backgroundColor: theme.corSolida, color: theme.textoSolido }}
           onClick={() => { setVirado(false); setMontado(m => !m); }}>
           {montado ? 'Desmontar' : 'Montar'}
         </button>

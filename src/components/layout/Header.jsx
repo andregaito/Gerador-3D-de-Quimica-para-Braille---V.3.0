@@ -19,7 +19,7 @@ const Header = ({ theme }) => {
 
         <div className="text-left flex flex-col justify-center">
           <h1 className="text-lg sm:text-3xl md:text-4xl font-extrabold tracking-tight leading-tight" style={{ color: theme.textoCabecalho }}>Química ao Alcance das Mãos:</h1>
-          <p className="text-[13px] sm:text-xl md:text-2xl font-medium mt-0.5 sm:mt-2 opacity-80" style={{ color: theme.textoCabecalho }}>Gerador 3D de Química para Braille</p>
+          <p className="text-[0.8125rem] sm:text-xl md:text-2xl font-medium mt-0.5 sm:mt-2 opacity-90" style={{ color: theme.textoCabecalho }}>Gerador 3D de Química para Braille</p>
         </div>
       </div>
     </header>

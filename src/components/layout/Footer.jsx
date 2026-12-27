@@ -11,10 +11,10 @@ const Footer = ({ theme }) => (
         <div className="text-left">
           <h3 className="text-base sm:text-lg font-bold text-white">Química ao Alcance das Mãos:</h3>
           <p className="text-sm text-slate-300 mb-1">Gerador 3D de Química para Braille</p>
-          <p className="text-xs text-slate-400">
-            Criado por <a href="https://www.linkedin.com/in/andre-gaito-2a58151b1/" target="_blank" rel="noopener noreferrer" className="hover:underline transition-colors" style={{ color: theme.corPrincipal === '#511576' ? '#a0f658' : theme.corPrincipal }}>André Vinnicios S. Gaito</a>
+          <p className="text-xs text-slate-300">
+            Criado por <a href="https://www.linkedin.com/in/andre-gaito-2a58151b1/" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 transition-colors" style={{ color: theme.corNoEscuro }}>André Vinnicios S. Gaito</a>
           </p>
-          <p className="text-xs text-slate-400 mt-0.5">V {__VERSAO_SITE__.numero} - {__VERSAO_SITE__.data}</p>
+          <p className="text-xs text-slate-300 mt-0.5">V {__VERSAO_SITE__.numero} - {__VERSAO_SITE__.data}</p>
         </div>
       </div>
       <div className="flex items-center gap-1 sm:-mr-2">
