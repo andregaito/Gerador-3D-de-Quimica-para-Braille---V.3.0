@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { carregarBibliotecasAR } from '../utils/carregarAR';
+import { usarLarguraDoAparelho } from '../utils/janelaCelular';
 import './ARScanner.css';
 
 // ============================================================================
@@ -30,6 +31,7 @@ const ARScanner = ({ cartaId, aoFechar }) => {
   // 1) Baixa A-Frame + MindAR só agora (não pesa nas outras páginas)
   useEffect(() => {
     let ativo = true;
+    const restaurarLargura = usarLarguraDoAparelho();
     document.body.classList.add('ar-active');
     botaoFecharRef.current?.focus();
 
@@ -42,6 +44,7 @@ const ARScanner = ({ cartaId, aoFechar }) => {
 
     return () => {
       ativo = false;
+      restaurarLargura();
       document.body.classList.remove('ar-active');
       document.removeEventListener('keydown', fecharComEsc);
     };

@@ -14,6 +14,25 @@ Categorias usadas em cada versão:
 - **Removido**: algo que saiu do site ou do código.
 - **Manutenção**: organização interna do código, sem efeito visível.
 
+## [3.17.0] - 2026-12-27
+
+Site mais compacto no celular, abertura em azul e versão no rodapé.
+
+### Adicionado
+- **Versão no rodapé**, logo abaixo de "Criado por", no formato `V 3.17.0 - 2026-12-27`. O texto vem deste changelog a cada publicação.
+
+### Alterado
+- **Visualização no celular**: a página é montada com 750 px de largura e reduzida para caber na tela, como no Chrome com zoom de 50%. Cabem frases maiores por linha e a rolagem diminui bastante. O zoom com os dedos continua liberado. Tablets e computadores não mudam.
+- **Paleta azul por padrão**: o site abre em azul. O roxo que as versões anteriores gravavam sozinhas no navegador é descartado; outra cor já escolhida é mantida, e a escolha feita a partir de agora continua valendo na próxima visita.
+- A cor da barra do navegador e do aplicativo instalado também passou a ser azul.
+
+### Corrigido
+- **Rodapé no celular**: os links de e-mail, Lattes, Instagram, GitHub e LinkedIn ficam ao lado do nome do projeto, como no computador, e com área de toque maior.
+
+### Manutenção
+- O build para com erro se a versão do `CHANGELOG.md` e a do `package.json` forem diferentes.
+- A câmera da Realidade Aumentada usa a largura real do aparelho enquanto está aberta.
+
 ## [3.16.0] - 2026-12-27
 
 Site no endereço próprio: **quimicaaoalcancedasmaos.com.br**.
