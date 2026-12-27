@@ -347,16 +347,16 @@ export function geradorBlocoIonicoJSCAD(params) {
 
   const m = calcularMedidasBlocoIonico(params);
   if (m.erros.length) throw new ErroMedidasIonico(m.erros);
-  const { tipo, largura, alturaTotal, espessura, larguraEncaixe, alturaEncaixe, folga } = m;
+  const { tipo, largura, larguraCorpo, alturaTotal, espessura, larguraEncaixe, alturaEncaixe, folga } = m;
 
-  // 1. Corpo: sempre largura x alturaTotal x espessura, a partir de (0, 0, 0).
-  let malha = translate([largura / 2, alturaTotal / 2, espessura / 2], cuboid({ size: [largura, alturaTotal, espessura] }));
+  // 1. Corpo, a partir de (0, 0, 0). No cátion, o pino completa a largura da peça.
+  let malha = translate([larguraCorpo / 2, alturaTotal / 2, espessura / 2], cuboid({ size: [larguraCorpo, alturaTotal, espessura] }));
 
   // 2. Encaixes, um por carga, centralizados em cada faixa.
   const SOBREPOSICAO = 0.05; // O pino entra um pouco no corpo para a união ficar sólida
   if (tipo === 'cation') {
     const pinos = m.centrosEncaixes.map(cy => translate(
-      [largura + (larguraEncaixe - SOBREPOSICAO) / 2, cy, espessura / 2],
+      [larguraCorpo + (larguraEncaixe - SOBREPOSICAO) / 2, cy, espessura / 2],
       cuboid({ size: [larguraEncaixe + SOBREPOSICAO, alturaEncaixe, espessura] })
     ));
     malha = union(malha, ...pinos);
@@ -472,7 +472,7 @@ export function geradorBlocoIonicoJSCAD(params) {
   }
 
   // Centraliza a peça na mesa de impressão (X e Y), apoiada em Z = 0.
-  const centralizar = (g) => translate([-m.larguraPeca / 2, -alturaTotal / 2, 0], g);
+  const centralizar = (g) => translate([-largura / 2, -alturaTotal / 2, 0], g);
   malha = centralizar(malha);
   const partes = [{ nome: 'Corpo', detalhe: false, geometria: centralizar(corpo) }];
   if (textoFrente) partes.push({ nome: 'Texto da frente', detalhe: true, geometria: centralizar(textoFrente) });

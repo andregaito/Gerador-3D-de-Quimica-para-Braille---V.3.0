@@ -33,13 +33,24 @@ const caixa = (geom) => {
 };
 
 describe('Blocos iônicos: medidas padronizadas', () => {
-  test('cátion mede corpo + pino; ânion mede só o corpo; altura = altura por carga x carga', () => {
+  test('cátion (com o pino) e ânion têm a mesma largura final; altura = altura por carga x carga', () => {
     for (const valencia of [1, 2, 3, 4]) {
       const cation = geradorBlocoIonicoJSCAD({ tipo: 'cation', valencia, formula: '' });
       const anion = geradorBlocoIonicoJSCAD({ tipo: 'anion', valencia, formula: '' });
-      const { largura, altura, espessura, larguraEncaixe } = PADROES_BLOCO_IONICO;
-      expect(caixa(cation.geometria)).toEqual([largura + larguraEncaixe, altura * valencia, espessura].map(v => Math.round(v * 100) / 100));
+      const { largura, altura, espessura } = PADROES_BLOCO_IONICO;
+      expect(largura).toBe(60);
+      expect(caixa(cation.geometria)).toEqual([largura, altura * valencia, espessura]);
       expect(caixa(anion.geometria)).toEqual([largura, altura * valencia, espessura]);
+    }
+  });
+
+  test('a largura escolhida é a da peça inteira, com qualquer encaixe; o par encaixado desconta o pino', () => {
+    for (const [largura, larguraEncaixe] of [[60, 9.1], [45, 12], [80, 5]]) {
+      const p = { valencia: 1, formula: '', largura, larguraEncaixe };
+      ['cation', 'anion'].forEach(tipo => expect(caixa(geradorBlocoIonicoJSCAD({ ...p, tipo }).geometria)[0]).toBeCloseTo(largura, 2));
+      const m = calcularMedidasBlocoIonico({ ...p, tipo: 'cation' });
+      expect(m.larguraCorpo + larguraEncaixe).toBeCloseTo(largura, 5);
+      expect(m.larguraPar).toBeCloseTo(m.larguraCorpo + largura, 5);
     }
   });
 
@@ -47,9 +58,8 @@ describe('Blocos iônicos: medidas padronizadas', () => {
     const p = { valencia: 2, formula: '', largura: 50, altura: 20, espessura: 4, larguraEncaixe: 8, alturaEncaixe: 10, folgaEncaixe: 0.2 };
     const cation = geradorBlocoIonicoJSCAD({ ...p, tipo: 'cation' });
     const anion = geradorBlocoIonicoJSCAD({ ...p, tipo: 'anion' });
-    const corpo = 50 * 40 * 4;
-    expect(measurements.measureVolume(cation.geometria)).toBeCloseTo(corpo + 2 * 8 * 10 * 4, 1);
-    expect(measurements.measureVolume(anion.geometria)).toBeCloseTo(corpo - 2 * 8.2 * 10.2 * 4, 1);
+    expect(measurements.measureVolume(cation.geometria)).toBeCloseTo(42 * 40 * 4 + 2 * 8 * 10 * 4, 1);
+    expect(measurements.measureVolume(anion.geometria)).toBeCloseTo(50 * 40 * 4 - 2 * 8.2 * 10.2 * 4, 1);
   });
 
   test('o Braille fica em relevo dentro da área livre do bloco', () => {
@@ -65,10 +75,11 @@ describe('Blocos iônicos: medidas padronizadas', () => {
     expect(() => geradorBlocoIonicoJSCAD({ altura: 15, alturaEncaixe: 14, formula: '' })).toThrow(/altura do encaixe/);
   });
 
-  test('a área livre do ânion desconta o rasgo', () => {
+  test('a área livre desconta o pino (cátion) ou o rasgo com folga (ânion)', () => {
     const c = calcularMedidasBlocoIonico({ tipo: 'cation' });
     const a = calcularMedidasBlocoIonico({ tipo: 'anion' });
-    expect(c.area.largura - a.area.largura).toBeCloseTo(PADROES_BLOCO_IONICO.larguraEncaixe + PADROES_BLOCO_IONICO.folgaEncaixe, 5);
+    expect(c.area.largura - a.area.largura).toBeCloseTo(PADROES_BLOCO_IONICO.folgaEncaixe, 5);
+    expect(c.area.x1).toBeCloseTo(60 - 9.1 - 2.5, 5);
   });
 });
 

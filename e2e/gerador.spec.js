@@ -91,3 +91,34 @@ test('texto longo numa linha só avisa que passa de 25 cm', async ({ page }) => 
   await page.getByLabel('Quebrar linhas automaticamente').check();
   await expect(page.getByText(/pode não caber na impressora/)).toHaveCount(0);
 });
+
+test('celas Braille 2D: abertas por padrão, minimizam e lembram a escolha', async ({ page }) => {
+  await page.goto('/gerador');
+  await expect(page.locator('#celas-braille-2d')).toBeVisible();
+  await page.getByRole('button', { name: 'Minimizar as celas Braille 2D' }).click();
+  await expect(page.locator('#celas-braille-2d')).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Copiar Texto Braille' })).toBeVisible();
+  await page.reload();
+  await expect(page.getByRole('button', { name: 'Mostrar as celas Braille 2D' })).toBeVisible();
+});
+
+test('Blocos Iônicos: opções do Braille minimizadas, cartão do mesmo tamanho e peças com a mesma largura', async ({ page }) => {
+  await page.goto('/ionicos');
+  await expect(page.getByRole('radio', { name: 'Centralizado na peça' })).toHaveCount(0);
+  const cartao = page.locator('#cartao-braille-ion');
+  const altura = async () => (await cartao.boundingBox()).height;
+  const fechado = await altura();
+  await page.getByRole('button', { name: 'Opções do Braille' }).click();
+  await expect(page.getByRole('radio', { name: 'Centralizado na peça' })).toBeChecked();
+  expect(await altura()).toBeCloseTo(fechado, 0);
+  // Tudo cabe sem rolagem, nas duas opções.
+  const sobra = () => cartao.evaluate(e => e.scrollHeight - e.clientHeight);
+  expect(await sobra()).toBeLessThanOrEqual(0);
+  await page.getByRole('radio', { name: 'Abaixo do texto' }).check();
+  expect(await altura()).toBeCloseTo(fechado, 0);
+  expect(await sobra()).toBeLessThanOrEqual(0);
+
+  await expect(page.getByText('60,0 mm (X) × 25,0 mm (Y)')).toBeVisible();
+  await page.getByRole('button', { name: /Ânion -1/ }).click();
+  await expect(page.getByText('60,0 mm (X) × 25,0 mm (Y)')).toBeVisible();
+});

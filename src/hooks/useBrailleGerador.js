@@ -34,6 +34,9 @@ export const useBrailleGerador = () => {
   const [quebra, setQuebra] = useState(QUEBRA_PADRAO);
   const [lerAoGerar, setLerAoGerar] = usePersistedState('qam:lerCelasAoGerar', false);
 
+  // Celas Braille 2D: abertas por padrão; a escolha vale para a próxima visita.
+  const [mostrarCelas2D, setMostrarCelas2D] = usePersistedState('qam:mostrarCelas2D', true);
+
   const [dimensoesGerador, setDimensoesGerador] = useState(null);
   const [mostrarDimensoesGerador, setMostrarDimensoesGerador] = useState(true);
 
@@ -173,7 +176,7 @@ export const useBrailleGerador = () => {
     medidasModelo: modelo3D.medidas, modeloDesatualizado: modelo3D.desatualizado,
     baixarModelo: modelo3D.baixar, baixarModeloColorido: modelo3D.baixarColorido, partesModelo: modelo3D.partes, cancelarGeracao,
     pecaColorida, setPecaColorida, showTextoVerso, setShowTextoVerso,
-    estimativa, quebra, setQuebra, lerAoGerar, setLerAoGerar, ouvirCelas,
+    estimativa, quebra, setQuebra, lerAoGerar, setLerAoGerar, ouvirCelas, mostrarCelas2D, setMostrarCelas2D,
     interpretacoes: traducao.interpretacoes, leitura: traducao.leitura,
     dimensoesGerador, setDimensoesGerador, mostrarDimensoesGerador, setMostrarDimensoesGerador,
     copiado, brailleInput, translatedText, isListening, showAdvanced, setShowAdvanced,
