@@ -14,7 +14,9 @@ vi.mock('../textoRelevo3d', async (original) => {
       const h = alturaTextoMM;
       const retangulo = (lw, lh, cy) => primitives.rectangle({ size: [lw, lh], center: [w / 2, cy] });
       const forma = booleans.subtract(retangulo(w, h, h / 2), retangulo(w / 2, h / 4, h / 4), retangulo(w / 2, h / 4, 3 * h / 4));
-      return { forma, largura: w, altura: h };
+      const laco = (lw, lh, cy) => [[(w - lw) / 2, cy - lh / 2], [(w + lw) / 2, cy - lh / 2], [(w + lw) / 2, cy + lh / 2], [(w - lw) / 2, cy + lh / 2]];
+      const lacos = [laco(w, h, h / 2), laco(w / 2, h / 4, h / 4).reverse(), laco(w / 2, h / 4, 3 * h / 4).reverse()];
+      return { forma, lacos, largura: w, altura: h };
     }
   };
 });

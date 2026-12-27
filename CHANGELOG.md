@@ -34,6 +34,22 @@ Isótopos, ligações químicas e sinais que faltavam no Braille.
 - **"Como o gerador entendeu"** explica as leituras que dependem da formatação e oferece a troca com um clique (ex.: C-14 por ¹⁴C).
 - O tradutor de Braille para português lê todos os sinais novos.
 
+## [3.21.1] - 2026-12-27
+
+Peças 3D com a malha fechada e geração mais rápida.
+
+### Corrigido
+- **Monocor STL com a malha aberta**: o Bambu Studio e o OrcaSlicer avisavam que a peça precisava de conserto ("Corrigir malha 3D"). Agora o arquivo sai fechado nas quatro ferramentas: Gerador Braille, Blocos Iônicos, Réguas e Giroscópios. A forma e as medidas das peças não mudaram.
+- **Colorido 3MF**: as bordas abertas que sobravam no corpo de peças com textos longos também foram fechadas.
+
+### Desempenho
+- **Textos longos**: uma peça com 144 caracteres é gerada cerca de 4 vezes mais rápido (de 10,6 s para 2,7 s na mesma máquina de teste). Com bordas arredondadas, cerca de 7 vezes (de 19,5 s para 2,6 s).
+
+### Manutenção
+- As placas Braille e os Blocos Iônicos são montados face por face (`src/gerador3d/montagem.js`), sem calcular uniões e cortes de sólidos; o texto dos Giroscópios e a assinatura das Réguas usam o mesmo caminho. Quando a forma não permite (ex.: texto por cima da borda arredondada), a peça ainda sai pelos cortes 3D do JSCAD.
+- O STL é gravado a partir da mesma malha indexada do 3MF. Entra a biblioteca `earcut` (triangulação) e sai a `@jscad/stl-serializer`.
+- Testes novos conferem que o STL sai fechado e com o mesmo volume dos cortes 3D.
+
 ## [3.21.0] - 2026-12-27
 
 Abas Manual do Professor e Produções Científicas.

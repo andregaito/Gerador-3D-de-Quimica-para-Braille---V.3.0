@@ -155,18 +155,21 @@ const areaAssinada = (laco) => {
   return s / 2;
 };
 
+/** Deixa os contornos externos no sentido anti-horário e os furos no horário, como o JSCAD espera. */
+function orientarContornos(contornos) {
+  // O maior contorno é sempre externo.
+  const maior = contornos.reduce((m, c) => (Math.abs(areaAssinada(c)) > Math.abs(areaAssinada(m)) ? c : m));
+  return areaAssinada(maior) < 0 ? contornos.map(c => [...c].reverse()) : contornos;
+}
+
 /**
  * Converte contornos (já em mm, y para cima) numa forma 2D do JSCAD com os
  * furos corretos, pronta para ser extrudada.
  */
 export function contornosParaGeom2(contornos) {
   if (!contornos.length) return null;
-  // O maior contorno é sempre externo: no JSCAD externos giram no sentido anti-horário.
-  const maior = contornos.reduce((m, c) => (Math.abs(areaAssinada(c)) > Math.abs(areaAssinada(m)) ? c : m));
-  const inverter = areaAssinada(maior) < 0;
   const lados = [];
-  contornos.forEach(c => {
-    const laco = inverter ? [...c].reverse() : c;
+  orientarContornos(contornos).forEach(laco => {
     for (let i = 0; i < laco.length; i++) lados.push([laco[i], laco[(i + 1) % laco.length]]);
   });
   return geom2.create(lados);
@@ -317,9 +320,10 @@ function vetorizarTexto(linhas, fontFamily, alturaMaiusculaMM) {
  * A espessura ao longo de Z é sempre `Math.abs(espessura)`, centrada em Z=0 -
  * quem chama decide para qual lado posicionar o relevo (união ou subtração).
  *
- * Retorna { geometria, largura, altura } em milímetros (medidas reais da
+ * Retorna { geometria, lacos, largura, altura } em milímetros (medidas reais da
  * tinta das letras), com origem no canto inferior esquerdo do bloco - ou null
- * se não houver texto.
+ * se não houver texto. `lacos` são os contornos das letras; a `geometria` só é
+ * calculada quando alguém a lê.
  */
 export function gerarTextoRelevo({ texto, fonte = 'sans', alturaTextoMM = 6, espessura = 1.0 }) {
   if (espessura === 0) return null;
@@ -327,11 +331,15 @@ export function gerarTextoRelevo({ texto, fonte = 'sans', alturaTextoMM = 6, esp
   if (!contorno) return null;
 
   const zSize = Math.abs(espessura);
-  const solido = extrudeLinear({ height: zSize }, contorno.forma);
+  let geometria = null;
 
   return {
     // extrudeLinear cria de Z=0 a Z=altura; centraliza em Z=0 como antes.
-    geometria: translate([0, 0, -zSize / 2], solido),
+    get geometria() {
+      geometria ??= translate([0, 0, -zSize / 2], extrudeLinear({ height: zSize }, contorno.forma));
+      return geometria;
+    },
+    lacos: contorno.lacos,
     largura: contorno.largura,
     altura: contorno.altura
   };
@@ -339,7 +347,7 @@ export function gerarTextoRelevo({ texto, fonte = 'sans', alturaTextoMM = 6, esp
 
 /**
  * Igual ao gerarTextoRelevo, mas devolve só o contorno 2D (geom2 do JSCAD),
- * sem extrudar: { forma, largura, altura } em mm, origem no canto inferior
+ * sem extrudar: { forma, lacos, largura, altura } em mm, origem no canto inferior
  * esquerdo da tinta das letras. Serve para juntar vários textos e marcas
  * numa forma só antes de extrudar (ex.: números da escala da régua).
  */
@@ -358,7 +366,7 @@ export function gerarTextoContorno2D({ texto, fonte = 'sans', alturaTextoMM = 6 
     if (x < minX) minX = x; if (x > maxX) maxX = x;
     if (y < minY) minY = y; if (y > maxY) maxY = y;
   }));
-  const contornosNaOrigem = contornos.map(c => c.map(([x, y]) => [x - minX, y - minY]));
+  const lacos = orientarContornos(contornos.map(c => c.map(([x, y]) => [x - minX, y - minY])));
 
-  return { forma: contornosParaGeom2(contornosNaOrigem), largura: maxX - minX, altura: maxY - minY };
+  return { forma: contornosParaGeom2(lacos), lacos, largura: maxX - minX, altura: maxY - minY };
 }

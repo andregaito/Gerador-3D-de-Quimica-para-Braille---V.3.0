@@ -1,6 +1,7 @@
 import { primitives, booleans, transforms, extrusions, geometries } from '@jscad/modeling';
 import { gerarTextoContorno2D, contornosParaGeom2 } from './textoRelevo3d';
 import { calcularMedidasRegua, marcacoesEscala, caixaTextoVerso, TEXTO_VERSO_REGUA, ALTURA_FAIXA } from './reguaLayout';
+import { aplicarTexto, moverLacos } from './gerador3d/montagem';
 import { SOBRA_CORTE, profundidadeEncaixe } from './gerador3d/segundaCor';
 
 const { roundedRectangle, rectangle } = primitives;
@@ -126,7 +127,7 @@ export function geradorReguaJSCAD(config = {}, recortes = []) {
 
   // 3. Assinatura gravada no verso (face de baixo), espelhada em X.
   const verso = { ativo: false, altura: 0 };
-  let gravacaoVerso = null;
+  let gravarVerso = null;
   if (m.profundidadeVerso > 0) {
     const caixa = caixaTextoVerso(m);
     let altura = caixa.altura;
@@ -142,9 +143,12 @@ export function geradorReguaJSCAD(config = {}, recortes = []) {
       // mirrorX: x -> -x. A forma espelhada ocupa [-largura, 0] em X.
       const espelhado = mirrorX(texto.forma);
       const posicionado = translate([cx + texto.largura / 2, cy - texto.altura / 2], espelhado);
-      const solido = extrudeLinear({ height: m.profundidadeVerso + FOLGA_CORTE }, posicionado);
-      gravacaoVerso = translate([0, 0, -FOLGA_CORTE], solido);
-      malha = subtract(malha, gravacaoVerso);
+      // moverLacos espelha em Y; meia-volta depois disso é o mesmo que espelhar em X.
+      const lacos = moverLacos(texto.lacos, 0, 0, true).map(l => l.map(([x, y]) => [cx + texto.largura / 2 - x, cy - texto.altura / 2 - y]));
+      // Direto na face de baixo; se encostar num recorte, usa o corte de sólidos.
+      gravarVerso = (solido) => aplicarTexto(solido, { lacos, z: 0, zTexto: m.profundidadeVerso, paraCima: false })
+        ?? subtract(solido, translate([0, 0, -FOLGA_CORTE], extrudeLinear({ height: m.profundidadeVerso + FOLGA_CORTE }, posicionado)));
+      malha = gravarVerso(malha);
       Object.assign(verso, { ativo: true, altura, largura: texto.largura });
     }
   }
@@ -167,7 +171,7 @@ export function geradorReguaJSCAD(config = {}, recortes = []) {
     corpo = extrudeLinear({ height: espessura }, placa);
     if (rebaixos.length) corpo = subtract(corpo, faixaZ(union(...rebaixos), fundo, espessura + SOBRA_CORTE));
     corpo = subtract(corpo, ...marcas.map(f => faixaZ(f, zEncaixe, espessura + SOBRA_CORTE)));
-    if (gravacaoVerso) corpo = subtract(corpo, gravacaoVerso);
+    if (gravarVerso) corpo = gravarVerso(corpo);
   }
   const partes = [{ nome: 'Corpo', detalhe: false, geometria: centralizar(corpo) }];
   if (escala) partes.push({ nome: positivo && m.moldura > 0 ? 'Escala e borda' : 'Escala', detalhe: true, geometria: centralizar(escala) });
