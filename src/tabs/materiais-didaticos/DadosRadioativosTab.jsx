@@ -1,6 +1,7 @@
 import { useState, useEffect, useMemo, useCallback } from 'react';
 import { registrar } from '../../utils/metricas';
 import { PainelAba, CabecalhoAba } from '../../components/common/PainelAba';
+import MontagemDado3D from '../../components/dados/MontagemDado3D';
 
 // Arquivos 3MF do jogo (pasta public/downloads/dados-radioativos/).
 const ARQUIVOS_3MF = [
@@ -515,17 +516,22 @@ const DadosRadioativosTab = ({ theme, corPrincipal, setCorPrincipal }) => {
             )}
           </div>
 
-          {/* Galeria: montagem e resultado impresso */}
+          {/* Montagem: visualizador 3D à esquerda, foto e passo a passo à direita */}
           <h3 className="font-bold text-lg mb-4 text-slate-800">Montagem e Resultado</h3>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <figure className="bg-white p-2 rounded-lg border border-slate-200 shadow-sm">
-              <img src="/downloads/dados-radioativos/montagem-dos-dados.webp" alt="Passo a passo de montagem do dado: dobrar as laterais para cima, dobrar o topo para baixo e pressionar a trava até encaixar." loading="lazy" width="1824" height="1216" className="w-full h-auto rounded" />
-              <figcaption className="text-sm text-slate-600 mt-2 text-center">Montagem do dado: todos dobram da mesma forma</figcaption>
-            </figure>
-            <figure className="bg-white p-2 rounded-lg border border-slate-200 shadow-sm">
-              <img src="/downloads/dados-radioativos/dados-impressos.webp" alt="Três dados radioativos impressos em 3D, nas cores azul, roxa e laranja, na palma de uma mão." loading="lazy" width="591" height="1280" className="w-full h-auto max-h-[480px] object-contain rounded" />
-              <figcaption className="text-sm text-slate-600 mt-2 text-center">Dados impressos em impressora multicor</figcaption>
-            </figure>
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <div className="bg-white p-4 rounded-lg border border-slate-200 shadow-sm">
+              <MontagemDado3D corPrincipal={corPrincipal} />
+            </div>
+            <div className="flex flex-col gap-4">
+              <figure className="bg-white p-2 rounded-lg border border-slate-200 shadow-sm">
+                <img src="/downloads/dados-radioativos/dados-radioativos-kit.webp" alt="Conjunto impresso em 3D sobre uma mesa: dados amarelos de 5 faces radioativas, um dado de cada cor (laranja, azul, verde, roxo e amarelo), o estojo preto com Braille, a tampa verde com o símbolo de radiação e a ficha do experimento." loading="lazy" width="1200" height="990" className="w-full h-auto rounded" />
+                <figcaption className="text-sm text-slate-600 mt-2 text-center">Conjunto impresso: dados, estojo com Braille, tampa e ficha do experimento</figcaption>
+              </figure>
+              <figure className="bg-white p-2 rounded-lg border border-slate-200 shadow-sm">
+                <img src="/downloads/dados-radioativos/como-montar-o-dado.webp" alt="Como montar o dado em quatro quadros com setas. 1: dobre as quatro laterais para cima. 2: dobre a tampa sobre o dado. 3: pressione a tampa até encaixar. 4: dado pronto." loading="lazy" width="1600" height="1360" className="w-full h-auto rounded" />
+                <figcaption className="text-sm text-slate-600 mt-2 text-center">Como montar: todos os dados dobram da mesma forma</figcaption>
+              </figure>
+            </div>
           </div>
         </div>
 
