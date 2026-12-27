@@ -75,8 +75,8 @@ describe('Grafia Química: cargas', () => {
     expect(braille('Fe3+')).toBe('⠨⠋⠑⠐⠼⠉⠖');
   });
 
-  test('sinal antes do número (Fe+3) é lido como Fe3+', () => {
-    expect(braille('Fe+3')).toBe(braille('Fe3+'));
+  test('sinal antes do número (Fe+3) fica como está escrito, sem virar carga', () => {
+    expect(braille('Fe+3')).toBe('⠨⠋⠑⠖⠼⠉');
   });
 
   test('Cr2O72-: último algarismo é a carga', () => {
@@ -193,8 +193,8 @@ describe('translateBrailleToText: tradutor reverso', () => {
     expect(idaEVolta('ação')).toBe('ação');
   });
 
-  test('forma normalizada: Fe+3 volta como Fe3+ e Na++Cl- com espaços', () => {
-    expect(idaEVolta('Fe+3')).toBe('Fe3+');
+  test('Fe+3 volta igual e Na++Cl- volta com espaços', () => {
+    expect(idaEVolta('Fe+3')).toBe('Fe+3');
     expect(idaEVolta('Na++Cl-')).toBe('Na+ + Cl-');
   });
 });
@@ -266,8 +266,9 @@ describe('checarSugestaoQuimica', () => {
     expect(checarSugestaoQuimica('Na1+').sugestoes).toEqual(['Na+']);
   });
 
-  test('IUPAC: número antes do sinal', () => {
-    expect(checarSugestaoQuimica('Fe+2').sugestoes).toEqual(['Fe2+']);
+  test('IUPAC: número antes do sinal (sugerido junto da leitura)', () => {
+    expect(traduzirParaBraille('Fe+2').notas[0].trocas[0].para).toBe('Fe²⁺');
+    expect(checarSugestaoQuimica('Fe+2')).toBeNull();
   });
 
   test.each(['H2O', 'Ca2+', 'H2O2', 'Fe3O4', 'NH4Cl', '(NH4)2SO4', 'KMnO4', 'K2Cr2O7', 'NaHCO3', 'Al2(SO4)3', 'Hg2Cl2', 'CH4'])(
