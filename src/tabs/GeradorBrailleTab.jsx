@@ -108,7 +108,7 @@ const GeradorBrailleTab = ({ theme, corPrincipal, setCorPrincipal, autoRotate, s
 
       <div className="p-6 rounded-xl shadow-sm transition-colors duration-500" style={{ backgroundColor: theme.fundoCaixa, border: `2px solid ${theme.bordaGeral}` }}>
         <form onSubmit={handleGenerate} className="flex flex-col gap-4">
-          <div className="flex flex-col sm:flex-row gap-4">
+          <div className="campo-e-botao flex flex-col sm:flex-row gap-4">
             <div className="flex-1 relative">
               <label htmlFor="ionInput" className="block text-sm font-medium text-slate-700 mb-1">Digite a fórmula do Íon, Composto Químico ou Texto</label>
               <textarea id="ionInput" ref={campoFormulaRef} value={input} onChange={(e) => setInput(e.target.value)} className="w-full px-4 py-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-slate-400 outline-none text-lg fonte-formula resize-y min-h-[80px] pr-12 transition-colors duration-500" style={{ backgroundColor: theme.fundoSubCaixa, color: theme.textoSubCaixa }} rows={2} placeholder="Ex: NaOH(s) + HCl(aq) → NaCl(aq) + H₂O(l) ou qualquer texto multilinhas..." />
@@ -129,23 +129,29 @@ const GeradorBrailleTab = ({ theme, corPrincipal, setCorPrincipal, autoRotate, s
               <Info className="w-4 h-4 mt-0.5 text-blue-600 flex-shrink-0" aria-hidden="true" />
               <span><strong>Atenção à Formatação:</strong> Para que a fórmula química saia correta no texto do verso, digite ou cole os índices utilizando números subscritos (₀, ₁, ₂, ₃, ₄, ₅, ₆, ₇, ₈, ₉) e as cargas utilizando números sobrescritos (⁰, ¹, ², ³, ⁴, ⁵, ⁶, ⁷, ⁸, ⁹) antes do sinal (⁺ ou ⁻). O número de massa vai sobrescrito antes do símbolo (<strong>¹⁴C</strong>). Exemplo: <strong>Fe(OH)₂</strong>, <strong>H₂SO₄</strong> ou <strong>SO₄²⁻</strong>. No Braille, o índice sai igual com número comum ou subscrito. Já <strong>C-14</strong>, com traço e número comuns, sai como está escrito, e <strong>C⁻¹⁴</strong> é carga negativa.</span>
             </p>
-            <div className="flex flex-wrap items-center gap-1.5 pl-6" role="group" aria-label="Inserir número subscrito na fórmula">
-              <span className="text-xs font-semibold mr-1 w-20">Subscritos:</span>
-              {SUBSCRITOS.map((char, n) => (
-                <button key={char} type="button" onClick={() => inserirCaractere(char)} aria-label={`Inserir ${n} subscrito`} className="w-8 h-8 rounded-md bg-white border border-blue-200 hover:bg-blue-100 fonte-formula text-lg text-slate-800 transition-colors">{char}</button>
-              ))}
+            <div className="grupo-de-teclas flex items-center gap-1.5 pl-6" role="group" aria-label="Inserir número subscrito na fórmula">
+              <span className="text-xs font-semibold mr-1 w-20 flex-shrink-0">Subscritos:</span>
+              <div className="teclas flex flex-wrap gap-1.5">
+                {SUBSCRITOS.map((char, n) => (
+                  <button key={char} type="button" onClick={() => inserirCaractere(char)} aria-label={`Inserir ${n} subscrito`} className="w-8 h-8 rounded-md bg-white border border-blue-200 hover:bg-blue-100 fonte-formula text-lg text-slate-800 transition-colors">{char}</button>
+                ))}
+              </div>
             </div>
-            <div className="flex flex-wrap items-center gap-1.5 pl-6" role="group" aria-label="Inserir número sobrescrito na fórmula">
-              <span className="text-xs font-semibold mr-1 w-20">Sobrescritos:</span>
-              {SOBRESCRITOS.map((char, n) => (
-                <button key={char} type="button" onClick={() => inserirCaractere(char)} aria-label={`Inserir ${n} sobrescrito`} className="w-8 h-8 rounded-md bg-white border border-blue-200 hover:bg-blue-100 fonte-formula text-lg text-slate-800 transition-colors">{char}</button>
-              ))}
+            <div className="grupo-de-teclas flex items-center gap-1.5 pl-6" role="group" aria-label="Inserir número sobrescrito na fórmula">
+              <span className="text-xs font-semibold mr-1 w-20 flex-shrink-0">Sobrescritos:</span>
+              <div className="teclas flex flex-wrap gap-1.5">
+                {SOBRESCRITOS.map((char, n) => (
+                  <button key={char} type="button" onClick={() => inserirCaractere(char)} aria-label={`Inserir ${n} sobrescrito`} className="w-8 h-8 rounded-md bg-white border border-blue-200 hover:bg-blue-100 fonte-formula text-lg text-slate-800 transition-colors">{char}</button>
+                ))}
+              </div>
             </div>
-            <div className="flex flex-wrap items-center gap-1.5 pl-6" role="group" aria-label="Inserir sinal de carga ou de equação">
-              <span className="text-xs font-semibold mr-1 w-20">Sinais:</span>
-              {SINAIS.map(({ char, mostrar, nome }) => (
-                <button key={nome} type="button" onClick={() => inserirCaractere(char)} aria-label={`Inserir ${nome}`} title={nome} className="min-w-8 h-8 px-1.5 rounded-md bg-white border border-blue-200 hover:bg-blue-100 fonte-formula text-lg text-slate-800 transition-colors">{mostrar || char}</button>
-              ))}
+            <div className="grupo-de-teclas flex items-center gap-1.5 pl-6" role="group" aria-label="Inserir sinal de carga ou de equação">
+              <span className="text-xs font-semibold mr-1 w-20 flex-shrink-0">Sinais:</span>
+              <div className="teclas flex flex-wrap gap-1.5">
+                {SINAIS.map(({ char, mostrar, nome }) => (
+                  <button key={nome} type="button" onClick={() => inserirCaractere(char)} aria-label={`Inserir ${nome}`} title={nome} className="min-w-8 h-8 px-1.5 rounded-md bg-white border border-blue-200 hover:bg-blue-100 fonte-formula text-lg text-slate-800 transition-colors">{mostrar || char}</button>
+                ))}
+              </div>
             </div>
             <p className="pl-6 text-xs leading-relaxed">Equações também podem ser digitadas com o teclado: <strong className="font-mono">-&gt;</strong> vira →, <strong className="font-mono">&lt;=&gt;</strong> vira ⇌. Exemplo: <strong className="font-mono">2H2 + O2 -&gt; 2H2O</strong>.</p>
           </div>
@@ -193,13 +199,13 @@ const GeradorBrailleTab = ({ theme, corPrincipal, setCorPrincipal, autoRotate, s
           <GerandoModelo gerando={isGenerating} onCancelar={cancelarGeracao} texto="Gerando a placa Braille…" />
 
           {/* Quebra automática de linha */}
-          <div className="flex flex-col sm:flex-row sm:items-center gap-3 text-sm">
+          <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-3 text-sm">
             <label className="flex items-center gap-2 cursor-pointer w-fit">
               <input type="checkbox" checked={quebra.ativa} onChange={(e) => setQuebra({ ...quebra, ativa: e.target.checked })} className="w-5 h-5 rounded cursor-pointer" style={{ accentColor: theme.corTexto }} />
               <span className="font-semibold flex items-center gap-1.5" style={{ color: theme.corTexto }}><WrapText className="w-4 h-4" aria-hidden="true" /> Quebrar linhas automaticamente</span>
             </label>
             {quebra.ativa && (
-              <label className="flex items-center gap-2 text-slate-700">
+              <label className="flex items-center gap-2 text-slate-700 whitespace-nowrap">
                 <span>no máximo</span>
                 <input type="number" min="5" max="60" step="1" value={quebra.maxCelas} onChange={(e) => setQuebra({ ...quebra, maxCelas: Math.min(Math.max(parseInt(e.target.value, 10) || 25, 5), 60) })} className="w-16 px-2 py-1 border border-slate-300 rounded-md text-center" aria-label="Número máximo de celas por linha" />
                 <span>celas por linha</span>

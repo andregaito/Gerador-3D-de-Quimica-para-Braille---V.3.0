@@ -9,8 +9,8 @@
 export const LARGURA_MINIMA = 750;
 
 // No modo de alto contraste (baixa visão) a página é bem menos encolhida: junto
-// com as letras maiores do index.css, o texto fica mais que o dobro do normal.
-export const LARGURA_LETRAS_GRANDES = 450;
+// com as letras maiores do index.css, o texto fica com quase o dobro do normal.
+export const LARGURA_LETRAS_GRANDES = 480;
 
 const NORMAL = 'width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes';
 // Sem initial-scale: com ele, o navegador abriria a página já aproximada.

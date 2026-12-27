@@ -22,7 +22,7 @@ test('paleta: bolinha de alto contraste liga o modo para baixa visão', async ({
   await expect(page.locator('html')).toHaveAttribute('data-contraste', 'alto');
   // Letras bem maiores e rodapé preto com links amarelos, só neste modo.
   const letraMenu = () => page.locator('nav a').first().evaluate(a => parseFloat(getComputedStyle(a).fontSize));
-  await expect.poll(letraMenu).toBeGreaterThan(18);
+  await expect.poll(letraMenu).toBeGreaterThan(17);
   await expect(page.locator('footer')).toHaveCSS('background-color', 'rgb(0, 0, 0)');
   await expect(page.locator('footer').getByRole('link', { name: /André/ })).toHaveCSS('color', 'rgb(255, 255, 0)');
   await page.getByRole('button', { name: 'Escolher cor do site' }).click();
@@ -85,8 +85,26 @@ test.describe('celular', () => {
       await expect(page.locator('#conteudo h2').first()).toBeVisible();
       // Letras mais espaçadas: imita os aparelhos com fonte mais larga que a deste computador.
       await page.addStyleTag({ content: '* { letter-spacing: 0.08em !important; }' });
-      await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(451);
+      await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(481);
     }
+  });
+
+  test('alto contraste: teclas de números em uma linha, abaixo do nome, e botão de gerar abaixo do campo', async ({ page }) => {
+    await page.addInitScript(() => localStorage.setItem('qam:corEscolhida', '"#010101"'));
+    await page.goto('/gerador');
+    const caixa = (alvo) => alvo.boundingBox();
+    for (const [grupo, nome] of [[/subscrito/, 'Subscritos:'], [/sobrescrito/, 'Sobrescritos:'], [/sinal/, 'Sinais:']]) {
+      const teclas = page.getByRole('group', { name: grupo });
+      const primeira = await caixa(teclas.getByRole('button').first());
+      const ultima = await caixa(teclas.getByRole('button').last());
+      const rotulo = await caixa(teclas.getByText(nome));
+      expect(Math.abs(primeira.y - ultima.y)).toBeLessThan(1);
+      expect(rotulo.y + rotulo.height).toBeLessThanOrEqual(primeira.y);
+    }
+    const campo = await caixa(page.locator('#ionInput'));
+    const gerar = await caixa(page.getByRole('button', { name: 'Visualizar STL' }));
+    expect(gerar.y).toBeGreaterThanOrEqual(campo.y + campo.height);
+    expect(Math.abs(gerar.width - campo.width)).toBeLessThan(2);
   });
 
   test('rodapé: links ao lado do nome do projeto e versão do site visível', async ({ page }) => {

@@ -4,7 +4,7 @@ import { describe, expect, test, vi } from 'vitest';
 vi.mock('react', async (original) => ({ ...(await original()), lazy: (fn) => fn }));
 
 const { ROTAS, montarMenu, tituloDaRota, REDIRECIONAMENTOS } = await import('../rotas');
-const { getTheme, razaoContraste, CORES_LINHA_1, CORES_LINHA_2, CORES_ACESSIBILIDADE, ehTemaEscuro, corLegivelNaCaixa } = await import('../theme');
+const { getTheme, razaoContraste, CORES_LINHA_1, CORES_LINHA_2, CORES_ACESSIBILIDADE, ehTemaEscuro, corLegivelNaCaixa, getIonColorBasedOnTheme } = await import('../theme');
 
 describe('rotas e menu', () => {
   test('não há duas páginas com o mesmo endereço', () => {
@@ -74,5 +74,10 @@ describe('contraste do menu (WCAG AA 4,5:1)', () => {
   test('só o tema preto usa caixas escuras, e o azul padrão não muda', () => {
     expect(todas.filter(c => ehTemaEscuro(getTheme(c)))).toEqual(['#000000']);
     expect(getTheme('#0e52c2').corTexto).toBe('#0e52c2');
+  });
+
+  test('alto contraste: cátion de corpo branco e ânion de corpo amarelo', () => {
+    expect(getIonColorBasedOnTheme('#010101', 'cation')).toBe('#ffffff');
+    expect(getIonColorBasedOnTheme('#010101', 'anion')).toBe('#ffd400');
   });
 });
