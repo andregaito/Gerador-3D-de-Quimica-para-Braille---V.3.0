@@ -102,11 +102,13 @@ test('celas Braille 2D: abertas por padrão, minimizam e lembram a escolha', asy
   await expect(page.getByRole('button', { name: 'Mostrar as celas Braille 2D' })).toBeVisible();
 });
 
-test('Blocos Iônicos: opções do Braille minimizadas, cartão do mesmo tamanho e peças com a mesma largura', async ({ page }) => {
+test('Blocos Iônicos: opções do Braille abertas, cartão do mesmo tamanho e peças com a mesma largura', async ({ page }) => {
   await page.goto('/ionicos');
-  await expect(page.getByRole('radio', { name: 'Centralizado na peça' })).toHaveCount(0);
+  await expect(page.getByRole('radio', { name: 'Centralizado na peça' })).toBeChecked();
   const cartao = page.locator('#cartao-braille-ion');
   const altura = async () => (await cartao.boundingBox()).height;
+  await page.getByRole('button', { name: 'Opções do Braille' }).click();
+  await expect(page.getByRole('radio', { name: 'Centralizado na peça' })).toHaveCount(0);
   const fechado = await altura();
   await page.getByRole('button', { name: 'Opções do Braille' }).click();
   await expect(page.getByRole('radio', { name: 'Centralizado na peça' })).toBeChecked();
@@ -121,4 +123,21 @@ test('Blocos Iônicos: opções do Braille minimizadas, cartão do mesmo tamanho
   await expect(page.getByText('60,0 mm (X) × 25,0 mm (Y)')).toBeVisible();
   await page.getByRole('button', { name: /Ânion -1/ }).click();
   await expect(page.getByText('60,0 mm (X) × 25,0 mm (Y)')).toBeVisible();
+});
+
+test('Blocos Iônicos: avisa quando a carga digitada é diferente da selecionada, sem impedir a geração', async ({ page }) => {
+  await page.goto('/ionicos');
+  const aviso = page.locator('#aviso-carga-ion');
+  await expect(aviso).toBeEmpty();
+
+  await page.getByRole('button', { name: /^Cátion \+2/ }).click();
+  await expect(aviso).toContainText('H⁺ tem carga +1, mas está selecionado Cátion +2');
+  await expect(page.getByRole('button', { name: 'Visualizar STL (Íon +2)' })).toBeEnabled();
+
+  await page.getByLabel('2. Fórmula Química do Íon').fill('Ca2+');
+  await expect(aviso).toBeEmpty();
+  await page.getByLabel('2. Fórmula Química do Íon').fill('Cl-');
+  await aviso.getByRole('button', { name: 'Usar Ânion -1' }).click();
+  await expect(aviso).toBeEmpty();
+  await expect(page.getByRole('button', { name: /^Ânion -1/ })).toHaveAttribute('aria-pressed', 'true');
 });
