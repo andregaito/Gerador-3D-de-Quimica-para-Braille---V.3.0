@@ -2,13 +2,16 @@ import { describe, expect, test, vi } from 'vitest';
 import { booleans, measurements, primitives, transforms } from '@jscad/modeling';
 
 // O texto vetorial precisa do canvas do navegador: aqui ele vira um "L".
+// Sem os laços, a peça sai pelos cortes 3D do JSCAD em vez da montagem direta.
+const texto = vi.hoisted(() => ({ comLacos: true }));
 vi.mock('../textoRelevo3d', async (original) => ({
   ...(await original()),
   gerarTextoRelevo: ({ alturaTextoMM: h, espessura }) => {
     const e = Math.abs(espessura);
     const barra = transforms.translate([h, h / 4, 0], primitives.cuboid({ size: [2 * h, h / 2, e] }));
     const canto = transforms.translate([h / 4, h / 2, 0], primitives.cuboid({ size: [h / 2, h, e] }));
-    return { geometria: booleans.union(barra, canto), largura: 2 * h, altura: h };
+    const lacos = texto.comLacos ? [[[0, 0], [2 * h, 0], [2 * h, h / 2], [h / 2, h / 2], [h / 2, h], [0, h]]] : undefined;
+    return { geometria: booleans.union(barra, canto), lacos, largura: 2 * h, altura: h };
   }
 }));
 
@@ -158,6 +161,62 @@ describe('peça colorida (3MF)', () => {
     expect(corDosDetalhes('#0e52c2')).toBe('#ffffff');
     expect(corDosDetalhes('#ffffff')).toBe('#1e293b');
     expect(corDosDetalhes('#511576')).toBe('#ffffff');
+  });
+});
+
+describe('malha do Monocor STL', () => {
+  // Lê o STL como o fatiador: vértices iguais viram o mesmo ponto.
+  const lerStl = (stl) => {
+    const v = new DataView(stl); const ids = new Map(); const pontos = []; const indices = [];
+    for (let t = 0; t < v.getUint32(80, true); t++) {
+      for (let k = 0; k < 3; k++) {
+        const p = [0, 4, 8].map(e => v.getFloat32(96 + t * 50 + k * 12 + e, true));
+        const chave = p.join(' ');
+        if (!ids.has(chave)) { ids.set(chave, ids.size); pontos.push(p); }
+        indices.push(ids.get(chave));
+      }
+    }
+    const volume = indices.reduce((s, _, i) => {
+      if (i % 3) return s;
+      const [a, b, c] = [0, 1, 2].map(k => pontos[indices[i + k]]);
+      return s + (a[0] * (b[1] * c[2] - b[2] * c[1]) - a[1] * (b[0] * c[2] - b[2] * c[0]) + a[2] * (b[0] * c[1] - b[1] * c[0])) / 6;
+    }, 0);
+    return { indices, volume };
+  };
+  const verso = { ativo: true, espessura: -0.6, tamanho: 6.3, texto: 'H₂O', quebrarLinhas: true };
+  const braille = (config3D, extra) => ['braille', { celas: parseBraille('H2O'), config3D, textoVerso: { ...verso, ...extra } }];
+  const ionico = (ion) => ['ionico', { ionConfig: { ...PADROES_BLOCO_IONICO, formula: 'Ca²⁺', incluirBraille: true, ...ion }, celasBraille: parseBraille('Ca2+') }];
+  const pecas = {
+    'Braille com verso gravado': braille({}),
+    'Braille com verso em relevo': braille({}, { espessura: 0.8 }),
+    'Braille com borda arredondada': braille({ borda: 0.5 }),
+    'cátion +2 com Braille': ionico({ tipo: 'cation', valencia: 2 }),
+    'ânion -2 com Braille': ionico({ tipo: 'anion', valencia: 2 }),
+    'cátion com texto em relevo': ionico({ tipo: 'cation', valencia: 1, incluirBraille: false }),
+    'cátion com texto gravado': ionico({ tipo: 'cation', valencia: 1, incluirBraille: false, espessuraTexto: -1 })
+  };
+
+  test.each(Object.entries(pecas))('%s: fechada, e igual à dos cortes 3D', async (_, [tipo, dados]) => {
+    const direta = await executarGeracao(tipo, dados);
+    texto.comLacos = false;
+    const cortes = await executarGeracao(tipo, dados).finally(() => { texto.comLacos = true; });
+    const malha = lerStl(direta.stl);
+    expect(arestasAbertas(malha)).toBe(0);
+    expect(arestasAbertas(lerStl(cortes.stl))).toBe(0);
+    expect(direta.medidas).toEqual(cortes.medidas);
+    expect(Math.abs(malha.volume / lerStl(cortes.stl).volume - 1)).toBeLessThan(1e-4);
+    direta.partes.forEach((p, i) => {
+      expect(arestasAbertas(p), p.nome).toBe(0);
+      expect(limitesY(p)[0]).toBeCloseTo(limitesY(cortes.partes[i])[0], 3);
+      expect(limitesY(p)[1]).toBeCloseTo(limitesY(cortes.partes[i])[1], 3);
+    });
+  });
+
+  test('bolinhas que se tocam ou na borda arredondada: a peça continua fechada', async () => {
+    for (const config of [{ distPontos: 1.8 }, { borda: 2 }, { margem: 1 }]) {
+      const r = await executarGeracao(...braille(config));
+      expect(arestasAbertas(lerStl(r.stl)), JSON.stringify(config)).toBe(0);
+    }
   });
 });
 

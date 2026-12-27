@@ -1,6 +1,5 @@
 import { transforms, measurements } from '@jscad/modeling';
-import { serialize } from '@jscad/stl-serializer';
-import { montarPartes } from './partes';
+import { malhaIndexada, montarPartes } from './partes';
 
 /**
  * Núcleo da geração 3D, igual para o Web Worker e para a tela principal
@@ -46,13 +45,23 @@ const GERADORES = {
   }
 };
 
-/** STL binário em um único ArrayBuffer (o serializador devolve partes). */
-export function stlBinario(geometria) {
-  const partes = serialize({ binary: true }, geometria);
-  const total = partes.reduce((s, p) => s + p.byteLength, 0);
-  const saida = new Uint8Array(total);
-  let pos = 0;
-  partes.forEach(p => { saida.set(new Uint8Array(p), pos); pos += p.byteLength; });
+/** STL binário de uma malha indexada ({ vertices, indices }). */
+export function stlBinario({ vertices, indices }) {
+  const total = indices.length / 3;
+  const saida = new DataView(new ArrayBuffer(84 + 50 * total)); // cabeçalho vazio de 80 bytes
+  saida.setUint32(80, total, true);
+  let pos = 84;
+  const gravar = (n) => { saida.setFloat32(pos, n, true); pos += 4; };
+  for (let i = 0; i < indices.length; i += 3) {
+    const [a, b, c] = [indices[i] * 3, indices[i + 1] * 3, indices[i + 2] * 3];
+    const [ux, uy, uz] = [vertices[b] - vertices[a], vertices[b + 1] - vertices[a + 1], vertices[b + 2] - vertices[a + 2]];
+    const [vx, vy, vz] = [vertices[c] - vertices[a], vertices[c + 1] - vertices[a + 1], vertices[c + 2] - vertices[a + 2]];
+    const normal = [uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx];
+    const tamanho = Math.hypot(...normal) || 1;
+    normal.forEach(n => gravar(n / tamanho));
+    [a, b, c].forEach(v => { gravar(vertices[v]); gravar(vertices[v + 1]); gravar(vertices[v + 2]); });
+    pos += 2; // atributo, sem uso
+  }
   return saida.buffer;
 }
 
@@ -102,7 +111,9 @@ export async function executarGeracao(tipo, dados) {
     pecaColorida = montarPartes(partes.map((p, i) => ({ ...p, geometria: posicionadas[i] })));
   }
   return {
-    stl: stlBinario(impressao),
+    // Pela malha indexada, que fecha as emendas: o fatiador recebe um sólido
+    // fechado e não avisa que a peça precisa de conserto.
+    stl: stlBinario(malhaIndexada(impressao)),
     // Peça colorida: [{ nome, detalhe, vertices, indices }].
     partes: pecaColorida,
     // Medidas da peça como ela vai para a mesa da impressora (mm).

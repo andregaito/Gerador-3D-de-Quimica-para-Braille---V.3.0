@@ -71,6 +71,26 @@ function fecharEmendas(vertices, triangulos) {
   return atuais;
 }
 
+/**
+ * Tira os pares de triângulos iguais virados um para o outro: são películas sem
+ * espessura, que sobram das emendas e confundem o conserto do fatiador.
+ */
+function tirarPeliculas(triangulos) {
+  const porPontos = new Map(); // três pontos -> [virados para um lado, para o outro]
+  triangulos.forEach(t => {
+    const [a, b, c] = t;
+    const chave = [...t].sort((p, q) => p - q).join(' ');
+    let lados = porPontos.get(chave);
+    if (!lados) porPontos.set(chave, lados = [[], []]);
+    const crescente = (a < b && b < c) || (b < c && c < a) || (c < a && a < b);
+    lados[crescente ? 0 : 1].push(t);
+  });
+  return [...porPontos.values()].flatMap(([um, outro]) => {
+    const pares = Math.min(um.length, outro.length);
+    return [...um.slice(pares), ...outro.slice(pares)];
+  });
+}
+
 /** Malha indexada e fechada de um sólido: { vertices: Float32Array, indices: Uint32Array }. */
 export function malhaIndexada(geometria) {
   const ids = new Map();
@@ -89,7 +109,7 @@ export function malhaIndexada(geometria) {
       if (a !== b && b !== c && a !== c) triangulos.push([a, b, c]);
     }
   });
-  return { vertices: new Float32Array(vertices), indices: new Uint32Array(fecharEmendas(vertices, triangulos).flat()) };
+  return { vertices: new Float32Array(vertices), indices: new Uint32Array(tirarPeliculas(fecharEmendas(vertices, triangulos)).flat()) };
 }
 
 /** Partes da peça colorida prontas para o visualizador e para o arquivo 3MF. */
