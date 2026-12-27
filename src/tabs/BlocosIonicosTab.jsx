@@ -1,6 +1,6 @@
 import { Box, Sliders, ChevronDown, ChevronUp, Info, Layers, Palette, Eye, EyeOff, Type } from 'lucide-react';
 import { PainelAba, CabecalhoAba, DestaqueAba, TEXTO_ABA } from '../components/common/PainelAba';
-import { corLegivelNaCaixa } from '../data/theme';
+import { corLegivelNaCaixa, ehAltoContraste } from '../data/theme';
 import ConfigSlider from '../components/common/ConfigSlider';
 import Visualizador3D from '../components/common/Visualizador3D';
 import AvisoTamanhoMesa from '../components/common/AvisoTamanhoMesa';
@@ -47,7 +47,9 @@ const BlocosIonicosTab = ({ theme, corPrincipal, setCorPrincipal, autoRotate, se
     const formula = nomeArquivoSeguro(ionConfig.formula, { padrao: 'ion' });
     return `BlocoIonico_${formula}_${ionConfig.tipo === 'cation' ? 'cation' : 'anion'}${ionConfig.valencia}`;
   };
-  const corDetalhes = corDosDetalhes(corModeloIon);
+  // No alto contraste, as letras e os pontos escuros são pretos de verdade.
+  const corAutomatica = corDosDetalhes(corModeloIon);
+  const corDetalhes = ehAltoContraste(corPrincipal) && corAutomatica !== '#ffffff' ? '#000000' : corAutomatica;
   const handleDownload = () => baixarModeloIon(`${nomeArquivo()}.stl`);
   const handleDownloadColorido = () => baixarModeloColoridoIon(`${nomeArquivo()}_colorido.3mf`, corModeloIon, corDetalhes);
 

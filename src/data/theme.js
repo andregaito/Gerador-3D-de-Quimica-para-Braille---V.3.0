@@ -199,7 +199,7 @@ const MAPA_COR_ION = {
   '#005a9c': { cation: '#005a9c', anion: '#e69f00' },
   '#ad1457': { cation: '#ad1457', anion: '#009e73' },
   '#3d3d3d': { cation: '#222222', anion: '#bbbbbb' },
-  '#010101': { cation: '#000000', anion: '#ffd400' }
+  '#010101': { cation: '#ffffff', anion: '#ffd400' }
 };
 
 export const getIonColorBasedOnTheme = (themeHex, ionType) => {

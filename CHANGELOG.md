@@ -14,6 +14,16 @@ Categorias usadas em cada versão:
 - **Removido**: algo que saiu do site ou do código.
 - **Manutenção**: organização interna do código, sem efeito visível.
 
+## [3.23.1] - 2026-12-27
+
+Ajustes no modo de alto contraste (óculos).
+
+### Acessibilidade
+- **Letras um pouco menores**: cerca de 15% menores que na 3.23.0 no celular e 9% no computador. Continuam bem maiores que nas outras cores (quase o dobro no celular e 25% a mais no computador).
+- **Gerador Braille**: os números subscritos, os sobrescritos e os sinais ficam cada um em uma linha só, logo abaixo do nome. O campo da fórmula ocupa a largura toda, com o botão Visualizar STL logo abaixo.
+- **Blocos Iônicos**: o cátion passa a ter corpo branco com letras e pontos pretos. O ânion continua amarelo, também com letras e pontos pretos.
+- **Visualizador 3D no celular**: o botão de girar não cobre mais a peça.
+
 ## [3.23.0] - 2026-12-27
 
 Textos legíveis em todas as paletas e letras grandes no alto contraste.
