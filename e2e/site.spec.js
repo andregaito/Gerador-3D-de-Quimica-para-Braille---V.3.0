@@ -191,3 +191,17 @@ test.describe('Cor Livre no celular', () => {
     expect(parteDaTela).toBeGreaterThan(0.55);
   });
 });
+
+test('Produções Científicas: a referência ABNT é copiada com a data de acesso', async ({ page }) => {
+  await page.goto('/producoes-cientificas');
+  await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
+  await page.getByRole('button', { name: 'Copiar referência ABNT' }).click();
+  await expect(page.getByRole('status').filter({ hasText: 'Referência ABNT copiada.' })).toBeVisible();
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toMatch(/^GAITO, .*Acesso em: \d+ \S+ \d{4}\.$/);
+});
+
+test('Manual do Professor: cada kit leva à página do material', async ({ page }) => {
+  await page.goto('/manual-do-professor');
+  await page.getByRole('link', { name: 'Abrir Blocos Iônicos' }).click();
+  await expect(page).toHaveURL(/\/ionicos$/);
+});

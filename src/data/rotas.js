@@ -11,7 +11,7 @@ import { lazy } from 'react';
 //              só é baixada quando o visitante abre a página)
 // - grupo:     id do submenu onde a página aparece (ex.: 'materiais')
 // - noMenu:    true = a página existe, mas não aparece no menu (ex.: cartas
-//              do QuimiCards, acessadas pelo QR code da carta física)
+//              acessadas pelo QR code da carta física)
 // ============================================================================
 
 const GeradorBrailleTab = lazy(() => import('../tabs/GeradorBrailleTab'));
@@ -22,6 +22,8 @@ const SaibaMaisTab = lazy(() => import('../tabs/SaibaMaisTab'));
 const ParceriasTab = lazy(() => import('../tabs/ParceriasTab'));
 const EquipeTab = lazy(() => import('../tabs/EquipeTab'));
 const BugTab = lazy(() => import('../tabs/BugTab'));
+const ManualProfessorTab = lazy(() => import('../tabs/ManualProfessorTab'));
+const ProducoesCientificasTab = lazy(() => import('../tabs/ProducoesCientificasTab'));
 
 const DadosRadioativosTab = lazy(() => import('../tabs/materiais-didaticos/DadosRadioativosTab'));
 const GiroscopiosTab = lazy(() => import('../tabs/materiais-didaticos/GiroscopiosTab'));
@@ -31,11 +33,11 @@ const GeometriaMolecularTab = lazy(() => import('../tabs/materiais-didaticos/Geo
 const CarimbosAtomicosTab = lazy(() => import('../tabs/materiais-didaticos/CarimbosAtomicosTab'));
 const SpinnerElementarTab = lazy(() => import('../tabs/materiais-didaticos/SpinnerElementarTab'));
 
-const QuimiCardsTab = lazy(() => import('../tabs/QuimiCards/QuimiCardsTab'));
-const BlindagemDeChumboTab = lazy(() => import('../tabs/QuimiCards/blindagem-de-chumbo'));
-const HibridizacaoTab = lazy(() => import('../tabs/QuimiCards/hibridizacao'));
-const LigacaoCovalenteTab = lazy(() => import('../tabs/QuimiCards/ligacao-covalente'));
-const MudancaPhTab = lazy(() => import('../tabs/QuimiCards/mudanca-ph'));
+const CartasTab = lazy(() => import('../tabs/cartas/CartasTab'));
+const BlindagemDeChumboTab = lazy(() => import('../tabs/cartas/blindagem-de-chumbo'));
+const HibridizacaoTab = lazy(() => import('../tabs/cartas/hibridizacao'));
+const LigacaoCovalenteTab = lazy(() => import('../tabs/cartas/ligacao-covalente'));
+const MudancaPhTab = lazy(() => import('../tabs/cartas/mudanca-ph'));
 
 export const GRUPOS_MENU = {
   materiais: { label: 'Materiais Didáticos', posicao: 1 }
@@ -55,13 +57,15 @@ export const ROTAS = [
 
   { path: 'sobre', label: 'Sobre o Projeto', pagina: SobreProjetoTab },
   { path: 'instrucoes', label: 'Instruções', pagina: InstrucoesTab },
+  { path: 'manual-do-professor', label: 'Manual do Professor', pagina: ManualProfessorTab },
+  { path: 'producoes-cientificas', label: 'Produções Científicas', pagina: ProducoesCientificasTab },
   { path: 'saiba-mais', label: 'Saiba Mais', pagina: SaibaMaisTab },
   { path: 'parcerias', label: 'Parcerias', pagina: ParceriasTab },
   { path: 'equipe', label: 'Equipe', pagina: EquipeTab },
   { path: 'bug', label: 'Achou um Bug?', pagina: BugTab },
 
-  // QuimiCards: fora do menu por enquanto (acessadas pelas cartas físicas)
-  { path: 'quimicards', label: 'QuimiCards', pagina: QuimiCardsTab, noMenu: true },
+  // Cartas: fora do menu por enquanto (acessadas pelas cartas físicas)
+  { path: 'quimicards', label: 'Cartas', pagina: CartasTab, noMenu: true },
   { path: 'quimicards/blindagem-de-chumbo', label: 'Carta Blindagem de Chumbo', pagina: BlindagemDeChumboTab, noMenu: true },
   { path: 'quimicards/hibridizacao', label: 'Carta Hibridização', pagina: HibridizacaoTab, noMenu: true },
   { path: 'quimicards/ligacao-covalente', label: 'Carta Ligação Covalente', pagina: LigacaoCovalenteTab, noMenu: true },
