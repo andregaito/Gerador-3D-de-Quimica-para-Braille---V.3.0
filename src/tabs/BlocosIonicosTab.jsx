@@ -13,6 +13,11 @@ import { calcularMedidasBlocoIonico } from '../blocoIonicoLayout';
 
 const mm = (n) => `${n.toFixed(1).replace('.', ',')} mm`;
 
+const POSICOES_BRAILLE = [
+  { valor: 'centralizado', nome: 'Centralizado na peça', descricao: 'Como no Gerador Braille: a fórmula em outra cor fica plana atrás das bolinhas (Colorido 3MF). No Monocor STL, a frente leva só o Braille e a fórmula fica no verso.' },
+  { valor: 'abaixo', nome: 'Abaixo do texto', descricao: 'A fórmula em cima, em relevo, e o Braille logo embaixo.' }
+];
+
 const BlocosIonicosTab = ({ theme, corPrincipal, setCorPrincipal, autoRotate, setAutoRotate }) => {
   const ionico = useBlocoIonicoContexto();
   const {
@@ -28,6 +33,7 @@ const BlocosIonicosTab = ({ theme, corPrincipal, setCorPrincipal, autoRotate, se
 
   // Medidas finais calculadas ao vivo (as mesmas que o gerador 3D usa).
   const medidas = calcularMedidasBlocoIonico(ionConfig);
+  const brailleCentralizado = ionConfig.incluirBraille && ionConfig.posicaoBraille === 'centralizado';
   const setNumero = (campo) => (e) => setIonConfig({ ...ionConfig, [campo]: parseFloat(e.target.value) });
 
   // Nome único por peça (issue #9): fórmula com a carga legível + tipo e valência
@@ -169,14 +175,15 @@ const BlocosIonicosTab = ({ theme, corPrincipal, setCorPrincipal, autoRotate, se
                 <span className="text-xs text-slate-500 block mt-1.5">Mesmo tamanho em todos os blocos. Se a fórmula não couber, ela é reduzida só o necessário.</span>
               </div>
               <span className="text-xs text-slate-500 block mt-1.5">
-                {ionConfig.espessuraTexto < 0 ? 'Valores negativos: O texto será gerado como uma marcação negativa "para dentro da peça".' : 'Valores Positivos: O texto será gerado como um "Relevo" para fora da peça.'}
+                {brailleCentralizado ? 'Com o Braille centralizado, a fórmula da frente fica nivelada com a face e este valor não é usado. Para ter letras em relevo, escolha o Braille abaixo do texto.' : ionConfig.espessuraTexto < 0 ? 'Valores negativos: O texto será gerado como uma marcação negativa "para dentro da peça".' : 'Valores Positivos: O texto será gerado como um "Relevo" para fora da peça.'}
               </span>
             </div>
 
-            <label htmlFor="incluirBrailleIon" className="flex items-center justify-between p-4 bg-slate-50 rounded-lg border border-slate-200 h-full shadow-sm cursor-pointer">
+            <div className="p-4 bg-slate-50 rounded-lg border border-slate-200 h-full shadow-sm flex flex-col justify-center gap-4">
+            <label htmlFor="incluirBrailleIon" className="flex items-center justify-between gap-3 cursor-pointer">
               <span>
                 <span className="font-bold text-slate-800 block">Adicionar Escrita Braille ao Bloco?</span>
-                <span className="text-xs text-slate-600">Gera a tradução tátil no bloco (centralizado automaticamente).</span>
+                <span className="text-xs text-slate-600">Gera a tradução tátil no bloco. Fórmulas longas são divididas em duas linhas quando couber.</span>
               </span>
               <input
                 id="incluirBrailleIon" type="checkbox" checked={ionConfig.incluirBraille}
@@ -184,6 +191,25 @@ const BlocosIonicosTab = ({ theme, corPrincipal, setCorPrincipal, autoRotate, se
                 className="w-6 h-6 rounded cursor-pointer accent-blue-600"
               />
             </label>
+            {ionConfig.incluirBraille && (
+              <fieldset className="border-t border-slate-200 pt-3">
+                <legend className="sr-only">Posição do Braille</legend>
+                <span aria-hidden="true" className="text-sm font-bold text-slate-800 block mb-2">Posição do Braille</span>
+                <div className="space-y-2">
+                  {POSICOES_BRAILLE.map(({ valor, nome, descricao }) => (
+                    <label key={valor} className="flex items-start gap-2.5 cursor-pointer">
+                      <input
+                        type="radio" name="posicaoBrailleIon" value={valor} checked={ionConfig.posicaoBraille === valor}
+                        onChange={() => setIonConfig({ ...ionConfig, posicaoBraille: valor })}
+                        className="w-4 h-4 mt-0.5 cursor-pointer accent-blue-600"
+                      />
+                      <span><span className="text-sm font-semibold text-slate-800 block">{nome}</span><span className="text-xs text-slate-600 block">{descricao}</span></span>
+                    </label>
+                  ))}
+                </div>
+              </fieldset>
+            )}
+            </div>
           </div>
 
           {/* 5. Texto gravado no verso (relevo negativo, ligado por padrão) */}

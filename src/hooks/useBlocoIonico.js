@@ -16,7 +16,8 @@ export const useBlocoIonico = (corPrincipal) => {
     formula: 'H⁺',
     espessuraTexto: 1.0,
     fonte: 'sans',
-    incluirBraille: false,
+    incluirBraille: true,
+    posicaoBraille: 'centralizado', // ou 'abaixo' (embaixo da fórmula)
     // Texto gravado (relevo negativo) no verso: ligado por padrão, -0,65 mm.
     textoVersoAtivo: true,
     profundidadeVerso: -PADROES_BLOCO_IONICO.profundidadeVerso,
@@ -71,6 +72,9 @@ export const useBlocoIonico = (corPrincipal) => {
       }
       if (verso && verso.reduzido) {
         setAvisoTextoIon(prev => `${prev ? prev + ' ' : ''}No verso, a fórmula foi reduzida para ${f(verso.tamanhoFinal)} mm para caber no bloco.`);
+      }
+      if (ionConfig.incluirBraille && ionConfig.posicaoBraille === 'centralizado' && !(verso && verso.ativo)) {
+        setAvisoTextoIon(prev => `${prev ? prev + ' ' : ''}Sem o texto no verso, o Monocor STL sai só com o Braille. Ligue o texto no verso ou escolha o Braille abaixo do texto.`);
       }
       setStatusMensagemIon('Bloco iônico gerado. Os botões Baixar Monocor STL e Baixar Colorido 3MF estão disponíveis.');
     } catch (error) {

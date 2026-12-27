@@ -115,9 +115,24 @@ describe('peça colorida (3MF)', () => {
     const [frente, fundo] = limitesY(parteDe(r, 'Corpo'));
     const [frenteTexto, fundoTexto] = limitesY(parteDe(r, 'Texto da frente'));
     expect(frenteTexto).toBeCloseTo(frente, 3);
-    expect(fundoTexto - frenteTexto).toBeCloseTo(0.65, 3);
+    expect(fundoTexto - frenteTexto).toBeCloseTo(1.5, 3);
     expect(fundo - frente).toBeCloseTo(5, 3); // gravação do verso não sai da placa
     expect(limitesY(parteDe(r, 'Braille'))[0]).toBeCloseTo(frente - MEDIDAS_BRAILLE_NORMA.alturaPonto, 2);
+    expect(limitesY(parteDe(r, 'Braille'))[1]).toBeCloseTo(frente + 1.5, 3); // pinos presos no corpo
+  });
+
+  test('placa fina: a segunda cor não chega à gravação do verso', async () => {
+    const r = await executarGeracao('braille', { celas: parseBraille('H2O'), config3D: { espessuraPlaca: 2 }, textoVerso: verso });
+    const [frente] = limitesY(parteDe(r, 'Corpo'));
+    ['Texto da frente', 'Braille'].forEach(n => expect(limitesY(parteDe(r, n))[1] - frente).toBeCloseTo(0.8, 3));
+    r.partes.forEach(p => expect(arestasAbertas(p)).toBe(0));
+  });
+
+  test('margem pequena: o pino afina e não aparece na lateral', async () => {
+    const r = await executarGeracao('braille', { celas: parseBraille('H'), config3D: { margem: 1 }, textoVerso: null });
+    const { vertices } = parteDe(r, 'Braille');
+    const xs = vertices.filter((_, i) => i % 3 === 0 && vertices[i + 1] > limitesY(parteDe(r, 'Corpo'))[0] + 0.2);
+    expect(Math.max(...xs.map(Math.abs))).toBeLessThan(r.medidas.x / 2 - 0.3);
   });
 
   test('com o verso desligado, a frente ainda leva o texto e o STL fica sem ele', async () => {

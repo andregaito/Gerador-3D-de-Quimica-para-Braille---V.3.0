@@ -14,6 +14,21 @@ Categorias usadas em cada versão:
 - **Removido**: algo que saiu do site ou do código.
 - **Manutenção**: organização interna do código, sem efeito visível.
 
+## [3.13.0] - 2026-12-26
+
+Peça colorida com a segunda cor mais presa, e escolha da posição do Braille nos Blocos Iônicos.
+
+### Corrigido
+- **Aderência das partes coloridas** (Gerador Braille e Blocos Iônicos). O texto da frente entra 1,5 mm no corpo (antes, 0,65 mm), e cada bolinha do Braille continua para dentro como um pino de 1,5 mm (antes, 0,1 mm), para não descolar. Em peças finas ou com o verso muito fundo, o encaixe diminui para não encontrar a gravação de trás. A parte de fora das bolinhas não muda.
+- **Braille longo nos Blocos Iônicos.** Fórmulas como SO₄²⁻ e NO₃⁻ não cabiam na largura do ânion e davam erro. Agora o Braille passa para duas linhas quando há altura, quebrando antes da carga ou entre elementos.
+
+### Adicionado
+- **Posição do Braille nos Blocos Iônicos**: centralizado na peça, como no Gerador Braille, ou abaixo do texto, como antes.
+
+### Alterado
+- Os Blocos Iônicos já vêm com o **Braille ligado e centralizado**. Nessa posição a fórmula da frente fica nivelada com a face no Colorido 3MF. No Monocor STL a frente leva só o Braille, e a fórmula fica gravada no verso: letras em relevo sob as bolinhas atrapalhariam a leitura tátil.
+- O **Monocor STL** do Gerador Braille não mudou.
+
 ## [3.12.0] - 2026-12-25
 
 Métricas de uso com Umami, para saber o que é baixado e quais páginas são usadas.
