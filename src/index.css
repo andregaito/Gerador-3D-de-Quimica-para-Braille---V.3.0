@@ -49,3 +49,9 @@ html[data-contraste="alto"] #conteudo :is(.bg-slate-50, .bg-slate-100, .bg-blue-
 html[data-contraste="alto"] #conteudo .opacity-80 {
   opacity: 1 !important;
 }
+
+/* Campos e botões com fórmulas: fonte sem largura fixa. A fonte "monospace" de
+   alguns Android desenha o ⁴ em branco, e a normal do aparelho desenha certo. */
+.fonte-formula {
+  font-family: Roboto, "Segoe UI", system-ui, -apple-system, "Noto Sans", "Noto Sans Math", "Noto Sans Symbols", Arial, sans-serif;
+}

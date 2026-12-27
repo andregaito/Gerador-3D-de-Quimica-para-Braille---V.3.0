@@ -126,6 +126,13 @@ describe('Blocos iônicos: fórmula', () => {
     const ca = [{ texto: 'Ca', tipo: 'normal' }, { texto: '2+', tipo: 'sup' }];
     expect(posicionarTrechos(ca, [80, 40])).toEqual({ xs: [0, 80], empilhado: [false, false], largura: 120 });
   });
+
+  test('massa e número atômico ficam empilhados antes do símbolo, encostados nele', () => {
+    const carbono = [{ texto: '14', tipo: 'sup' }, { texto: '6', tipo: 'sub' }, { texto: 'C', tipo: 'normal' }];
+    expect(posicionarTrechos(carbono, [40, 20, 80])).toEqual({ xs: [0, 20, 40], empilhado: [true, true, false], largura: 120 });
+    const agua = [{ texto: 'H', tipo: 'normal' }, { texto: '2', tipo: 'sub' }, { texto: '18', tipo: 'sup' }, { texto: 'O', tipo: 'normal' }];
+    expect(posicionarTrechos(agua, [80, 20, 40, 90]).xs).toEqual([0, 80, 100, 140]);
+  });
 });
 
 describe('Blocos iônicos: posição do Braille e segunda cor', () => {

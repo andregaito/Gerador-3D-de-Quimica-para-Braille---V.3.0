@@ -108,7 +108,7 @@ const BlocosIonicosTab = ({ theme, corPrincipal, setCorPrincipal, autoRotate, se
               <input
                 id="formulaIon" type="text" value={ionConfig.formula}
                 onChange={(e) => setIonConfig({ ...ionConfig, formula: e.target.value })}
-                className="w-full px-4 py-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-slate-400 outline-none text-xl font-mono"
+                className="w-full px-4 py-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-slate-400 outline-none text-xl fonte-formula"
                 style={{ backgroundColor: theme.fundoSubCaixa, color: theme.textoSubCaixa }}
                 placeholder="Ex: H⁺ ou Ca²⁺"
               />

@@ -70,6 +70,28 @@ test('equação inicial: leitura completa, Unicode sem quebra e verso minimizado
   await expect(page.locator('#ionInput')).toHaveValue('SO₄²⁻');
 });
 
+test('isótopos e ligações: leitura, sugestão com um clique e botões de símbolos', async ({ page }) => {
+  await page.goto('/gerador');
+  const campo = page.locator('#ionInput');
+  await campo.fill('C-14');
+  await expect(page.getByText('⠨⠉⠤⠼⠁⠙')).toBeVisible();
+  await expect(page.getByText(/C-14 sai como está escrito/)).toBeVisible();
+  await page.getByRole('button', { name: /Trocar por ¹⁴C/ }).click();
+  await expect(campo).toHaveValue('¹⁴C');
+  await expect(page.getByText('⠡⠼⠁⠙⠨⠉')).toBeVisible();
+
+  await campo.fill('HC');
+  await page.getByRole('button', { name: 'Inserir ligação tripla' }).click();
+  await campo.press('End');
+  await campo.pressSequentially('CH');
+  await expect(page.getByText('⠨⠓⠨⠉⠸⠇⠨⠉⠨⠓')).toBeVisible();
+
+  const quatro = page.getByRole('button', { name: 'Inserir 4 sobrescrito' });
+  await expect(quatro).toHaveText('⁴');
+  // A fonte de largura fixa de alguns Android desenha o ⁴ em branco.
+  for (const alvo of [quatro, campo]) expect(await alvo.evaluate(e => getComputedStyle(e).fontFamily)).not.toMatch(/mono/i);
+});
+
 test('mudar o texto depois de gerar bloqueia o download do modelo antigo (issue #3)', async ({ page }) => {
   await page.goto('/gerador');
   const campo = page.getByLabel('Digite a fórmula do Íon, Composto Químico ou Texto');

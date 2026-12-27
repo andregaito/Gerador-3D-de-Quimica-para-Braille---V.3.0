@@ -46,7 +46,29 @@ export const BRAILLE_MAP = {
   multiSymbols: {
     '%': [[4, 5, 6], [3, 5, 6]],      // CMU
     '—': [[3, 6], [3, 6]],            // travessão
-    '…': [[3], [3], [3]]              // reticências
+    '…': [[3], [3], [3]],             // reticências
+    '/': [[6], [2]],                  // barra (kcal/mol): Grafia Química, cap. 18
+    'Å': [[4, 6], [3, 5, 6]],         // angström: Grafia Química, 18.2
+    '•': [[2, 4, 6], [1, 3, 5]],      // círculo: Grafia da Língua Portuguesa, §38
+    // Setas verticais. A 3ª edição da Grafia Química prefere (g) e (s) para gás e
+    // precipitado; as celas são as da edição anterior, iguais às da ligação dativa (8.5).
+    '↑': [[4, 5, 6], [1]], '↓': [[4, 5, 6], [3]]
+  },
+  // Sinais do CMU de uma cela, usados em contas e medidas.
+  sinaisMatematicos: { '×': [2, 3, 6], '÷': [2, 5, 6], '<': [2, 4, 6], '>': [1, 3, 5], '·': [3], '°': [3, 5, 6] },
+  // Indicadores de posição (Grafia Química, cap. 3; CMU): número de massa e
+  // expoente em cima, número atômico e índice geral embaixo.
+  indicadorSuperior: [1, 6], indicadorInferior: [3, 4],
+  // Grafia Química, 8.1: ligações horizontais.
+  ligacoes: { 1: [[5], [2]], 2: [[5, 6], [2, 3]], 3: [[4, 5, 6], [1, 2, 3]] },
+  // Grafia Química, cap. 10 (radical livre).
+  radical: [4],
+  // Grafia Química, anexo (alfabeto grego): prefixo + letra.
+  prefixoGrego: { minuscula: [4], maiuscula: [4, 5] },
+  letrasGregas: {
+    'α': [1], 'β': [1, 2], 'γ': [1, 2, 4, 5], 'δ': [1, 4, 5], 'ε': [1, 5], 'ζ': [1, 3, 5, 6], 'η': [1, 5, 6], 'θ': [1, 4, 5, 6],
+    'ι': [2, 4], 'κ': [1, 3], 'λ': [1, 2, 3], 'μ': [1, 3, 4], 'ν': [1, 3, 4, 5], 'ξ': [1, 3, 4, 6], 'ο': [1, 3, 5], 'π': [1, 2, 3, 4],
+    'ρ': [1, 2, 3, 5], 'σ': [2, 3, 4], 'τ': [2, 3, 4, 5], 'υ': [1, 3, 6], 'φ': [1, 2, 4], 'χ': [1, 2, 3, 4, 6], 'ψ': [1, 3, 4, 5, 6], 'ω': [2, 4, 5, 6]
   },
   chargeIndicator: [5], numberSign: [3, 4, 5, 6], plus: [2, 3, 5], minus: [3, 6],
   equals: [2, 3, 5, 6],

@@ -1,5 +1,6 @@
 import { BRAILLE_MAP } from '../data/brailleMap';
-import { analisarEspecie, pareceFormula, formatarEspecie, ESTADOS_FISICOS } from './formulaQuimica';
+import { analisarEspecie, pareceFormula, formatarEspecie, ESTADOS_FISICOS, FRACOES, SOBRESCRITOS, SUBSCRITOS } from './formulaQuimica';
+import { notasDaEspecie } from './notasDeLeitura';
 
 // ============================================================================
 // TRADUTOR TEXTO -> CELAS BRAILLE (função pura: não lê nem escreve estado do React)
@@ -12,23 +13,39 @@ import { analisarEspecie, pareceFormula, formatarEspecie, ESTADOS_FISICOS } from
 //
 // Regras da Grafia Química Braille (MEC, 2017) aplicadas aqui:
 //   item 2  índices na parte de baixo da cela, sem sinal de número
+//   cap. 3  número atômico (34) e depois número de massa (16), antes do símbolo
 //   item 4  coeficiente com sinal de número, colado na fórmula
 //   item 5  estado físico entre parênteses, colado na fórmula
 //   item 6  carga: ponto 5 + sinal de número + algarismo + sinal (235 ou 36)
 //   6.3     elétron: 15 5 36, separado do coeficiente por uma cela vazia
 //   cap. 7  setas entre espaços
+//   cap. 8  ligações simples (5 2), dupla (56 23) e tripla (456 123)
+//   18.2    °C, °F, Å e K colados no número
 //   orient. 5  fórmula no meio de um texto: duas celas vazias antes e depois
 //   orient. 8  sinais de operação e de relação entre celas vazias
 // ============================================================================
 
-const { letters, lowerNumbers, standardNumbers, symbols, multiSymbols } = BRAILLE_MAP;
+const { letters, lowerNumbers, standardNumbers, symbols, multiSymbols, sinaisMatematicos, letrasGregas, prefixoGrego } = BRAILLE_MAP;
 
 const DESCRICAO_SIMBOLO = {
   '(': 'Abre parêntese', ')': 'Fecha parêntese', '[': 'Abre colchete', ']': 'Fecha colchete',
   '.': 'Ponto', ',': 'Vírgula', ';': 'Ponto e vírgula', ':': 'Dois pontos', '!': 'Exclamação', '?': 'Interrogação',
   '-': 'Hífen', '"': 'Aspas', '“': 'Aspas', '”': 'Aspas', "'": 'Apóstrofo', '*': 'Asterisco',
-  '%': 'Por cento', '—': 'Travessão', '…': 'Reticências'
+  '%': 'Por cento', '—': 'Travessão', '…': 'Reticências', '/': 'Barra', 'Å': 'Angström', '•': 'Círculo',
+  '↑': 'Seta para cima (gás)', '↓': 'Seta para baixo (precipitado)',
+  '×': 'Multiplicado por', '÷': 'Dividido por', '<': 'Menor que', '>': 'Maior que', '·': 'Ponto de multiplicação', '°': 'Grau'
 };
+
+const DESCRICAO_LIGACAO = { 1: 'Ligação simples', 2: 'Ligação dupla', 3: 'Ligação tripla' };
+
+// Caracteres diferentes com o mesmo sentido (mu e micro, delta e incremento, grau e ordinal).
+const EQUIVALENTES = [
+  [/℃/g, '°C'], [/℉/g, '°F'], [/º(?=\s*[CF](?![\p{L}]))/gu, '°'], [/\u00B5/g, 'μ'], [/\u2206/g, 'Δ'], [/\u2126/g, 'Ω'], [/\u212B/g, 'Å'],
+  [/ς/g, 'σ'], [/ϕ/g, 'φ'], [/ϵ/g, 'ε'], [/[⋅∙]/g, '·']
+];
+
+// Partículas das equações nucleares: ¹₀n, ⁰₋₁e, ⁴₂α.
+const PARTICULA = /^\d*[⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻]+[₀₁₂₃₄₅₆₇₈₉₊₋]*[a-zα-ω][⁺⁻]?$/;
 
 const DESCRICAO_SETA = {
   '→': 'Seta para a direita', '←': 'Seta para a esquerda',
@@ -64,13 +81,56 @@ const numeroCima = (digitos, descricaoSinal = 'Sinal de número', extra = {}) =>
   return out;
 };
 
+/** Fração abreviada: numerador na parte de baixo da cela, denominador na de cima (½ = 3456 2 12). */
+const fracao = (valor, extra = {}) => {
+  const [n, d] = valor.split('/');
+  return [
+    cela(BRAILLE_MAP.numberSign, '#', 'Sinal de número (fração)', extra),
+    ...[...n].map(x => cela(lowerNumbers[x], x, `Numerador ${x}`, extra)),
+    ...[...d].map(x => cela(standardNumbers[x], x, `Denominador ${x}`, extra))
+  ];
+};
+
+/** Coeficiente: 2, 0,5, 1/2 ou 1½. */
+const celasDoCoeficiente = (valor, q) => {
+  if (/^[nx]$/.test(valor)) return [cela(letters[valor], valor, `Letra ${valor}`, q)];
+  if (valor.includes('/')) return fracao(valor, q);
+  const out = [cela(BRAILLE_MAP.numberSign, '#', 'Coeficiente (sinal de número)', q)];
+  for (const c of valor) {
+    if (FRACOES[c]) out.push(...fracao(FRACOES[c], q));
+    else out.push(symbols[c] ? cela(symbols[c], c, 'Vírgula decimal', q) : cela(standardNumbers[c], c, `Número ${c}`, q));
+  }
+  return out;
+};
+
+const ehSobrescrito = (c) => SOBRESCRITOS.includes(c) || c === '⁺' || c === '⁻';
+const ehSubscrito = (c) => SUBSCRITOS.includes(c) || c === '₊' || c === '₋';
+
+/** Expoente ou índice com indicador de posição: 10²³ = 16 + número; mol⁻¹ = 16 + sinal + número. */
+function celasDePosicao(trecho, superior) {
+  const nome = superior ? 'Expoente' : 'Índice inferior';
+  const out = [cela(superior ? BRAILLE_MAP.indicadorSuperior : BRAILLE_MAP.indicadorInferior, superior ? '↑' : '↓', `Indicador de posição (${nome.toLowerCase()})`)];
+  let digitos = '';
+  const fechar = () => { if (digitos) out.push(...numeroCima(digitos)); digitos = ''; };
+  for (const c of trecho) {
+    const n = (superior ? SOBRESCRITOS : SUBSCRITOS).indexOf(c);
+    if (n >= 0) { digitos += n; continue; }
+    fechar();
+    out.push('⁺₊'.includes(c) ? cela(BRAILLE_MAP.plus, '+', 'Sinal de mais') : cela(BRAILLE_MAP.minus, '-', 'Sinal de menos'));
+  }
+  fechar();
+  return out;
+}
+
 // ---------------------------------------------------------------------------
 // Fórmula química
 // ---------------------------------------------------------------------------
 function celasDaEspecie(especie) {
   const q = { modo: 'quimica' };
   const out = [];
-  if (especie.coeficiente) out.push(...numeroCima(especie.coeficiente, 'Coeficiente (sinal de número)', q));
+  const radical = () => cela(BRAILLE_MAP.radical, '•', 'Radical livre', q);
+  if (especie.radical === 'inicio') out.push(radical());
+  if (especie.coeficiente) out.push(...celasDoCoeficiente(especie.coeficiente, q));
   especie.partes.forEach(p => {
     if (p.tipo === 'elemento') {
       out.push(cela(BRAILLE_MAP.uppercaseIndicator, '⠨', 'Maiúscula', q));
@@ -79,6 +139,16 @@ function celasDaEspecie(especie) {
       if (minuscula) out.push(cela(letters[minuscula], minuscula, `Letra ${minuscula}`, q));
     } else if (p.tipo === 'indice') {
       for (const d of p.valor) out.push(cela(lowerNumbers[d], d, `Índice ${d}`, q));
+    } else if (p.tipo === 'atomico') {
+      out.push(cela(BRAILLE_MAP.indicadorInferior, '↓', 'Indicador de número atômico', q), ...numeroCima(p.valor, undefined, q));
+    } else if (p.tipo === 'massa') {
+      out.push(cela(BRAILLE_MAP.indicadorSuperior, '↑', 'Indicador de número de massa', q), ...numeroCima(p.valor, undefined, q));
+    } else if (p.tipo === 'ligacao') {
+      out.push(...sinalComposto(BRAILLE_MAP.ligacoes[p.ordem], p.char, DESCRICAO_LIGACAO[p.ordem], q));
+    } else if (p.tipo === 'adicao') {
+      out.push(cela(sinaisMatematicos['·'], '·', 'Ponto (hidrato)', q));
+    } else if (p.tipo === 'coeficiente') {
+      out.push(...celasDoCoeficiente(p.valor, q));
     } else {
       out.push(cela(symbols[p.char], p.char, DESCRICAO_SIMBOLO[p.char], q));
     }
@@ -90,11 +160,19 @@ function celasDaEspecie(especie) {
       ? cela(BRAILLE_MAP.plus, '+', 'Carga positiva', q)
       : cela(BRAILLE_MAP.minus, '-', 'Carga negativa', q));
   }
+  if (especie.literal) {
+    out.push(especie.literal.sinal === '+'
+      ? cela(BRAILLE_MAP.plus, '+', 'Sinal de mais', q)
+      : cela(BRAILLE_MAP.minus, '-', 'Hífen', q));
+    out.push(...numeroCima(especie.literal.numero, undefined, q));
+  }
+  if (especie.radical === 'fim') out.push(radical());
   especie.estados.forEach(e => {
     out.push(cela(symbols['('], '(', `Abre parêntese (estado ${ESTADOS_FISICOS[e]})`, q));
     for (const l of e) out.push(cela(letters[l], l, `Letra ${l}`, q));
     out.push(cela(symbols[')'], ')', 'Fecha parêntese', q));
   });
+  if (especie.seta) out.push(...sinalComposto(multiSymbols[especie.seta], especie.seta, DESCRICAO_SIMBOLO[especie.seta], q));
   return out;
 }
 
@@ -129,7 +207,27 @@ function celasDoTexto(palavra, ignorados) {
       out.push(...celasNumero);
       continue;
     }
-    if (ehLetra(c)) {
+    if (ehSobrescrito(c) || ehSubscrito(c)) {
+      const doMesmoTipo = ehSobrescrito(c) ? ehSobrescrito : ehSubscrito;
+      let trecho = '';
+      while (i < chars.length && doMesmoTipo(chars[i])) trecho += chars[i++];
+      out.push(...celasDePosicao(trecho, ehSobrescrito(c)));
+      continue;
+    }
+    if (c === '°' && i > 0 && ehLetra(chars[i - 1])) {
+      // ΔH°: a norma escreve como expoente zero (Grafia Química, cap. 18).
+      out.push(...celasDePosicao('⁰', true));
+    } else if (FRACOES[c]) {
+      out.push(...fracao(FRACOES[c]));
+    } else if (letrasGregas[c.toLowerCase()]) {
+      const minuscula = c.toLowerCase();
+      const prefixo = c === minuscula ? prefixoGrego.minuscula : prefixoGrego.maiuscula;
+      out.push(...sinalComposto([prefixo, letrasGregas[minuscula]], c, `Letra grega ${c}`));
+    } else if (sinaisMatematicos[c]) {
+      out.push(cela(sinaisMatematicos[c], c, DESCRICAO_SIMBOLO[c]));
+    } else if (c === '≡') {
+      out.push(...sinalComposto(BRAILLE_MAP.ligacoes[3], c, DESCRICAO_LIGACAO[3]));
+    } else if (ehLetra(c)) {
       const minuscula = c.toLowerCase();
       if (c !== minuscula && !caixaAlta) out.push(cela(BRAILLE_MAP.uppercaseIndicator, '⠨', 'Maiúscula'));
       out.push(cela(letters[minuscula], c, `Letra ${c}`));
@@ -156,9 +254,9 @@ function celasDoTexto(palavra, ignorados) {
 // ---------------------------------------------------------------------------
 
 /** Tenta ler a palavra como espécie, aceitando parênteses/aspas em volta e pontuação no fim. */
-function lerEspecieComPontuacao(palavra) {
-  const direta = analisarEspecie(palavra);
-  if (direta) return { especie: direta, antes: '', depois: '' };
+function lerEspecieComPontuacao(palavra, opcoes) {
+  const direta = analisarEspecie(palavra, opcoes);
+  if (direta) return { especie: direta, bruto: palavra, antes: '', depois: '' };
   let antes = ''; let depois = ''; let miolo = palavra;
   const fim = miolo.match(PONTUACAO_FINAL);
   if (fim) { depois = fim[0]; miolo = miolo.slice(0, -depois.length); }
@@ -166,16 +264,17 @@ function lerEspecieComPontuacao(palavra) {
   if (ini) { antes = ini[0]; miolo = miolo.slice(antes.length); }
   if (!miolo || (!antes && !depois)) return null;
   // Devolve ao miolo os parênteses que fazem parte da fórmula: "(Fe(OH)2)" -> "Fe(OH)2" entre parênteses.
-  const especie = analisarEspecie(miolo);
+  const especie = analisarEspecie(miolo, opcoes);
   if (!especie) return null;
-  return { especie, antes, depois };
+  return { especie, bruto: miolo, antes, depois };
 }
 
 /**
  * Separa operadores colados: "2H2+O2" -> ["2H2", "+", "O2"], "A=B" -> ["A", "=", "B"].
- * Não separa a carga (H+, H+(aq), Fe+3).
+ * Não separa a carga (H+, H+(aq)) nem o que está escrito como C-14 e Fe+3. Numa
+ * equação com seta, o = colado é ligação dupla (CH2=CH2+H2→CH3-CH3).
  */
-function separarOperadoresColados(palavra) {
+function separarOperadoresColados(palavra, temSeta) {
   if (analisarEspecie(palavra)) return [palavra];
   const partes = [];
   let atual = '';
@@ -183,18 +282,18 @@ function separarOperadoresColados(palavra) {
   for (let i = 0; i < chars.length; i++) {
     const c = chars[i];
     const resto = chars.slice(i + 1).join('');
-    const ehOperador = (c === '+' || c === '=') && atual && /^[A-Z([0-9]/.test(resto)
+    const ehOperador = (c === '+' || (c === '=' && !temSeta)) && atual && /^[A-Z([0-9⁰¹²³⁴⁵⁶⁷⁸⁹₀₁₂₃₄₅₆₇₈₉½⅓⅔¼¾]/.test(resto)
       && !/^\((aq|s|l|g|v)\)/.test(resto) && !/^\d+$/.test(resto);
     if (ehOperador) { partes.push(atual, c); atual = ''; } else atual += c;
   }
   if (atual) partes.push(atual);
   if (partes.length === 1) return partes;
   // Só aceita a separação se todas as partes forem fórmulas ou operadores.
-  const valida = partes.every(p => p === '+' || p === '=' || analisarEspecie(p));
+  const valida = partes.every(p => p === '+' || p === '=' || PARTICULA.test(p) || analisarEspecie(p));
   return valida ? partes : [palavra];
 }
 
-function classificar(palavra) {
+function classificar(palavra, opcoes) {
   if (DESCRICAO_SETA[palavra]) return { tipo: 'seta', seta: palavra };
   if (palavra === '+') return { tipo: 'operador', op: '+' };
   if (palavra === '=') return { tipo: 'operador', op: '=' };
@@ -203,7 +302,7 @@ function classificar(palavra) {
   if (m) return { tipo: 'eletron', coeficiente: m[1] };
   m = palavra.match(/^(\d+)([+\-−]|[⁺⁻])$/);
   if (m) return { tipo: 'cargaSolta', valor: m[1] === '1' ? '' : m[1], sinal: m[2] === '+' || m[2] === '⁺' ? '+' : '-' };
-  const especie = lerEspecieComPontuacao(palavra);
+  const especie = lerEspecieComPontuacao(palavra, opcoes);
   if (especie) return { tipo: 'especie', ...especie };
   return { tipo: 'texto', texto: palavra };
 }
@@ -211,17 +310,18 @@ function classificar(palavra) {
 // ---------------------------------------------------------------------------
 // Tradução de uma linha
 // ---------------------------------------------------------------------------
-function traduzirLinha(linha, ignorados, interpretacoes, leitura) {
+function traduzirLinha(linha, { ignorados, interpretacoes, leitura, notas, opcoes }) {
   // 1. Palavras e espaços, com as setas separadas por espaços.
   let normal = linha;
   SETAS_DIGITADAS.forEach(([re, troca]) => { normal = normal.replace(re, troca); });
   // Setas entre exatamente uma cela vazia de cada lado (Grafia Química, orientação 9).
   normal = normal.replace(/[ \t]*(→|←|⇌|↔)[ \t]*/g, (_, seta, pos) => `${pos === 0 ? '' : ' '}${seta} `).replace(/ +$/, '');
   const brutas = normal.split(/(\s+)/).filter(t => t !== '');
+  const temSeta = brutas.some(t => DESCRICAO_SETA[t]);
   const tokens = [];
   brutas.forEach(t => {
     if (/^\s+$/.test(t)) { tokens.push({ tipo: 'espaco', n: t.replace(/\t/g, '  ').length }); return; }
-    separarOperadoresColados(t).forEach(p => tokens.push(classificar(p)));
+    separarOperadoresColados(t, temSeta).forEach(p => tokens.push(classificar(p, opcoes)));
   });
 
   // 2. Carga digitada separada da fórmula ("SO4 2-"): junta na espécie anterior.
@@ -229,7 +329,7 @@ function traduzirLinha(linha, ignorados, interpretacoes, leitura) {
     const t = tokens[i];
     if (t.tipo !== 'cargaSolta') continue;
     const anterior = tokens[i - 1]?.tipo === 'espaco' ? tokens[i - 2] : tokens[i - 1];
-    if (anterior && anterior.tipo === 'especie' && !anterior.especie.carga && !anterior.depois && !anterior.especie.estados.length) {
+    if (anterior && anterior.tipo === 'especie' && !anterior.especie.carga && !anterior.especie.literal && !anterior.depois && !anterior.especie.estados.length) {
       anterior.especie = { ...anterior.especie, carga: { valor: t.valor, sinal: t.sinal }, ambigua: false };
       tokens.splice(tokens[i - 1]?.tipo === 'espaco' ? i - 1 : i, tokens[i - 1]?.tipo === 'espaco' ? 2 : 1);
       i--;
@@ -240,7 +340,7 @@ function traduzirLinha(linha, ignorados, interpretacoes, leitura) {
 
   // 3. Fórmula no meio de texto: duas celas vazias em volta (orientação 5).
   const formulaNoTexto = (t) => t && t.tipo === 'especie' && pareceFormula(t.especie);
-  const temTexto = tokens.some(t => t.tipo === 'texto' && /\p{L}{2,}/u.test(t.texto) && !lerEspecieComPontuacao(t.texto));
+  const temTexto = tokens.some(t => t.tipo === 'texto' && !EXPRESSAO.test(t.texto) && /\p{L}{2,}/u.test(t.texto) && !lerEspecieComPontuacao(t.texto));
   const ehSinalEquacao = (t) => t && (t.tipo === 'seta' || t.tipo === 'operador');
 
   const out = [];
@@ -253,9 +353,11 @@ function traduzirLinha(linha, ignorados, interpretacoes, leitura) {
       const espacoDigitado = tokens[idx - 1]?.tipo === 'espaco' ? tokens[idx - 1].n : 0;
       const anterior = palavras[k - 1];
       let n = espacoDigitado;
+      // °C, °F, Å e K ficam colados no número (Grafia Química, 18.2); na tela o espaço continua.
+      const unidadeColada = ehNumero(anterior) && ehUnidadeColada(t);
       if (ehSinalEquacao(t) || ehSinalEquacao(anterior)) n = Math.max(n, 1); // sinais sempre entre celas vazias
       if (temTexto && (formulaNoTexto(t) || formulaNoTexto(anterior)) && n > 0) n = Math.max(n, 2);
-      for (let s = 0; s < n; s++) out.push(espaco());
+      for (let s = 0; s < n && !unidadeColada; s++) out.push(espaco());
       if (n > 0) lida += ' ';
     } else {
       const idx = tokens.indexOf(t);
@@ -267,7 +369,9 @@ function traduzirLinha(linha, ignorados, interpretacoes, leitura) {
       if (t.antes) out.push(...celasDoTexto(t.antes, ignorados));
       out.push(...celasDaEspecie(t.especie));
       if (t.depois) out.push(...celasDoTexto(t.depois, ignorados));
-      if (t.especie.coeficiente || t.especie.carga || t.especie.estados.length || t.especie.partes.some(p => p.tipo === 'indice')) {
+      notas.push(...notasDaEspecie(t.especie, t.bruto));
+      const { coeficiente, carga, literal, radical, estados, seta, partes } = t.especie;
+      if (coeficiente || carga || literal || radical || seta || estados.length || partes.some(p => p.tipo !== 'elemento')) {
         interpretacoes.push({ formatada: formatarEspecie(t.especie), ambigua: t.especie.ambigua });
       }
     } else if (t.tipo === 'seta') {
@@ -282,6 +386,7 @@ function traduzirLinha(linha, ignorados, interpretacoes, leitura) {
       interpretacoes.push({ formatada: `${t.coeficiente}e⁻`, ambigua: false });
     } else {
       out.push(...celasDoTexto(t.texto, ignorados));
+      if (EXPRESSAO.test(t.texto)) interpretacoes.push({ formatada: t.texto, ambigua: false });
     }
   });
 
@@ -293,6 +398,11 @@ function traduzirLinha(linha, ignorados, interpretacoes, leitura) {
   return out;
 }
 
+// Medidas e expressões (kJ/mol, 10²³, ΔH, 25°C): não contam como texto corrido.
+const EXPRESSAO = /[/⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻₀₁₂₃₄₅₆₇₈₉₊₋×÷°·α-ωΑ-Ω]/;
+const ehNumero = (t) => t.tipo === 'texto' && /^[-−+]?\d+([.,]\d+)*$/.test(t.texto);
+const ehUnidadeColada = (t) => (t.tipo === 'texto' ? /^(°[CF]|Å)(?!\p{L})/u.test(t.texto) : t.tipo === 'especie' && t.bruto === 'K');
+
 /** Como um pedaço da linha foi entendido, escrito em tinta: "H₂O(l)", "→", "+". */
 function textoEntendido(t) {
   if (t.tipo === 'especie') return `${t.antes}${formatarEspecie(t.especie)}${t.depois}`;
@@ -303,29 +413,32 @@ function textoEntendido(t) {
 }
 
 /**
- * Tradução completa: { celas, ignorados, interpretacoes, leitura }.
+ * Tradução completa: { celas, ignorados, interpretacoes, leitura, notas }.
  * - celas: lista de { dots, label, description, isNewline?, grupo?, modo? }
  * - ignorados: caracteres digitados que não têm representação e ficaram de fora
  * - interpretacoes: como cada fórmula foi entendida (ex.: "NH₄⁺"), para conferir na tela
  * - leitura: o texto inteiro como foi entendido, com os sinais e as setas da equação
+ * - notas: explicações das leituras que dependem da formatação, com trocas sugeridas
+ * Opção `ionico`: Fe+3 vale como carga (Blocos Iônicos, onde toda fórmula é um íon).
  */
-export function traduzirParaBraille(rawText) {
+export function traduzirParaBraille(rawText, opcoes) {
   const ignorados = new Set();
   const interpretacoes = [];
-  const texto = (rawText || '').replace(/\r/g, '');
-  if (!texto.trim()) return { celas: [], ignorados: [], interpretacoes: [], leitura: '' };
+  const notas = [];
+  const texto = EQUIVALENTES.reduce((t, [de, para]) => t.replace(de, para), (rawText || '').replace(/\r/g, ''));
+  if (!texto.trim()) return { celas: [], ignorados: [], interpretacoes: [], leitura: '', notas: [] };
 
   const celas = [];
   const leitura = [];
   texto.split('\n').forEach((linha, i) => {
     if (i > 0) celas.push({ isNewline: true, dots: [], label: '↵', description: 'Parágrafo' });
-    celas.push(...traduzirLinha(linha, ignorados, interpretacoes, leitura));
+    celas.push(...traduzirLinha(linha, { ignorados, interpretacoes, leitura, notas, opcoes }));
   });
-  return { celas, ignorados: [...ignorados], interpretacoes, leitura: leitura.join('\n') };
+  return { celas, ignorados: [...ignorados], interpretacoes, leitura: leitura.join('\n'), notas };
 }
 
 /** Converte um texto em lista de celas Braille (compatível com a versão anterior). */
-export const parseBraille = (rawText) => traduzirParaBraille(rawText).celas;
+export const parseBraille = (rawText, opcoes) => traduzirParaBraille(rawText, opcoes).celas;
 
 // Converte a lista de celas geradas por parseBraille em uma string Unicode Braille.
 export const cellsToBrailleUnicode = (cells) => cells.map(cell => {

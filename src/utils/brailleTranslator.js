@@ -1,5 +1,5 @@
 import { BRAILLE_MAP, getU, REVERSE_LETTER_MAP, REVERSE_LOW_NUM_MAP, REVERSE_UPPER_NUM_MAP } from '../data/brailleMap';
-import { SIMBOLOS_ELEMENTOS } from './formulaQuimica';
+import { SIMBOLOS_ELEMENTOS, SOBRESCRITOS, SUBSCRITOS, formatarFracao } from './formulaQuimica';
 
 // ============================================================================
 // TRADUTOR REVERSO: Braille Unicode -> português / fórmula química
@@ -24,12 +24,39 @@ const FECHA = U(BRAILLE_MAP.symbols[')']);
 const ABRE_C = U(BRAILLE_MAP.symbols['[']);
 const FECHA_C = U(BRAILLE_MAP.symbols[']']);
 
+const ACIMA = U(BRAILLE_MAP.indicadorSuperior);
+const ABAIXO = U(BRAILLE_MAP.indicadorInferior);
+const PONTO = U([3]);
+const RADICAL = U(BRAILLE_MAP.radical);
+const GRAU = U([3, 5, 6]);
+const VEZES = U([2, 3, 6]);
+const LIGACOES = [[1, '-'], [2, '='], [3, '≡']].map(([ordem, char]) => [BRAILLE_MAP.ligacoes[ordem].map(U), char]);
+const SETAS_VERTICAIS = ['↑', '↓'].map(s => [BRAILLE_MAP.multiSymbols[s].map(U), s]);
+const GREGAS = {};
+Object.entries(BRAILLE_MAP.letrasGregas).forEach(([letra, dots]) => {
+  GREGAS[U(BRAILLE_MAP.prefixoGrego.minuscula) + U(dots)] = letra;
+  GREGAS[U(BRAILLE_MAP.prefixoGrego.maiuscula) + U(dots)] = letra.toUpperCase();
+});
+
+const emPosicao = (n, digitos) => [...n].map(d => digitos[+d]).join('');
+const casaPar = (cs, i, [a, b]) => cs[i] === a && cs[i + 1] === b;
+
+/** Número a partir do sinal de número em cs[i]: { texto, fim } (inteiro, 0,5 ou fração abreviada). */
+function lerNumero(cs, i) {
+  let j = i + 1; let baixo = ''; let cima = '';
+  while (REVERSE_LOW_NUM_MAP[cs[j]]) baixo += REVERSE_LOW_NUM_MAP[cs[j++]];
+  while (REVERSE_UPPER_NUM_MAP[cs[j]] || (cima && cs[j] === U([2]) && REVERSE_UPPER_NUM_MAP[cs[j + 1]])) cima += REVERSE_UPPER_NUM_MAP[cs[j++]] || ',';
+  if (!cima) return null;
+  return { texto: baixo ? formatarFracao(`${baixo}/${cima}`) : cima, fim: j };
+}
+
 const SINAIS_PALAVRA = new Map([
   [BRAILLE_MAP.arrows['→'].map(U).join(''), '→'],
   [BRAILLE_MAP.arrows['←'].map(U).join(''), '←'],
   [BRAILLE_MAP.arrows['⇌'].map(U).join(''), '⇌'],
   [BRAILLE_MAP.arrows['↔'].map(U).join(''), '↔'],
   [MAIS, '+'], [IGUAL, '='], [MENOS, '-'],
+  [VEZES, '×'], [U([2, 5, 6]), '÷'], [U([2, 4, 6]), '<'],
   [BRAILLE_MAP.electron.map(U).join(''), 'e-']
 ]);
 
@@ -52,17 +79,40 @@ function lerFormula(cs) {
     while (i < cs.length && REVERSE_UPPER_NUM_MAP[cs[i]]) { n += REVERSE_UPPER_NUM_MAP[cs[i]]; i++; }
     return n;
   };
+  if (cs[0] === RADICAL && cs[1] === CAPS) { out = '•'; i = 1; temIndiceOuCarga = true; }
   // Coeficiente
   if (cs[i] === NUM) {
-    i++;
-    const n = lerNumeroCima();
-    if (!n || cs[i] !== CAPS) return null;
-    out += n; temIndiceOuCarga = true;
+    const n = lerNumero(cs, i);
+    if (!n || ![CAPS, ACIMA, ABAIXO, ABRE, ABRE_C].includes(cs[n.fim])) return null;
+    out += n.texto; i = n.fim; temIndiceOuCarga = true;
   }
   let profundidade = 0;
   while (i < cs.length) {
     const c = cs[i];
-    if (c === CAPS) {
+    const ligacao = LIGACOES.find(([par]) => casaPar(cs, i, par));
+    const seta = SETAS_VERTICAIS.find(([par]) => casaPar(cs, i, par));
+    if ((c === ABAIXO || c === ACIMA) && cs[i + 1] === NUM) {
+      // Número atômico e de massa: em tinta a massa vem primeiro (¹⁴₇N).
+      const primeiro = c === ABAIXO ? lerNumero(cs, i + 1) : null;
+      if (c === ABAIXO && !primeiro) return null;
+      let j = primeiro ? primeiro.fim : i;
+      let massa = '';
+      if (cs[j] === ACIMA) { const m = lerNumero(cs, j + 1); if (!m) return null; massa = m.texto; j = m.fim; }
+      if (cs[j] !== CAPS) return null;
+      out += emPosicao(massa, SOBRESCRITOS) + (primeiro ? emPosicao(primeiro.texto, SUBSCRITOS) : '');
+      i = j; temIndiceOuCarga = true;
+    } else if (ligacao && (elementos || cs[i + 2] === CAPS)) { out += ligacao[1]; i += 2; temIndiceOuCarga = true;
+    } else if (seta && elementos && i + 2 === cs.length) { out += seta[1]; i += 2; temIndiceOuCarga = true;
+    } else if (c === RADICAL && elementos && i + 1 === cs.length) { out += '•'; i++; temIndiceOuCarga = true;
+    } else if (c === PONTO && elementos && (cs[i + 1] === NUM || cs[i + 1] === CAPS)) {
+      out += '·'; i++;
+      if (cs[i] === NUM) { const n = lerNumero(cs, i); if (!n) return null; out += n.texto; i = n.fim; }
+      if (cs[i] !== CAPS && cs[i] !== ABRE) return null;
+    } else if ((c === MENOS || c === MAIS) && cs[i + 1] === NUM && elementos) {
+      const n = lerNumero(cs, i + 1);
+      if (!n || (n.fim < cs.length && cs[n.fim] !== ABRE)) return null;
+      out += (c === MENOS ? '-' : '+') + n.texto; i = n.fim; temIndiceOuCarga = true;
+    } else if (c === CAPS) {
       const l1 = REVERSE_LETTER_MAP[cs[i + 1]];
       if (!l1 || !/^[a-z]$/.test(l1)) return null;
       const l2 = REVERSE_LETTER_MAP[cs[i + 2]];
@@ -107,6 +157,23 @@ function lerTexto(cs, contexto) {
   for (; i < cs.length; i++) {
     const c = cs[i];
     if (c === CAPS) { maiuscula = true; continue; }
+    if ((c === ACIMA || c === ABAIXO) && (cs[i + 1] === NUM || ((cs[i + 1] === MENOS || cs[i + 1] === MAIS) && cs[i + 2] === NUM))) {
+      // Expoente (10²³, mol⁻¹) e índice com indicador de posição
+      const acima = c === ACIMA;
+      i++;
+      if (cs[i] !== NUM) { out += cs[i] === MENOS ? (acima ? '⁻' : '₋') : (acima ? '⁺' : '₊'); i++; }
+      const n = lerNumero(cs, i);
+      if (n && /^\d+$/.test(n.texto)) { out += emPosicao(n.texto, acima ? SOBRESCRITOS : SUBSCRITOS); i = n.fim - 1; }
+      continue;
+    }
+    if (GREGAS[c + cs[i + 1]]) { out += GREGAS[c + cs[i + 1]]; i++; continue; }
+    if (c === U([6]) && cs[i + 1] === U([2])) { out += '/'; i++; continue; }
+    if (c === GRAU && (/\d$/.test(out) || (i === 0 && cs[1] === CAPS))) { out += '°'; continue; }
+    if (c === VEZES && /\d$/.test(out) && cs[i + 1] === NUM) { out += '×'; continue; }
+    if (c === NUM && REVERSE_LOW_NUM_MAP[cs[i + 1]]) {
+      const n = lerNumero(cs, i);
+      if (n) { out += n.texto; i = n.fim - 1; continue; }
+    }
     if (c === NUM) {
       i++;
       while (i < cs.length) {

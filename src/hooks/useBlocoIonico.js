@@ -51,7 +51,7 @@ export const useBlocoIonico = (corPrincipal, modoRGB) => {
     setDimensoesIonico(null); setErroMensagemIon(''); setAvisoTextoIon('');
     setStatusMensagemIon('Gerando o bloco iônico, aguarde…');
     try {
-      const celasBraille = ionConfig.incluirBraille ? parseBraille(normalizarFormulaIonica(ionConfig.formula)) : [];
+      const celasBraille = ionConfig.incluirBraille ? parseBraille(normalizarFormulaIonica(ionConfig.formula), { ionico: true }) : [];
       const r = await modelo3D.gerar('ionico', { ionConfig, celasBraille });
       if (!r) return;
       const { texto, verso } = r.info;
