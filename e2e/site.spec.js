@@ -55,3 +55,25 @@ test.describe('celular', () => {
     await expect(page).toHaveURL(/\/reguas$/);
   });
 });
+
+test('Dados Radioativos: escolher o dado, montar, virar e desmontar no visualizador 3D', async ({ page }) => {
+  // Com "reduzir movimento" a montagem pula a animação e vai direto ao fim.
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/dados-radioativos');
+  await page.getByRole('heading', { name: 'Montagem e Resultado' }).scrollIntoViewIfNeeded();
+  await expect(page.locator('[data-passo] canvas')).toBeVisible({ timeout: 30_000 });
+
+  await page.getByRole('radio', { name: /5 faces radioativas/ }).check({ force: true });
+  await expect(page.getByRole('radio', { name: /5 faces radioativas/ })).toBeChecked();
+  await page.getByRole('button', { name: 'Montar', exact: true }).click();
+  await expect(page.getByText('Dado montado.')).toBeVisible({ timeout: 30_000 });
+  await page.getByRole('button', { name: 'Virar' }).click();
+  await page.getByRole('button', { name: 'Desmontar' }).click();
+  await expect(page.getByText(/Peça como sai da impressora/)).toBeVisible({ timeout: 30_000 });
+
+  for (const imagem of ['dados-radioativos-kit', 'como-montar-o-dado']) {
+    const img = page.locator(`img[src*="${imagem}"]`);
+    await img.scrollIntoViewIfNeeded();
+    await expect.poll(() => img.evaluate(i => i.naturalWidth)).toBeGreaterThan(0);
+  }
+});

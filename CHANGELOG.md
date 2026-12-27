@@ -14,6 +14,23 @@ Categorias usadas em cada versão:
 - **Removido**: algo que saiu do site ou do código.
 - **Manutenção**: organização interna do código, sem efeito visível.
 
+## [3.15.0] - 2026-12-27
+
+Dados Radioativos com montagem em 3D e imagens novas.
+
+### Adicionado
+- **Visualizador 3D dos dados** em "Montagem e Resultado", com as peças do próprio 3MF. Dá para escolher o dado de 1 a 5 faces radioativas, clicar em **Montar** para ver as laterais dobrarem e a tampa encaixar, desmontar, virar, girar e aproximar. O passo atual aparece em texto e é lido por leitores de tela; com "reduzir movimento" ligado no aparelho, o dado aparece direto montado.
+- **Imagem "Como montar"** em português, com setas, gerada a partir do modelo 3D.
+
+### Alterado
+- A foto dos dados impressos agora mostra o conjunto completo: dados, estojo com Braille, tampa e ficha.
+
+### Removido
+- Imagem de montagem em inglês e a foto antiga dos três dados.
+
+### Manutenção
+- `scripts/extrair-dados-radioativos.py` separa e simplifica as peças do 3MF em `src/assets/dados-radioativos.bin` (0,5 MB; o 3MF tem 15 MB). O arquivo entra no modo offline.
+
 ## [3.14.0] - 2026-12-27
 
 Blocos Iônicos com a mesma largura nas duas peças, e painéis que podem ser minimizados.
