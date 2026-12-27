@@ -14,7 +14,7 @@ Categorias usadas em cada versão:
 - **Removido**: algo que saiu do site ou do código.
 - **Manutenção**: organização interna do código, sem efeito visível.
 
-## [3.20.2] - 2026-12-27
+## [3.21.1] - 2026-12-27
 
 Ajustes para o Google e para as prévias de links no domínio novo.
 
@@ -30,6 +30,23 @@ Ajustes para o Google e para as prévias de links no domínio novo.
 
 ### Manutenção
 - Licença renomeada para `LICENSE`, para o GitHub reconhecer a AGPL-3.0. O texto não mudou.
+
+## [3.21.0] - 2026-12-27
+
+Abas Manual do Professor e Produções Científicas.
+
+### Adicionado
+- **Aba Manual do Professor**: espaço para planos de aula e atividades com cada kit. Os planos ainda estão em preparação; o conteúdo é editado em `src/data/manualProfessor.js`.
+- **Aba Produções Científicas**: seções para artigos, trabalhos e eventos (conteúdo em `src/data/producoes.js`) e **Como citar o projeto**, com referências em ABNT, APA e BibTeX prontas para copiar, já com a versão do site e a data de acesso.
+
+### Corrigido
+- **Equipe**: e-mail de Hugo Reis (`ufrj.br`).
+
+### Alterado
+- **Saiba Mais**: textos sobre os materiais em validação e a parceria com o IBC mais curtos.
+
+### Removido
+- Imagens antigas sem uso da pasta `legado/`.
 
 ## [3.20.1] - 2026-12-27
 
@@ -227,7 +244,7 @@ Peças baixadas em pé, versão colorida em OBJ e um gerador Braille mais claro 
 Correção urgente de endereços depois da publicação da 3.9.0.
 
 ### Corrigido
-- **Páginas das cartas do QuimiCards (QR code) e página 404 voltaram a abrir.** A opção "cleanUrls" da Vercel, ligada na 3.9.0, fazia endereços como `/quimicards/blindagem-de-chumbo` e qualquer endereço errado darem a tela de erro da Vercel em vez do site. Agora cada página principal é entregue pelo seu próprio HTML (com título e descrição para o Google) e todo o resto vai para o site, que mostra a carta ou a página 404 temática.
+- **Páginas das cartas (QR code) e página 404 voltaram a abrir.** A opção "cleanUrls" da Vercel, ligada na 3.9.0, fazia os endereços das cartas e qualquer endereço errado darem a tela de erro da Vercel em vez do site. Agora cada página principal é entregue pelo seu próprio HTML (com título e descrição para o Google) e todo o resto vai para o site, que mostra a carta ou a página 404 temática.
 
 ### Manutenção
 - Teste automático que confere se o `vercel.json` cobre todas as páginas do site.
@@ -299,7 +316,7 @@ As abas Parcerias, Equipe e Achou um Bug? voltam ao visual que tinham antes da 3
 Todas as abas passam a seguir o mesmo padrão visual da aba "Sobre o Projeto".
 
 ### Alterado
-- **Visual padronizado em todas as abas.** Gerador Braille, Blocos Iônicos, Dados Radioativos, Giroscópio Atômico, Réguas Químicas, Instruções, Saiba Mais, Parcerias, Equipe, Achou um Bug?, QuimiCards e os materiais em desenvolvimento agora usam o mesmo cabeçalho (título grande + subtítulo na cor principal + linha divisória), o mesmo espaçamento interno, os mesmos subtítulos de seção e o mesmo texto de parágrafo (cinza-escuro, justificado, com entrelinha confortável).
+- **Visual padronizado em todas as abas.** Gerador Braille, Blocos Iônicos, Dados Radioativos, Giroscópio Atômico, Réguas Químicas, Instruções, Saiba Mais, Parcerias, Equipe, Achou um Bug? e os materiais em desenvolvimento agora usam o mesmo cabeçalho (título grande + subtítulo na cor principal + linha divisória), o mesmo espaçamento interno, os mesmos subtítulos de seção e o mesmo texto de parágrafo (cinza-escuro, justificado, com entrelinha confortável).
 - **Gerador Braille ganhou título visível** ("Gerador Braille 3D") e subtítulo; antes o título existia só para leitores de tela.
 - **Parcerias e Achou um Bug? alinhadas à esquerda**, como as outras abas, sem os ícones grandes centralizados. O botão do PIX usa a cor principal do site.
 - **Equipe em uma caixa só**: cabeçalho e cartões dos membros ficam dentro do mesmo painel.
@@ -556,15 +573,15 @@ Entrega das melhorias da auditoria técnica de 08/12/2026 ([PR #30](https://gith
 ### Adicionado
 - Aviso quando o texto digitado tem caracteres sem representação em Braille (ex.: `→`), que antes sumiam da peça sem aviso.
 - A cor escolhida para o site fica salva no navegador e volta na próxima visita.
-- Página inicial do QuimiCards com a lista de cartas.
+- Página inicial com a lista de cartas.
 - Aba "Achou um Bug?": link para abrir uma issue no GitHub (os três e-mails foram mantidos).
 - Testes automáticos (Vitest, 41 casos): tradução Braille, tradutor reverso, sugestões químicas, rotas do menu e contraste das cores.
 - CI no GitHub Actions: `lint`, `test` e `build` a cada envio e pull request.
 - Este `CHANGELOG.md`.
 
 ### Alterado
-- `/quimicards/escudo-de-chumbo` redireciona para `/quimicards/blindagem-de-chumbo`, o nome atual da carta.
-- Páginas do QuimiCards reescritas com Tailwind e as cores do tema.
+- O endereço antigo da carta Blindagem de Chumbo redireciona para o atual.
+- Páginas das cartas reescritas com Tailwind e as cores do tema.
 - Metatags de compartilhamento (Open Graph/Twitter) apontam para o domínio atual `quimicaaoalcancedasmaos.vercel.app`; adicionadas descrição e URL canônica.
 - README com instruções atualizadas (Node 20.19+, `npm ci`, comandos) e mapa das pastas.
 

@@ -1,6 +1,6 @@
 // ============================================================================
 // RECURSOS EM TESTE, ESCONDIDOS DOS VISITANTES
-// A Realidade Aumentada das cartas do QuimiCards (MindAR + marcadores .mind)
+// A Realidade Aumentada das cartas (MindAR + marcadores .mind)
 // ainda é um projeto em teste: o botão "Ativar câmera" não aparece no site.
 //
 // Para testar no seu navegador, abra o console (F12) numa página do site e rode:

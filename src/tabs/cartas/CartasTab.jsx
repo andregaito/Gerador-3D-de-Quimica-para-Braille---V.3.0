@@ -8,13 +8,13 @@ const CARTAS = [
   { path: 'hibridizacao', nome: 'Hibridização', categoria: 'Estratégia' }
 ];
 
-// Página inicial do QuimiCards: lista as cartas que têm página e Realidade Aumentada.
-const QuimiCardsTab = ({ theme, corPrincipal, setCorPrincipal }) => (
+// Página inicial das cartas: lista as cartas que têm página e Realidade Aumentada.
+const CartasTab = ({ theme, corPrincipal, setCorPrincipal }) => (
   <PainelAba theme={theme}>
     <CabecalhoAba
       theme={theme} corPrincipal={corPrincipal} setCorPrincipal={setCorPrincipal}
-      titulo="QuimiCards"
-      subtitulo="Jogo de cartas de química."
+      titulo="Cartas"
+      subtitulo="Conceitos químicos em cartas."
     />
 
     <SecaoAba titulo="Escolha uma Carta">
@@ -37,4 +37,4 @@ const QuimiCardsTab = ({ theme, corPrincipal, setCorPrincipal }) => (
   </PainelAba>
 );
 
-export default QuimiCardsTab;
+export default CartasTab;

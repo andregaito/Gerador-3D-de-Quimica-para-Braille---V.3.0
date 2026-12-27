@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import ARScanner from '../../components/ARScanner';
 import ColorTester from '../../components/common/ColorTester';
-import BotaoAtivarAR from '../../components/quimicards/BotaoAtivarAR';
-import simboloAtaque from '../../assets/QuimiCards/simbolo-cartas-de-ataque.png';
+import BotaoAtivarAR from '../../components/cartas/BotaoAtivarAR';
+import simboloAtaque from '../../assets/cartas/simbolo-cartas-de-ataque.png';
 
 const LigacaoCovalenteTab = ({ theme, corPrincipal, setCorPrincipal }) => {
   const [cameraAtiva, setCameraAtiva] = useState(false);
@@ -45,7 +45,7 @@ const LigacaoCovalenteTab = ({ theme, corPrincipal, setCorPrincipal }) => {
       {/* Bloco comparativo */}
       <div className="border-l-4 border-[#c84327] bg-slate-50 p-5 rounded-r-xl space-y-3 shadow-inner">
         <p className="leading-relaxed text-justify text-slate-800">
-          <strong className="font-bold text-[#c84327]">No QuimiCards:</strong> Você usou esta carta para obrigar um jogador adversário a somar os pontos dele com os seus para depois dividir, ou seja, houve um “compartilhamento de pontos”.
+          <strong className="font-bold text-[#c84327]">No jogo:</strong> Você usou esta carta para obrigar um jogador adversário a somar os pontos dele com os seus para depois dividir, ou seja, houve um “compartilhamento de pontos”.
         </p>
         <p className="leading-relaxed text-justify text-slate-800">
           <strong className="font-bold text-[#c84327]">Na Química:</strong> Numa ligação covalente ocorre o mesmo processo, dois átomos dividem/compartilham seus elétrons para ficarem estáveis.

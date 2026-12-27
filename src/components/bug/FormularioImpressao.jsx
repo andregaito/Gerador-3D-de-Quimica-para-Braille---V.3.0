@@ -5,7 +5,7 @@ const EMAIL_PROJETO = 'quimicaaoalcancedasmaos@gmail.com';
 
 const MATERIAIS = [
   'Placa do Gerador Braille', 'Blocos Iônicos', 'Dados Radioativos', 'Giroscópio Atômico',
-  'Régua Química', 'Carta do QuimiCards', 'Outro'
+  'Régua Química', 'Outro'
 ];
 
 const CAMPOS_INICIAIS = {

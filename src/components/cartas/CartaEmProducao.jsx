@@ -5,7 +5,7 @@ import { PainelAba, CabecalhoAba, TEXTO_ABA } from '../common/PainelAba';
 import BotaoAtivarAR from './BotaoAtivarAR';
 
 /**
- * Página padrão de uma carta do QuimiCards cujo conteúdo didático ainda está
+ * Página padrão de uma carta cujo conteúdo didático ainda está
  * sendo escrito. Já permite reconhecer a carta física pela câmera (AR).
  */
 const CartaEmProducao = ({ cartaId, titulo, categoria, theme, corPrincipal, setCorPrincipal }) => {
@@ -20,7 +20,7 @@ const CartaEmProducao = ({ cartaId, titulo, categoria, theme, corPrincipal, setC
       <CabecalhoAba
         theme={theme} corPrincipal={corPrincipal} setCorPrincipal={setCorPrincipal}
         titulo={titulo}
-        subtitulo={`QuimiCards · ${categoria}`}
+        subtitulo={categoria}
       />
 
       <p className={TEXTO_ABA}>

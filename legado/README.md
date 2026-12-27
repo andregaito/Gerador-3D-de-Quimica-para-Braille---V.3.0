@@ -46,27 +46,4 @@ parte da história e da identidade visual do projeto Química ao Alcance das Mã
 | `public-antigo/icone-rotacao.png` | `public/icone-rotacao.png.png` |
 | `public-antigo/icons.svg` | `public/icons.svg` |
 | `public-antigo/simbolo-acessibilidade.png` | `public/simbolo acessibilidade.png` |
-| `quimicards/simbolo-rara-carta-de-habilidade.webp` | `src/assets/QuimiCards/Simbolo-Rara-Carta-de-Habilidade.webp` |
-| `quimicards/simbolo-ataque-carta-de-habilidade.webp` | `src/assets/QuimiCards/Simbolo-Ataque-Carta-de-Habilidade.webp` |
-| `quimicards/simbolo-rara-carta-de-habilidade.png` | `src/assets/QuimiCards/Simbolo Rara Carta de Habilidade.png` |
-| `quimicards/simbolo-estrategia-carta-de-habilidade.webp` | `src/assets/QuimiCards/Simbolo-Estrategia-Carta-de-Habilidade.webp` |
-| `quimicards/simbolo-ataque-carta-de-habilidade.png` | `src/assets/QuimiCards/Simbolo Ataque Carta de Habilidade.png` |
-| `quimicards/simbolo-cartas-de-estrategia.png` | `src/assets/QuimiCards/Simbolo Cartas de Estrategia.png` |
-| `quimicards/simbolo-defesa-carta-de-habilidade.webp` | `src/assets/QuimiCards/Simbolo-Defesa-Carta-de-Habilidade.webp` |
-| `quimicards/simbolo-defesa-carta-de-habilidade.png` | `src/assets/QuimiCards/Simbolo Defesa Carta de Habilidade.png` |
-| `quimicards/simbolo-estrategia-carta-de-habilidade.png` | `src/assets/QuimiCards/Simbolo Estrategia Carta de Habilidade.png` |
-| `quimicards/cartas-habilidade/nova-carta-rara-v3-salto-eletronico.png` | `src/assets/QuimiCards/Cartas Habilidade/Nova Carta Rara V3 - Salto Eletrônico.png` |
-| `quimicards/cartas-habilidade/nova-carta-ataque-v3-estado-inerte.png` | `src/assets/QuimiCards/Cartas Habilidade/Nova Carta Ataque V3 - Estado Inerte.png` |
-| `quimicards/cartas-habilidade/nova-carta-ataque-v3-mudanca-de-ph.png` | `src/assets/QuimiCards/Cartas Habilidade/Nova Carta Ataque V3 - Mudança de pH.png` |
-| `quimicards/cartas-habilidade/nova-carta-ataque-v3-ligacao-covalente.png` | `src/assets/QuimiCards/Cartas Habilidade/Nova Carta Ataque V3 - Ligação Covalente.png` |
-| `quimicards/cartas-habilidade/nova-carta-defesa-v3-inibidor-enzimatico.png` | `src/assets/QuimiCards/Cartas Habilidade/Nova Carta Defesa V3 - Inibidor Enzimático.png` |
-| `quimicards/cartas-habilidade/nova-carta-estrategia-v3.png` | `src/assets/QuimiCards/Cartas Habilidade/Nova Carta Estrategia V3 -.png` |
-| `quimicards/cartas-habilidade/nova-carta-defesa-v3-blindagem-de-chumbo.png` | `src/assets/QuimiCards/Cartas Habilidade/Nova Carta Defesa V3 - Blindagem de Chumbo.png` |
-| `quimicards/cartas-habilidade/nova-carta-defesa-v3-sublimacao.png` | `src/assets/QuimiCards/Cartas Habilidade/Nova Carta Defesa V3 - Sublimação.png` |
-| `quimicards/cartas-habilidade/nova-carta-ataque-v3-instabilidade-nuclear.png` | `src/assets/QuimiCards/Cartas Habilidade/Nova Carta Ataque V3 - Instabilidade Nuclear.png` |
-| `quimicards/cartas-habilidade/nova-carta-estrategia-v3-alotropo-variacao-nova.png` | `src/assets/QuimiCards/Cartas Habilidade/Nova Carta Estrategia V3 - Alotropo variacao nova.png` |
-| `quimicards/cartas-habilidade/nova-carta-estrategia-v3-hibridizacao.png` | `src/assets/QuimiCards/Cartas Habilidade/Nova Carta Estrategia V3 - Hibridização.png` |
-| `quimicards/cartas-habilidade/nova-carta-ataque-v3-gama.png` | `src/assets/QuimiCards/Cartas Habilidade/Nova Carta Ataque V3 - Gama.png` |
-| `quimicards/cartas-habilidade/ataque` | `src/assets/QuimiCards/Cartas Habilidade/Ataque` |
-| `quimicards/cartas-habilidade/nova-carta-rara-v3-isotopo-raro.png` | `src/assets/QuimiCards/Cartas Habilidade/Nova Carta Rara V3 - Isotopo Raro.png` |
 | `imagens/icone-rotacao.webp` | `src/assets/icone-rotacao.webp` |

@@ -94,12 +94,12 @@ A cada envio para o GitHub, o GitHub Actions roda `lint`, `test` e `build` autom
 | Pasta / arquivo | Conteúdo |
 | --- | --- |
 | `src/data/rotas.js` | **Fonte única das páginas**: cada item gera a rota e o item do menu. Para criar uma página nova, edite só aqui. |
-| `src/tabs/` | Uma página por arquivo (Gerador, Blocos Iônicos, Sobre...). `materiais-didaticos/` e `QuimiCards/` agrupam as subpáginas. |
+| `src/tabs/` | Uma página por arquivo (Gerador, Blocos Iônicos, Sobre...). `materiais-didaticos/` e `cartas/` agrupam as subpáginas. |
 | `src/hooks/` | Estado e ações das ferramentas (`useBrailleGerador`, `useBlocoIonico`) e `usePersistedState` (salva a cor escolhida). |
 | `src/utils/` | Funções puras: tradução Braille, tradutor reverso, sugestões químicas, download do STL, carregamento da Realidade Aumentada. Testes em `src/utils/__tests__/`. |
 | `src/braille3d.js`, `src/textoRelevo3d.js` | Geometria 3D (JSCAD): placas Braille, blocos iônicos e texto em relevo. Só é baixado quando o usuário gera um modelo. |
 | `src/components/` | Peças reutilizáveis: menu, cabeçalho, visualizador 3D, scanner de Realidade Aumentada. |
 | `public/downloads/` | Arquivos para download (ex.: `.3mf` dos Dados Radioativos). Use nomes em minúsculas, sem espaços nem acentos. |
-| `public/marcadores/` e `public/Modelos-3D-Cartas/` | Marcadores `.mind` e modelos `.glb` de cada carta do QuimiCards (registre a carta em `src/components/ARScanner.jsx`). |
+| `public/marcadores/` e `public/Modelos-3D-Cartas/` | Marcadores `.mind` e modelos `.glb` de cada carta (registre a carta em `src/components/ARScanner.jsx`). |
 | `public/vendor/` | A-Frame 1.5.0 e MindAR 1.2.5 (Realidade Aumentada), servidos pelo próprio site e carregados só ao abrir a câmera. |
 | `vercel.json` | Rotas do site e headers de segurança (CSP, proteção contra iframe, cache). |
