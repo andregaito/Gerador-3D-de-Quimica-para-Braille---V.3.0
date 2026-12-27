@@ -1,5 +1,5 @@
 import { Fragment, useEffect, useRef } from 'react';
-import { Settings, ArrowRight, Box, Copy, Check, Grip, Languages, Trash2, Mic, MicOff, Volume2, Sliders, ChevronDown, ChevronUp, Eye, EyeOff, RefreshCw, Type, AlertTriangle, Info, WrapText, Ear } from 'lucide-react';
+import { Settings, Box, Copy, Check, Grip, Languages, Trash2, Mic, MicOff, Volume2, Sliders, ChevronDown, ChevronUp, Eye, EyeOff, RefreshCw, Type, AlertTriangle, Info, WrapText, Ear } from 'lucide-react';
 import { PainelAba, CabecalhoAba, DestaqueAba, TEXTO_ABA } from '../components/common/PainelAba';
 import ConfigSlider from '../components/common/ConfigSlider';
 import AlertaSugestao from '../components/common/AlertaSugestao';
@@ -49,7 +49,7 @@ const GeradorBrailleTab = ({ theme, corPrincipal, setCorPrincipal, autoRotate, s
     input, setInput, cells, isGenerating, stlUrl,
     medidasModelo, modeloDesatualizado, baixarModelo, baixarModeloColorido, partesModelo, cancelarGeracao,
     pecaColorida, setPecaColorida, showTextoVerso, setShowTextoVerso,
-    estimativa, quebra, setQuebra, lerAoGerar, setLerAoGerar, ouvirCelas, interpretacoes, leitura,
+    estimativa, quebra, setQuebra, lerAoGerar, setLerAoGerar, ouvirCelas, mostrarCelas2D, setMostrarCelas2D, interpretacoes, leitura,
     dimensoesGerador, setDimensoesGerador, mostrarDimensoesGerador, setMostrarDimensoesGerador,
     copiado, brailleInput, translatedText, isListening, showAdvanced, setShowAdvanced,
     config3D, setConfig3D, configTextoVerso, setConfigTextoVerso, sugestaoQuimica, handleAplicarSugestao, handleGenerate,
@@ -305,10 +305,19 @@ const GeradorBrailleTab = ({ theme, corPrincipal, setCorPrincipal, autoRotate, s
       )}
 
       <div className="p-4 sm:p-6 rounded-xl shadow-sm transition-colors duration-500" style={{ backgroundColor: theme.fundoCaixa, border: `2px solid ${theme.bordaGeral}` }}>
-        <h2 className="text-lg font-bold text-slate-800 mb-6 flex items-center">Visualização das Celas Braille (Leitura Tátil 2D) <ArrowRight className="w-4 h-4 ml-2 text-slate-400" /></h2>
+        <div className={`flex items-center justify-between gap-3 ${mostrarCelas2D ? 'mb-6' : 'mb-4'}`}>
+          <h2 className="text-lg font-bold text-slate-800">Visualização das Celas Braille (Leitura Tátil 2D)</h2>
+          <button
+            type="button" onClick={() => setMostrarCelas2D(!mostrarCelas2D)}
+            aria-expanded={mostrarCelas2D} aria-controls="celas-braille-2d" aria-label={mostrarCelas2D ? 'Minimizar as celas Braille 2D' : 'Mostrar as celas Braille 2D'}
+            className="flex items-center gap-1.5 px-2 py-1 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded text-xs font-semibold border border-slate-200 transition-colors flex-shrink-0"
+          >
+            {mostrarCelas2D ? <>Minimizar <ChevronUp className="w-4 h-4" aria-hidden="true" /></> : <>Mostrar <ChevronDown className="w-4 h-4" aria-hidden="true" /></>}
+          </button>
+        </div>
         {cells.length > 0 && (
           <div>
-            <div className="grid grid-cols-4 sm:flex sm:flex-wrap items-start gap-y-4 gap-x-1 sm:gap-x-0 p-4 sm:p-6 rounded-lg border border-slate-200 min-h-[180px] transition-colors duration-500" style={{ backgroundColor: theme.fundoSubCaixa }}>
+            {mostrarCelas2D && <div id="celas-braille-2d" className="grid grid-cols-4 sm:flex sm:flex-wrap items-start gap-y-4 gap-x-1 sm:gap-x-0 p-4 sm:p-6 rounded-lg border border-slate-200 min-h-[180px] transition-colors duration-500" style={{ backgroundColor: theme.fundoSubCaixa }}>
               {organizarCelas(cells).map((linha, i) => (
                 <Fragment key={i}>
                   {i > 0 && (
@@ -323,7 +332,7 @@ const GeradorBrailleTab = ({ theme, corPrincipal, setCorPrincipal, autoRotate, s
                   ))}
                 </Fragment>
               ))}
-            </div>
+            </div>}
             <div className="mt-4 flex justify-between items-center text-xs sm:text-sm text-slate-500 border-t border-slate-200 pt-4 px-1">
               <p>Placa estimada: <span className="font-bold text-slate-700">{estimativa ? `${mm(estimativa.x)} × ${mm(estimativa.y)} mm` : '—'}</span>{estimativa && estimativa.linhas > 1 ? ` (${estimativa.linhas} linhas)` : ''}</p>
               <p>Total: <span className="font-bold text-slate-700">{celasFisicas.length}</span> celas</p>

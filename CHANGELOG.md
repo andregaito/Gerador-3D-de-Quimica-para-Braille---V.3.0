@@ -14,6 +14,21 @@ Categorias usadas em cada versão:
 - **Removido**: algo que saiu do site ou do código.
 - **Manutenção**: organização interna do código, sem efeito visível.
 
+## [3.14.0] - 2026-12-27
+
+Blocos Iônicos com a mesma largura nas duas peças, e painéis que podem ser minimizados.
+
+### Corrigido
+- **Largura dos Blocos Iônicos.** O pino do cátion era somado por fora da largura escolhida: com 60 mm, o ânion saía com 60 mm e o cátion com 69,1 mm. Agora a largura é a da peça inteira, com o pino incluído, e as duas saem iguais. O resumo "Peça final" e a medida do par encaixado seguem a nova conta. Encaixe, folga, altura e espessura não mudaram.
+- **Cartão do Braille nos Blocos Iônicos** ocupa sempre o mesmo espaço do cartão de texto ao lado, com as opções abertas ou fechadas.
+
+### Adicionado
+- **Minimizar as celas Braille 2D** no Gerador Braille. Vêm abertas, e a escolha fica guardada no navegador. O tamanho estimado, o texto Unicode e o tradutor continuam à vista.
+
+### Alterado
+- **Largura inicial dos Blocos Iônicos: 60 mm** (antes, 55,9 mm). O controle passa a se chamar "Largura da Peça (X)".
+- As opções de posição do Braille nos Blocos Iônicos começam minimizadas, com "Centralizado na peça" já escolhido.
+
 ## [3.13.0] - 2026-12-26
 
 Peça colorida com a segunda cor mais presa, e escolha da posição do Braille nos Blocos Iônicos.

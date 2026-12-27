@@ -3,21 +3,23 @@
 //
 // Regras que todo bloco segue, para que as peças de um mesmo kit sempre
 // combinem entre si:
-// - O CORPO de qualquer bloco mede exatamente "largura" (X) x "altura x carga"
-//   (Y) x "espessura" (Z), seja cátion ou ânion.
+// - A PEÇA INTEIRA mede exatamente "largura" (X) x "altura x carga" (Y) x
+//   "espessura" (Z), seja cátion ou ânion. O pino do cátion está incluído na
+//   largura (até a versão 3.13 ele era somado por fora).
 // - Cátion: um pino por carga, saindo da face direita, com exatamente
-//   "larguraEncaixe" x "alturaEncaixe". A peça impressa mede, em X,
-//   largura + larguraEncaixe.
+//   "larguraEncaixe" x "alturaEncaixe". O corpo mede, em X,
+//   largura - larguraEncaixe.
 // - Ânion: um rasgo por carga na face esquerda, com o tamanho do pino mais a
-//   folga (em Y e na profundidade). A peça mede, em X, exatamente "largura".
-// - Encaixados (mesma carga), cátion + ânion medem 2 x largura.
+//   folga (em Y e na profundidade). O corpo mede, em X, "largura".
+// - Encaixados (mesma carga), cátion + ânion medem 2 x largura - larguraEncaixe,
+//   porque o pino entra no rasgo.
 // - Pinos e rasgos ficam centralizados em cada faixa de carga.
 // - Texto e Braille ficam centralizados na área livre da face de cima (fora
 //   do rasgo do ânion), com margem fixa até as bordas.
 // ============================================================================
 
 export const PADROES_BLOCO_IONICO = {
-  largura: 55.9,
+  largura: 60.0, // peça inteira, com o pino do cátion
   altura: 25.0,
   espessura: 5.0,
   larguraEncaixe: 9.1,
@@ -117,6 +119,8 @@ export function calcularMedidasBlocoIonico(params = {}) {
   const folga = Math.max(0, num(params.folgaEncaixe, P.folgaEncaixe));
 
   const alturaTotal = altura * cargas;
+  // O pino do cátion faz parte da largura: o corpo é o que sobra.
+  const larguraCorpo = tipo === 'cation' ? largura - larguraEncaixe : largura;
   const erros = [];
 
   if (alturaEncaixe + folga > altura - 2 * PAREDE_MINIMA) {
@@ -130,7 +134,7 @@ export function calcularMedidasBlocoIonico(params = {}) {
   const inicioLivre = tipo === 'anion' ? larguraEncaixe + folga : 0;
   const area = {
     x0: inicioLivre + MARGEM_CONTEUDO,
-    x1: largura - MARGEM_CONTEUDO,
+    x1: larguraCorpo - MARGEM_CONTEUDO,
     y0: MARGEM_CONTEUDO,
     y1: alturaTotal - MARGEM_CONTEUDO
   };
@@ -143,7 +147,8 @@ export function calcularMedidasBlocoIonico(params = {}) {
   return {
     tipo, cargas, largura, altura, espessura, larguraEncaixe, alturaEncaixe, folga,
     alturaTotal,
-    larguraPeca: tipo === 'cation' ? largura + larguraEncaixe : largura,
+    larguraCorpo,
+    larguraPar: 2 * largura - larguraEncaixe, // cátion + ânion encaixados
     rasgo: { largura: larguraEncaixe + folga, altura: alturaEncaixe + folga },
     centrosEncaixes,
     area,
@@ -164,7 +169,7 @@ export function posicionarConteudoIonico(area, texto, braille, centralizado = fa
   const temBraille = braille && braille.largura > 0;
   const erros = [];
 
-  // Tolerância de 0,001 mm para erros de arredondamento (8 celas cabem exatas na base padrão).
+  // Tolerância de 0,001 mm para erros de arredondamento.
   if (temBraille && braille.largura > area.largura + 1e-3) {
     const falta = Math.ceil((braille.largura - area.largura) * 10) / 10;
     erros.push(`A escrita Braille (${braille.largura.toFixed(1)} mm, na medida da norma) não cabe na largura livre do bloco (${area.largura.toFixed(1)} mm). Aumente a largura da base em pelo menos ${falta.toFixed(1)} mm.`);

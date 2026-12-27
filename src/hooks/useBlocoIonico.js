@@ -27,6 +27,7 @@ export const useBlocoIonico = (corPrincipal) => {
 
   const [dimensoesIonico, setDimensoesIonico] = useState(null);
   const [mostrarDimensoesIonico, setMostrarDimensoesIonico] = useState(true);
+  const [showOpcoesBrailleIon, setShowOpcoesBrailleIon] = useState(false);
   const [showDimensoesFisicasIonico, setShowDimensoesFisicasIonico] = useState(true);
 
   // Quando o tema muda, a cor do bloco acompanha (a menos que o usuário tenha
@@ -98,6 +99,7 @@ export const useBlocoIonico = (corPrincipal) => {
     dimensoesIonico, setDimensoesIonico,
     mostrarDimensoesIonico, setMostrarDimensoesIonico,
     showDimensoesFisicasIonico, setShowDimensoesFisicasIonico,
+    showOpcoesBrailleIon, setShowOpcoesBrailleIon,
     statusMensagemIon, erroMensagemIon, avisoTextoIon
   };
 };

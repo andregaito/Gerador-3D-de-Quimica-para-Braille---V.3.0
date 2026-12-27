@@ -14,8 +14,8 @@ import { calcularMedidasBlocoIonico } from '../blocoIonicoLayout';
 const mm = (n) => `${n.toFixed(1).replace('.', ',')} mm`;
 
 const POSICOES_BRAILLE = [
-  { valor: 'centralizado', nome: 'Centralizado na peça', descricao: 'Como no Gerador Braille: a fórmula em outra cor fica plana atrás das bolinhas (Colorido 3MF). No Monocor STL, a frente leva só o Braille e a fórmula fica no verso.' },
-  { valor: 'abaixo', nome: 'Abaixo do texto', descricao: 'A fórmula em cima, em relevo, e o Braille logo embaixo.' }
+  { valor: 'centralizado', nome: 'Centralizado na peça', descricao: 'No Colorido 3MF, a fórmula fica plana atrás das bolinhas. No Monocor STL, a frente leva só o Braille.' },
+  { valor: 'abaixo', nome: 'Abaixo do texto', descricao: 'A fórmula fica em cima e o Braille, logo embaixo.' }
 ];
 
 const BlocosIonicosTab = ({ theme, corPrincipal, setCorPrincipal, autoRotate, setAutoRotate }) => {
@@ -28,12 +28,14 @@ const BlocosIonicosTab = ({ theme, corPrincipal, setCorPrincipal, autoRotate, se
     dimensoesIonico, setDimensoesIonico,
     mostrarDimensoesIonico, setMostrarDimensoesIonico,
     showDimensoesFisicasIonico, setShowDimensoesFisicasIonico,
+    showOpcoesBrailleIon, setShowOpcoesBrailleIon,
     statusMensagemIon, erroMensagemIon, avisoTextoIon
   } = ionico;
 
   // Medidas finais calculadas ao vivo (as mesmas que o gerador 3D usa).
   const medidas = calcularMedidasBlocoIonico(ionConfig);
   const brailleCentralizado = ionConfig.incluirBraille && ionConfig.posicaoBraille === 'centralizado';
+  const mostrarOpcoesBraille = ionConfig.incluirBraille && showOpcoesBrailleIon;
   const setNumero = (campo) => (e) => setIonConfig({ ...ionConfig, [campo]: parseFloat(e.target.value) });
 
   // Nome único por peça (issue #9): fórmula com a carga legível + tipo e valência
@@ -142,7 +144,7 @@ const BlocosIonicosTab = ({ theme, corPrincipal, setCorPrincipal, autoRotate, se
 
             {showDimensoesFisicasIonico && (
               <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 bg-slate-50 p-4 rounded-lg border border-slate-200 shadow-sm animate-fadeIn">
-                <ConfigSlider label="Largura da Base (X)" value={ionConfig.largura} min="30.0" max="100.0" step="0.1" unit="mm" onChange={setNumero('largura')} cor={theme.corPrincipal} />
+                <ConfigSlider label="Largura da Peça (X)" value={ionConfig.largura} min="30.0" max="100.0" step="0.1" unit="mm" onChange={setNumero('largura')} cor={theme.corPrincipal} />
                 <ConfigSlider label="Altura por Carga (Y)" value={ionConfig.altura} min="15.0" max="50.0" step="0.1" unit="mm" onChange={setNumero('altura')} cor={theme.corPrincipal} />
                 <ConfigSlider label="Espessura da Base (Z)" value={ionConfig.espessura} min="2.0" max="15.0" step="0.1" unit="mm" onChange={setNumero('espessura')} cor={theme.corPrincipal} />
                 <ConfigSlider label="Largura do Encaixe" value={ionConfig.larguraEncaixe} min="4.0" max="20.0" step="0.1" unit="mm" onChange={setNumero('larguraEncaixe')} cor={theme.corPrincipal} />
@@ -151,10 +153,10 @@ const BlocosIonicosTab = ({ theme, corPrincipal, setCorPrincipal, autoRotate, se
               </div>
             )}
             <div className="mt-3 p-3 rounded-lg border border-slate-200 bg-white text-xs sm:text-sm text-slate-700 space-y-1" aria-live="polite">
-              <p><strong>Peça final:</strong> {mm(medidas.larguraPeca)} (X) × {mm(medidas.alturaTotal)} (Y) × {mm(medidas.espessura)} (Z)
-                {medidas.tipo === 'cation' ? ` — corpo de ${mm(medidas.largura)} + pino de ${mm(medidas.larguraEncaixe)}` : ` — rasgo de ${mm(medidas.rasgo.largura)} × ${mm(medidas.rasgo.altura)} (encaixe + folga)`}
+              <p><strong>Peça final:</strong> {mm(medidas.largura)} (X) × {mm(medidas.alturaTotal)} (Y) × {mm(medidas.espessura)} (Z)
+                {medidas.tipo === 'cation' ? ` — corpo de ${mm(medidas.larguraCorpo)} + pino de ${mm(medidas.larguraEncaixe)}` : ` — rasgo de ${mm(medidas.rasgo.largura)} × ${mm(medidas.rasgo.altura)} (encaixe + folga)`}
               </p>
-              <p className="text-slate-500">Altura total = altura por carga × {medidas.cargas}. Todo bloco tem o corpo com a mesma largura: cátion e ânion encaixados medem {mm(2 * medidas.largura)}. Use as mesmas medidas em todas as peças do kit.</p>
+              <p className="text-slate-500">Altura total = altura por carga × {medidas.cargas}. A largura já inclui o pino: cátion e ânion saem com o mesmo tamanho e, encaixados, medem {mm(medidas.larguraPar)}. Use as mesmas medidas em todas as peças do kit.</p>
               {medidas.erros.map((erro) => (
                 <p key={erro} role="alert" className="font-semibold text-red-800">{erro}</p>
               ))}
@@ -162,7 +164,7 @@ const BlocosIonicosTab = ({ theme, corPrincipal, setCorPrincipal, autoRotate, se
           </div>
 
           {/* 4. Espessura do Texto e Adição de Braille */}
-          <div className="pt-4 border-t border-slate-200 grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
+          <div className="pt-4 border-t border-slate-200 grid grid-cols-1 md:grid-cols-2 gap-6">
             <div className="bg-slate-50 p-4 rounded-lg border border-slate-200 shadow-sm">
               <ConfigSlider
                 label="Espessura do Texto / Relevo"
@@ -174,41 +176,54 @@ const BlocosIonicosTab = ({ theme, corPrincipal, setCorPrincipal, autoRotate, se
                 <ConfigSlider label="Tamanho do Texto (altura da maiúscula)" value={ionConfig.tamanhoTexto} min="3.0" max="20.0" step="0.1" unit="mm" onChange={setNumero('tamanhoTexto')} cor={theme.corPrincipal} />
                 <span className="text-xs text-slate-500 block mt-1.5">Mesmo tamanho em todos os blocos. Se a fórmula não couber, ela é reduzida só o necessário.</span>
               </div>
-              <span className="text-xs text-slate-500 block mt-1.5">
-                {brailleCentralizado ? 'Com o Braille centralizado, a fórmula da frente fica nivelada com a face e este valor não é usado. Para ter letras em relevo, escolha o Braille abaixo do texto.' : ionConfig.espessuraTexto < 0 ? 'Valores negativos: O texto será gerado como uma marcação negativa "para dentro da peça".' : 'Valores Positivos: O texto será gerado como um "Relevo" para fora da peça.'}
+              <span className="text-xs text-slate-500 block mt-1.5 md:min-h-[2rem]">
+                {brailleCentralizado ? 'Com o Braille centralizado, o relevo não é usado: as letras ficam planas.' : ionConfig.espessuraTexto < 0 ? 'Valores negativos: O texto será gerado como uma marcação negativa "para dentro da peça".' : 'Valores Positivos: O texto será gerado como um "Relevo" para fora da peça.'}
               </span>
             </div>
 
-            <div className="p-4 bg-slate-50 rounded-lg border border-slate-200 h-full shadow-sm flex flex-col justify-center gap-4">
-            <label htmlFor="incluirBrailleIon" className="flex items-center justify-between gap-3 cursor-pointer">
-              <span>
-                <span className="font-bold text-slate-800 block">Adicionar Escrita Braille ao Bloco?</span>
-                <span className="text-xs text-slate-600">Gera a tradução tátil no bloco. Fórmulas longas são divididas em duas linhas quando couber.</span>
-              </span>
-              <input
-                id="incluirBrailleIon" type="checkbox" checked={ionConfig.incluirBraille}
-                onChange={(e) => setIonConfig({ ...ionConfig, incluirBraille: e.target.checked })}
-                className="w-6 h-6 rounded cursor-pointer accent-blue-600"
-              />
-            </label>
-            {ionConfig.incluirBraille && (
-              <fieldset className="border-t border-slate-200 pt-3">
-                <legend className="sr-only">Posição do Braille</legend>
-                <span aria-hidden="true" className="text-sm font-bold text-slate-800 block mb-2">Posição do Braille</span>
-                <div className="space-y-2">
-                  {POSICOES_BRAILLE.map(({ valor, nome, descricao }) => (
-                    <label key={valor} className="flex items-start gap-2.5 cursor-pointer">
-                      <input
-                        type="radio" name="posicaoBrailleIon" value={valor} checked={ionConfig.posicaoBraille === valor}
-                        onChange={() => setIonConfig({ ...ionConfig, posicaoBraille: valor })}
-                        className="w-4 h-4 mt-0.5 cursor-pointer accent-blue-600"
-                      />
-                      <span><span className="text-sm font-semibold text-slate-800 block">{nome}</span><span className="text-xs text-slate-600 block">{descricao}</span></span>
-                    </label>
-                  ))}
+            {/* No computador, a altura vem sempre do cartão ao lado: abrir as opções não aumenta este. */}
+            <div className="relative bg-slate-50 rounded-lg border border-slate-200 shadow-sm">
+              <div id="cartao-braille-ion" className="p-4 md:absolute md:inset-0 md:overflow-y-auto flex flex-col gap-3">
+                <div className={`flex items-center justify-between gap-3 ${mostrarOpcoesBraille ? '' : 'md:my-auto'}`}>
+                  <label htmlFor="incluirBrailleIon" className="cursor-pointer flex-grow">
+                    <span className="font-bold text-slate-800 block">Adicionar Escrita Braille ao Bloco?</span>
+                    {!mostrarOpcoesBraille && <span className="text-xs text-slate-600 block">Tradução tátil no bloco{ionConfig.incluirBraille ? `, ${brailleCentralizado ? 'centralizada na peça' : 'abaixo do texto'}` : ''}.</span>}
+                  </label>
+                  {ionConfig.incluirBraille && (
+                    <button
+                      type="button" onClick={() => setShowOpcoesBrailleIon(!showOpcoesBrailleIon)}
+                      aria-expanded={showOpcoesBrailleIon} aria-controls="opcoes-braille-ion" aria-label="Opções do Braille"
+                      title={showOpcoesBrailleIon ? 'Minimizar as opções' : 'Mostrar as opções'}
+                      className="p-1 rounded hover:bg-slate-200 transition-colors flex-shrink-0" style={{ color: theme.corPrincipal }}
+                    >
+                      {showOpcoesBrailleIon ? <ChevronUp className="w-5 h-5" aria-hidden="true" /> : <ChevronDown className="w-5 h-5" aria-hidden="true" />}
+                    </button>
+                  )}
+                  <input
+                    id="incluirBrailleIon" type="checkbox" checked={ionConfig.incluirBraille}
+                    onChange={(e) => setIonConfig({ ...ionConfig, incluirBraille: e.target.checked })}
+                    className="w-6 h-6 rounded cursor-pointer accent-blue-600 flex-shrink-0"
+                  />
                 </div>
-              </fieldset>
-            )}
+                {mostrarOpcoesBraille && (
+                  <fieldset id="opcoes-braille-ion" className="border-t border-slate-200 pt-3">
+                    <legend className="sr-only">Posição do Braille</legend>
+                    <div className="flex flex-wrap gap-x-5 gap-y-1">
+                      {POSICOES_BRAILLE.map(({ valor, nome }) => (
+                        <label key={valor} className="flex items-center gap-2 cursor-pointer text-sm font-semibold text-slate-800">
+                          <input
+                            type="radio" name="posicaoBrailleIon" value={valor} checked={ionConfig.posicaoBraille === valor}
+                            onChange={() => setIonConfig({ ...ionConfig, posicaoBraille: valor })}
+                            className="w-4 h-4 cursor-pointer accent-blue-600"
+                          />
+                          {nome}
+                        </label>
+                      ))}
+                    </div>
+                    <p className="text-xs text-slate-600 mt-2">{POSICOES_BRAILLE.find(p => p.valor === ionConfig.posicaoBraille).descricao}</p>
+                  </fieldset>
+                )}
+              </div>
             </div>
           </div>
 
