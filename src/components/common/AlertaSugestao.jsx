@@ -11,7 +11,7 @@ const AlertaSugestao = ({ sugestaoDados, aoAplicarSugestao }) => {
         <div className="mt-2 flex flex-wrap items-center gap-2">
           <span className="text-amber-800 font-medium">Talvez você quisesse dizer:</span>
           {sugestaoDados.sugestoes.map((sug, idx) => (
-            <button key={idx} type="button" onClick={() => aoAplicarSugestao(sug)} className="px-2.5 py-1 bg-white hover:bg-amber-100 text-amber-900 font-mono font-bold rounded border border-amber-300 shadow-2xs transition-colors cursor-pointer underline decoration-amber-500/50">{sug}</button>
+            <button key={idx} type="button" onClick={() => aoAplicarSugestao(sug)} className="px-2.5 py-1 bg-white hover:bg-amber-100 text-amber-900 fonte-formula font-bold rounded border border-amber-300 shadow-2xs transition-colors cursor-pointer underline decoration-amber-500/50">{sug}</button>
           ))}
         </div>
       </div>

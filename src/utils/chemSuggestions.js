@@ -3,7 +3,7 @@
 //
 // Usa o mesmo analisador do tradutor Braille (formulaQuimica.js) e regras de
 // carga, em vez de uma lista fixa de casos:
-//   1. Íon de um elemento com carga incomum (Na2+ -> Na+) ou mal escrita (Fe+2 -> Fe2+).
+//   1. Íon de um elemento com carga incomum (Na2+ -> Na+) ou mal escrita (Na1+ -> Na+).
 //   2. Composto iônico com cargas que não se anulam (NaCl2 -> NaCl, CaCl -> CaCl2,
 //      AlO -> Al2O3, NaSO4 -> Na2SO4, Ca(OH) -> Ca(OH)2).
 //   3. Alguns erros clássicos de substâncias moleculares (CO3 -> CO/CO2, SO -> SO2/SO3).
@@ -112,11 +112,6 @@ export const checarSugestaoQuimica = (texto) => {
     return { mensagem: 'A proporção mais comum para esta substância é diferente.', sugestoes: MOLECULARES[limpo] };
   }
 
-  // Carga com o sinal antes do número (Fe+2): a IUPAC escreve o número antes do sinal (Fe2+).
-  const sinalAntes = limpo.match(/^([A-Z][a-z]?)([+-])(\d)$/);
-  if (sinalAntes) {
-    return { mensagem: 'A convenção da IUPAC recomenda colocar o número antes do sinal na carga do íon.', sugestoes: [`${sinalAntes[1]}${sinalAntes[3] === '1' ? '' : sinalAntes[3]}${sinalAntes[2]}`] };
-  }
   // Carga unitária com o 1 escrito (Na1+)
   const umEscrito = limpo.match(/^([A-Z][a-z]?)1([+-])$/);
   if (umEscrito) {
@@ -125,6 +120,8 @@ export const checarSugestaoQuimica = (texto) => {
 
   const especie = analisarEspecie(limpo);
   if (!especie || especie.coeficiente) return null;
+  // Isótopos, ligações, hidratos e C-14 têm as próprias notas (notasDeLeitura.js).
+  if (especie.literal || especie.radical || especie.partes.some(p => ['massa', 'atomico', 'ligacao', 'adicao'].includes(p.tipo))) return null;
 
   // Íon de um elemento só (Na2+, Cl2-): confere se é uma carga comum.
   if (especie.carga && especie.elementos === 1 && especie.partes.length === 1) {

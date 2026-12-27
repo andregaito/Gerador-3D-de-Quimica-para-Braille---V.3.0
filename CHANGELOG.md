@@ -33,6 +33,26 @@ Textos legíveis em todas as paletas e letras grandes no alto contraste.
 ### Manutenção
 - As cores para escrever ficam em `src/data/theme.js` (`corTexto`, `corSolida` com `textoSolido`, `corNoEscuro`) e as trocas do tema preto em `tailwind.config.js`. Um teste confere o contraste de todas as paletas.
 
+## [3.22.0] - 2026-12-27
+
+Isótopos, ligações químicas e sinais que faltavam no Braille.
+
+### Corrigido
+- **C-14, U-235, Co-60**: o traço e o número comuns saem como estão escritos. Antes viravam carga (C¹⁴⁻) sem nenhum aviso. O mesmo vale para Fe+3 e SO4-2. A carga é lida quando vem em sobrescrito, em qualquer ordem (C⁻¹⁴, Ca⁺²), ou com o sinal no final (Na+, Ca2+). Nos Blocos Iônicos, onde toda fórmula é um íon, Fe+3 continua valendo como carga.
+- **Ligações químicas**: CH3-CH2-OH, H2C=CH2 e HC≡CH usam os sinais de ligação simples, dupla e tripla da Grafia Química (cap. 8). Antes o traço virava hífen, o = virava igualdade e o ≡ sumia.
+- **Número de massa e número atômico**: ¹⁴C, ²³⁵₉₂U e equações nucleares completas (cap. 3 da norma). Antes os números sumiam.
+- **Hidratos**: CuSO4·5H2O sai com o ponto e o coeficiente; também aceita o ponto comum (CuSO4.5H2O).
+- **Setas de gás e precipitado**: H2↑ e AgCl↓ mantêm a seta e o índice, com a sugestão de usar (g) e (s), como prefere a norma atual.
+- **Outros sinais que sumiam**: Δ e as outras letras gregas, °C, °F, Å, expoentes (10²³, mol⁻¹, cm³), ×, ÷, /, ·, •, <, >, ½ e o radical livre (H3C•). °C, °F, Å e K ficam colados no número, como pede a norma.
+- **Blocos Iônicos**: "Ca2+" digitado com número comum saía no Braille como índice 2 e carga +1; agora sai como carga 2+.
+- **Botão ⁴**: aparecia em branco em alguns celulares Android, por causa da fonte de largura fixa do aparelho. Os botões, o campo da fórmula e a leitura agora usam a fonte normal.
+- **Texto no verso**: massa e número atômico ficam empilhados antes do símbolo (¹⁴₆C).
+
+### Adicionado
+- Botão da **ligação tripla** (≡) entre os sinais.
+- **"Como o gerador entendeu"** explica as leituras que dependem da formatação e oferece a troca com um clique (ex.: C-14 por ¹⁴C).
+- O tradutor de Braille para português lê todos os sinais novos.
+
 ## [3.21.2] - 2026-12-27
 
 Ajustes para o Google e para as prévias de links no domínio novo.

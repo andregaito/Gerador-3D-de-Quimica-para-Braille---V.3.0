@@ -179,7 +179,7 @@ export function contornosParaGeom2(contornos) {
 // dígitos/sinais menores, rebaixados ou elevados, em vez de depender do glifo
 // da fonte (muitas fontes não têm esses caracteres ou os desenham finos
 // demais para imprimir).
-const SUBSCRITOS = '₀₁₂₃₄₅₆₇₈₉';
+const SUBSCRITOS = { '₀': '0', '₁': '1', '₂': '2', '₃': '3', '₄': '4', '₅': '5', '₆': '6', '₇': '7', '₈': '8', '₉': '9', '₊': '+', '₋': '\u2212' };
 const SOBRESCRITOS = { '⁰': '0', '¹': '1', '²': '2', '³': '3', '⁴': '4', '⁵': '5', '⁶': '6', '⁷': '7', '⁸': '8', '⁹': '9', '⁺': '+', '⁻': '\u2212' };
 const ESCALA_INDICE = 0.62;      // Tamanho do subscrito/sobrescrito em relação ao normal
 const DESCIDA_SUBSCRITO = 0.16;  // Quanto o subscrito desce, em frações do tamanho da fonte
@@ -193,10 +193,9 @@ const SUBIDA_SUP_EMPILHADO = 0.36;
 export function dividirIndices(linha) {
   const trechos = [];
   for (const char of linha) {
-    const idx = SUBSCRITOS.indexOf(char);
     let tipo = 'normal';
     let c = char;
-    if (idx !== -1) { tipo = 'sub'; c = String(idx); } else if (SOBRESCRITOS[char]) { tipo = 'sup'; c = SOBRESCRITOS[char]; }
+    if (SUBSCRITOS[char]) { tipo = 'sub'; c = SUBSCRITOS[char]; } else if (SOBRESCRITOS[char]) { tipo = 'sup'; c = SOBRESCRITOS[char]; }
     const ultimo = trechos[trechos.length - 1];
     if (ultimo && ultimo.tipo === tipo) ultimo.texto += c; else trechos.push({ texto: c, tipo });
   }
@@ -206,7 +205,9 @@ export function dividirIndices(linha) {
 /**
  * Posição horizontal (x) de cada trecho e largura total da linha. Uma carga
  * (sobrescrito) logo depois de um índice (subscrito) fica empilhada acima
- * dele, alinhada à esquerda, como na escrita química: SO₄²⁻, NH₄⁺.
+ * dele, alinhada à esquerda, como na escrita química: SO₄²⁻, NH₄⁺. Antes do
+ * símbolo (¹⁴₆C, ₆¹⁴C), massa e número atômico também se empilham, alinhados à
+ * direita, junto do elemento.
  */
 export function posicionarTrechos(trechos, larguras) {
   const xs = [];
@@ -215,7 +216,19 @@ export function posicionarTrechos(trechos, larguras) {
   let fimPilha = 0;
   trechos.forEach((t, k) => {
     const anterior = trechos[k - 1];
-    if (t.tipo === 'sup' && anterior && anterior.tipo === 'sub') {
+    const par = anterior && t.tipo !== 'normal' && anterior.tipo !== 'normal' && !empilhado[k - 1];
+    const antesDoSimbolo = par && trechos[k + 1]?.tipo === 'normal' && /^\p{L}/u.test(trechos[k + 1].texto)
+      && (k === 1 || /[\s\d([]$/.test(trechos[k - 2].texto));
+    // H₂¹⁸O: o 18 é a massa do O que vem depois, não a carga do H₂.
+    const massaDoProximo = /^\d+$/.test(t.texto) && /^\p{L}/u.test(trechos[k + 1]?.texto || '');
+    if (antesDoSimbolo) {
+      const inicio = xs[k - 1];
+      const maior = Math.max(larguras[k - 1], larguras[k]);
+      xs[k - 1] = inicio + maior - larguras[k - 1];
+      xs.push(inicio + maior - larguras[k]);
+      empilhado[k - 1] = true; empilhado[k] = true;
+      x = inicio + maior;
+    } else if (t.tipo === 'sup' && anterior && anterior.tipo === 'sub' && !massaDoProximo) {
       xs.push(xs[k - 1]);
       empilhado[k - 1] = true; empilhado[k] = true;
       x = Math.max(x, xs[k - 1] + larguras[k]);

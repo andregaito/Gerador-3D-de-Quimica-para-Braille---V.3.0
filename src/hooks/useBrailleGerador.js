@@ -4,6 +4,7 @@ import {
 } from '../utils/brailleParser';
 import { translateBrailleToText } from '../utils/brailleTranslator';
 import { checarSugestaoQuimica } from '../utils/chemSuggestions';
+import { trocarTrecho } from '../utils/notasDeLeitura';
 import { falar } from '../utils/voz';
 import { MEDIDAS_BRAILLE_NORMA, estimarPlacaBraille } from '../brailleMedidas';
 import { usePersistedState } from './usePersistedState';
@@ -80,6 +81,12 @@ export const useBrailleGerador = () => {
   const handleAplicarSugestao = (novaFormula) => {
     setInputBruto(novaFormula);
     setStatusMensagem(`Sugestão aplicada: ${novaFormula}`);
+  };
+
+  // Troca um trecho digitado (C-14) pela escrita sugerida (¹⁴C), sem mexer no resto do texto.
+  const handleTrocarTrecho = ({ de, para }) => {
+    setInputBruto(atual => trocarTrecho(atual, de, para));
+    setStatusMensagem(`${de} trocado por ${para}`);
   };
 
   const ouvirCelas = (celas = cells) => {
@@ -177,7 +184,7 @@ export const useBrailleGerador = () => {
     baixarModelo: modelo3D.baixar, baixarModeloColorido: modelo3D.baixarColorido, partesModelo: modelo3D.partes, cancelarGeracao,
     pecaColorida, setPecaColorida, showTextoVerso, setShowTextoVerso,
     estimativa, quebra, setQuebra, lerAoGerar, setLerAoGerar, ouvirCelas, mostrarCelas2D, setMostrarCelas2D,
-    interpretacoes: traducao.interpretacoes, leitura: traducao.leitura,
+    interpretacoes: traducao.interpretacoes, leitura: traducao.leitura, notas: traducao.notas, handleTrocarTrecho,
     dimensoesGerador, setDimensoesGerador, mostrarDimensoesGerador, setMostrarDimensoesGerador,
     copiado, brailleInput, translatedText, isListening, showAdvanced, setShowAdvanced,
     config3D, setConfig3D,

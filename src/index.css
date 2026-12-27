@@ -113,3 +113,9 @@ html[data-contraste="alto"] :is(footer, nav) :focus-visible {
   html[data-contraste="alto"] nav { position: static; }
   html[data-contraste="alto"] { scroll-padding-top: 1rem; }
 }
+
+/* Campos e botões com fórmulas: fonte sem largura fixa. A fonte "monospace" de
+   alguns Android desenha o ⁴ em branco, e a normal do aparelho desenha certo. */
+.fonte-formula {
+  font-family: Roboto, "Segoe UI", system-ui, -apple-system, "Noto Sans", "Noto Sans Math", "Noto Sans Symbols", Arial, sans-serif;
+}
