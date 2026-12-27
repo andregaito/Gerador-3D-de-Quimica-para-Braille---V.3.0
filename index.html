@@ -23,7 +23,11 @@
     <meta property="og:url" content="https://quimicaaoalcancedasmaos.com.br/" />
     <meta property="og:title" content="Química ao Alcance das Mãos" />
     <meta property="og:description" content="Gerador 3D de Química para Braille. Converte fórmulas em modelos STL para impressão 3D e leitura tátil." />
-    <meta property="og:image" content="https://quimicaaoalcancedasmaos.com.br/logo-preview.png" />
+    <meta property="og:image" content="https://quimicaaoalcancedasmaos.com.br/previa-links.jpg" />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Mãos tocando um átomo com pontos em Braille no núcleo, ao lado do nome Química ao Alcance das Mãos" />
     <meta property="og:locale" content="pt_BR" />
     <meta property="og:site_name" content="Química ao Alcance das Mãos" />
 
@@ -31,7 +35,32 @@
     <meta name="twitter:url" content="https://quimicaaoalcancedasmaos.com.br/" />
     <meta name="twitter:title" content="Química ao Alcance das Mãos" />
     <meta name="twitter:description" content="Gerador 3D de Química para Braille. Converte fórmulas em modelos STL para impressão 3D e leitura tátil." />
-    <meta name="twitter:image" content="https://quimicaaoalcancedasmaos.com.br/logo-preview.png" />
+    <meta name="twitter:image" content="https://quimicaaoalcancedasmaos.com.br/previa-links.jpg" />
+
+    <!-- Dados estruturados: dizem ao Google o nome do site e quem publica (não é código executado). -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebSite",
+            "@id": "https://quimicaaoalcancedasmaos.com.br/#site",
+            "name": "Química ao Alcance das Mãos",
+            "url": "https://quimicaaoalcancedasmaos.com.br/",
+            "inLanguage": "pt-BR",
+            "publisher": { "@id": "https://quimicaaoalcancedasmaos.com.br/#projeto" }
+          },
+          {
+            "@type": "Organization",
+            "@id": "https://quimicaaoalcancedasmaos.com.br/#projeto",
+            "name": "Química ao Alcance das Mãos",
+            "url": "https://quimicaaoalcancedasmaos.com.br/",
+            "logo": "https://quimicaaoalcancedasmaos.com.br/icone-512.png",
+            "sameAs": ["https://github.com/andregaito/Gerador-3D-de-Quimica-para-Braille---V.3.0"]
+          }
+        ]
+      }
+    </script>
 
     <!-- A Realidade Aumentada (A-Frame + MindAR) NÃO é carregada aqui: ela é baixada
          sob demanda de /vendor/ só quando alguém abre a câmera (src/utils/carregarAR.js). -->

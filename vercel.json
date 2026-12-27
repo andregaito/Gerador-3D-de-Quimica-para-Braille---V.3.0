@@ -1,8 +1,9 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "trailingSlash": false,
   "rewrites": [
     { "source": "/:pagina(gerador|ionicos|dados-radioativos|giroscopios|reguas|dados-ionicos|geometria|carimbos|spinner|sobre|instrucoes|manual-do-professor|producoes-cientificas|saiba-mais|parcerias|equipe|bug|quimicards)", "destination": "/:pagina.html" },
-    { "source": "/((?!assets/|vendor/|downloads/|marcadores/|Modelos-3D-Cartas/)[^.]*)", "destination": "/index.html" }
+    { "source": "/quimicards/:carta", "destination": "/quimicards.html" }
   ],
   "headers": [
     {
