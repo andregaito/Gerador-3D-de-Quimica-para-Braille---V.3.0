@@ -26,7 +26,7 @@ export const useBlocoIonico = (corPrincipal, modoRGB) => {
 
   const [dimensoesIonico, setDimensoesIonico] = useState(null);
   const [mostrarDimensoesIonico, setMostrarDimensoesIonico] = useState(true);
-  const [showOpcoesBrailleIon, setShowOpcoesBrailleIon] = useState(false);
+  const [showOpcoesBrailleIon, setShowOpcoesBrailleIon] = useState(true);
   const [showDimensoesFisicasIonico, setShowDimensoesFisicasIonico] = useState(true);
 
   // Cada tema tem um par de cores (cátion e ânion); no modo RGB os dois seguem o ciclo.
