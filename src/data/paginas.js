@@ -7,7 +7,7 @@
 // - descricao: aparece no Google e nas prévias de links (até ~160 caracteres)
 // - indexar:   false = a página funciona, mas fica fora do sitemap e pede aos
 //              buscadores para não indexar (materiais ainda em teste e as
-//              cartas do QuimiCards, que são acessadas pelo QR code da carta)
+//              cartas, que são acessadas pelo QR code da carta)
 // ============================================================================
 
 export const SITE_URL = 'https://quimicaaoalcancedasmaos.com.br';
@@ -27,11 +27,13 @@ export const PAGINAS = {
   spinner: { titulo: 'Spinner Elementar', descricao: 'Material didático em desenvolvimento do projeto Química ao Alcance das Mãos.', indexar: false },
   sobre: { titulo: 'Sobre o Projeto', descricao: 'Conheça o Química ao Alcance das Mãos: tecnologia assistiva e impressão 3D para levar o ensino de química a estudantes cegos e com baixa visão.' },
   instrucoes: { titulo: 'Instruções', descricao: 'Passo a passo para imprimir os modelos em Braille: configuração do OrcaSlicer, impressão multicolorida e dicas de acabamento.' },
+  'manual-do-professor': { titulo: 'Manual do Professor', descricao: 'Planos de aula e atividades com os kits do Química ao Alcance das Mãos. Página em construção.', indexar: false },
+  'producoes-cientificas': { titulo: 'Produções Científicas', descricao: 'Artigos, trabalhos e eventos do projeto Química ao Alcance das Mãos, e como citar o projeto em ABNT, APA e BibTeX.' },
   'saiba-mais': { titulo: 'Saiba Mais', descricao: 'A parceria com o Instituto Benjamin Constant, a validação com pessoas cegas e daltônicas e os próximos passos do projeto.' },
   parcerias: { titulo: 'Parcerias', descricao: 'Apoie o projeto, peça um kit de materiais didáticos e descubra onde imprimir em 3D de graça no Rio de Janeiro.' },
   equipe: { titulo: 'Equipe', descricao: 'Quem faz o Química ao Alcance das Mãos: pesquisadores, professores e estudantes da UFRJ e parceiros.' },
   bug: { titulo: 'Achou um Bug?', descricao: 'Encontrou um erro ou imprimiu uma peça? Conte para a gente: relatos e fotos ajudam a melhorar o projeto.' },
-  quimicards: { titulo: 'QuimiCards', descricao: 'Cartas do QuimiCards com modelos 3D e realidade aumentada.', indexar: false }
+  quimicards: { titulo: 'Cartas', descricao: 'Conceitos químicos em cartas.', indexar: false }
 };
 
 /** Dados de SEO de um endereço (ex.: "/ionicos"), com os padrões do site. */

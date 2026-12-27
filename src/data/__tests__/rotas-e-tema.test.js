@@ -19,7 +19,7 @@ describe('rotas e menu', () => {
     expect(menu[1].subItems[0].id).toBe('ionicos');
   });
 
-  test('páginas fora do menu (QuimiCards) continuam com rota', () => {
+  test('páginas fora do menu (cartas) continuam com rota', () => {
     const idsMenu = montarMenu().flatMap(i => (i.subItems ? i.subItems.map(s => s.id) : [i.id]));
     expect(idsMenu).not.toContain('quimicards');
     expect(ROTAS.some(r => r.path === 'quimicards/blindagem-de-chumbo')).toBe(true);

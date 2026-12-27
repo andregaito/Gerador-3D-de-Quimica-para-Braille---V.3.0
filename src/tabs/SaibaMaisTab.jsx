@@ -47,7 +47,7 @@ const SaibaMaisTab = ({ theme, corPrincipal, setCorPrincipal }) => (
 
     <SecaoAba titulo="Novos materiais em validação">
       <p className={TEXTO_ABA}>
-        Alguns modelos já existem, mas ainda não estão no site: antes de publicar, cada peça passa por impressões de teste e por avaliação em sala de aula. Entre eles estão os <strong>Dados Iônicos</strong>, o <strong>Kit de Geometria Molecular</strong>, os <strong>Carimbos Atômicos</strong>, o <strong>Spinner Elementar</strong> e as cartas do <strong>QuimiCards</strong>. Eles vão chegando ao menu Materiais Didáticos assim que forem aprovados.
+        Alguns modelos já existem, mas ainda não estão no site: antes de publicar, cada peça passa por impressões de teste e por avaliação em sala de aula. Entre eles estão os <strong>Dados Iônicos</strong>, o <strong>Kit de Geometria Molecular</strong>, os <strong>Carimbos Atômicos</strong> e o <strong>Spinner Elementar</strong>. Eles vão chegando ao menu Materiais Didáticos assim que forem aprovados.
       </p>
     </SecaoAba>
 
@@ -57,7 +57,7 @@ const SaibaMaisTab = ({ theme, corPrincipal, setCorPrincipal }) => (
         Com grande satisfação, atuamos em estreita parceria com o <a href="https://www.instagram.com/projetoatomizando/" target="_blank" rel="noopener noreferrer" className="font-semibold hover:underline" style={{ color: theme.corPrincipal }}>Projeto Atomizando (@projetoatomizando)</a>, uma brilhante iniciativa de extensão e divulgação científica da Universidade Federal do Rio de Janeiro (UFRJ). O Atomizando se destaca por aproximar a química do dia a dia e das escolas através de dinâmicas lúdicas, metodologias ativas e experimentação, tornando a aprendizagem muito mais interativa e estimulante.
       </p>
       <p className={TEXTO_ABA}>
-        Esta aliança estratégica representa uma verdadeira "força-tarefa" que soma conhecimentos teóricos, práticos e metodológicos para enriquecer e consolidar ambos os projetos. O traço de união dessa parceria é a <strong>Profa. Dra. Fernanda das Neves Costa</strong> (IPPN/UFRJ), coordenadora do Atomizando e peça fundamental na equipe do <em>Química ao Alcance das Mãos</em>. Sua liderança é indispensável na condução da articulação institucional do nosso projeto, especialmente nos trâmites acadêmicos e nas submissões ao Comitê de Ética em Pesquisa (CEP) em colaboração com o Instituto Benjamin Constant (IBC).
+        Na parceria com o Instituto Benjamin Constant (IBC), a <strong>Profa. Dra. Fernanda das Neves Costa</strong> (IPPN/UFRJ), coordenadora do Atomizando, responde pela documentação institucional que autoriza as atividades do projeto no Instituto.
       </p>
     </SecaoAba>
   </PainelAba>

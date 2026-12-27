@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import ARScanner from '../../components/ARScanner';
 import { PainelAba, CabecalhoAba } from '../../components/common/PainelAba';
-import BotaoAtivarAR from '../../components/quimicards/BotaoAtivarAR';
+import BotaoAtivarAR from '../../components/cartas/BotaoAtivarAR';
 import { arVisivel } from '../../data/recursosSecretos';
 
 // Carta de Defesa "Blindagem de Chumbo" (antigo endereço /quimicards/escudo-de-chumbo
@@ -20,7 +20,7 @@ const BlindagemDeChumboTab = ({ theme, corPrincipal, setCorPrincipal }) => {
         theme={theme} corPrincipal={corPrincipal} setCorPrincipal={setCorPrincipal}
         titulo="Blindagem de Chumbo"
         subtitulo="Carta de Habilidade · Defesa"
-        sobretitulo={<Link to="/quimicards" className="inline-block mb-4 text-sm font-semibold underline" style={{ color: theme.corPrincipal }}>← Voltar ao QuimiCards</Link>}
+        sobretitulo={<Link to="/quimicards" className="inline-block mb-4 text-sm font-semibold underline" style={{ color: theme.corPrincipal }}>← Voltar às cartas</Link>}
       />
 
       {arVisivel() && (
