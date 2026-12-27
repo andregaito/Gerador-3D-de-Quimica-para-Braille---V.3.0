@@ -97,6 +97,7 @@ A cada envio para o GitHub, o GitHub Actions roda `lint`, `test` e `build` autom
 | `src/tabs/` | Uma página por arquivo (Gerador, Blocos Iônicos, Sobre...). `materiais-didaticos/` e `cartas/` agrupam as subpáginas. |
 | `src/hooks/` | Estado e ações das ferramentas (`useBrailleGerador`, `useBlocoIonico`) e `usePersistedState` (salva a cor escolhida). |
 | `src/utils/` | Funções puras: tradução Braille, tradutor reverso, sugestões químicas, download do STL, carregamento da Realidade Aumentada. Testes em `src/utils/__tests__/`. |
+| `src/gerador3d/montagem.js` | Monta a malha das placas face por face, já fechada (sem uniões e cortes 3D). |
 | `src/braille3d.js`, `src/textoRelevo3d.js` | Geometria 3D (JSCAD): placas Braille, blocos iônicos e texto em relevo. Só é baixado quando o usuário gera um modelo. |
 | `src/components/` | Peças reutilizáveis: menu, cabeçalho, visualizador 3D, scanner de Realidade Aumentada. |
 | `public/downloads/` | Arquivos para download (ex.: `.3mf` dos Dados Radioativos). Use nomes em minúsculas, sem espaços nem acentos. |

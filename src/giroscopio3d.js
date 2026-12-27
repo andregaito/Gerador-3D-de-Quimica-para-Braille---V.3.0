@@ -3,6 +3,7 @@ import { gerarTextoRelevo } from './textoRelevo3d';
 import {
   calcularMedidasGiroscopio, posicionarTextoNucleo, linhaSimbolo, PADROES_GIROSCOPIO, PONTA_PINO
 } from './giroscopioLayout';
+import { aplicarTexto, extrudarLacos, moverLacos } from './gerador3d/montagem';
 import { SOBRA_CORTE, profundidadeEncaixe } from './gerador3d/segundaCor';
 
 const { cylinderElliptic } = primitives;
@@ -182,7 +183,12 @@ export function geradorGiroscopioJSCAD(params = {}) {
   const relevos = [];
   if (linhaS && pos.simbolo) relevos.push(translate([pos.simbolo.x, pos.simbolo.y, zTexto], linhaS.geometria));
   if (linhaM && pos.massa) relevos.push(translate([pos.massa.x, pos.massa.y, zTexto], linhaM.geometria));
-  if (relevos.length) corpos[0] = union(corpos[0], ...relevos);
+  const lacosTexto = [[linhaS, pos.simbolo], [linhaM, pos.massa]]
+    .flatMap(([linha, onde]) => (linha?.lacos && onde ? moverLacos(linha.lacos, onde.x, onde.y) : []));
+  // Aplica o texto direto na face do núcleo; se não couber nela, usa a união de sólidos.
+  const noNucleo = (zTopo) => (lacosTexto.length
+    ? aplicarTexto(corposLisos[0], { lacos: lacosTexto, z: meia, zTexto: zTopo, paraCima: true }) : null);
+  if (relevos.length) corpos[0] = noNucleo(meia + espT) ?? union(corpos[0], ...relevos);
 
   // Peça colorida: o mesmo texto, do encaixe dentro do núcleo até o topo do relevo.
   let textoColorido = null;
@@ -190,8 +196,8 @@ export function geradorGiroscopioJSCAD(params = {}) {
     const zEncaixe = meia - profundidadeEncaixe(materialAcimaDoFuro(0, m.raioTexto));
     const naFaixa = (z0, z1) => relevos.map(r => translate([0, 0, (z0 + z1) / 2],
       scale([1, 1, (z1 - z0) / (espT + 0.1)], translate([0, 0, -zTexto], r))));
-    textoColorido = juntar(naFaixa(zEncaixe, meia + espT));
-    corposLisos[0] = subtract(corposLisos[0], ...naFaixa(zEncaixe, meia + SOBRA_CORTE));
+    textoColorido = (lacosTexto.length ? extrudarLacos(lacosTexto, zEncaixe, meia + espT) : null) ?? juntar(naFaixa(zEncaixe, meia + espT));
+    corposLisos[0] = noNucleo(zEncaixe) ?? subtract(corposLisos[0], ...naFaixa(zEncaixe, meia + SOBRA_CORTE));
   }
 
   // 5. As peças são separadas (não se tocam): basta juntar as malhas num

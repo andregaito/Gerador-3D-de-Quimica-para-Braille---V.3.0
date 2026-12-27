@@ -14,7 +14,7 @@ Categorias usadas em cada versão:
 - **Removido**: algo que saiu do site ou do código.
 - **Manutenção**: organização interna do código, sem efeito visível.
 
-## [3.21.1] - 2026-12-27
+## [3.21.2] - 2026-12-27
 
 Ajustes para o Google e para as prévias de links no domínio novo.
 
@@ -30,6 +30,22 @@ Ajustes para o Google e para as prévias de links no domínio novo.
 
 ### Manutenção
 - Licença renomeada para `LICENSE`, para o GitHub reconhecer a AGPL-3.0. O texto não mudou.
+
+## [3.21.1] - 2026-12-27
+
+Peças 3D com a malha fechada e geração mais rápida.
+
+### Corrigido
+- **Monocor STL com a malha aberta**: o Bambu Studio e o OrcaSlicer avisavam que a peça precisava de conserto ("Corrigir malha 3D"). Agora o arquivo sai fechado nas quatro ferramentas: Gerador Braille, Blocos Iônicos, Réguas e Giroscópios. A forma e as medidas das peças não mudaram.
+- **Colorido 3MF**: as bordas abertas que sobravam no corpo de peças com textos longos também foram fechadas.
+
+### Desempenho
+- **Textos longos**: uma peça com 144 caracteres é gerada cerca de 4 vezes mais rápido (de 10,6 s para 2,7 s na mesma máquina de teste). Com bordas arredondadas, cerca de 7 vezes (de 19,5 s para 2,6 s).
+
+### Manutenção
+- As placas Braille e os Blocos Iônicos são montados face por face (`src/gerador3d/montagem.js`), sem calcular uniões e cortes de sólidos; o texto dos Giroscópios e a assinatura das Réguas usam o mesmo caminho. Quando a forma não permite (ex.: texto por cima da borda arredondada), a peça ainda sai pelos cortes 3D do JSCAD.
+- O STL é gravado a partir da mesma malha indexada do 3MF. Entra a biblioteca `earcut` (triangulação) e sai a `@jscad/stl-serializer`.
+- Testes novos conferem que o STL sai fechado e com o mesmo volume dos cortes 3D.
 
 ## [3.21.0] - 2026-12-27
 

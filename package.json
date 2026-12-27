@@ -1,7 +1,7 @@
 {
   "name": "gerador-braille",
   "private": true,
-  "version": "3.21.1",
+  "version": "3.21.2",
   "type": "module",
   "engines": {
     "node": ">=20.19"
@@ -16,10 +16,10 @@
   },
   "dependencies": {
     "@jscad/modeling": "^2.13.0",
-    "@jscad/stl-serializer": "^2.1.23",
     "@react-three/drei": "^9.122.0",
     "@react-three/fiber": "^8.18.0",
     "@vercel/analytics": "^2.0.1",
+    "earcut": "^3.3.0",
     "fflate": "^0.8.4",
     "lucide-react": "^0.344.0",
     "react": "^18.3.1",
