@@ -14,6 +14,11 @@ Categorias usadas em cada versão:
 - **Removido**: algo que saiu do site ou do código.
 - **Manutenção**: organização interna do código, sem efeito visível.
 
+## [3.20.1] - 2026-12-27
+
+### Alterado
+- **Pré-visualização 3D**: a peça já aparece na versão **Colorida** no Gerador Braille, nos Blocos Iônicos, nas Réguas e nos Giroscópios. A chave Monocor/Colorida continua no mesmo lugar, e os dois arquivos podem ser baixados em qualquer posição dela.
+
 ## [3.20.0] - 2026-12-27
 
 Réguas Químicas e Giroscópios Atômicos em duas cores.

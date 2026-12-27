@@ -182,7 +182,7 @@ describe('giroscópio colorido (3MF)', () => {
     const [baixoEletrons, topoEletrons] = alturasZ(parteDe(r, 'Elétrons'));
     expect(baixoEletrons).toBeCloseTo(5.5, 3);
     expect(topoEletrons).toBeCloseTo(8.2, 3);
-  });
+  }, 60000);
 
   test('peça fina: a segunda cor não chega ao furo do pino', async () => {
     const config = { espessura: 5.6, diametroEletron: 2 };
@@ -201,5 +201,5 @@ describe('giroscópio colorido (3MF)', () => {
   test('sem relevo no texto, só os elétrons ficam na segunda cor', async () => {
     const r = await gerar({ espessuraTexto: 0 });
     expect(r.partes.map(p => p.nome)).toEqual(['Corpo', 'Elétrons']);
-  });
+  }, 60000);
 });

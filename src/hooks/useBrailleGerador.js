@@ -60,7 +60,7 @@ export const useBrailleGerador = () => {
   });
   const [showTextoVerso, setShowTextoVerso] = useState(false);
   // Visualizador: peça de uma cor só ou colorida (não muda a malha).
-  const [pecaColorida, setPecaColorida] = useState(false);
+  const [pecaColorida, setPecaColorida] = useState(true); // só a visualização: começa colorida
 
   // Tradução do que foi digitado (recalculada só quando o texto muda).
   const traducao = useMemo(() => traduzirParaBraille(input), [input]);

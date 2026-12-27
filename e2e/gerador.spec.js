@@ -42,7 +42,6 @@ test('Gerador Braille: digitar, ver o Braille, gerar e baixar o STL certo', asyn
   expect(caixa.x).toBeCloseTo(46.3, 1);
 
   // Versão colorida: 3MF com corpo, texto da frente e Braille separados.
-  await page.getByRole('switch', { name: /Ver a peça colorida/ }).click();
   await expect(page.getByRole('switch', { name: /Ver a peça colorida/ })).toHaveAttribute('aria-checked', 'true');
   const [colorido] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Baixar Colorido 3MF' }).click()]);
   expect(colorido.suggestedFilename()).toBe('MatrizBraille_NH4+_colorido.3mf');
@@ -127,6 +126,7 @@ test('Blocos Iônicos: opções do Braille abertas, cartão do mesmo tamanho e p
 
 for (const { rota, gerar, arquivo, partes } of [
   { rota: '/giroscopios', gerar: /Visualizar STL/, arquivo: 'Giroscopio_H1', partes: ['Corpo', 'Texto do núcleo', 'Elétrons'] },
+  { rota: '/ionicos', gerar: /Visualizar STL/, arquivo: 'BlocoIonico_H(+)_cation1', partes: ['Corpo', 'Texto da frente', 'Braille'] },
   { rota: '/reguas', gerar: 'Visualizar STL da régua', arquivo: 'Regua_9-0x6-0cm', partes: ['Corpo', 'Escala e borda'] },
 ]) {
   test(`${rota}: baixa Monocor STL e Colorido 3MF`, async ({ page }) => {
@@ -138,8 +138,9 @@ for (const { rota, gerar, arquivo, partes } of [
     expect(stl.suggestedFilename()).toBe(`${arquivo}.stl`);
 
     const chave = page.getByRole('switch', { name: /Ver a peça colorida/ });
+    await expect(chave).toHaveAttribute('aria-checked', 'true'); // começa colorida
     await chave.click();
-    await expect(chave).toHaveAttribute('aria-checked', 'true');
+    await expect(chave).toHaveAttribute('aria-checked', 'false');
     const [colorido] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Baixar Colorido 3MF' }).click()]);
     expect(colorido.suggestedFilename()).toBe(`${arquivo}_colorido.3mf`);
     const xml = strFromU8(unzipSync(new Uint8Array(await readFile(await colorido.path())))['3D/3dmodel.model']);

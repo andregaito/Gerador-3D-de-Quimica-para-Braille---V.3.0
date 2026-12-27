@@ -36,7 +36,7 @@ export const useGiroscopio = (corPrincipal, modoRGB) => {
   const [dimensoes, setDimensoes] = useState(null);
   const [mostrarDimensoes, setMostrarDimensoes] = useState(true);
   const [mostrarMedidas, setMostrarMedidas] = useState(false);
-  const [pecaColorida, setPecaColorida] = useState(false); // só a visualização
+  const [pecaColorida, setPecaColorida] = useState(true); // só a visualização: começa colorida
   const [statusMensagem, setStatusMensagem] = useState('');
   const [avisoTexto, setAvisoTexto] = useState('');
   const [erroMensagem, setErroMensagem] = useState('');
