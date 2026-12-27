@@ -49,10 +49,22 @@ test.describe('celular', () => {
 
   test('menu Materiais Didáticos abre com um toque e a página não rola para o lado', async ({ page }) => {
     await page.goto('/sobre');
-    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+    // O celular monta a página com 750 px (src/utils/janelaCelular.js); 1 px de folga do arredondamento.
+    const largura = await page.evaluate(() => document.documentElement.scrollWidth);
+    expect(largura).toBeGreaterThanOrEqual(750);
+    expect(largura).toBeLessThanOrEqual(751);
     await page.getByRole('button', { name: /Materiais Didáticos/ }).tap();
     await page.getByRole('link', { name: 'Réguas Químicas' }).first().tap();
     await expect(page).toHaveURL(/\/reguas$/);
+  });
+
+  test('rodapé: links ao lado do nome do projeto e versão do site visível', async ({ page }) => {
+    await page.goto('/sobre');
+    const rodape = page.locator('footer');
+    await expect(rodape.getByText(/^V \d+\.\d+\.\d+ - \d{4}-\d{2}-\d{2}$/)).toBeVisible();
+    const nome = await rodape.getByRole('heading').boundingBox();
+    const email = await rodape.getByRole('link', { name: 'Enviar E-mail' }).boundingBox();
+    expect(email.x).toBeGreaterThan(nome.x + nome.width);
   });
 });
 
@@ -76,4 +88,17 @@ test('Dados Radioativos: escolher o dado, montar, virar e desmontar no visualiza
     await img.scrollIntoViewIfNeeded();
     await expect.poll(() => img.evaluate(i => i.naturalWidth)).toBeGreaterThan(0);
   }
+});
+
+test('o site abre em azul, mesmo com o roxo gravado por uma versão antiga, e lembra a cor escolhida', async ({ page }) => {
+  await page.goto('/sobre');
+  const roxo = page.getByRole('switch', { name: /Tema roxo/ });
+  await expect(roxo).not.toBeChecked();
+  await page.evaluate(() => { localStorage.clear(); localStorage.setItem('qam:corPrincipal', '"#511576"'); });
+  await page.reload();
+  await expect(roxo).not.toBeChecked();
+  await expect(page.locator('nav').first()).toHaveCSS('background-color', 'rgb(14, 82, 194)');
+  await roxo.click();
+  await page.reload();
+  await expect(roxo).toBeChecked();
 });

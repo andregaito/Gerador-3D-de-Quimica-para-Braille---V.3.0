@@ -7,10 +7,11 @@
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
 
-    <!-- width=device-width é obrigatório para que o WebAR e a câmera funcionem bem em celulares.
+    <!-- Em celulares, src/utils/janelaCelular.js troca esta largura por 750 px (visual compacto) e
+         volta para width=device-width com a câmera aberta, que é obrigatório para o WebAR.
          O zoom continua liberado (até 5x) para pessoas com baixa visão. -->
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes" />
-    <meta name="theme-color" content="#511576" />
+    <meta name="theme-color" content="#0e52c2" />
     <title>Química ao Alcance das Mãos</title>
     <meta name="description" content="Gerador 3D de Química para Braille: converte fórmulas químicas e textos em modelos STL para impressão 3D e leitura tátil, seguindo a Grafia Química Braille para Uso no Brasil." />
     <meta name="robots" content="index, follow" />

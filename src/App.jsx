@@ -12,6 +12,7 @@ import { useRegua } from './hooks/useRegua';
 import { usePersistedState } from './hooks/usePersistedState';
 import { ModoRGBContext } from './context/ModoRGBContext';
 import { ProvedorFerramentas } from './context/FerramentasContext';
+import { CHAVE_COR, COR_PADRAO } from './utils/corInicial';
 import { corDoCicloRGB, INTERVALO_CICLO_MS } from './utils/cicloRGB';
 
 import Header from './components/layout/Header';
@@ -72,8 +73,8 @@ function AnunciarTrocaDePagina({ mainRef }) {
 }
 
 export default function App() {
-  // A cor escolhida fica salva no navegador e volta na próxima visita
-  const [corSolida, setCorSolida] = usePersistedState('qam:corPrincipal', '#511576');
+  // Abre em azul; a cor escolhida fica salva no navegador e volta na próxima visita
+  const [corSolida, setCorSolida] = usePersistedState(CHAVE_COR, COR_PADRAO);
   const [autoRotate, setAutoRotate] = useState(false);
   const mainRef = useRef(null);
 
