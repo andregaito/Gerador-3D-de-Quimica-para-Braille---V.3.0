@@ -5,6 +5,7 @@ import ConfigSlider from '../../components/common/ConfigSlider';
 import Visualizador3D from '../../components/common/Visualizador3D';
 import AvisoTamanhoMesa from '../../components/common/AvisoTamanhoMesa';
 import GerandoModelo from '../../components/common/GerandoModelo';
+import SeletorCor from '../../components/common/SeletorCor';
 import BotaoBaixarSTL from '../../components/common/BotaoBaixarSTL';
 import { useReguaContexto } from '../../context/FerramentasContext';
 import QuadroRegua from '../../components/regua/QuadroRegua';
@@ -46,7 +47,7 @@ const CampoMM = ({ id, rotulo, valor, onMudar, cor, min = 1, max = 300 }) => {
 const ReguasQuimicasTab = ({ theme, corPrincipal, setCorPrincipal, autoRotate, setAutoRotate }) => {
   const regua = useReguaContexto();
   const {
-    config, atualizar, setTraco, medidas,
+    config, corModelo, setCorModelo, atualizar, setTraco, medidas,
     elementos, selecionadoId, setSelecionadoId,
     adicionarElemento, atualizarElemento, removerElemento, duplicarElemento, limparQuadro, restaurarExemplo,
     imagens, adicionarImagem, removerImagem,
@@ -212,7 +213,7 @@ const ReguasQuimicasTab = ({ theme, corPrincipal, setCorPrincipal, autoRotate, s
 
               <QuadroRegua
                 medidas={medidas} elementos={elementos} selecionadoId={selecionadoId}
-                traco={config.tracoCaneta} corPlaca={config.corModelo}
+                traco={config.tracoCaneta} corPlaca={corModelo}
                 onSelecionar={setSelecionadoId} onAtualizar={atualizarElemento}
                 onRemover={removerElemento} onSoltar={(item, x, y) => adicionarItem(item, x, y)}
               />
@@ -285,7 +286,7 @@ const ReguasQuimicasTab = ({ theme, corPrincipal, setCorPrincipal, autoRotate, s
               <div className="flex items-center gap-1.5 bg-slate-100 px-3 py-1 rounded-full border border-slate-300">
                 <Palette className="w-4 h-4 text-slate-600" />
                 <span className="text-xs font-semibold text-slate-700 hidden sm:inline">Cor (RGB):</span>
-                <input type="color" aria-label="Cor da régua na pré-visualização" value={config.corModelo} onChange={(e) => atualizar({ corModelo: e.target.value, corCustomizada: true })} className="w-6 h-6 rounded border-0 cursor-pointer p-0" title="Mudar cor da régua livremente" />
+                <SeletorCor rotulo="Cor da régua na pré-visualização" titulo="Mudar cor da régua livremente" cor={corModelo} onChange={setCorModelo} className="w-6 h-6" />
               </div>
             </div>
             <BotaoBaixarSTL theme={theme} desatualizado={desatualizado} onBaixar={handleDownload} onGerarDeNovo={gerar} gerando={gerando} />
@@ -293,7 +294,7 @@ const ReguasQuimicasTab = ({ theme, corPrincipal, setCorPrincipal, autoRotate, s
 
           <Visualizador3D
             url={stlUrl}
-            cor={config.corModelo}
+            cor={corModelo}
             dimensions={dimensoes}
             onDimensionsParsed={setDimensoes}
             mostrarDimensoes={mostrarDimensoes}

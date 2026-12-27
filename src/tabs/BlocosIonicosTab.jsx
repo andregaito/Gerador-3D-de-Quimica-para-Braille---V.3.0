@@ -4,6 +4,7 @@ import ConfigSlider from '../components/common/ConfigSlider';
 import Visualizador3D from '../components/common/Visualizador3D';
 import AvisoTamanhoMesa from '../components/common/AvisoTamanhoMesa';
 import GerandoModelo from '../components/common/GerandoModelo';
+import SeletorCor from '../components/common/SeletorCor';
 import BotaoBaixarSTL from '../components/common/BotaoBaixarSTL';
 import SwitchPecaColorida from '../components/common/SwitchPecaColorida';
 import { corDosDetalhes } from '../gerador3d/cores';
@@ -21,7 +22,7 @@ const POSICOES_BRAILLE = [
 const BlocosIonicosTab = ({ theme, corPrincipal, setCorPrincipal, autoRotate, setAutoRotate }) => {
   const ionico = useBlocoIonicoContexto();
   const {
-    ionConfig, setIonConfig, selecionarTipoValencia,
+    ionConfig, setIonConfig, selecionarTipoValencia, corModeloIon, setCorModeloIon,
     ionStlUrl, isGeneratingIon, handleGenerateIon,
     medidasModeloIon, modeloIonDesatualizado, baixarModeloIon, baixarModeloColoridoIon, partesModeloIon, cancelarGeracaoIon,
     pecaColoridaIon, setPecaColoridaIon,
@@ -44,9 +45,9 @@ const BlocosIonicosTab = ({ theme, corPrincipal, setCorPrincipal, autoRotate, se
     const formula = nomeArquivoSeguro(ionConfig.formula, { padrao: 'ion' });
     return `BlocoIonico_${formula}_${ionConfig.tipo === 'cation' ? 'cation' : 'anion'}${ionConfig.valencia}`;
   };
-  const corDetalhes = corDosDetalhes(ionConfig.corModelo);
+  const corDetalhes = corDosDetalhes(corModeloIon);
   const handleDownload = () => baixarModeloIon(`${nomeArquivo()}.stl`);
-  const handleDownloadColorido = () => baixarModeloColoridoIon(`${nomeArquivo()}_colorido.3mf`, ionConfig.corModelo, corDetalhes);
+  const handleDownloadColorido = () => baixarModeloColoridoIon(`${nomeArquivo()}_colorido.3mf`, corModeloIon, corDetalhes);
 
   return (
     <div id="painel-ionicos" className="space-y-6 fade-in">
@@ -291,10 +292,10 @@ const BlocosIonicosTab = ({ theme, corPrincipal, setCorPrincipal, autoRotate, se
               <div className="flex items-center gap-1.5 bg-slate-100 px-3 py-1 rounded-full border border-slate-300">
                 <Palette className="w-4 h-4 text-slate-600" />
                 <span className="text-xs font-semibold text-slate-700 hidden sm:inline">Cor (RGB):</span>
-                <input type="color" aria-label="Cor do bloco na pré-visualização" value={ionConfig.corModelo} onChange={(e) => setIonConfig({ ...ionConfig, corModelo: e.target.value, corCustomizada: true })} className="w-6 h-6 rounded border-0 cursor-pointer p-0" title="Mudar cor do bloco livremente" />
+                <SeletorCor rotulo="Cor do bloco na pré-visualização" titulo="Mudar cor do bloco livremente" cor={corModeloIon} onChange={setCorModeloIon} className="w-6 h-6" />
               </div>
 
-              <SwitchPecaColorida colorida={pecaColoridaIon} onChange={setPecaColoridaIon} corPeca={ionConfig.corModelo} corDetalhes={corDetalhes} />
+              <SwitchPecaColorida colorida={pecaColoridaIon} onChange={setPecaColoridaIon} corPeca={corModeloIon} corDetalhes={corDetalhes} />
             </div>
 
             <BotaoBaixarSTL theme={theme} desatualizado={modeloIonDesatualizado} onBaixar={handleDownload} onBaixarColorido={handleDownloadColorido} onGerarDeNovo={handleGenerateIon} gerando={isGeneratingIon} />
@@ -302,7 +303,7 @@ const BlocosIonicosTab = ({ theme, corPrincipal, setCorPrincipal, autoRotate, se
 
           <Visualizador3D
             url={ionStlUrl}
-            cor={ionConfig.corModelo}
+            cor={corModeloIon}
             emPe
             partes={pecaColoridaIon ? partesModeloIon : null}
             corDetalhes={corDetalhes}

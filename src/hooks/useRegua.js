@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useModelo3D } from './useModelo3D';
+import { useCorDaPeca } from './useCorDaPeca';
 import { PADROES_REGUA, calcularMedidasRegua } from '../reguaLayout';
 import { formaPorId, FORMAS_REGUA } from '../reguaFormas';
 
@@ -33,8 +34,8 @@ function elementosIniciais(traco) {
  * imagens enviadas e geração do STL. Fica no App para não perder o desenho
  * ao trocar de aba.
  */
-export const useRegua = (corPrincipal) => {
-  const [config, setConfig] = useState(() => ({ ...PADROES_REGUA, corModelo: corPrincipal, corCustomizada: false }));
+export const useRegua = (corPrincipal, modoRGB) => {
+  const [config, setConfig] = useState(() => ({ ...PADROES_REGUA }));
   const [elementos, setElementos] = useState(() => elementosIniciais(PADROES_REGUA.tracoCaneta));
   const [selecionadoId, setSelecionadoId] = useState(null);
   const [imagens, setImagens] = useState([]); // { id, nome, src, proporcao }
@@ -43,17 +44,11 @@ export const useRegua = (corPrincipal) => {
   const [mostrarDimensoes, setMostrarDimensoes] = useState(true);
   const [statusMensagem, setStatusMensagem] = useState('');
   const [erroMensagem, setErroMensagem] = useState('');
-  // A cor só muda a pré-visualização. As imagens entram pelo id (o conteúdo
+  // A cor fica fora do config: ela só muda a pré-visualização. As imagens entram pelo id (o conteúdo
   // de cada imagem enviada não muda), sem copiar o arquivo inteiro na chave.
-  const { corModelo: _cor, corCustomizada: _corPropria, ...peca } = config;
-  const modelo3D = useModelo3D(JSON.stringify([peca, elementos.map(({ src: _src, ...el }) => el)]));
+  const [corModelo, setCorModelo] = useCorDaPeca(corPrincipal, modoRGB);
+  const modelo3D = useModelo3D(JSON.stringify([config, elementos.map(({ src: _src, ...el }) => el)]));
   const [preparando, setPreparando] = useState(false);
-
-  const [corTemaAnterior, setCorTemaAnterior] = useState(corPrincipal);
-  if (corTemaAnterior !== corPrincipal) {
-    setCorTemaAnterior(corPrincipal);
-    if (!config.corCustomizada) setConfig(prev => ({ ...prev, corModelo: corPrincipal }));
-  }
 
   const atualizar = (campos) => setConfig(prev => ({ ...prev, ...campos }));
 
@@ -121,7 +116,7 @@ export const useRegua = (corPrincipal) => {
       const recortes = [];
       for (const el of elementos) recortes.push({ contornos: await contornosDoElemento(el, config.tracoCaneta) });
       setPreparando(false);
-      const r = await modelo3D.gerar('regua', { config: peca, recortes });
+      const r = await modelo3D.gerar('regua', { config, recortes });
       if (!r) return;
       setStatusMensagem('Régua gerada. O botão Baixar STL está disponível.');
     } catch (error) {
@@ -140,7 +135,7 @@ export const useRegua = (corPrincipal) => {
   const medidas = calcularMedidasRegua(config);
 
   return {
-    config, atualizar, setTraco, medidas,
+    config, corModelo, setCorModelo, atualizar, setTraco, medidas,
     elementos, selecionadoId, setSelecionadoId,
     adicionarElemento, atualizarElemento, removerElemento, duplicarElemento, limparQuadro, restaurarExemplo,
     imagens, adicionarImagem, removerImagem,

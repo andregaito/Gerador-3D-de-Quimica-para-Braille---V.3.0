@@ -102,3 +102,92 @@ test('o site abre em azul, mesmo com o roxo gravado por uma versão antiga, e le
   await page.reload();
   await expect(roxo).toBeChecked();
 });
+
+// A cor da peça aparece na borda do botão de girar do visualizador 3D.
+for (const { nome, rota } of [
+  { nome: 'Giroscópio', rota: '/giroscopios' },
+  { nome: 'Bloco iônico', rota: '/ionicos' },
+  { nome: 'Régua', rota: '/reguas' }
+]) {
+  test(`modo RGB: a peça muda de cor junto com o site (${nome})`, async ({ page }) => {
+    await page.goto(rota);
+    await page.locator('form button[type="submit"]').click();
+    const girar = page.getByRole('button', { name: 'Girar a peça automaticamente' });
+    await expect(girar).toBeVisible({ timeout: 60_000 });
+    const corDaPeca = () => girar.evaluate(b => b.style.borderColor);
+
+    const antes = await corDaPeca();
+    await page.waitForTimeout(400);
+    expect(await corDaPeca()).toBe(antes); // sem o modo RGB a cor fica parada
+
+    // Uma cor própria escolhida antes não impede a peça de seguir o modo RGB.
+    await page.getByRole('button', { name: /na pré-visualização$/ }).click();
+    await page.getByRole('textbox', { name: 'G', exact: true }).fill('200');
+    await expect.poll(corDaPeca).not.toBe(antes);
+    await page.keyboard.press('Escape');
+
+    await page.evaluate(() => window.scrollTo(0, 0)); // rolar a página fecha o menu de cores
+    await page.waitForTimeout(200);
+    await page.getByRole('button', { name: 'Escolher cor do site' }).click();
+    await page.getByRole('button', { name: /Arco-Íris/ }).click();
+    const vistas = new Set();
+    for (let i = 0; i < 5; i++) { vistas.add(await corDaPeca()); await page.waitForTimeout(300); }
+    expect(vistas.size).toBeGreaterThanOrEqual(4);
+    // Mesma cor do site no mesmo instante (o submit usa a cor do tema).
+    const [peca, site] = await page.evaluate(() => [
+      document.querySelector('button[title="Iniciar rotação"]').style.borderColor,
+      document.querySelector('form button[type="submit"]').style.backgroundColor
+    ]);
+    expect(peca).toBe(site);
+  });
+}
+
+const escolherCorLivre = async (page, abrir) => {
+  await page.goto('/sobre');
+  await abrir(page.getByRole('button', { name: 'Escolher cor do site' }));
+  await abrir(page.getByRole('button', { name: 'Cor Livre (RGB)' }));
+  const painel = page.getByRole('dialog', { name: 'Cor Livre (RGB)' });
+  await expect(painel).toBeVisible();
+  const menu = page.locator('nav').first();
+
+  // Números
+  await painel.getByRole('textbox', { name: 'R', exact: true }).fill('10');
+  await painel.getByRole('textbox', { name: 'G', exact: true }).fill('120');
+  await painel.getByRole('textbox', { name: 'B', exact: true }).fill('60');
+  await expect(menu).toHaveCSS('background-color', 'rgb(10, 120, 60)');
+
+  // Quadro: canto de cima à direita = cor pura; barra de tons: ponta esquerda = vermelho
+  const tocar = async (nome, fx, fy) => {
+    const c = await painel.getByRole('slider', { name: nome }).boundingBox();
+    await abrir(painel.getByRole('slider', { name: nome }), { position: { x: c.width * fx, y: c.height * fy } });
+  };
+  await tocar('Tom da cor', 0.002, 0.5);
+  await tocar('Saturação e brilho', 0.998, 0.004);
+  const [r, g, b] = (await painel.getByRole('textbox').evaluateAll(cs => cs.map(c => Number(c.value))));
+  expect(r).toBeGreaterThan(245); expect(g).toBeLessThan(12); expect(b).toBeLessThan(12);
+
+  // Hexadecimal
+  await abrir(painel.getByRole('button', { name: /Trocar o formato/ }));
+  await abrir(painel.getByRole('button', { name: /Trocar o formato/ }));
+  await painel.getByRole('textbox', { name: 'Código hexadecimal' }).fill('#7a3c10');
+  await expect(menu).toHaveCSS('background-color', 'rgb(122, 60, 16)');
+
+  // O painel cabe inteiro na tela
+  const caixa = await painel.boundingBox();
+  const tela = await page.evaluate(() => document.documentElement.clientWidth);
+  expect(caixa.x).toBeGreaterThanOrEqual(0);
+  expect(caixa.x + caixa.width).toBeLessThanOrEqual(tela);
+  return caixa.width / tela;
+};
+
+test('Cor Livre: painel completo no computador', async ({ page }) => {
+  await escolherCorLivre(page, (alvo, opcoes) => alvo.click(opcoes));
+});
+
+test.describe('Cor Livre no celular', () => {
+  test.use({ viewport: { width: 360, height: 740 }, hasTouch: true, isMobile: true });
+  test('mesmo painel do computador, em tamanho bom para o dedo', async ({ page }) => {
+    const parteDaTela = await escolherCorLivre(page, (alvo, opcoes) => alvo.tap(opcoes));
+    expect(parteDaTela).toBeGreaterThan(0.55);
+  });
+});
