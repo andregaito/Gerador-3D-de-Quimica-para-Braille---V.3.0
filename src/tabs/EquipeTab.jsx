@@ -31,13 +31,13 @@ const EquipeTab = ({ theme, corPrincipal, setCorPrincipal }) => (
             <div>
               
               <h3 className="text-lg font-bold text-slate-800 leading-tight">{membro.nome}</h3>
-              <p className="text-sm font-semibold transition-colors text-justify" style={{ color: theme.corPrincipal }}>{membro.titulo}</p>
+              <p className="text-sm font-semibold transition-colors text-justify" style={{ color: theme.corTexto }}>{membro.titulo}</p>
             </div>
             
             <p className="text-sm text-slate-600 leading-relaxed text-justify">{membro.descricao}</p>
             <div className="pt-3 mt-3 border-t border-slate-200/50 flex flex-wrap justify-center sm:justify-start gap-4">
-              {membro.email && (<a href={`mailto:${membro.email}`} className="flex items-center text-xs font-semibold text-slate-500 hover:text-slate-800 transition-colors"><Mail className="w-3.5 h-3.5 mr-1" />E-mail</a>)}
-              {membro.lattes && (<a href={membro.lattes} target="_blank" rel="noopener noreferrer" className="flex items-center text-xs font-semibold text-slate-500 hover:text-slate-800 transition-colors"><GraduationCap className="w-3.5 h-3.5 mr-1" />Lattes</a>)}
+              {membro.email && (<a href={`mailto:${membro.email}`} className="flex items-center text-xs font-semibold text-slate-600 hover:text-slate-800 transition-colors"><Mail className="w-3.5 h-3.5 mr-1" />E-mail</a>)}
+              {membro.lattes && (<a href={membro.lattes} target="_blank" rel="noopener noreferrer" className="flex items-center text-xs font-semibold text-slate-600 hover:text-slate-800 transition-colors"><GraduationCap className="w-3.5 h-3.5 mr-1" />Lattes</a>)}
             </div>
           </div>
         </div>

@@ -126,7 +126,7 @@ const Painel = ({ cor, onChange, onFechar, ancoraRef, rotulo }) => {
       ref={painelRef} role="dialog" aria-label={rotulo} tabIndex={-1}
       onKeyDown={(e) => { if (e.key === 'Escape') { e.stopPropagation(); onFechar(); ancoraRef.current?.focus({ preventScroll: true }); } }}
       className="absolute z-50 bg-white text-slate-900 border border-slate-300 shadow-xl select-none focus:outline-none"
-      style={{ width: '16.6em', fontSize: `${14 * escala}px`, left: 0, top: 0, visibility: posicao ? 'visible' : 'hidden', ...posicao }}
+      style={{ width: '16.6em', fontSize: `${0.875 * escala}rem`, left: 0, top: 0, visibility: posicao ? 'visible' : 'hidden', ...posicao }}
     >
       <AreaDeArraste
         aria-label="Saturação e brilho" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(s)}

@@ -8,23 +8,37 @@
 // ============================================================================
 export const LARGURA_MINIMA = 750;
 
+// No modo de alto contraste (baixa visão) a página é bem menos encolhida: junto
+// com as letras maiores do index.css, o texto fica mais que o dobro do normal.
+export const LARGURA_LETRAS_GRANDES = 450;
+
 const NORMAL = 'width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes';
 // Sem initial-scale: com ele, o navegador abriria a página já aproximada.
-const REDUZIDA = `width=${LARGURA_MINIMA}, maximum-scale=5.0, user-scalable=yes`;
+const reduzida = (largura) => `width=${largura}, maximum-scale=5.0, user-scalable=yes`;
 
 /** Conteúdo da <meta name="viewport"> para um aparelho com essa largura de tela. */
-export const viewportPara = (larguraDaTela) =>
-  (larguraDaTela > 0 && larguraDaTela < LARGURA_MINIMA ? REDUZIDA : NORMAL);
+export const viewportPara = (larguraDaTela, letrasGrandes = false) => {
+  const minima = letrasGrandes ? LARGURA_LETRAS_GRANDES : LARGURA_MINIMA;
+  return larguraDaTela > 0 && larguraDaTela < minima ? reduzida(minima) : NORMAL;
+};
 
 const definir = (conteudo) => document.querySelector('meta[name="viewport"]')?.setAttribute('content', conteudo);
 
 let cameraAberta = false;
-const ajustar = () => definir(cameraAberta ? NORMAL : viewportPara(window.screen.width));
+let letrasGrandes = false;
+const ajustar = () => definir(cameraAberta ? NORMAL : viewportPara(window.screen.width, letrasGrandes));
 
 /** Liga o ajuste ao abrir o site e refaz a conta quando o aparelho gira ou desdobra. */
 export function iniciarJanelaCelular() {
   ajustar();
   window.screen.orientation?.addEventListener?.('change', ajustar);
+}
+
+/** Liga ou desliga as letras grandes do modo de alto contraste. */
+export function definirLetrasGrandes(ligar) {
+  if (letrasGrandes === ligar) return;
+  letrasGrandes = ligar;
+  ajustar();
 }
 
 /**

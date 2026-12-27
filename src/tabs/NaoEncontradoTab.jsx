@@ -31,22 +31,22 @@ const NaoEncontradoTab = ({ theme, corPrincipal, setCorPrincipal }) => (
 
     <div className="flex flex-wrap justify-center gap-2 sm:gap-3" role="img" aria-label="A palavra NeGaTiVO escrita com os elementos Neônio, Gálio, Titânio, Vanádio e Oxigênio">
       {ELEMENTOS.map(e => (
-        <div key={e.simbolo} aria-hidden="true" className="w-16 h-20 sm:w-20 sm:h-24 rounded-lg border-2 flex flex-col items-center justify-center bg-white shadow-sm" style={{ borderColor: theme.corPrincipal }}>
-          <span className="text-[10px] sm:text-xs font-bold self-start pl-2 text-slate-500">{e.numero}</span>
+        <div key={e.simbolo} aria-hidden="true" className="w-16 h-20 sm:w-20 sm:h-24 rounded-lg border-2 flex flex-col items-center justify-center bg-white shadow-sm" style={{ borderColor: theme.corTexto }}>
+          <span className="text-[0.625rem] sm:text-xs font-bold self-start pl-2 text-slate-600">{e.numero}</span>
           <span className="text-2xl sm:text-3xl font-black text-slate-900 -mt-1">{e.simbolo}</span>
-          <span className="text-[9px] sm:text-[10px] text-slate-600">{e.nome}</span>
+          <span className="text-[0.5625rem] sm:text-[0.625rem] text-slate-600">{e.nome}</span>
         </div>
       ))}
     </div>
 
-    <p className="text-center font-mono text-lg text-slate-800">Página + endereço errado → ∅ <span className="text-sm text-slate-500">(nenhum produto formado)</span></p>
+    <p className="text-center font-mono text-lg text-slate-800">Página + endereço errado → ∅ <span className="text-sm text-slate-600">(nenhum produto formado)</span></p>
 
     <SecaoAba titulo="Para onde você quer ir?" icone={FlaskConical}>
       <p className={TEXTO_ABA}>O link pode estar incompleto ou a página mudou de lugar. Escolha um dos caminhos abaixo:</p>
       <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2">
         {ATALHOS.map(a => (
           <li key={a.para}>
-            <Link to={a.para} className="block px-4 py-3 rounded-lg border bg-white hover:bg-slate-50 font-semibold transition-colors" style={{ borderColor: `${theme.corPrincipal}60`, color: theme.corPrincipal }}>
+            <Link to={a.para} className="block px-4 py-3 rounded-lg border bg-white hover:bg-slate-50 font-semibold transition-colors" style={{ borderColor: `${theme.corTexto}60`, color: theme.corTexto }}>
               {a.texto}
             </Link>
           </li>

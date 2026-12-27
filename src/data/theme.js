@@ -40,7 +40,7 @@ const TEMAS_PREDEFINIDOS = {
   // NOVOS TEMAS
   '#06b6d4': { cabecalho: '#ffffff', abaNormal: '#06b6d4', abaAtiva: '#0891b2', fundoPrincipal: '#a5f3fc', btnVisualizar: '#0891b2', btnBaixar: '#047857', fundoCaixa: '#ecfeff', fundoSubCaixa: '#cffafe', textoAba: '#ffffff', textoAbaNormal: 'rgba(255,255,255,0.7)', textoBtnVis: '#ffffff', borderBtnVis: 'transparent', textoBtnBaixar: '#ffffff', borderBtnBaixar: 'transparent', bordaGeral: '#06b6d4', textoSubCaixa: '#1e293b' },
   '#a855f7': { cabecalho: '#ffffff', abaNormal: '#a855f7', abaAtiva: '#9333ea', fundoPrincipal: '#e9d5ff', btnVisualizar: '#9333ea', btnBaixar: '#047857', fundoCaixa: '#faf5ff', fundoSubCaixa: '#f3e8ff', textoAba: '#ffffff', textoAbaNormal: 'rgba(255,255,255,0.7)', textoBtnVis: '#ffffff', borderBtnVis: 'transparent', textoBtnBaixar: '#ffffff', borderBtnBaixar: 'transparent', bordaGeral: '#a855f7', textoSubCaixa: '#1e293b' },
-  '#f5f5dc': { cabecalho: '#ffffff', abaNormal: '#e5e5cb', abaAtiva: '#d5d5b9', fundoPrincipal: '#fefee2', btnVisualizar: '#8b7355', btnBaixar: '#047857', fundoCaixa: '#ffffff', fundoSubCaixa: '#f5f5dc', textoAba: '#4a3f35', textoAbaNormal: 'rgba(74,63,53,0.7)', textoBtnVis: '#ffffff', borderBtnVis: 'transparent', textoBtnBaixar: '#ffffff', borderBtnBaixar: 'transparent', bordaGeral: '#e5e5cb', textoSubCaixa: '#1e293b' },
+  '#f5f5dc': { corDestaque: '#7a6347', cabecalho: '#ffffff', abaNormal: '#e5e5cb', abaAtiva: '#d5d5b9', fundoPrincipal: '#fefee2', btnVisualizar: '#7a6347', btnBaixar: '#047857', fundoCaixa: '#ffffff', fundoSubCaixa: '#f5f5dc', textoAba: '#4a3f35', textoAbaNormal: 'rgba(74,63,53,0.7)', textoBtnVis: '#ffffff', borderBtnVis: 'transparent', textoBtnBaixar: '#ffffff', borderBtnBaixar: 'transparent', bordaGeral: '#e5e5cb', textoSubCaixa: '#1e293b' },
   '#8b4513': { cabecalho: '#ffffff', abaNormal: '#8b4513', abaAtiva: '#6b340e', fundoPrincipal: '#d2b48c', btnVisualizar: '#6b340e', btnBaixar: '#047857', fundoCaixa: '#fff8dc', fundoSubCaixa: '#ffebcd', textoAba: '#ffffff', textoAbaNormal: 'rgba(255,255,255,0.7)', textoBtnVis: '#ffffff', borderBtnVis: 'transparent', textoBtnBaixar: '#ffffff', borderBtnBaixar: 'transparent', bordaGeral: '#8b4513', textoSubCaixa: '#1e293b' },
   
   // TEMAS DE ACESSIBILIDADE (bolinhas P, D, T, A e alto contraste)
@@ -53,19 +53,19 @@ const TEMAS_PREDEFINIDOS = {
   // Acromatopsia: só tons de cinza, diferenças pela claridade.
   '#3d3d3d': { cabecalho: '#ffffff', abaNormal: '#3d3d3d', abaAtiva: '#111111', fundoPrincipal: '#c8c8c8', btnVisualizar: '#1f1f1f', btnBaixar: '#000000', fundoCaixa: '#ffffff', fundoSubCaixa: '#f2f2f2', textoAba: '#ffffff', textoAbaNormal: 'rgba(255,255,255,0.85)', textoBtnVis: '#ffffff', borderBtnVis: 'transparent', textoBtnBaixar: '#ffffff', borderBtnBaixar: 'transparent', bordaGeral: '#3d3d3d', textoSubCaixa: '#000000' },
   // Alto contraste: preto, branco e amarelo, bordas grossas (ver index.css).
-  '#010101': { cabecalho: '#ffffff', abaNormal: '#000000', abaAtiva: '#000000', fundoPrincipal: '#ffffff', btnVisualizar: '#000000', btnBaixar: '#000000', fundoCaixa: '#ffffff', fundoSubCaixa: '#ffffff', textoAba: '#ffff00', textoAbaNormal: '#ffffff', textoBtnVis: '#ffff00', borderBtnVis: '#000000', textoBtnBaixar: '#ffff00', borderBtnBaixar: '#000000', bordaGeral: '#000000', textoSubCaixa: '#000000' },
+  '#010101': { textoSolido: '#ffff00', cabecalho: '#ffffff', abaNormal: '#000000', abaAtiva: '#000000', fundoPrincipal: '#ffffff', btnVisualizar: '#000000', btnBaixar: '#000000', fundoCaixa: '#ffffff', fundoSubCaixa: '#ffffff', textoAba: '#ffff00', textoAbaNormal: '#ffffff', textoBtnVis: '#ffff00', borderBtnVis: '#000000', textoBtnBaixar: '#ffff00', borderBtnBaixar: '#000000', bordaGeral: '#000000', textoSubCaixa: '#000000' },
 
   // TEMA BRANCO (Com contraste forçado)
-  '#ffffff': { cabecalho: '#ffffff', abaNormal: '#ffffff', abaAtiva: '#f1f5f9', fundoPrincipal: '#e2e8f0', btnVisualizar: '#0f172a', btnBaixar: '#047857', fundoCaixa: '#ffffff', fundoSubCaixa: '#f8fafc', textoAba: '#0f172a', textoAbaNormal: 'rgba(15,23,42,0.6)', textoBtnVis: '#ffffff', borderBtnVis: 'transparent', textoBtnBaixar: '#ffffff', borderBtnBaixar: 'transparent', bordaGeral: '#cbd5e1', textoSubCaixa: '#1e293b' },
+  '#ffffff': { corDestaque: '#0f172a', cabecalho: '#ffffff', abaNormal: '#ffffff', abaAtiva: '#f1f5f9', fundoPrincipal: '#e2e8f0', btnVisualizar: '#0f172a', btnBaixar: '#047857', fundoCaixa: '#ffffff', fundoSubCaixa: '#f8fafc', textoAba: '#0f172a', textoAbaNormal: 'rgba(15,23,42,0.6)', textoBtnVis: '#ffffff', borderBtnVis: 'transparent', textoBtnBaixar: '#ffffff', borderBtnBaixar: 'transparent', bordaGeral: '#cbd5e1', textoSubCaixa: '#1e293b' },
   // TEMA PRETO (Com contraste forçado)
-  '#000000': { cabecalho: '#0f172a', abaNormal: '#000000', abaAtiva: '#1e293b', fundoPrincipal: '#334155', btnVisualizar: '#ffffff', btnBaixar: '#047857', fundoCaixa: '#1e293b', fundoSubCaixa: '#0f172a', textoAba: '#ffffff', textoAbaNormal: 'rgba(255,255,255,0.6)', textoBtnVis: '#000000', borderBtnVis: 'transparent', textoBtnBaixar: '#ffffff', borderBtnBaixar: 'transparent', bordaGeral: '#475569', textoSubCaixa: '#f8fafc' }
+  '#000000': { corDestaque: '#ffffff', cabecalho: '#0f172a', abaNormal: '#000000', abaAtiva: '#1e293b', fundoPrincipal: '#334155', btnVisualizar: '#ffffff', btnBaixar: '#047857', fundoCaixa: '#1e293b', fundoSubCaixa: '#0f172a', textoAba: '#ffffff', textoAbaNormal: 'rgba(255,255,255,0.6)', textoBtnVis: '#000000', borderBtnVis: 'transparent', textoBtnBaixar: '#ffffff', borderBtnBaixar: 'transparent', bordaGeral: '#475569', textoSubCaixa: '#f8fafc' }
 };
 
 /**
  * Retorna o objeto de tema (cores derivadas) para uma cor principal.
  * Contém cálculo matemático de contraste para cores customizadas.
  */
-export const getTheme = (idOrHex) => garantirContrasteDoMenu(montarTema(idOrHex));
+export const getTheme = (idOrHex) => garantirContraste(montarTema(idOrHex));
 
 const montarTema = (idOrHex) => {
   if (TEMAS_PREDEFINIDOS[idOrHex]) return { corPrincipal: idOrHex, ...TEMAS_PREDEFINIDOS[idOrHex] };
@@ -91,11 +91,15 @@ const montarTema = (idOrHex) => {
 };
 
 // ============================================================================
-// CONTRASTE MÍNIMO (WCAG 2.1 AA = 4,5:1) PARA O TEXTO DO MENU
-// Em algumas paletas (laranja, amarelo, ciano, lilás...) o texto branco
-// semitransparente das abas ficava ilegível para pessoas com baixa visão.
-// Se a cor do tema não atingir 4,5:1, troca por branco sólido ou, se ainda
-// assim não der, por um tom escuro.
+// CONTRASTE MÍNIMO (WCAG 2.1 AA = 4,5:1) PARA TODOS OS TEXTOS QUE USAM A COR
+// DO TEMA
+// A cor principal serve para pintar, mas nem sempre para escrever: bege e
+// branco somem na caixa branca, e preto some na caixa escura. Por isso, nas
+// páginas, use:
+// - corTexto:    textos, ícones e bordas na cor do tema sobre as caixas
+// - corSolida + textoSolido: botões e faixas pintados com a cor do tema
+// - corNoEscuro: textos na cor do tema sobre o rodapé azul-escuro
+// Quando a cor do tema já é legível, ela não muda.
 // ============================================================================
 const CONTRASTE_MINIMO = 4.5;
 
@@ -123,23 +127,64 @@ export const razaoContraste = (corA, corB) => {
   return (l1 + 0.05) / (l2 + 0.05);
 };
 
-const corLegivel = (texto, fundo, fundoBase) => {
-  let corFundo = lerCor(fundo);
-  const corBase = lerCor(fundoBase) || [255, 255, 255, 1];
+const corLegivel = (texto, fundo) => {
+  const corFundo = lerCor(fundo);
   if (!corFundo) return texto;
-  if (corFundo[3] < 1) corFundo = misturar(corFundo, corBase);
   const corTexto = lerCor(texto);
   if (corTexto && razaoContraste(misturar(corTexto, corFundo), corFundo) >= CONTRASTE_MINIMO) return texto;
   if (razaoContraste([255, 255, 255], corFundo) >= CONTRASTE_MINIMO) return '#ffffff';
-  return '#0f172a';
+  return razaoContraste([15, 23, 42], corFundo) >= CONTRASTE_MINIMO ? '#0f172a' : '#000000';
 };
 
-const garantirContrasteDoMenu = (tema) => ({
-  ...tema,
-  textoAbaNormal: corLegivel(tema.textoAbaNormal, tema.abaNormal),
-  textoAba: corLegivel(tema.textoAba, tema.abaAtiva, tema.abaNormal),
-  textoCabecalho: corLegivel('#0f172a', tema.cabecalho)
-});
+const paraHex = (cor) => '#' + cor.slice(0, 3).map(v => Math.round(v).toString(16).padStart(2, '0')).join('');
+const opaca = (cor, base) => paraHex(misturar(lerCor(cor), lerCor(base)));
+
+/** A caixa das páginas deste tema é escura? (liga as cores claras de texto, ver tailwind.config.js) */
+export const ehTemaEscuro = (tema) => luminancia(lerCor(tema.fundoCaixa)) < 0.18;
+
+/** Escurece (ou clareia, em fundo escuro) a cor só o necessário para ser lida em todos os fundos. */
+const ajustarAteLer = (cor, fundos, minimo) => {
+  const original = lerCor(cor);
+  const lidos = fundos.map(lerCor);
+  const alvo = luminancia(lidos[0]) < 0.18 ? [255, 255, 255] : [0, 0, 0];
+  for (let parte = 0; parte < 1; parte += 0.04) {
+    const candidata = misturar([...alvo, parte], original);
+    // Os selos usam a própria cor bem clarinha (até 12,5%) atrás do texto.
+    const legivel = lidos.every(fundo => [fundo, misturar([...original.slice(0, 3), 0.125], fundo), misturar([...candidata.slice(0, 3), 0.125], fundo)]
+      .every(f => razaoContraste(candidata, f) >= minimo));
+    if (legivel) return paraHex(candidata);
+  }
+  return paraHex(alvo);
+};
+
+/** Uma cor fixa (vermelho do eixo X, verde do Y...) no tom que dá para ler nas caixas deste tema. */
+export const corLegivelNaCaixa = (tema, cor) => ajustarAteLer(cor, [tema.fundoCaixa, tema.fundoSubCaixa], CONTRASTE_MINIMO);
+
+const FUNDO_RODAPE = '#0f172a';
+
+/** Peça preta ou quase preta: a cor não aparece no fundo azul-escuro do visualizador 3D. */
+export const someNoVisualizador = (cor) => razaoContraste(lerCor(cor), [15, 23, 42]) < 1.6;
+
+const CONTRASTE_RODAPE = 7; // letra miúda: usa o nível AAA
+
+const garantirContraste = (tema) => {
+  const destaque = tema.corDestaque || tema.corPrincipal || '#000000';
+  // Opaca: na Cor Livre a aba ativa é uma sombra transparente, e o submenu deixava ver a página atrás.
+  const abaAtiva = opaca(tema.abaAtiva, tema.abaNormal);
+  return {
+    ...tema,
+    abaAtiva,
+    textoAbaNormal: corLegivel(tema.textoAbaNormal, tema.abaNormal),
+    textoAba: corLegivel(tema.textoAba, abaAtiva),
+    textoCabecalho: corLegivel('#0f172a', tema.cabecalho),
+    textoBtnVis: corLegivel(tema.textoBtnVis, tema.btnVisualizar),
+    textoBtnBaixar: corLegivel(tema.textoBtnBaixar, tema.btnBaixar),
+    corTexto: ajustarAteLer(destaque, [tema.fundoCaixa, tema.fundoSubCaixa], CONTRASTE_MINIMO),
+    corSolida: destaque,
+    textoSolido: corLegivel(tema.textoSolido || '#ffffff', destaque),
+    corNoEscuro: ajustarAteLer(tema.corPrincipal === '#511576' ? '#a0f658' : tema.corPrincipal || '#ffffff', [FUNDO_RODAPE], CONTRASTE_RODAPE)
+  };
+};
 
 const MAPA_COR_ION = {
   '#0e52c2': { cation: '#0e52c2', anion: '#dc2626' },

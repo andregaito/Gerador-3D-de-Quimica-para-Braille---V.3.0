@@ -10,7 +10,7 @@ const Producao = ({ item, theme }) => (
     <h4 className="font-bold text-slate-900">{item.titulo}</h4>
     <p>{item.autores}</p>
     <p className="text-sm text-slate-600">{[item.onde, item.ano].filter(Boolean).join(', ')}</p>
-    {item.link && <a href={item.link} target="_blank" rel="noopener noreferrer" className="font-semibold underline" style={{ color: theme.corPrincipal }}>Ler: {item.titulo}</a>}
+    {item.link && <a href={item.link} target="_blank" rel="noopener noreferrer" className="font-semibold underline" style={{ color: theme.corTexto }}>Ler: {item.titulo}</a>}
   </li>
 );
 

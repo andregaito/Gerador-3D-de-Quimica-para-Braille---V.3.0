@@ -4,7 +4,7 @@ import { montarMenu } from '../../data/rotas';
 
 const MENU = montarMenu();
 
-const classeItem = 'whitespace-nowrap px-3 sm:px-5 py-3 sm:py-4 text-[13px] sm:text-[14px] font-semibold transition-all duration-300 border-b-4 h-full flex items-center gap-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-white';
+const classeItem = 'whitespace-nowrap px-3 sm:px-5 py-3 sm:py-4 text-[0.8125rem] sm:text-[0.875rem] font-semibold transition-all duration-300 border-b-4 h-full flex items-center gap-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-white';
 
 // Submenu acessível: abre por clique/toque, teclado (Enter/Espaço) e mouse;
 // fecha com Esc, ao clicar fora ou ao tirar o foco do grupo.
@@ -47,7 +47,7 @@ function GrupoMenu({ item, activeTabId, theme }) {
       <ul
         id={idSubmenu}
         className={`absolute left-0 top-full w-64 max-w-[85vw] shadow-xl z-50 flex-col rounded-b-lg overflow-hidden border ${aberto ? 'flex' : 'hidden'}`}
-        style={{ backgroundColor: theme.abaAtiva, borderColor: theme.corPrincipal }}
+        style={{ backgroundColor: theme.abaAtiva, borderColor: theme.corTexto }}
       >
         {item.subItems.map((subTab) => {
           const atual = activeTabId === subTab.id;

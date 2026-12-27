@@ -56,7 +56,7 @@ const FormularioImpressao = ({ theme }) => {
 
   if (!aberto) {
     return (
-      <button type="button" onClick={() => setAberto(true)} className="inline-flex items-center px-6 py-3 text-white font-bold rounded-lg shadow-sm transition-all hover:opacity-90" style={{ backgroundColor: theme.corPrincipal }}>
+      <button type="button" onClick={() => setAberto(true)} className="inline-flex items-center px-6 py-3 text-white font-bold rounded-lg shadow-sm transition-all hover:opacity-90" style={{ backgroundColor: theme.corSolida, color: theme.textoSolido }}>
         Contar como foi a impressão
       </button>
     );
@@ -103,7 +103,7 @@ const FormularioImpressao = ({ theme }) => {
         <div className="flex flex-wrap gap-x-5 gap-y-2">
           {PUBLICOS.map(p => (
             <label key={p} className="flex items-center gap-2 text-sm text-slate-700 cursor-pointer">
-              <input type="checkbox" checked={f.publico.includes(p)} onChange={() => alternarPublico(p)} className="w-4 h-4" style={{ accentColor: theme.corPrincipal }} />{p}
+              <input type="checkbox" checked={f.publico.includes(p)} onChange={() => alternarPublico(p)} className="w-4 h-4" style={{ accentColor: theme.corTexto }} />{p}
             </label>
           ))}
         </div>
@@ -115,12 +115,12 @@ const FormularioImpressao = ({ theme }) => {
 
       <fieldset className="space-y-2 text-sm text-slate-700">
         <legend className={rotulo}>Autorizações</legend>
-        <label className="flex items-start gap-2 cursor-pointer"><input type="checkbox" checked={f.autorizaFotos} onChange={set('autorizaFotos')} className="w-4 h-4 mt-0.5" style={{ accentColor: theme.corPrincipal }} />Autorizo o projeto a compartilhar as fotos da peça nas redes sociais, com crédito.</label>
-        <label className="flex items-start gap-2 cursor-pointer"><input type="checkbox" checked={f.autorizaPesquisa} onChange={set('autorizaPesquisa')} className="w-4 h-4 mt-0.5" style={{ accentColor: theme.corPrincipal }} />Autorizo usar este relato, sem meu nome e sem dados dos alunos, em pesquisa acadêmica sobre o projeto (avaliada por Comitê de Ética em Pesquisa).</label>
+        <label className="flex items-start gap-2 cursor-pointer"><input type="checkbox" checked={f.autorizaFotos} onChange={set('autorizaFotos')} className="w-4 h-4 mt-0.5" style={{ accentColor: theme.corTexto }} />Autorizo o projeto a compartilhar as fotos da peça nas redes sociais, com crédito.</label>
+        <label className="flex items-start gap-2 cursor-pointer"><input type="checkbox" checked={f.autorizaPesquisa} onChange={set('autorizaPesquisa')} className="w-4 h-4 mt-0.5" style={{ accentColor: theme.corTexto }} />Autorizo usar este relato, sem meu nome e sem dados dos alunos, em pesquisa acadêmica sobre o projeto (avaliada por Comitê de Ética em Pesquisa).</label>
         <p className="text-xs text-slate-600 text-justify">Por favor, não envie fotos em que apareça o rosto de estudantes sem a autorização por escrito dos responsáveis.</p>
       </fieldset>
 
-      <button type="submit" className="inline-flex items-center px-6 py-3 text-white font-bold rounded-lg shadow-sm transition-all hover:opacity-90" style={{ backgroundColor: theme.corPrincipal }}>
+      <button type="submit" className="inline-flex items-center px-6 py-3 text-white font-bold rounded-lg shadow-sm transition-all hover:opacity-90" style={{ backgroundColor: theme.corSolida, color: theme.textoSolido }}>
         <Send className="w-5 h-5 mr-2" aria-hidden="true" />Abrir o e-mail com o relato
       </button>
     </form>

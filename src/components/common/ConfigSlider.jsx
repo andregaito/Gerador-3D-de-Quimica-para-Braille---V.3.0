@@ -43,7 +43,7 @@ const ConfigSlider = ({ label, value, min, max, step, unit, onChange, cor, unida
 
   return (
     <div className="flex flex-col">
-      <div className="flex justify-between items-center mb-1 gap-2">
+      <div className="rotulo-e-valor flex justify-between items-center mb-1 gap-2">
         <label htmlFor={id} className="text-xs font-bold text-slate-600 uppercase">{label}</label>
         <span className="flex items-center gap-1 text-xs font-mono px-1.5 py-0.5 rounded transition-colors" style={{ color: cor, backgroundColor: `${cor}1A`, border: `1px solid ${cor}33` }}>
           <label htmlFor={idNumero} className="sr-only">{`${label}, valor em ${falada}`}</label>

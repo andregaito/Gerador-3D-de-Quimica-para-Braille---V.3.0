@@ -17,19 +17,68 @@ html {
   }
 }
 
+/* Tema preto: desenhos em traço escuro (formas da régua) e textos dos gráficos ficam claros. */
+html[data-tema="escuro"] .desenho-escuro { filter: invert(1); }
+html[data-tema="escuro"] { color-scheme: dark; }
+:where(html[data-tema="escuro"]) :is(input, textarea, select) { background-color: #0f172a; }
+.recharts-text { fill: currentColor; }
+::placeholder { color: currentColor; opacity: 0.75; }
+
 /* ==========================================================================
    ALTO CONTRASTE (bolinha com óculos na paleta de cores)
-   Para pessoas com baixa visão: textos cinza-claros viram preto, bordas
-   ficam grossas e pretas, links sublinhados e foco do teclado bem visível.
+   Para pessoas com baixa visão: letras bem maiores, textos pretos no branco
+   (ou brancos e amarelos no preto), bordas grossas, links sublinhados e foco
+   do teclado bem visível. Os cinzas viram preto em tailwind.config.js.
    ========================================================================== */
+
+/* Todas as medidas do site são em rem: aumentar a raiz aumenta letras, botões
+   e espaços juntos (37,5% a mais). As letras miúdas crescem ainda mais. */
+html[data-contraste="alto"] { font-size: 137.5%; }
+/* (:not(...) evita encolher quem já tem um tamanho maior no computador, como sm:text-xl.) */
+html[data-contraste="alto"] :is(.text-xs, .text-\[0\.5625rem\], .text-\[0\.625rem\], .text-\[0\.6875rem\], .text-\[0\.8125rem\]):not([class*="sm:text-"]) { font-size: 0.9375rem; }
+html[data-contraste="alto"] .text-xs:not([class*="sm:text-"]) { line-height: 1.4; }
+html[data-contraste="alto"] .text-sm:not([class*="sm:text-"]) { font-size: 1rem; line-height: 1.5; }
+@media (max-width: 639px) {
+  html[data-contraste="alto"] :is(.text-xs, .text-\[0\.625rem\], .text-\[0\.8125rem\])[class*="sm:text-"] { font-size: 0.9375rem; }
+  html[data-contraste="alto"] .text-xs[class*="sm:text-"] { line-height: 1.4; }
+  /* O quadro de medidas ocupa a largura toda: o botão de girar desce. */
+  html[data-contraste="alto"] .botao-girar { top: 8.5rem; }
+  html[data-contraste="alto"] .ajuda-visualizador { padding: 0 5.5rem 0 1rem; text-align: left; }
+  /* A paleta fica acima do título, e não ao lado, e as margens internas diminuem. */
+  html[data-contraste="alto"] #conteudo .p-8 { padding: 1.25rem; }
+  html[data-contraste="alto"] #conteudo .p-6 { padding: 1rem; }
+  html[data-contraste="alto"] #conteudo .rounded-xl:has(.absolute.top-6):not(:has(.-mt-8)) { padding-top: 5rem; }
+  html[data-contraste="alto"] #conteudo .pr-28 { padding-right: 0; }
+  /* As celas Braille quebram a linha quando não cabem, em vez de quatro fixas. */
+  html[data-contraste="alto"] #celas-braille-2d { display: flex; flex-wrap: wrap; column-gap: 0.25rem; }
+  html[data-contraste="alto"] #celas-braille-2d > .col-span-4 { width: 100%; }
+  html[data-contraste="alto"] #celas-braille-2d { padding: 0.5rem; }
+  html[data-contraste="alto"] #celas-braille-2d .nome-da-cela { width: 4.5rem; font-size: 0.8125rem; }
+  html[data-contraste="alto"] .quadro-dimensoes { left: 0.5rem; right: 0.5rem; padding: 0.5rem; }
+}
+@media (min-width: 640px) {
+  html[data-contraste="alto"] .sm\:text-sm { font-size: 1rem; line-height: 1.5; }
+}
+/* Texto justificado abre buracos entre as palavras quando a letra é grande. */
+html[data-contraste="alto"] .text-justify { text-align: left; }
+
+/* Com letra grande, quatro controles por linha não cabem: ficam dois. */
+@media (min-width: 640px) {
+  html[data-contraste="alto"] #conteudo :is(.md\:grid-cols-4, .md\:grid-cols-3, .sm\:grid-cols-3) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  html[data-contraste="alto"] #conteudo :is(.md\:col-span-4, .sm\:col-span-3) { grid-column: 1 / -1; }
+}
+html[data-contraste="alto"] #conteudo [role="group"] > .w-20 { width: 6.75rem; }
+html[data-contraste="alto"] .nome-da-cela { width: 5.5rem; }
+html[data-contraste="alto"] .rotulo-e-valor { flex-wrap: wrap; }
+html[data-contraste="alto"] .grid-flow-col { grid-auto-columns: 7.5rem; }
+html[data-contraste="alto"] #conteudo { overflow-wrap: break-word; }
+/* E-mails e endereços compridos quebram a linha em vez de alargar a página. */
+html[data-contraste="alto"] #conteudo :is(p, li, dd) { overflow-wrap: anywhere; }
+
 html[data-contraste="alto"] body {
   background: #ffffff;
-}
-html[data-contraste="alto"] :is(.text-slate-300, .text-slate-400, .text-slate-500, .text-slate-600, .text-slate-700, .text-gray-400, .text-gray-500, .text-gray-600) {
-  color: #000000 !important;
-}
-html[data-contraste="alto"] #conteudo :is(.border, .border-2, .border-slate-200, .border-slate-300) {
-  border-color: #000000 !important;
 }
 html[data-contraste="alto"] #conteudo .rounded-xl {
   border: 3px solid #000000 !important;
@@ -43,11 +92,26 @@ html[data-contraste="alto"] :focus-visible {
   outline-offset: 3px !important;
   box-shadow: 0 0 0 7px #ffff00 !important;
 }
-html[data-contraste="alto"] #conteudo :is(.bg-slate-50, .bg-slate-100, .bg-blue-50\/80, .bg-white\/50, .bg-white\/70) {
-  background-color: #ffffff !important;
-}
 html[data-contraste="alto"] #conteudo .opacity-80 {
   opacity: 1 !important;
+}
+
+/* Rodapé: preto com textos brancos e links amarelos sublinhados, como o menu. */
+html[data-contraste="alto"] footer {
+  background: #000000;
+  border-top: 4px solid #ffff00;
+}
+html[data-contraste="alto"] footer :is(h3, p) { color: #ffffff; }
+html[data-contraste="alto"] footer a { color: #ffff00 !important; }
+html[data-contraste="alto"] :is(footer, nav) :focus-visible {
+  outline-color: #ffff00 !important;
+  box-shadow: none !important;
+}
+
+/* No celular o menu com letra grande tomaria boa parte da tela se ficasse preso no topo. */
+@media (max-width: 900px) {
+  html[data-contraste="alto"] nav { position: static; }
+  html[data-contraste="alto"] { scroll-padding-top: 1rem; }
 }
 
 /* Campos e botões com fórmulas: fonte sem largura fixa. A fonte "monospace" de

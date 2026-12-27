@@ -1,3 +1,4 @@
+import { corLegivelNaCaixa } from '../../data/theme';
 import { useState, useEffect, useMemo, useCallback } from 'react';
 import { registrar } from '../../utils/metricas';
 import { PainelAba, CabecalhoAba } from '../../components/common/PainelAba';
@@ -134,7 +135,7 @@ const DadosRadioativosTab = ({ theme, corPrincipal, setCorPrincipal }) => {
     setDadosExperimentais(novosDados);
   }, [quantidadeInicial]);
 
-  const corComplementar = useMemo(() => obterCorComplementar(corPrincipal), [corPrincipal]);
+  const corComplementar = corLegivelNaCaixa(theme, obterCorComplementar(corPrincipal));
 
   const parametrosMatematicos = useMemo(() => {
     const p = facesRadioativas / 6;
@@ -247,7 +248,7 @@ const DadosRadioativosTab = ({ theme, corPrincipal, setCorPrincipal }) => {
                 value={facesRadioativas}
                 onChange={(e) => setFacesRadioativas(Number(e.target.value))}
                 className="w-20 text-center border border-slate-300 rounded-md py-1.5 px-2 focus:outline-none focus:ring-2 transition-all font-bold bg-white"
-                style={{ outlineColor: corPrincipal }}
+                style={{ outlineColor: theme.corTexto }}
               >
                 {[0, 1, 2, 3, 4, 5].map((val) => (
                   <option key={val} value={val}>{val}/6</option>
@@ -263,7 +264,7 @@ const DadosRadioativosTab = ({ theme, corPrincipal, setCorPrincipal }) => {
                 value={quantidadeInicial}
                 onChange={handleQuantidadeInicial}
                 className="w-20 text-center border border-slate-300 rounded-md py-1.5 px-2 focus:outline-none focus:ring-2 transition-all font-bold"
-                style={{ outlineColor: corPrincipal }}
+                style={{ outlineColor: theme.corTexto }}
               />
             </div>
 
@@ -271,8 +272,8 @@ const DadosRadioativosTab = ({ theme, corPrincipal, setCorPrincipal }) => {
               <button
                 onClick={handleJogarDados}
                 disabled={simulacaoConcluida}
-                className={`flex items-center gap-2 px-4 py-2 rounded-md font-bold text-white shadow-sm transition-all ${simulacaoConcluida ? 'opacity-50 cursor-not-allowed bg-slate-400' : 'hover:opacity-90 active:scale-95'}`}
-                style={{ backgroundColor: simulacaoConcluida ? undefined : corPrincipal }}
+                className={`flex items-center gap-2 px-4 py-2 rounded-md font-bold text-white shadow-sm transition-all ${simulacaoConcluida ? 'opacity-50 cursor-not-allowed bg-slate-500' : 'hover:opacity-90 active:scale-95'}`}
+                style={{ backgroundColor: simulacaoConcluida ? undefined : theme.corSolida, color: simulacaoConcluida ? undefined : theme.textoSolido }}
                 title="Simular a próxima rodada de lançamento de dados"
               >
                 <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
@@ -296,7 +297,7 @@ const DadosRadioativosTab = ({ theme, corPrincipal, setCorPrincipal }) => {
           
           <div className="w-full lg:w-3/5 xl:w-2/3 flex flex-col gap-8">
             <div className="bg-white rounded-lg shadow-sm border border-slate-200 overflow-hidden">
-              <div className="px-6 py-4 font-bold text-lg text-white" style={{ backgroundColor: corPrincipal }}>
+              <div className="px-6 py-4 font-bold text-lg text-white" style={{ backgroundColor: theme.corSolida, color: theme.textoSolido }}>
                 Conjunto de Dados: {facesRadioativas} Face{facesRadioativas !== 1 ? 's' : ''} Radioativa{facesRadioativas !== 1 ? 's' : ''}
               </div>
               <div className="divide-y divide-slate-200 text-sm sm:text-base">
@@ -324,7 +325,7 @@ const DadosRadioativosTab = ({ theme, corPrincipal, setCorPrincipal }) => {
             <div className="h-[450px] bg-white p-4 rounded-lg shadow-inner border border-slate-200 relative">
               <ResponsiveContainer width="100%" height="100%">
                 <LineChart data={dadosFiltradosGrafico} margin={{ top: 20, right: 30, left: 20, bottom: 20 }}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+                  <CartesianGrid strokeDasharray="3 3" stroke="currentColor" strokeOpacity={0.2} />
                   <XAxis dataKey="rodada" label={{ value: 'Nº de Rodadas', position: 'insideBottom', offset: -10 }} />
                   <YAxis 
                     label={{ 
@@ -336,7 +337,7 @@ const DadosRadioativosTab = ({ theme, corPrincipal, setCorPrincipal }) => {
                     domain={[0, limiteYAxis]} 
                   />
                   <Tooltip 
-                    contentStyle={{ borderRadius: '8px', border: 'none', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' }}
+                    contentStyle={{ backgroundColor: theme.fundoCaixa, borderRadius: '8px', border: 'none', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' }}
                     labelFormatter={(label) => `Rodada: ${label}`}
                     formatter={(value, name) => [String(value).replace('.', ','), name]}
                   />
@@ -346,7 +347,7 @@ const DadosRadioativosTab = ({ theme, corPrincipal, setCorPrincipal }) => {
                     type="monotone" 
                     name="Quant. Dados" 
                     dataKey="experimental" 
-                    stroke={corPrincipal} 
+                    stroke={theme.corTexto} 
                     strokeWidth={3} 
                     activeDot={{ r: 6 }} 
                     connectNulls 
@@ -364,7 +365,7 @@ const DadosRadioativosTab = ({ theme, corPrincipal, setCorPrincipal }) => {
                     type="monotone" 
                     name={`Eq. Teórica Meia Vida: N(t) = ${quantidadeInicial}e^{-${lambdaFormatado}t}`}
                     dataKey="teorico" 
-                    stroke="#94a3b8" 
+                    stroke={corLegivelNaCaixa(theme, '#64748b')} 
                     strokeWidth={2} 
                     strokeDasharray="5 5" 
                     dot={false} 
@@ -377,8 +378,8 @@ const DadosRadioativosTab = ({ theme, corPrincipal, setCorPrincipal }) => {
                 <div 
                   className="absolute left-1/2 -translate-x-1/2 top-[100px] bg-white/90 backdrop-blur-sm px-3.5 py-1 rounded-full shadow-sm text-xs sm:text-sm font-bold border pointer-events-none flex items-center gap-1 z-10 transition-colors duration-300"
                   style={{ 
-                    borderColor: corPrincipal,
-                    color: corPrincipal 
+                    borderColor: theme.corTexto,
+                    color: theme.corTexto 
                   }}
                 >
                   <span>Idealidade R² = {r2ValorCalculado}</span>
@@ -390,7 +391,7 @@ const DadosRadioativosTab = ({ theme, corPrincipal, setCorPrincipal }) => {
           <div className="w-full lg:w-2/5 xl:w-1/3 bg-white rounded-lg shadow-sm border border-slate-200 overflow-hidden flex flex-col h-full">
             <div className="flex-1 max-h-[725px] overflow-y-auto">
               <table className="w-full text-sm text-left text-slate-600">
-                <thead className="text-xs text-white uppercase sticky top-0 z-10 shadow-sm" style={{ backgroundColor: corPrincipal }}>
+                <thead className="text-xs text-white uppercase sticky top-0 z-10 shadow-sm" style={{ backgroundColor: theme.corSolida, color: theme.textoSolido }}>
                   <tr>
                     <th scope="col" className="px-3 py-3 text-center">Rodada</th>
                     <th scope="col" className="px-3 py-3 text-center">Quant. Exp.</th>
@@ -411,11 +412,11 @@ const DadosRadioativosTab = ({ theme, corPrincipal, setCorPrincipal }) => {
                           value={linha.experimental}
                           onChange={(e) => handleInputChange(index, e.target.value)}
                           className="w-full text-center border border-slate-300 rounded-md py-1 px-1 focus:outline-none focus:ring-2 transition-all"
-                          style={{ outlineColor: corPrincipal }}
+                          style={{ outlineColor: theme.corTexto }}
                           placeholder="-"
                         />
                       </td>
-                      <td className="px-3 py-2 text-center font-medium text-slate-500">
+                      <td className="px-3 py-2 text-center font-medium text-slate-600">
                         {String(linha.teorico).replace('.', ',')}
                       </td>
                     </tr>
@@ -423,7 +424,7 @@ const DadosRadioativosTab = ({ theme, corPrincipal, setCorPrincipal }) => {
                 </tbody>
               </table>
             </div>
-            <div className="p-3 bg-slate-50 text-xs text-slate-500 text-center border-t border-slate-200">
+            <div className="p-3 bg-slate-50 text-xs text-slate-600 text-center border-t border-slate-200">
               Clique em <strong>Jogar Dados</strong> para simular rodadas ou digite manualmente.
             </div>
           </div>
@@ -443,7 +444,7 @@ const DadosRadioativosTab = ({ theme, corPrincipal, setCorPrincipal }) => {
           <div className="overflow-x-auto mb-8 shadow-sm rounded-lg border border-slate-200">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr style={{ backgroundColor: `${corPrincipal}20` }}>
+                <tr style={{ backgroundColor: `${theme.corTexto}20` }}>
                   <th className="p-4 font-semibold text-slate-800 border-b border-slate-200">Componente</th>
                   <th className="p-4 font-semibold text-slate-800 border-b border-slate-200">Quantidade</th>
                   <th className="p-4 font-semibold text-slate-800 border-b border-slate-200">Tempo Estimado</th>
@@ -492,10 +493,10 @@ const DadosRadioativosTab = ({ theme, corPrincipal, setCorPrincipal }) => {
                 download={arq.arquivo}
                 onClick={() => registrar('download', { ferramenta: 'dados-radioativos', item: arq.arquivo })}
                 className="flex flex-col items-start px-6 py-3 rounded-lg text-white font-semibold transition-opacity hover:opacity-90"
-                style={{ backgroundColor: corPrincipal }}
+                style={{ backgroundColor: theme.corSolida, color: theme.textoSolido }}
               >
                 <span>{arq.rotulo}</span>
-                <span className="text-xs font-normal opacity-90">{arq.detalhe} · arquivo 3MF de {arq.tamanho}</span>
+                <span className="text-xs font-normal">{arq.detalhe} · arquivo 3MF de {arq.tamanho}</span>
               </a>
             ))}
             {manualDisponivel ? (
@@ -505,7 +506,7 @@ const DadosRadioativosTab = ({ theme, corPrincipal, setCorPrincipal }) => {
                 rel="noopener noreferrer"
                 onClick={() => registrar('download', { ferramenta: 'dados-radioativos', item: 'manual-regras.pdf' })}
                 className="flex items-center gap-2 px-6 py-3 rounded-lg text-slate-700 font-semibold border-2 bg-white hover:bg-slate-50 transition-colors"
-                style={{ borderColor: corPrincipal }}
+                style={{ borderColor: theme.corTexto }}
               >
                 Abrir Manual de Regras (PDF)
               </a>
@@ -520,7 +521,7 @@ const DadosRadioativosTab = ({ theme, corPrincipal, setCorPrincipal }) => {
           <h3 className="font-bold text-lg mb-4 text-slate-800">Montagem e Resultado</h3>
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
             <div className="bg-white p-4 rounded-lg border border-slate-200 shadow-sm">
-              <MontagemDado3D corPrincipal={corPrincipal} />
+              <MontagemDado3D theme={theme} />
             </div>
             <div className="flex flex-col gap-4">
               <figure className="bg-white p-2 rounded-lg border border-slate-200 shadow-sm">

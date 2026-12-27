@@ -27,7 +27,7 @@ const CartasTab = ({ theme, corPrincipal, setCorPrincipal }) => (
               className="block p-5 rounded-lg border-2 bg-white/60 hover:shadow-md transition-shadow focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
               style={{ borderColor: theme.bordaGeral }}
             >
-              <span className="block text-sm font-bold uppercase tracking-wide" style={{ color: theme.corPrincipal }}>Carta de {carta.categoria}</span>
+              <span className="block text-sm font-bold uppercase tracking-wide" style={{ color: theme.corTexto }}>Carta de {carta.categoria}</span>
               <span className="block text-xl font-bold text-slate-900 mt-1">{carta.nome}</span>
             </Link>
           </li>

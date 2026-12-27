@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Box, Ruler, Info, Palette, Eye, EyeOff, Copy, Trash2, RotateCcw, Crosshair, Eraser, PenLine } from 'lucide-react';
 import { PainelAba, CabecalhoAba, DestaqueAba, TEXTO_ABA } from '../../components/common/PainelAba';
+import { corLegivelNaCaixa } from '../../data/theme';
 import ConfigSlider from '../../components/common/ConfigSlider';
 import Visualizador3D from '../../components/common/Visualizador3D';
 import AvisoTamanhoMesa from '../../components/common/AvisoTamanhoMesa';
@@ -40,7 +41,7 @@ const CampoMM = ({ id, rotulo, valor, onMudar, cor, min = 1, max = 300 }) => {
           className="w-full py-1.5 font-mono font-bold outline-none bg-transparent"
           style={{ color: cor || '#0f172a' }}
         />
-        <span className="text-xs text-slate-500" aria-hidden="true">mm</span>
+        <span className="text-xs text-slate-600" aria-hidden="true">mm</span>
       </div>
     </div>
   );
@@ -126,7 +127,7 @@ const ReguasQuimicasTab = ({ theme, corPrincipal, setCorPrincipal, autoRotate, s
           Monte uma <strong>régua estêncil</strong> para desenhar estruturas químicas, vidrarias e formas geométricas. A régua tem <strong>escala milimétrica gravada</strong> (como uma trena) e <strong>recortes vazados</strong> que atravessam a peça: é só passar a caneta ou o lápis por dentro. Arraste as formas prontas para o quadro, ou envie a sua própria silhueta em <strong>PNG, JPG ou SVG</strong>, e organize tudo do jeito que quiser.
         </p>
         <DestaqueAba theme={theme} className="flex items-center gap-3">
-          <Info className="w-6 h-6 flex-shrink-0" style={{ color: theme.corPrincipal }} aria-hidden="true" />
+          <Info className="w-6 h-6 flex-shrink-0" style={{ color: theme.corTexto }} aria-hidden="true" />
           <span className="text-sm sm:text-base leading-relaxed text-justify">A régua já sai <strong>deitada</strong>, na posição certa para imprimir, sem suporte. No verso fica gravado em baixo-relevo <strong>&ldquo;{TEXTO_VERSO_REGUA}&rdquo;</strong>. Para destacar a escala, troque o filamento na altura das marcações (impressão em duas cores).</span>
         </DestaqueAba>
       </PainelAba>
@@ -138,9 +139,9 @@ const ReguasQuimicasTab = ({ theme, corPrincipal, setCorPrincipal, autoRotate, s
           <fieldset className="min-w-0">
             <legend className="block text-sm font-bold text-slate-700 mb-3 uppercase tracking-wide">1. Medidas da régua</legend>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 bg-slate-50 p-4 rounded-lg border border-slate-200 shadow-sm">
-              <ConfigSlider label="Comprimento (X)" value={config.comprimentoCm} min={String(lim.comprimentoCm.min)} max={String(lim.comprimentoCm.max)} step={String(lim.comprimentoCm.passo)} unit="cm" unidadeFalada="centímetros" onChange={setCm('comprimentoCm')} cor={COR_X} />
-              <ConfigSlider label="Largura (Y)" value={config.larguraCm} min={String(lim.larguraCm.min)} max={String(lim.larguraCm.max)} step={String(lim.larguraCm.passo)} unit="cm" unidadeFalada="centímetros" onChange={setCm('larguraCm')} cor={COR_Y} />
-              <ConfigSlider label="Espessura (Z)" value={config.espessura} min={String(lim.espessura.min)} max={String(lim.espessura.max)} step={String(lim.espessura.passo)} unit="mm" onChange={setNumero('espessura')} cor="#2563eb" />
+              <ConfigSlider label="Comprimento (X)" value={config.comprimentoCm} min={String(lim.comprimentoCm.min)} max={String(lim.comprimentoCm.max)} step={String(lim.comprimentoCm.passo)} unit="cm" unidadeFalada="centímetros" onChange={setCm('comprimentoCm')} cor={corLegivelNaCaixa(theme, COR_X)} />
+              <ConfigSlider label="Largura (Y)" value={config.larguraCm} min={String(lim.larguraCm.min)} max={String(lim.larguraCm.max)} step={String(lim.larguraCm.passo)} unit="cm" unidadeFalada="centímetros" onChange={setCm('larguraCm')} cor={corLegivelNaCaixa(theme, COR_Y)} />
+              <ConfigSlider label="Espessura (Z)" value={config.espessura} min={String(lim.espessura.min)} max={String(lim.espessura.max)} step={String(lim.espessura.passo)} unit="mm" onChange={setNumero('espessura')} cor={corLegivelNaCaixa(theme, '#2563eb')} />
               <div className="sm:col-span-3 flex flex-wrap gap-x-6 gap-y-2 pt-2 border-t border-slate-200">
                 <label className="flex items-center gap-2 text-sm font-semibold text-slate-700 cursor-pointer">
                   <input type="checkbox" checked={config.escalaSuperior} onChange={(e) => atualizar({ escalaSuperior: e.target.checked })} className="w-4 h-4" /> Escala na borda de cima
@@ -158,12 +159,12 @@ const ReguasQuimicasTab = ({ theme, corPrincipal, setCorPrincipal, autoRotate, s
             <legend className="block text-sm font-bold text-slate-700 mb-3 uppercase tracking-wide">2. Espessura das linhas</legend>
             <div className="bg-slate-50 p-4 rounded-lg border border-slate-200 shadow-sm space-y-4">
               <div>
-                <ConfigSlider label="Largura dos traços vazados (cadeias, ligações, anel)" value={config.tracoCaneta} min={String(lim.tracoCaneta.min)} max={String(lim.tracoCaneta.max)} step={String(lim.tracoCaneta.passo)} unit="mm" onChange={(e) => setTraco(parseFloat(e.target.value))} cor={theme.corPrincipal} />
+                <ConfigSlider label="Largura dos traços vazados (cadeias, ligações, anel)" value={config.tracoCaneta} min={String(lim.tracoCaneta.min)} max={String(lim.tracoCaneta.max)} step={String(lim.tracoCaneta.passo)} unit="mm" onChange={(e) => setTraco(parseFloat(e.target.value))} cor={theme.corTexto} />
                 <div className="flex flex-wrap gap-2 mt-2" aria-label="Sugestões por instrumento de escrita">
                   {SUGESTOES_TRACO.map(s => (
                     <button key={s.id} type="button" onClick={() => setTraco(s.valor)} aria-pressed={Math.abs(config.tracoCaneta - s.valor) < 0.01}
                       className={`flex items-center gap-1 px-2.5 py-1 text-xs font-semibold rounded border ${Math.abs(config.tracoCaneta - s.valor) < 0.01 ? 'text-white' : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50'}`}
-                      style={Math.abs(config.tracoCaneta - s.valor) < 0.01 ? { backgroundColor: theme.corPrincipal, borderColor: theme.corPrincipal } : {}}>
+                      style={Math.abs(config.tracoCaneta - s.valor) < 0.01 ? { backgroundColor: theme.corSolida, color: theme.textoSolido, borderColor: theme.corSolida } : {}}>
                       <PenLine className="w-3.5 h-3.5" /> {s.rotulo} → {virgula(s.valor)} mm
                     </button>
                   ))}
@@ -179,7 +180,7 @@ const ReguasQuimicasTab = ({ theme, corPrincipal, setCorPrincipal, autoRotate, s
                   ].map(op => {
                     const ativo = config.relevoEscala === op.valor;
                     return (
-                      <label key={op.valor} className={`flex gap-2 p-3 rounded-lg border-2 cursor-pointer bg-white ${ativo ? '' : 'border-slate-200'}`} style={ativo ? { borderColor: theme.corPrincipal } : {}}>
+                      <label key={op.valor} className={`flex gap-2 p-3 rounded-lg border-2 cursor-pointer bg-white ${ativo ? '' : 'border-slate-200'}`} style={ativo ? { borderColor: theme.corTexto } : {}}>
                         <input type="radio" name="reguaRelevo" value={op.valor} checked={ativo} onChange={() => atualizar({ relevoEscala: op.valor })} className="mt-0.5 w-4 h-4" />
                         <span><span className="block text-sm font-bold text-slate-800">{op.titulo}</span><span className="block text-xs text-slate-600">{op.texto}</span></span>
                       </label>
@@ -188,12 +189,12 @@ const ReguasQuimicasTab = ({ theme, corPrincipal, setCorPrincipal, autoRotate, s
                 </div>
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 pt-3 border-t border-slate-200">
-                <ConfigSlider label="Largura das marcações" value={config.larguraMarca} min={String(lim.larguraMarca.min)} max={String(lim.larguraMarca.max)} step={String(lim.larguraMarca.passo)} unit="mm" onChange={setNumero('larguraMarca')} cor={theme.corPrincipal} />
+                <ConfigSlider label="Largura das marcações" value={config.larguraMarca} min={String(lim.larguraMarca.min)} max={String(lim.larguraMarca.max)} step={String(lim.larguraMarca.passo)} unit="mm" onChange={setNumero('larguraMarca')} cor={theme.corTexto} />
                 {config.relevoEscala === 'positivo' && (
-                  <ConfigSlider label="Borda elevada" value={config.moldura} min={String(lim.moldura.min)} max={String(lim.moldura.max)} step={String(lim.moldura.passo)} unit="mm" onChange={setNumero('moldura')} cor={theme.corPrincipal} />
+                  <ConfigSlider label="Borda elevada" value={config.moldura} min={String(lim.moldura.min)} max={String(lim.moldura.max)} step={String(lim.moldura.passo)} unit="mm" onChange={setNumero('moldura')} cor={theme.corTexto} />
                 )}
-                <ConfigSlider label={config.relevoEscala === 'positivo' ? 'Rebaixo da faixa' : 'Profundidade da escala'} value={config.profundidadeMarca} min={String(lim.profundidadeMarca.min)} max={String(lim.profundidadeMarca.max)} step={String(lim.profundidadeMarca.passo)} unit="mm" onChange={setNumero('profundidadeMarca')} cor={theme.corPrincipal} />
-                <ConfigSlider label="Profundidade do verso" value={config.profundidadeVerso} min={String(lim.profundidadeVerso.min)} max={String(lim.profundidadeVerso.max)} step={String(lim.profundidadeVerso.passo)} unit="mm" onChange={setNumero('profundidadeVerso')} cor={theme.corPrincipal} />
+                <ConfigSlider label={config.relevoEscala === 'positivo' ? 'Rebaixo da faixa' : 'Profundidade da escala'} value={config.profundidadeMarca} min={String(lim.profundidadeMarca.min)} max={String(lim.profundidadeMarca.max)} step={String(lim.profundidadeMarca.passo)} unit="mm" onChange={setNumero('profundidadeMarca')} cor={theme.corTexto} />
+                <ConfigSlider label="Profundidade do verso" value={config.profundidadeVerso} min={String(lim.profundidadeVerso.min)} max={String(lim.profundidadeVerso.max)} step={String(lim.profundidadeVerso.passo)} unit="mm" onChange={setNumero('profundidadeVerso')} cor={theme.corTexto} />
               </div>
               {(medidas.profundidadeMarca < Math.abs(config.profundidadeMarca) - 1e-6 || medidas.profundidadeVerso < Math.abs(config.profundidadeVerso) - 1e-6) && (
                 <p className="text-xs font-semibold text-amber-900">Com {virgula(medidas.espessura)} mm de espessura, cada gravação vai até {virgula(medidas.profundidadeMarca, 2)} mm, para sobrar material entre a frente e o verso.</p>
@@ -209,7 +210,7 @@ const ReguasQuimicasTab = ({ theme, corPrincipal, setCorPrincipal, autoRotate, s
             <legend className="block text-sm font-bold text-slate-700 mb-3 uppercase tracking-wide">3. Quadro 2D: monte os recortes</legend>
             <div className="space-y-4">
               <PaletaFormas
-                traco={config.tracoCaneta} imagens={imagens} cor={theme.corPrincipal}
+                traco={config.tracoCaneta} imagens={imagens} cor={theme.corTexto} corSobre={theme.fundoCaixa}
                 onAdicionar={(item) => adicionarItem(item)} onRemoverImagem={removerImagem}
                 onEnviar={enviarImagem} enviando={enviando} erroEnvio={erroEnvio}
               />
@@ -220,10 +221,10 @@ const ReguasQuimicasTab = ({ theme, corPrincipal, setCorPrincipal, autoRotate, s
                 onSelecionar={setSelecionadoId} onAtualizar={atualizarElemento}
                 onRemover={removerElemento} onSoltar={(item, x, y) => adicionarItem(item, x, y)}
               />
-              <p className="text-xs text-slate-600">Arraste as formas da barra para o quadro (ou clique nelas). Clique numa forma do quadro para selecionar: aparecem o contorno pontilhado e as medidas <strong style={{ color: COR_X }}>X</strong> e <strong style={{ color: COR_Y }}>Y</strong>. Arraste para mover e puxe a bolinha do canto para mudar o tamanho. No teclado: Tab escolhe, setas movem (Shift + seta anda 5 mm), Delete apaga. O retângulo tracejado branco é a área útil, longe das escalas e das bordas.</p>
+              <p className="text-xs text-slate-600">Arraste as formas da barra para o quadro (ou clique nelas). Clique numa forma do quadro para selecionar: aparecem o contorno pontilhado e as medidas <strong style={{ color: corLegivelNaCaixa(theme, COR_X) }}>X</strong> e <strong style={{ color: corLegivelNaCaixa(theme, COR_Y) }}>Y</strong>. Arraste para mover e puxe a bolinha do canto para mudar o tamanho. No teclado: Tab escolhe, setas movem (Shift + seta anda 5 mm), Delete apaga. O retângulo tracejado branco é a área útil, longe das escalas e das bordas.</p>
 
               {selecionado ? (
-                <div className="p-4 rounded-lg border-2 bg-white space-y-3" style={{ borderColor: theme.corPrincipal }}>
+                <div className="p-4 rounded-lg border-2 bg-white space-y-3" style={{ borderColor: theme.corTexto }}>
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <p className="text-sm font-bold text-slate-800">Selecionado: {selecionado.nome}</p>
                     <div className="flex flex-wrap gap-2">
@@ -233,18 +234,18 @@ const ReguasQuimicasTab = ({ theme, corPrincipal, setCorPrincipal, autoRotate, s
                     </div>
                   </div>
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                    <CampoMM id="reguaElW" rotulo="X (largura)" valor={selecionado.w} onMudar={(v) => mudarTamanho('w', v)} cor={COR_X} />
-                    <CampoMM id="reguaElH" rotulo="Y (altura)" valor={selecionado.h} onMudar={(v) => mudarTamanho('h', v)} cor={COR_Y} />
+                    <CampoMM id="reguaElW" rotulo="X (largura)" valor={selecionado.w} onMudar={(v) => mudarTamanho('w', v)} cor={corLegivelNaCaixa(theme, COR_X)} />
+                    <CampoMM id="reguaElH" rotulo="Y (altura)" valor={selecionado.h} onMudar={(v) => mudarTamanho('h', v)} cor={corLegivelNaCaixa(theme, COR_Y)} />
                     <CampoMM id="reguaElX" rotulo="Posição X (centro)" valor={selecionado.x} min={-50} max={250} onMudar={(v) => atualizarElemento(selecionado.id, { x: v })} />
                     <CampoMM id="reguaElY" rotulo="Posição Y (centro)" valor={selecionado.y} min={-50} max={250} onMudar={(v) => atualizarElemento(selecionado.id, { y: v })} />
                   </div>
                   <label className="flex items-center gap-2 text-sm font-semibold text-slate-700 cursor-pointer">
                     <input type="checkbox" checked={selecionado.proporcional} onChange={(e) => atualizarElemento(selecionado.id, { proporcional: e.target.checked })} className="w-4 h-4" /> Manter a proporção ao mudar o tamanho
                   </label>
-                  <ConfigSlider label="Giro" value={selecionado.rot || 0} min="-180" max="180" step="5" unit="°" unidadeFalada="graus" onChange={(e) => atualizarElemento(selecionado.id, { rot: parseFloat(e.target.value) })} cor={theme.corPrincipal} />
+                  <ConfigSlider label="Giro" value={selecionado.rot || 0} min="-180" max="180" step="5" unit="°" unidadeFalada="graus" onChange={(e) => atualizarElemento(selecionado.id, { rot: parseFloat(e.target.value) })} cor={theme.corTexto} />
                 </div>
               ) : (
-                <p className="text-xs text-slate-500 italic">Nenhuma forma selecionada.</p>
+                <p className="text-xs text-slate-600 italic">Nenhuma forma selecionada.</p>
               )}
 
               <div className="flex flex-wrap gap-2">
@@ -268,8 +269,8 @@ const ReguasQuimicasTab = ({ theme, corPrincipal, setCorPrincipal, autoRotate, s
 
           <button
             type="submit" disabled={gerando || medidas.erros.length > 0}
-            className={`w-full py-4 text-white font-bold text-lg rounded-lg shadow-md transition-all flex items-center justify-center space-x-2 ${gerando || medidas.erros.length > 0 ? 'bg-slate-400 cursor-not-allowed' : 'hover:opacity-95'}`}
-            style={!gerando && medidas.erros.length === 0 ? { backgroundColor: theme.corPrincipal } : {}}
+            className={`w-full py-4 text-white font-bold text-lg rounded-lg shadow-md transition-all flex items-center justify-center space-x-2 ${gerando || medidas.erros.length > 0 ? 'bg-slate-500 cursor-not-allowed' : 'hover:opacity-95'}`}
+            style={!gerando && medidas.erros.length === 0 ? { backgroundColor: theme.corSolida, color: theme.textoSolido } : {}}
           >
             <Ruler className={`w-6 h-6 ${gerando ? 'animate-pulse' : ''}`} />
             <span>{gerando ? 'Gerando…' : 'Visualizar STL da régua'}</span>
@@ -282,7 +283,7 @@ const ReguasQuimicasTab = ({ theme, corPrincipal, setCorPrincipal, autoRotate, s
         <div className="p-6 rounded-xl shadow-sm transition-colors duration-500 flex flex-col fade-in" style={{ backgroundColor: theme.fundoCaixa, border: `2px solid ${theme.bordaGeral}` }}>
           <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-4">
             <div className="flex items-center gap-3 flex-wrap">
-              <h2 className="text-lg font-bold text-slate-800 flex items-center"><Box className="w-5 h-5 mr-2 text-slate-500" />Pré-visualização 3D</h2>
+              <h2 className="text-lg font-bold text-slate-800 flex items-center"><Box className="w-5 h-5 mr-2 text-slate-600" />Pré-visualização 3D</h2>
               <button type="button" onClick={() => setMostrarDimensoes(!mostrarDimensoes)} aria-pressed={mostrarDimensoes} className="flex items-center gap-1.5 px-2 py-1 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded text-xs font-semibold border border-slate-200 transition-colors">
                 {mostrarDimensoes ? <><EyeOff className="w-3.5 h-3.5" /> Ocultar Dimensões</> : <><Eye className="w-3.5 h-3.5" /> Mostrar Dimensões</>}
               </button>

@@ -10,7 +10,7 @@ const semAcento = (t) => t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase(
  * digitando o nome, o símbolo ou o número atômico, e usar só o teclado
  * (setas, Home/End, Enter e Esc). Segue o padrão "combobox" do WAI-ARIA.
  */
-const SeletorElemento = ({ valor, onSelecionar, modificado, cor }) => {
+const SeletorElemento = ({ valor, onSelecionar, modificado, cor, corSobre = '#ffffff' }) => {
   const id = useId();
   const idLista = `${id}-lista`;
   const [aberto, setAberto] = useState(false);
@@ -84,25 +84,25 @@ const SeletorElemento = ({ valor, onSelecionar, modificado, cor }) => {
       >
         {atual ? (
           <span className="flex items-center gap-3 min-w-0">
-            <span className="w-11 h-11 flex-shrink-0 rounded-md flex flex-col items-center justify-center text-white font-bold leading-none" style={{ backgroundColor: cor }}>
-              <span className="text-[10px] opacity-90">{atual.numero}</span>
+            <span className="w-11 h-11 flex-shrink-0 rounded-md flex flex-col items-center justify-center font-bold leading-none" style={{ backgroundColor: cor, color: corSobre }}>
+              <span className="text-[0.625rem]">{atual.numero}</span>
               <span className="text-lg">{atual.simbolo}</span>
             </span>
             <span className="min-w-0">
               <span className="block font-bold text-slate-800 truncate">{atual.nome}{modificado && <span className="ml-2 text-xs font-semibold text-amber-700">(modificado)</span>}</span>
-              <span className="block text-xs text-slate-500 font-mono">{atual.massa} · {atual.camadas.join('-')}</span>
+              <span className="block text-xs text-slate-600 font-mono">{atual.massa} · {atual.camadas.join('-')}</span>
             </span>
           </span>
         ) : (
           <span className="font-semibold text-slate-700">Personalizado (elemento fictício)</span>
         )}
-        <ChevronDown className={`w-5 h-5 text-slate-500 flex-shrink-0 transition-transform ${aberto ? 'rotate-180' : ''}`} />
+        <ChevronDown className={`w-5 h-5 text-slate-600 flex-shrink-0 transition-transform ${aberto ? 'rotate-180' : ''}`} />
       </button>
 
       {aberto && (
         <div className="absolute z-30 mt-1 w-full bg-white border border-slate-300 rounded-lg shadow-xl overflow-hidden animate-fadeIn">
           <div className="flex items-center gap-2 px-3 py-2 border-b border-slate-200 bg-slate-50">
-            <Search className="w-4 h-4 text-slate-400" aria-hidden="true" />
+            <Search className="w-4 h-4 text-slate-600" aria-hidden="true" />
             <input
               ref={buscaRef}
               type="text"
@@ -120,7 +120,7 @@ const SeletorElemento = ({ valor, onSelecionar, modificado, cor }) => {
             />
           </div>
           <ul ref={listaRef} id={idLista} role="listbox" aria-label="Elementos da tabela periódica" className="max-h-72 overflow-y-auto py-1">
-            {filtrados.length === 0 && <li className="px-4 py-3 text-sm text-slate-500">Nenhum elemento encontrado.</li>}
+            {filtrados.length === 0 && <li className="px-4 py-3 text-sm text-slate-600">Nenhum elemento encontrado.</li>}
             {filtrados.map((e, i) => (
               <li
                 key={e.numero}
@@ -133,10 +133,10 @@ const SeletorElemento = ({ valor, onSelecionar, modificado, cor }) => {
                 onMouseEnter={() => setAtivo(i)}
                 className={`flex items-center gap-3 px-3 py-1.5 cursor-pointer text-sm ${i === ativo ? 'bg-slate-100' : ''} ${e.numero === valor ? 'font-bold' : ''}`}
               >
-                <span className="w-8 text-right font-mono text-slate-500">{e.numero}</span>
+                <span className="w-8 text-right font-mono text-slate-600">{e.numero}</span>
                 <span className="w-8 font-bold" style={{ color: cor }}>{e.simbolo}</span>
                 <span className="flex-1 text-slate-800 truncate">{e.nome}</span>
-                <span className="hidden sm:inline font-mono text-xs text-slate-500">{e.camadas.join('-')}</span>
+                <span className="hidden sm:inline font-mono text-xs text-slate-600">{e.camadas.join('-')}</span>
               </li>
             ))}
           </ul>

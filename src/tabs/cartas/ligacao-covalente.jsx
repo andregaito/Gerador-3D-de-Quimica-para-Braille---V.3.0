@@ -2,6 +2,7 @@ import { useState } from 'react';
 import ARScanner from '../../components/ARScanner';
 import ColorTester from '../../components/common/ColorTester';
 import BotaoAtivarAR from '../../components/cartas/BotaoAtivarAR';
+import { corLegivelNaCaixa } from '../../data/theme';
 import simboloAtaque from '../../assets/cartas/simbolo-cartas-de-ataque.png';
 
 const LigacaoCovalenteTab = ({ theme, corPrincipal, setCorPrincipal }) => {
@@ -10,6 +11,8 @@ const LigacaoCovalenteTab = ({ theme, corPrincipal, setCorPrincipal }) => {
   if (cameraAtiva) {
     return <ARScanner cartaId="ligacao-covalente" aoFechar={() => setCameraAtiva(false)} />;
   }
+
+  const corTitulo = corLegivelNaCaixa(theme, '#c84327');
 
   return (
     <div
@@ -45,16 +48,16 @@ const LigacaoCovalenteTab = ({ theme, corPrincipal, setCorPrincipal }) => {
       {/* Bloco comparativo */}
       <div className="border-l-4 border-[#c84327] bg-slate-50 p-5 rounded-r-xl space-y-3 shadow-inner">
         <p className="leading-relaxed text-justify text-slate-800">
-          <strong className="font-bold text-[#c84327]">No jogo:</strong> Você usou esta carta para obrigar um jogador adversário a somar os pontos dele com os seus para depois dividir, ou seja, houve um “compartilhamento de pontos”.
+          <strong className="font-bold" style={{ color: corTitulo }}>No jogo:</strong> Você usou esta carta para obrigar um jogador adversário a somar os pontos dele com os seus para depois dividir, ou seja, houve um “compartilhamento de pontos”.
         </p>
         <p className="leading-relaxed text-justify text-slate-800">
-          <strong className="font-bold text-[#c84327]">Na Química:</strong> Numa ligação covalente ocorre o mesmo processo, dois átomos dividem/compartilham seus elétrons para ficarem estáveis.
+          <strong className="font-bold" style={{ color: corTitulo }}>Na Química:</strong> Numa ligação covalente ocorre o mesmo processo, dois átomos dividem/compartilham seus elétrons para ficarem estáveis.
         </p>
       </div>
 
       {/* Seção: O que acontece? */}
       <div className="space-y-4">
-        <h3 className="text-xl font-bold text-[#c84327]">O que acontece?</h3>
+        <h3 className="text-xl font-bold" style={{ color: corTitulo }}>O que acontece?</h3>
 
         {/* Diagrama da Ligação Covalente Animado (O2) em SVG */}
         <div className="bg-white p-6 rounded-xl border border-slate-200 shadow-sm flex flex-col items-center justify-center overflow-hidden">
@@ -127,7 +130,7 @@ const LigacaoCovalenteTab = ({ theme, corPrincipal, setCorPrincipal }) => {
             </g>
 
             {/* Representação da Fómula Estrutural */}
-            <text x="250" y="400" textAnchor="middle" fill="#0f172a" fontSize="36" fontWeight="900" letterSpacing="2">
+            <text x="250" y="400" textAnchor="middle" fill="currentColor" fontSize="36" fontWeight="900" letterSpacing="2">
               O=O
             </text>
           </svg>
@@ -136,7 +139,7 @@ const LigacaoCovalenteTab = ({ theme, corPrincipal, setCorPrincipal }) => {
 
       {/* Seção: Em resumo */}
       <div className="space-y-3 border-t border-slate-200 pt-6">
-        <h3 className="text-xl font-bold text-[#c84327]">Em resumo:</h3>
+        <h3 className="text-xl font-bold" style={{ color: corTitulo }}>Em resumo:</h3>
         <p className="leading-relaxed text-justify text-slate-700">
           Na ligação covalente, os átomos compartilham pares de elétrons da sua camada de valência para atingirem a estabilidade eletrônica (completando a regra do octeto com 8 elétrons na camada externa).
         </p>

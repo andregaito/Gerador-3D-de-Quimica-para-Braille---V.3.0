@@ -4,7 +4,7 @@ import { describe, expect, test, vi } from 'vitest';
 vi.mock('react', async (original) => ({ ...(await original()), lazy: (fn) => fn }));
 
 const { ROTAS, montarMenu, tituloDaRota, REDIRECIONAMENTOS } = await import('../rotas');
-const { getTheme, razaoContraste, CORES_LINHA_1, CORES_LINHA_2 } = await import('../theme');
+const { getTheme, razaoContraste, CORES_LINHA_1, CORES_LINHA_2, CORES_ACESSIBILIDADE, ehTemaEscuro, corLegivelNaCaixa } = await import('../theme');
 
 describe('rotas e menu', () => {
   test('não há duas páginas com o mesmo endereço', () => {
@@ -44,5 +44,35 @@ describe('contraste do menu (WCAG AA 4,5:1)', () => {
     const tema = getTheme(cor);
     const texto = tema.textoAbaNormal.startsWith('#') ? hexParaRgb(tema.textoAbaNormal) : null;
     if (texto) expect(razaoContraste(texto, hexParaRgb(tema.abaNormal))).toBeGreaterThanOrEqual(4.5);
+  });
+
+  const todas = [...cores, ...CORES_ACESSIBILIDADE.map(c => c.hex), '#7f7f7f', '#fefefe', '#0000ff'];
+  const contraste = (a, b) => razaoContraste(hexParaRgb(a), hexParaRgb(b));
+
+  test.each(todas)('textos, botões e rodapé legíveis no tema %s', (cor) => {
+    const t = getTheme(cor);
+    for (const fundo of [t.fundoCaixa, t.fundoSubCaixa]) {
+      expect(contraste(t.corTexto, fundo)).toBeGreaterThanOrEqual(4.5);
+      expect(contraste(corLegivelNaCaixa(t, '#dc2626'), fundo)).toBeGreaterThanOrEqual(4.5);
+      expect(contraste(corLegivelNaCaixa(t, '#16a34a'), fundo)).toBeGreaterThanOrEqual(4.5);
+    }
+    expect(contraste(t.textoSubCaixa, t.fundoSubCaixa)).toBeGreaterThanOrEqual(4.5);
+    expect(contraste(t.textoSolido, t.corSolida)).toBeGreaterThanOrEqual(4.5);
+    expect(contraste(t.textoBtnVis, t.btnVisualizar)).toBeGreaterThanOrEqual(4.5);
+    expect(contraste(t.textoBtnBaixar, t.btnBaixar)).toBeGreaterThanOrEqual(4.5);
+    expect(contraste(t.textoAba, t.abaAtiva)).toBeGreaterThanOrEqual(4.5);
+    expect(contraste(t.corNoEscuro, '#0f172a')).toBeGreaterThanOrEqual(7);
+  });
+
+  test('nenhuma página escreve direto na cor principal (some no bege, no branco e no preto): use corTexto', () => {
+    const paginas = import.meta.glob(['../../tabs/**/*.jsx', '../../components/**/*.jsx'], { query: '?raw', import: 'default', eager: true });
+    const erradas = Object.entries(paginas).filter(([, codigo]) => /\b(color|accentColor): (theme\.)?corPrincipal\b/.test(codigo)).map(([arquivo]) => arquivo);
+    expect(Object.keys(paginas).length).toBeGreaterThan(20);
+    expect(erradas).toEqual([]);
+  });
+
+  test('só o tema preto usa caixas escuras, e o azul padrão não muda', () => {
+    expect(todas.filter(c => ehTemaEscuro(getTheme(c)))).toEqual(['#000000']);
+    expect(getTheme('#0e52c2').corTexto).toBe('#0e52c2');
   });
 });
