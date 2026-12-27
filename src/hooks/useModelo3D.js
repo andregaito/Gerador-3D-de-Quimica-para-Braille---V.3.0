@@ -14,8 +14,7 @@ import { registrar, dadosDoDownload } from '../utils/metricas';
  *   uma peça diferente da que está na tela (issue #3).
  * - `baixar(nomeArquivo)`: baixa exatamente o STL que está no visualizador.
  * - `baixarColorido(nomeArquivo, corPeca, corDetalhes)`: a peça colorida
- *   em 3MF, com corpo, texto da frente e Braille separados (só nas peças que
- *   têm `partes`).
+ *   em 3MF, com o corpo e os detalhes (textos, Braille, elétrons, escala) separados.
  */
 export function useModelo3D(chaveAtual) {
   const [modelo, setModelo] = useState(null); // { url, stl, partes, medidas, info, chave }

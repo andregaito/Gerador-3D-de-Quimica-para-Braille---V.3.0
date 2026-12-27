@@ -36,6 +36,7 @@ export const useGiroscopio = (corPrincipal, modoRGB) => {
   const [dimensoes, setDimensoes] = useState(null);
   const [mostrarDimensoes, setMostrarDimensoes] = useState(true);
   const [mostrarMedidas, setMostrarMedidas] = useState(false);
+  const [pecaColorida, setPecaColorida] = useState(false); // só a visualização
   const [statusMensagem, setStatusMensagem] = useState('');
   const [avisoTexto, setAvisoTexto] = useState('');
   const [erroMensagem, setErroMensagem] = useState('');
@@ -77,7 +78,7 @@ export const useGiroscopio = (corPrincipal, modoRGB) => {
         const f = (n) => n.toFixed(1).replace('.', ',');
         setAvisoTexto(`O texto não cabia no núcleo e foi reduzido (símbolo com ${f(texto.tamanhoSimbolo)} mm e massa com ${f(texto.tamanhoMassa)} mm). Para manter o tamanho, aumente o raio do núcleo.`);
       }
-      setStatusMensagem('Giroscópio gerado. O botão Baixar STL está disponível.');
+      setStatusMensagem('Giroscópio gerado. Os botões Baixar Monocor STL e Baixar Colorido 3MF estão disponíveis.');
     } catch (error) {
       if (error?.name === 'GeracaoCancelada') { setStatusMensagem('Geração cancelada.'); return; }
       console.error('Erro no giroscópio:', error);
@@ -94,6 +95,7 @@ export const useGiroscopio = (corPrincipal, modoRGB) => {
     config, corModelo, setCorModelo, atualizar, selecionarElemento, setEletrons, setFormatoMassa,
     stlUrl: modelo3D.stlUrl, gerando: modelo3D.gerando, gerar, cancelar,
     medidasModelo: modelo3D.medidas, desatualizado: modelo3D.desatualizado, baixar: modelo3D.baixar,
+    baixarColorido: modelo3D.baixarColorido, partes: modelo3D.partes, pecaColorida, setPecaColorida,
     dimensoes, setDimensoes, mostrarDimensoes, setMostrarDimensoes,
     mostrarMedidas, setMostrarMedidas,
     statusMensagem, avisoTexto, erroMensagem

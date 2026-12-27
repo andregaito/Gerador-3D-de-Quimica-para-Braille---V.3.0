@@ -1,8 +1,9 @@
 import { describe, expect, test, vi } from 'vitest';
-import { measurements, primitives } from '@jscad/modeling';
+import { booleans, measurements, primitives } from '@jscad/modeling';
 
 // O texto vetorial precisa do canvas do navegador. Nos testes, cada texto
-// vira um retângulo com 0,6 x altura de largura por caractere.
+// vira um retângulo com 0,6 x altura de largura por caractere, com dois furos
+// (como o "8").
 vi.mock('../textoRelevo3d', async (original) => {
   const real = await original();
   return {
@@ -10,7 +11,10 @@ vi.mock('../textoRelevo3d', async (original) => {
     gerarTextoContorno2D: ({ texto, alturaTextoMM = 6 }) => {
       if (!texto || !texto.trim()) return null;
       const w = 0.6 * alturaTextoMM * texto.length;
-      return { forma: primitives.rectangle({ size: [w, alturaTextoMM], center: [w / 2, alturaTextoMM / 2] }), largura: w, altura: alturaTextoMM };
+      const h = alturaTextoMM;
+      const retangulo = (lw, lh, cy) => primitives.rectangle({ size: [lw, lh], center: [w / 2, cy] });
+      const forma = booleans.subtract(retangulo(w, h, h / 2), retangulo(w / 2, h / 4, h / 4), retangulo(w / 2, h / 4, 3 * h / 4));
+      return { forma, largura: w, altura: h };
     }
   };
 });
@@ -19,6 +23,8 @@ import {
   calcularMedidasRegua, marcacoesEscala, ajustarMeioCm, caixaElemento, foraDaArea, PADROES_REGUA, MARGEM_ESCALA
 } from '../reguaLayout';
 import { geradorReguaJSCAD } from '../regua3d';
+import { executarGeracao } from '../gerador3d/executar';
+import { arestasAbertas } from './malha';
 import { FORMAS_REGUA, svgDaForma, formaPorId } from '../reguaFormas';
 
 const caixa = (geom) => {
@@ -129,6 +135,41 @@ describe('Réguas: modelo 3D', () => {
       const [w, h] = fm.tamanho(1.2);
       expect(foraDaArea({ x: fm.posicaoBase[0], y: fm.posicaoBase[1], w, h, rot: 0 }, area), fm.id).toBe(false);
     });
+  });
+});
+
+describe('Réguas: peça colorida (3MF)', () => {
+  const volume = (g) => measurements.measureVolume(g);
+  const furo = [{ contornos: [[[40, 25], [50, 25], [50, 35], [40, 35]]] }];
+  const faixaZ = (p) => { const [[, , z0], [, , z1]] = measurements.measureBoundingBox(p.geometria); return [z0, z1]; };
+
+  test('positivo: escala e borda na segunda cor, e as partes somam a mesma régua do STL', async () => {
+    const { geometria, partes } = geradorReguaJSCAD({}, furo);
+    expect(partes.map(p => [p.nome, p.detalhe])).toEqual([['Corpo', false], ['Escala e borda', true]]);
+    expect(volume(partes[0].geometria) + volume(partes[1].geometria)).toBeCloseTo(volume(geometria), 0);
+    const [z0, z1] = faixaZ(partes[1]);
+    expect(z1).toBeCloseTo(1.8, 3);
+    expect(z0).toBeCloseTo(1.25 - 0.375, 3); // presa no corpo, longe da gravação do verso
+    const r = await executarGeracao('regua', { config: {}, recortes: furo });
+    r.partes.forEach(p => expect(arestasAbertas(p), p.nome).toBe(0));
+  });
+
+  test('negativo: a segunda cor fica no fundo da gravação', async () => {
+    const config = { relevoEscala: 'negativo' };
+    const { geometria, partes } = geradorReguaJSCAD(config, furo);
+    expect(partes.map(p => p.nome)).toEqual(['Corpo', 'Escala']);
+    expect(volume(partes[0].geometria) + volume(partes[1].geometria)).toBeCloseTo(volume(geometria), 0);
+    expect(faixaZ(partes[1])[1]).toBeCloseTo(1.25, 3);
+    const r = await executarGeracao('regua', { config, recortes: furo });
+    r.partes.forEach(p => expect(arestasAbertas(p), p.nome).toBe(0));
+  });
+
+  test('só uma escala, ou nenhuma: as partes continuam somando a régua do STL', () => {
+    for (const config of [{ escalaInferior: false }, { escalaSuperior: false, moldura: 0 }, { escalaSuperior: false, escalaInferior: false }]) {
+      const { geometria, partes } = geradorReguaJSCAD(config);
+      expect(partes).toHaveLength(2);
+      expect(volume(partes[0].geometria) + volume(partes[1].geometria)).toBeCloseTo(volume(geometria), 0);
+    }
   });
 });
 

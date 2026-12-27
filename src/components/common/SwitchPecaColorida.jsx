@@ -1,6 +1,6 @@
 /**
- * Botão switch do visualizador 3D: peça de uma cor só ou colorida (Braille e
- * letras em outra cor). Mesmo desenho do switch azul/roxo da paleta do site.
+ * Botão switch do visualizador 3D: peça de uma cor só ou colorida (detalhes
+ * em outra cor: Braille, letras, elétrons, escala). Mesmo desenho do switch azul/roxo da paleta do site.
  * Muda só a visualização: os dois arquivos podem ser baixados a qualquer hora.
  */
 const SwitchPecaColorida = ({ colorida, onChange, corPeca, corDetalhes }) => (

@@ -14,6 +14,22 @@ Categorias usadas em cada versão:
 - **Removido**: algo que saiu do site ou do código.
 - **Manutenção**: organização interna do código, sem efeito visível.
 
+## [3.20.0] - 2026-12-27
+
+Réguas Químicas e Giroscópios Atômicos em duas cores.
+
+### Adicionado
+- **Peça colorida nas Réguas e nos Giroscópios**, como já havia no Gerador Braille e nos Blocos Iônicos: chave **Monocor/Colorida** na pré-visualização 3D e botão **Baixar Colorido 3MF**, com o corpo e os detalhes em partes separadas.
+  - **Giroscópio**: símbolo, número atômico, massa e elétrons na segunda cor. Entram até 1,5 mm no corpo, para não descolar, sem chegar aos furos dos pinos.
+  - **Régua**: borda, traços e números na segunda cor. No relevo negativo, a cor fica no fundo da gravação. A segunda cor entra no corpo o que a espessura permite (0,375 mm na régua padrão), longe da assinatura do verso, que continua na cor do corpo.
+- A segunda cor é branca, ou cinza-escura quando a peça é clara.
+
+### Alterado
+- O botão "Baixar Arquivo STL" dessas duas páginas agora se chama **Baixar Monocor STL**. A peça de uma cor não mudou.
+
+### Manutenção
+- A regra de quanto a segunda cor entra no corpo fica num lugar só (`src/gerador3d/segundaCor.js`), usado pelas quatro ferramentas.
+
 ## [3.18.0] - 2026-12-27
 
 Modo RGB nas peças 3D e o mesmo seletor de cor no celular e no computador.

@@ -13,8 +13,8 @@ import { montarPartes } from './partes';
  * botão de download usam este mesmo arquivo: o que se baixa é sempre o que
  * aparece na tela (issue #3: o download entregava a peça antiga).
  *
- * Placas Braille e blocos iônicos devolvem também `partes`, a peça colorida em
- * sólidos separados (corpo, texto da frente e Braille). Ver partes.js.
+ * Todas as peças devolvem também `partes`, a peça colorida em sólidos separados
+ * (corpo e detalhes: textos, Braille, elétrons, escala). Ver partes.js.
  */
 
 const GERADORES = {
@@ -36,13 +36,13 @@ const GERADORES = {
   },
   async giroscopio({ config }) {
     const { geradorGiroscopioJSCAD } = await import('../giroscopio3d');
-    const { geometria, texto } = geradorGiroscopioJSCAD(config);
-    return { geometria, info: { texto } };
+    const { geometria, partes, texto } = geradorGiroscopioJSCAD(config);
+    return { geometria, partes, info: { texto } };
   },
   async regua({ config, recortes }) {
     const { geradorReguaJSCAD } = await import('../regua3d');
-    const { geometria } = geradorReguaJSCAD(config, recortes);
-    return { geometria, info: {} };
+    const { geometria, partes } = geradorReguaJSCAD(config, recortes);
+    return { geometria, partes, info: {} };
   }
 };
 
@@ -103,8 +103,7 @@ export async function executarGeracao(tipo, dados) {
   }
   return {
     stl: stlBinario(impressao),
-    // Peça colorida: [{ nome, detalhe, vertices, indices }], ou null nas peças
-    // sem versão colorida.
+    // Peça colorida: [{ nome, detalhe, vertices, indices }].
     partes: pecaColorida,
     // Medidas da peça como ela vai para a mesa da impressora (mm).
     medidas: { x: arredonda(x1 - x0), y: arredonda(y1 - y0), z: arredonda(z1 - z0) },
