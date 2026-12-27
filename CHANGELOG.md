@@ -14,6 +14,19 @@ Categorias usadas em cada versão:
 - **Removido**: algo que saiu do site ou do código.
 - **Manutenção**: organização interna do código, sem efeito visível.
 
+## [3.19.0] - 2026-12-27
+
+Aviso de carga diferente nos Blocos Iônicos.
+
+### Adicionado
+- **Blocos Iônicos**: aviso laranja quando a carga escrita na fórmula não é a do tipo de íon selecionado (ex.: H⁺ com Cátion +2). O aviso traz um botão que seleciona o íon certo e não impede de gerar a peça. Reconhece as várias formas de digitar a carga (Ca²⁺, Ca2+, Ca+2, Ca++); sem carga escrita na fórmula, nada aparece.
+
+### Alterado
+- **Blocos Iônicos**: as opções de "Adicionar Escrita Braille ao Bloco" já aparecem abertas. O botão de minimizar continua no cartão.
+
+### Acessibilidade
+- O aviso de carga é anunciado pelos leitores de tela assim que aparece.
+
 ## [3.18.0] - 2026-12-27
 
 Modo RGB nas peças 3D e o mesmo seletor de cor no celular e no computador.

@@ -8,6 +8,7 @@ import SeletorCor from '../components/common/SeletorCor';
 import BotaoBaixarSTL from '../components/common/BotaoBaixarSTL';
 import SwitchPecaColorida from '../components/common/SwitchPecaColorida';
 import { corDosDetalhes } from '../gerador3d/cores';
+import AvisoCargaDiferente from '../components/common/AvisoCargaDiferente';
 import { nomeArquivoSeguro } from '../utils/formulaQuimica';
 import { useBlocoIonicoContexto } from '../context/FerramentasContext';
 import { calcularMedidasBlocoIonico } from '../blocoIonicoLayout';
@@ -135,6 +136,7 @@ const BlocosIonicosTab = ({ theme, corPrincipal, setCorPrincipal, autoRotate, se
                 <option value="impact">Impact</option>
               </select>
             </div>
+            <AvisoCargaDiferente formula={ionConfig.formula} tipo={ionConfig.tipo} valencia={ionConfig.valencia} onCorrigir={selecionarTipoValencia} />
           </div>
 
           {/* 3. Dimensões do Bloco e Encaixes (MINIMIZÁVEL) */}

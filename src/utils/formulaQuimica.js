@@ -247,4 +247,42 @@ export function nomeArquivoSeguro(texto, { maximo = 60, padrao = 'modelo' } = {}
   return nome || padrao;
 }
 
+/**
+ * Carga escrita na fórmula de um íon, com sinal: "H⁺" -> 1, "Ca2+" -> 2,
+ * "SO₄²⁻" -> -2, "Ca++" -> 2. Aceita as formas que as pessoas digitam, com ou
+ * sem sobrescrito. Retorna null quando não há carga escrita ou não dá para
+ * entender a fórmula: nesse caso não há o que comparar.
+ */
+export function cargaDaFormula(formula) {
+  const s = String(formula ?? '')
+    .replace(/\s+/g, '')
+    .replace(/(\((aq|s|l|g|v)\))+$/, '')
+    .replace(/[\u2212\u2013]/g, '-');
+
+  // Formas que o analisador geral não lê: sinal repetido (Ca++, O⁻⁻), sinal
+  // antes do número em sobrescrito (Fe⁺³), sobrescrito misturado com sinal
+  // comum (Ca²+) e algarismo comum depois de um índice (SO₄2-).
+  const numero = '([\\d⁰¹²³⁴⁵⁶⁷⁸⁹]+)';
+  const formas = [
+    [/^(.+?)([+⁺]{2,}|[-⁻]{2,})$/, (m) => [m[2][0], m[2].length]],
+    [new RegExp(`^(.+?)([⁺⁻])${numero}$`), (m) => [m[2], m[3]]],
+    [/^(.+?)([+-])([⁰¹²³⁴⁵⁶⁷⁸⁹]+)$/, (m) => [m[2], m[3]]],
+    [/^(.*?[^⁰¹²³⁴⁵⁶⁷⁸⁹])([⁰¹²³⁴⁵⁶⁷⁸⁹]+)([+-])$/, (m) => [m[3], m[2]]],
+    [/^(.*[₀₁₂₃₄₅₆₇₈₉])(\d+)([+⁺⁻-])$/, (m) => [m[3], m[2]]]
+  ];
+  for (const [forma, ler] of formas) {
+    const m = s.match(forma);
+    if (!m || !analisarCorpo(m[1])) continue;
+    const [sinal, n] = ler(m);
+    const valor = Number([...String(n)].map(c => (SOBRESCRITOS.includes(c) ? SOBRESCRITOS.indexOf(c) : c)).join(''));
+    return valor ? (sinal === '+' || sinal === '⁺' ? valor : -valor) : null;
+  }
+
+  // Algarismo comum com sinal sobrescrito (Ca2⁺) é lido como se fosse Ca2+.
+  const carga = analisarEspecie(s.replace(/(\d)⁺$/, '$1+').replace(/(\d)⁻$/, '$1-'))?.carga;
+  if (!carga) return null;
+  const valor = Number(carga.valor || 1);
+  return valor ? (carga.sinal === '+' ? valor : -valor) : null;
+}
+
 export { MENOS };
