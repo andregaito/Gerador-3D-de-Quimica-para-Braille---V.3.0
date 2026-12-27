@@ -10,7 +10,7 @@
 //              cartas do QuimiCards, que são acessadas pelo QR code da carta)
 // ============================================================================
 
-export const SITE_URL = 'https://quimicaaoalcancedasmaos.vercel.app';
+export const SITE_URL = 'https://quimicaaoalcancedasmaos.com.br';
 export const NOME_SITE = 'Química ao Alcance das Mãos';
 export const IMAGEM_PADRAO = `${SITE_URL}/logo-preview.png`;
 export const DESCRICAO_PADRAO = 'Gerador 3D de Química para Braille: converte fórmulas químicas e textos em modelos STL para impressão 3D e leitura tátil, seguindo a Grafia Química Braille para Uso no Brasil.';
