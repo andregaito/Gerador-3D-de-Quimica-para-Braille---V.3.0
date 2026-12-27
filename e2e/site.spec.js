@@ -83,6 +83,8 @@ test.describe('celular', () => {
     for (const rota of ['/gerador', '/parcerias', '/saiba-mais', '/bug']) {
       await page.goto(rota);
       await expect(page.locator('#conteudo h2').first()).toBeVisible();
+      // Letras mais espaçadas: imita os aparelhos com fonte mais larga que a deste computador.
+      await page.addStyleTag({ content: '* { letter-spacing: 0.08em !important; }' });
       await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(451);
     }
   });

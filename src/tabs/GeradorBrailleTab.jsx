@@ -378,12 +378,12 @@ const GeradorBrailleTab = ({ theme, corPrincipal, setCorPrincipal, autoRotate, s
               </div>
 
               <div className="md:w-1/2 border border-slate-200 rounded-lg p-4 bg-slate-50/50 flex flex-col transition-colors">
-                <div className="flex items-center justify-between mb-2">
+                <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
                   <label htmlFor="entradaBraille" className="flex items-center text-xs font-bold text-slate-600 uppercase"><Grip className="w-4 h-4 mr-1 sm:mr-1.5 text-slate-600" aria-hidden="true" />Digite o texto Braille</label>
                   <button type="button" onClick={handleClearTranslator} className="px-2 py-1 bg-red-100 text-red-700 hover:bg-red-200 hover:text-red-800 rounded text-xs font-bold flex items-center transition-colors"><Trash2 className="w-3 h-3 mr-1" />Limpar</button>
                 </div>
                 <textarea id="entradaBraille" value={brailleInput} onChange={(e) => handleBrailleTranslate(e.target.value)} className="w-full px-3 py-2 border border-slate-300 rounded-md focus:ring-2 focus:ring-slate-400 outline-none text-lg font-mono mb-4 resize-y min-h-[4rem] transition-colors duration-500 text-justify" style={{ backgroundColor: theme.fundoSubCaixa, color: theme.textoSubCaixa }} placeholder="Cole caracteres Braille aqui..." />
-                <div className="flex items-center justify-between mb-2">
+                <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
                   <span className="flex items-center text-xs font-bold text-slate-600 uppercase"><Languages className="w-4 h-4 mr-1.5 transition-colors" style={{ color: theme.corTexto }} />Tradução em Português</span>
                   <div className="flex gap-2">
                     <button type="button" onClick={handleCopyTraducao} disabled={!translatedText} className="px-2 py-1 rounded text-xs disabled:opacity-50 disabled:cursor-not-allowed font-bold flex items-center transition-colors" style={{ backgroundColor: `${theme.corTexto}20`, color: theme.corTexto }}><Copy className="w-3 h-3 mr-1" />Copiar</button>
