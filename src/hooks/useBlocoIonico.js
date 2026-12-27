@@ -38,7 +38,7 @@ export const useBlocoIonico = (corPrincipal, modoRGB) => {
   // A cor fica fora do ionConfig: ela só muda a pré-visualização e não deixa o arquivo "desatualizado".
   const modelo3D = useModelo3D(JSON.stringify(ionConfig));
   const [statusMensagemIon, setStatusMensagemIon] = useState('');
-  const [pecaColoridaIon, setPecaColoridaIon] = useState(false); // só a visualização
+  const [pecaColoridaIon, setPecaColoridaIon] = useState(true); // só a visualização: começa colorida
   const [avisoTextoIon, setAvisoTextoIon] = useState('');
   const [erroMensagemIon, setErroMensagemIon] = useState('');
 

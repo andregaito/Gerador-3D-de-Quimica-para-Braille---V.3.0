@@ -42,7 +42,7 @@ export const useRegua = (corPrincipal, modoRGB) => {
 
   const [dimensoes, setDimensoes] = useState(null);
   const [mostrarDimensoes, setMostrarDimensoes] = useState(true);
-  const [pecaColorida, setPecaColorida] = useState(false); // só a visualização
+  const [pecaColorida, setPecaColorida] = useState(true); // só a visualização: começa colorida
   const [statusMensagem, setStatusMensagem] = useState('');
   const [erroMensagem, setErroMensagem] = useState('');
   // A cor fica fora do config: ela só muda a pré-visualização. As imagens entram pelo id (o conteúdo
