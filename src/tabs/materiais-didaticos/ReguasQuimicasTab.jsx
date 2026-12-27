@@ -7,6 +7,8 @@ import AvisoTamanhoMesa from '../../components/common/AvisoTamanhoMesa';
 import GerandoModelo from '../../components/common/GerandoModelo';
 import SeletorCor from '../../components/common/SeletorCor';
 import BotaoBaixarSTL from '../../components/common/BotaoBaixarSTL';
+import SwitchPecaColorida from '../../components/common/SwitchPecaColorida';
+import { corDosDetalhes } from '../../gerador3d/cores';
 import { useReguaContexto } from '../../context/FerramentasContext';
 import QuadroRegua from '../../components/regua/QuadroRegua';
 import { COR_X, COR_Y, mmTexto } from '../../components/regua/coresRegua';
@@ -52,6 +54,7 @@ const ReguasQuimicasTab = ({ theme, corPrincipal, setCorPrincipal, autoRotate, s
     adicionarElemento, atualizarElemento, removerElemento, duplicarElemento, limparQuadro, restaurarExemplo,
     imagens, adicionarImagem, removerImagem,
     stlUrl, gerando, gerar, cancelar, medidasModelo, desatualizado, baixar,
+    baixarColorido, partes, pecaColorida, setPecaColorida,
     dimensoes, setDimensoes, mostrarDimensoes, setMostrarDimensoes,
     statusMensagem, erroMensagem
   } = regua;
@@ -104,10 +107,10 @@ const ReguasQuimicasTab = ({ theme, corPrincipal, setCorPrincipal, autoRotate, s
   const setNumero = (campo) => (e) => atualizar({ [campo]: parseFloat(e.target.value) });
   const lim = LIMITES_REGUA;
 
-  const handleDownload = () => {
-    const nome = `Regua_${virgula(medidas.L / 10)}x${virgula(medidas.W / 10)}cm`.replace(/,/g, '-');
-    baixar(`${nome}.stl`);
-  };
+  const nomeArquivo = `Regua_${virgula(medidas.L / 10)}x${virgula(medidas.W / 10)}cm`.replace(/,/g, '-');
+  const corDetalhes = corDosDetalhes(corModelo);
+  const handleDownload = () => baixar(`${nomeArquivo}.stl`);
+  const handleDownloadColorido = () => baixarColorido(`${nomeArquivo}_colorido.3mf`, corModelo, corDetalhes);
 
   return (
     <div id="painel-reguas" className="space-y-6 fade-in min-w-0 max-w-full">
@@ -288,13 +291,16 @@ const ReguasQuimicasTab = ({ theme, corPrincipal, setCorPrincipal, autoRotate, s
                 <span className="text-xs font-semibold text-slate-700 hidden sm:inline">Cor (RGB):</span>
                 <SeletorCor rotulo="Cor da régua na pré-visualização" titulo="Mudar cor da régua livremente" cor={corModelo} onChange={setCorModelo} className="w-6 h-6" />
               </div>
+              <SwitchPecaColorida colorida={pecaColorida} onChange={setPecaColorida} corPeca={corModelo} corDetalhes={corDetalhes} />
             </div>
-            <BotaoBaixarSTL theme={theme} desatualizado={desatualizado} onBaixar={handleDownload} onGerarDeNovo={gerar} gerando={gerando} />
+            <BotaoBaixarSTL theme={theme} desatualizado={desatualizado} onBaixar={handleDownload} onBaixarColorido={handleDownloadColorido} onGerarDeNovo={gerar} gerando={gerando} />
           </div>
 
           <Visualizador3D
             url={stlUrl}
             cor={corModelo}
+            partes={pecaColorida ? partes : null}
+            corDetalhes={corDetalhes}
             dimensions={dimensoes}
             onDimensionsParsed={setDimensoes}
             mostrarDimensoes={mostrarDimensoes}

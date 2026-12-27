@@ -1,8 +1,8 @@
 import { strToU8, zipSync } from 'fflate';
 
 /**
- * Arquivo colorido: um 3MF padrão com a peça em sólidos separados (corpo, texto
- * da frente e Braille), cada um de uma cor só.
+ * Arquivo colorido: um 3MF padrão com a peça em sólidos separados (o corpo e
+ * os detalhes: textos, Braille, elétrons, escala), cada um de uma cor só.
  *
  * Por que não um OBJ colorido: o Bambu Studio junta o OBJ inteiro num objeto e
  * pinta triângulo por triângulo, o que demora em peças com muitos pontos. No
@@ -12,7 +12,7 @@ import { strToU8, zipSync } from 'fflate';
  * O Bambu Studio atual lê as cores do próprio 3MF. O OrcaSlicer e versões
  * antigas do Bambu não olham a cor de cada parte: para eles, o arquivo leva
  * também Metadata/model_settings.config, com o nome e o filamento (1 = corpo,
- * 2 = texto e Braille) de cada parte.
+ * 2 = detalhes) de cada parte.
  */
 
 const CORES = { corpo: 1, detalhe: 2 }; // id do grupo de cor e número do filamento

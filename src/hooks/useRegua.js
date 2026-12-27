@@ -42,6 +42,7 @@ export const useRegua = (corPrincipal, modoRGB) => {
 
   const [dimensoes, setDimensoes] = useState(null);
   const [mostrarDimensoes, setMostrarDimensoes] = useState(true);
+  const [pecaColorida, setPecaColorida] = useState(false); // só a visualização
   const [statusMensagem, setStatusMensagem] = useState('');
   const [erroMensagem, setErroMensagem] = useState('');
   // A cor fica fora do config: ela só muda a pré-visualização. As imagens entram pelo id (o conteúdo
@@ -118,7 +119,7 @@ export const useRegua = (corPrincipal, modoRGB) => {
       setPreparando(false);
       const r = await modelo3D.gerar('regua', { config, recortes });
       if (!r) return;
-      setStatusMensagem('Régua gerada. O botão Baixar STL está disponível.');
+      setStatusMensagem('Régua gerada. Os botões Baixar Monocor STL e Baixar Colorido 3MF estão disponíveis.');
     } catch (error) {
       setPreparando(false);
       if (error?.name === 'GeracaoCancelada') { setStatusMensagem('Geração cancelada.'); return; }
@@ -141,6 +142,7 @@ export const useRegua = (corPrincipal, modoRGB) => {
     imagens, adicionarImagem, removerImagem,
     stlUrl: modelo3D.stlUrl, gerando: modelo3D.gerando || preparando, gerar, cancelar,
     medidasModelo: modelo3D.medidas, desatualizado: modelo3D.desatualizado, baixar: modelo3D.baixar,
+    baixarColorido: modelo3D.baixarColorido, partes: modelo3D.partes, pecaColorida, setPecaColorida,
     dimensoes, setDimensoes, mostrarDimensoes, setMostrarDimensoes,
     statusMensagem, erroMensagem
   };

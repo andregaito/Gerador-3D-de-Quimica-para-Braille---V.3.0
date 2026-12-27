@@ -125,6 +125,28 @@ test('Blocos Iônicos: opções do Braille abertas, cartão do mesmo tamanho e p
   await expect(page.getByText('60,0 mm (X) × 25,0 mm (Y)')).toBeVisible();
 });
 
+for (const { rota, gerar, arquivo, partes } of [
+  { rota: '/giroscopios', gerar: /Visualizar STL/, arquivo: 'Giroscopio_H1', partes: ['Corpo', 'Texto do núcleo', 'Elétrons'] },
+  { rota: '/reguas', gerar: 'Visualizar STL da régua', arquivo: 'Regua_9-0x6-0cm', partes: ['Corpo', 'Escala e borda'] },
+]) {
+  test(`${rota}: baixa Monocor STL e Colorido 3MF`, async ({ page }) => {
+    await page.goto(rota);
+    await page.getByRole('button', { name: gerar }).click();
+    const monocor = page.getByRole('button', { name: 'Baixar Monocor STL' });
+    await expect(monocor).toBeVisible({ timeout: 60_000 });
+    const [stl] = await Promise.all([page.waitForEvent('download'), monocor.click()]);
+    expect(stl.suggestedFilename()).toBe(`${arquivo}.stl`);
+
+    const chave = page.getByRole('switch', { name: /Ver a peça colorida/ });
+    await chave.click();
+    await expect(chave).toHaveAttribute('aria-checked', 'true');
+    const [colorido] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Baixar Colorido 3MF' }).click()]);
+    expect(colorido.suggestedFilename()).toBe(`${arquivo}_colorido.3mf`);
+    const xml = strFromU8(unzipSync(new Uint8Array(await readFile(await colorido.path())))['3D/3dmodel.model']);
+    expect([...xml.matchAll(/<object id="\d+" type="model" name="([^"]+)" pid/g)].map(m => m[1])).toEqual(partes);
+  });
+}
+
 test('Blocos Iônicos: avisa quando a carga digitada é diferente da selecionada, sem impedir a geração', async ({ page }) => {
   await page.goto('/ionicos');
   const aviso = page.locator('#aviso-carga-ion');

@@ -3,10 +3,11 @@ import { gerarTextoRelevo } from './textoRelevo3d';
 import {
   calcularMedidasGiroscopio, posicionarTextoNucleo, linhaSimbolo, PADROES_GIROSCOPIO, PONTA_PINO
 } from './giroscopioLayout';
+import { SOBRA_CORTE, profundidadeEncaixe } from './gerador3d/segundaCor';
 
 const { cylinderElliptic } = primitives;
 const { union, subtract } = booleans;
-const { translate, rotateY, rotateZ } = transforms;
+const { translate, rotateY, rotateZ, scale } = transforms;
 const { extrudeRotate } = extrusions;
 const { geom2, geom3 } = geometries;
 
@@ -66,9 +67,14 @@ function coneRadial(xPonta, xBase, angulo, raioPonta = PONTA_PINO) {
   return rotateZ(angulo * Math.PI / 180, translate([(xPonta + xBase) / 2, 0, 0], rotateY(Math.PI / 2, cone)));
 }
 
-/** Meia esfera (bolinha do elétron) apoiada no plano z = 0. */
-function cupula(raio) {
-  const pontos = [[0, -SOBREPOSICAO], [raio, -SOBREPOSICAO]];
+/**
+ * Meia esfera (bolinha do elétron) apoiada no plano z = 0. Com `pino`
+ * ({ raio, profundidade }), a bolinha continua para dentro do anel (peça colorida).
+ */
+function cupula(raio, pino = null) {
+  const pontos = pino
+    ? [[0, -pino.profundidade], [pino.raio, -pino.profundidade], ...(pino.raio < raio ? [[pino.raio, -SOBREPOSICAO]] : []), [raio, -SOBREPOSICAO]]
+    : [[0, -SOBREPOSICAO], [raio, -SOBREPOSICAO]];
   for (let i = 0; i <= 8; i++) {
     const t = (Math.PI / 2) * (i / 8);
     pontos.push([i === 8 ? 0 : raio * Math.cos(t), raio * Math.sin(t)]);
@@ -78,13 +84,17 @@ function cupula(raio) {
   return extrudeRotate({ segments: 20 }, geom2.fromPoints(pontos));
 }
 
+/** Junta sólidos que não se tocam numa malha só, sem cálculo de união. */
+const juntar = (solidos) => geom3.create(solidos.flatMap(s => geom3.toPolygons(s)));
+
 const anguloDoEixo = (eixo) => (eixo === 'x' ? [0, 180] : [90, 270]);
 
 /**
  * Gera o giroscópio atômico. Retorna { geometria, medidas, texto } ou lança
  * ErroMedidasGiroscopio com mensagem amigável quando as medidas não formam
  * uma peça imprimível. `texto.reducao` < 1 indica que o texto foi reduzido
- * para caber no núcleo.
+ * para caber no núcleo. `partes` é a peça colorida em sólidos separados:
+ * corpo (núcleo e anéis), texto do núcleo e elétrons.
  */
 export function geradorGiroscopioJSCAD(params = {}) {
   const P = PADROES_GIROSCOPIO;
@@ -111,16 +121,34 @@ export function geradorGiroscopioJSCAD(params = {}) {
     corpos[k - 1] = subtract(corpos[k - 1], ...furos);
   }
 
+  // Peça colorida: o corpo é a peça sem as bolinhas e sem o texto.
+  const corposLisos = [...corpos];
+  const eletronsColoridos = [];
+  // Material entre a face de cima e o furo do pino, para um detalhe que chega
+  // até o raio `alcance` da peça k (a de fora não tem furo).
+  const materialAcimaDoFuro = (k, alcance) => {
+    if (k === pecas.length - 1) return meia;
+    const pontaFuro = pecas[k].raioExterno - profundidadePino - folgaFuro;
+    return alcance <= pontaFuro ? meia : meia - PONTA_PINO - (alcance - pontaFuro);
+  };
+
   // 3. Elétrons: bolinhas igualmente espaçadas na face de cima de cada anel,
   //    começando a 45° dos eixos dos pinos.
   const raioEletron = diametroEletron / 2;
   pecas.forEach((p, k) => {
     if (p.tipo !== 'anel') return;
-    const bolinhas = Array.from({ length: p.eletrons }, (_, i) => {
+    const distribuir = (bolinha) => Array.from({ length: p.eletrons }, (_, i) => {
       const angulo = Math.PI / 4 + (2 * Math.PI * i) / p.eletrons;
-      return translate([p.raioEletrons * Math.cos(angulo), p.raioEletrons * Math.sin(angulo), meia], cupula(raioEletron));
+      return translate([p.raioEletrons * Math.cos(angulo), p.raioEletrons * Math.sin(angulo), meia], bolinha);
     });
-    corpos[k] = union(corpos[k], ...bolinhas);
+    corpos[k] = union(corpos[k], ...distribuir(cupula(raioEletron)));
+
+    // O pino da bolinha afina, se preciso, para não aparecer na parede de
+    // dentro do anel, que é curva e engrossa para baixo.
+    const profundidade = profundidadeEncaixe(materialAcimaDoFuro(k, p.raioEletrons + raioEletron));
+    const paredeInterna = Math.sqrt(p.raioInterno ** 2 - (meia - profundidade) ** 2);
+    const raio = Math.max(Math.min(raioEletron, p.raioEletrons - paredeInterna - 0.4), 0.3);
+    eletronsColoridos.push(...distribuir(cupula(raioEletron, { raio, profundidade })));
   });
 
   // 4. Texto do núcleo: símbolo + número atômico e, embaixo, a massa atômica.
@@ -156,15 +184,32 @@ export function geradorGiroscopioJSCAD(params = {}) {
   if (linhaM && pos.massa) relevos.push(translate([pos.massa.x, pos.massa.y, zTexto], linhaM.geometria));
   if (relevos.length) corpos[0] = union(corpos[0], ...relevos);
 
+  // Peça colorida: o mesmo texto, do encaixe dentro do núcleo até o topo do relevo.
+  let textoColorido = null;
+  if (relevos.length) {
+    const zEncaixe = meia - profundidadeEncaixe(materialAcimaDoFuro(0, m.raioTexto));
+    const naFaixa = (z0, z1) => relevos.map(r => translate([0, 0, (z0 + z1) / 2],
+      scale([1, 1, (z1 - z0) / (espT + 0.1)], translate([0, 0, -zTexto], r))));
+    textoColorido = juntar(naFaixa(zEncaixe, meia + espT));
+    corposLisos[0] = subtract(corposLisos[0], ...naFaixa(zEncaixe, meia + SOBRA_CORTE));
+  }
+
   // 5. As peças são separadas (não se tocam): basta juntar as malhas num
   //    arquivo só, sem operação booleana. Apoiado em Z = 0.
-  const todas = geom3.create(corpos.flatMap(c => geom3.toPolygons(c)));
-  const geometria = translate([0, 0, meia], todas);
+  const apoiar = (g) => translate([0, 0, meia], g);
+  const geometria = apoiar(juntar(corpos));
+
+  // Os pinos das bolinhas ocupam o mesmo espaço do corpo de propósito, como no
+  // Braille: o fatiador dá a região à última parte da lista.
+  const partes = [{ nome: 'Corpo', detalhe: false, geometria: apoiar(juntar(corposLisos)) }];
+  if (textoColorido) partes.push({ nome: 'Texto do núcleo', detalhe: true, geometria: apoiar(textoColorido) });
+  partes.push({ nome: 'Elétrons', detalhe: true, geometria: apoiar(juntar(eletronsColoridos)) });
 
   return {
     geometria,
+    partes,
     // Cada peça separada (núcleo, anel K, anel L...), já na posição final.
-    pecas: corpos.map(c => translate([0, 0, meia], c)),
+    pecas: corpos.map(apoiar),
     medidas: m,
     texto: {
       reducao: pos.reducao,

@@ -7,6 +7,8 @@ import AvisoTamanhoMesa from '../../components/common/AvisoTamanhoMesa';
 import GerandoModelo from '../../components/common/GerandoModelo';
 import SeletorCor from '../../components/common/SeletorCor';
 import BotaoBaixarSTL from '../../components/common/BotaoBaixarSTL';
+import SwitchPecaColorida from '../../components/common/SwitchPecaColorida';
+import { corDosDetalhes } from '../../gerador3d/cores';
 import { nomeArquivoSeguro } from '../../utils/formulaQuimica';
 import { useGiroscopioContexto } from '../../context/FerramentasContext';
 import { elementoPorNumero } from '../../data/elementosQuimicos';
@@ -49,6 +51,7 @@ const GiroscopiosTab = ({ theme, corPrincipal, setCorPrincipal, autoRotate, setA
   const {
     config, corModelo, setCorModelo, atualizar, selecionarElemento, setEletrons, setFormatoMassa,
     stlUrl, gerando, gerar, cancelar, medidasModelo, desatualizado, baixar,
+    baixarColorido, partes, pecaColorida, setPecaColorida,
     dimensoes, setDimensoes, mostrarDimensoes, setMostrarDimensoes,
     mostrarMedidas, setMostrarMedidas,
     statusMensagem, avisoTexto, erroMensagem
@@ -72,10 +75,10 @@ const GiroscopiosTab = ({ theme, corPrincipal, setCorPrincipal, autoRotate, setA
   const campoTexto = 'w-full px-3 py-2.5 border border-slate-300 rounded-lg focus:ring-2 focus:ring-slate-400 outline-none';
   const estiloCampo = { backgroundColor: theme.fundoSubCaixa, color: theme.textoSubCaixa };
 
-  const handleDownload = () => {
-    const nome = nomeArquivoSeguro(`${config.simbolo || 'Elemento'}${config.numeroAtomico || ''}`, { padrao: 'Elemento' });
-    baixar(`Giroscopio_${nome}.stl`);
-  };
+  const nomeArquivo = `Giroscopio_${nomeArquivoSeguro(`${config.simbolo || 'Elemento'}${config.numeroAtomico || ''}`, { padrao: 'Elemento' })}`;
+  const corDetalhes = corDosDetalhes(corModelo);
+  const handleDownload = () => baixar(`${nomeArquivo}.stl`);
+  const handleDownloadColorido = () => baixarColorido(`${nomeArquivo}_colorido.3mf`, corModelo, corDetalhes);
 
   const elementoRef = elementoPorNumero(config.elemento);
 
@@ -280,13 +283,16 @@ const GiroscopiosTab = ({ theme, corPrincipal, setCorPrincipal, autoRotate, setA
                 <span className="text-xs font-semibold text-slate-700 hidden sm:inline">Cor (RGB):</span>
                 <SeletorCor rotulo="Cor do giroscópio na pré-visualização" titulo="Mudar cor do giroscópio livremente" cor={corModelo} onChange={setCorModelo} className="w-6 h-6" />
               </div>
+              <SwitchPecaColorida colorida={pecaColorida} onChange={setPecaColorida} corPeca={corModelo} corDetalhes={corDetalhes} />
             </div>
-            <BotaoBaixarSTL theme={theme} desatualizado={desatualizado} onBaixar={handleDownload} onGerarDeNovo={gerar} gerando={gerando} />
+            <BotaoBaixarSTL theme={theme} desatualizado={desatualizado} onBaixar={handleDownload} onBaixarColorido={handleDownloadColorido} onGerarDeNovo={gerar} gerando={gerando} />
           </div>
 
           <Visualizador3D
             url={stlUrl}
             cor={corModelo}
+            partes={pecaColorida ? partes : null}
+            corDetalhes={corDetalhes}
             dimensions={dimensoes}
             onDimensionsParsed={setDimensoes}
             mostrarDimensoes={mostrarDimensoes}

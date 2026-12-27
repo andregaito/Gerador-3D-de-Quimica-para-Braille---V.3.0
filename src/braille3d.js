@@ -5,6 +5,7 @@ import {
   PAREDE_MINIMA_VERSO, medidasBraille, quebrarBrailleIonico, normalizarFormulaIonica, posicionarConteudoIonico
 } from './blocoIonicoLayout';
 import { MEDIDAS_BRAILLE_NORMA, LIMITE_MESA_MM } from './brailleMedidas';
+import { PROFUNDIDADE_ENCAIXE, SOBRA_CORTE, profundidadeEncaixe } from './gerador3d/segundaCor';
 
 const { cuboid, roundedCuboid } = primitives;
 const { translate, mirrorY, scale } = transforms;
@@ -21,18 +22,6 @@ const SEGMENTOS_PONTO = 24;
 const DEGRAUS_PONTO = 6;
 // A calota entra um pouco na placa para a união ficar sólida (sem faces coincidentes).
 const AFUNDAMENTO_PONTO = 0.1;
-
-// Peça colorida: o texto e as bolinhas entram 1,5 mm no corpo, para a segunda
-// cor ficar presa em várias linhas de impressão e não descolar. O texto fica
-// nivelado com a face reta, para não atrapalhar a leitura das bolinhas.
-export const PROFUNDIDADE_ENCAIXE = 1.5;
-const PAREDE_ENCAIXE = 0.6; // material mínimo entre a segunda cor e a gravação do verso
-
-/** Quanto a segunda cor entra no corpo; em peças finas entra menos, para não atravessar. */
-const profundidadeEncaixe = (disponivel) => Math.min(PROFUNDIDADE_ENCAIXE, Math.max(disponivel - PAREDE_ENCAIXE, disponivel / 2));
-
-// O corte passa um pouco da face, para não deixar faces coincidentes.
-const SOBRA_CORTE = 0.2;
 
 /** Leva um texto extrudado (centrado em Z = 0) para a faixa de Z entre zMin e zMax. */
 const textoNaFaixa = (texto, espessuraAtual, x, y, zMin, zMax) => translate(

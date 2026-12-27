@@ -1,5 +1,5 @@
 import { describe, expect, test, vi } from 'vitest';
-import { booleans, primitives, transforms } from '@jscad/modeling';
+import { booleans, measurements, primitives, transforms } from '@jscad/modeling';
 
 // O texto vetorial precisa do canvas do navegador: aqui ele vira um "L".
 vi.mock('../textoRelevo3d', async (original) => ({
@@ -12,12 +12,14 @@ vi.mock('../textoRelevo3d', async (original) => ({
   }
 }));
 
+import { arestasAbertas } from './malha';
 import { executarGeracao } from '../gerador3d/executar';
 import { corDosDetalhes } from '../gerador3d/cores';
 import { arquivo3mf, modelo3mfXml } from '../gerador3d/arquivo3mf';
 import { strFromU8, unzipSync } from 'fflate';
 import { estimarPlacaBraille, passaDaMesa, LIMITE_MESA_MM, MEDIDAS_BRAILLE_NORMA } from '../brailleMedidas';
 import { parseBraille, quebrarLinhas } from '../utils/brailleParser';
+import { geradorGiroscopioJSCAD } from '../giroscopio3d';
 import { PADROES_BLOCO_IONICO } from '../blocoIonicoLayout';
 
 // Núcleo da geração 3D (o mesmo que roda no Web Worker).
@@ -84,19 +86,6 @@ describe('aviso de tamanho da mesa (25 cm)', () => {
   });
 });
 
-/** Arestas sem a face vizinha: 0 quando o sólido está fechado. */
-const arestasAbertas = ({ indices }) => {
-  const saldo = new Map();
-  for (let i = 0; i < indices.length; i += 3) {
-    const t = indices.slice(i, i + 3);
-    t.forEach((a, k) => {
-      const b = t[(k + 1) % 3];
-      const [chave, sentido] = a < b ? [`${a} ${b}`, 1] : [`${b} ${a}`, -1];
-      saldo.set(chave, (saldo.get(chave) || 0) + sentido);
-    });
-  }
-  return [...saldo.values()].filter(n => n !== 0).length;
-};
 const limitesY = ({ vertices }) => {
   const ys = vertices.filter((_, i) => i % 3 === 1);
   return [ys.reduce((a, b) => Math.min(a, b)), ys.reduce((a, b) => Math.max(a, b))];
@@ -169,5 +158,48 @@ describe('peça colorida (3MF)', () => {
     expect(corDosDetalhes('#0e52c2')).toBe('#ffffff');
     expect(corDosDetalhes('#ffffff')).toBe('#1e293b');
     expect(corDosDetalhes('#511576')).toBe('#ffffff');
+  });
+});
+
+describe('giroscópio colorido (3MF)', () => {
+  const alturasZ = ({ vertices }) => {
+    const zs = vertices.filter((_, i) => i % 3 === 2);
+    return [zs.reduce((a, b) => Math.min(a, b)), zs.reduce((a, b) => Math.max(a, b))];
+  };
+  const neonio = { simbolo: 'Ne', numeroAtomico: '10', massa: '20.1797', numCamadas: 2, camadas: [2, 8] };
+  const gerar = (config) => executarGeracao('giroscopio', { config: { ...neonio, ...config } });
+
+  test('corpo, texto do núcleo e elétrons separados, fechados e presos 1,5 mm no corpo', async () => {
+    const r = await gerar({});
+    expect(r.partes.map(p => [p.nome, p.detalhe])).toEqual([['Corpo', false], ['Texto do núcleo', true], ['Elétrons', true]]);
+    r.partes.forEach(p => expect(arestasAbertas(p), p.nome).toBe(0));
+    // Espessura 7 mm; texto com 0,8 mm de relevo; bolinha com 1,2 mm de raio.
+    const [baixoCorpo, topoCorpo] = alturasZ(parteDe(r, 'Corpo'));
+    expect([baixoCorpo, topoCorpo].map(n => +n.toFixed(3))).toEqual([0, 7]);
+    const [baixoTexto, topoTexto] = alturasZ(parteDe(r, 'Texto do núcleo'));
+    expect(baixoTexto).toBeCloseTo(5.5, 3);
+    expect(topoTexto).toBeCloseTo(7.8, 3);
+    const [baixoEletrons, topoEletrons] = alturasZ(parteDe(r, 'Elétrons'));
+    expect(baixoEletrons).toBeCloseTo(5.5, 3);
+    expect(topoEletrons).toBeCloseTo(8.2, 3);
+  });
+
+  test('peça fina: a segunda cor não chega ao furo do pino', async () => {
+    const config = { espessura: 5.6, diametroEletron: 2 };
+    const r = await gerar(config);
+    const { pecas } = geradorGiroscopioJSCAD({ ...neonio, ...config, espessuraTexto: 0 });
+    // Cada pino de elétron fica inteiro dentro do anel dele: nada sobra no vão nem no furo.
+    const { partes } = geradorGiroscopioJSCAD({ ...neonio, ...config });
+    const abaixoDaFace = transforms.translate([0, 0, 5.6 / 2 - 0.1], primitives.cuboid({ size: [100, 100, 5.6] }));
+    const pinos = booleans.intersect(partes.find(p => p.nome === 'Elétrons').geometria, abaixoDaFace);
+    const dentro = booleans.intersect(pinos, booleans.union(...pecas));
+    expect(measurements.measureVolume(pinos)).toBeGreaterThan(1);
+    expect(measurements.measureVolume(dentro)).toBeCloseTo(measurements.measureVolume(pinos), 1);
+    r.partes.forEach(p => expect(arestasAbertas(p), p.nome).toBe(0));
+  }, 60000);
+
+  test('sem relevo no texto, só os elétrons ficam na segunda cor', async () => {
+    const r = await gerar({ espessuraTexto: 0 });
+    expect(r.partes.map(p => p.nome)).toEqual(['Corpo', 'Elétrons']);
   });
 });
