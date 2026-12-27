@@ -1,10 +1,12 @@
 import { readFileSync } from 'node:fs';
 import { describe, it, expect } from 'vitest';
 import { PAGINAS } from '../paginas.js';
+import { ROTAS } from '../rotas.js';
+import { htmlNaoEncontrada } from '../../../build/plugins.js';
 
 // O build cria um HTML por página (gerador.html, ...). O vercel.json precisa
-// entregar /gerador a partir de gerador.html e mandar todo o resto (cartas do
-// QuimiCards pelo QR code, endereços errados) para o index.html do React.
+// entregar /gerador a partir de gerador.html e as cartas abertas por QR code.
+// Endereço errado cai no 404.html, também criado no build.
 const config = JSON.parse(readFileSync(new URL('../../../vercel.json', import.meta.url), 'utf8'));
 
 describe('vercel.json', () => {
@@ -19,9 +21,23 @@ describe('vercel.json', () => {
     expect(lista).toEqual(paginas);
   });
 
-  it('manda os outros endereços para o index.html, por último', () => {
-    const ultima = config.rewrites.at(-1);
-    expect(ultima.destination).toBe('/index.html');
-    expect(new RegExp(`^${ultima.source.replace(/^\/\(/, '/(')}$`).test('/quimicards/blindagem-de-chumbo')).toBe(true);
+  it('os endereços impressos em QR code abrem pela página principal deles', () => {
+    const filhas = ROTAS.map(r => r.path).filter(p => p.includes('/'));
+    filhas.forEach(caminho => {
+      const pasta = caminho.split('/')[0];
+      expect(config.rewrites).toContainEqual({ source: `/${pasta}/:carta`, destination: `/${pasta}.html` });
+    });
+  });
+
+  it('não manda endereço errado para o index.html (o 404.html responde com o código 404)', () => {
+    expect(config.rewrites.some(r => r.destination === '/index.html')).toBe(false);
+  });
+
+  it('a página 404 pede para ficar fora do Google e não aponta para outra página', () => {
+    const base = readFileSync(new URL('../../../index.html', import.meta.url), 'utf8');
+    const html = htmlNaoEncontrada(base);
+    expect(html).toContain('content="noindex, follow"');
+    expect(html).not.toContain('rel="canonical"');
+    expect(html).toContain('Página não encontrada');
   });
 });

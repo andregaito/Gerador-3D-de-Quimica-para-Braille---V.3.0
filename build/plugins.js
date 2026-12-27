@@ -9,7 +9,7 @@
 //    site, para ele abrir e gerar peças mesmo sem internet depois da 1ª visita.
 import { readFileSync, writeFileSync, readdirSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
-import { PAGINAS, dadosDaPagina, paginasIndexaveis, SITE_URL } from '../src/data/paginas.js';
+import { PAGINAS, dadosDaPagina, paginasIndexaveis, NOME_SITE, SITE_URL } from '../src/data/paginas.js';
 
 const escaparHtml = (t) => String(t).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
@@ -36,6 +36,13 @@ export function htmlDaPagina(htmlBase, caminho) {
   return h;
 }
 
+/** HTML dos endereços que não existem: fora do Google e sem endereço canônico. */
+export function htmlNaoEncontrada(htmlBase) {
+  let h = trocar(htmlBase, /<title>[^<]*<\/title>/, `<title>Página não encontrada | ${NOME_SITE}</title>`);
+  h = trocar(h, /<meta name="robots" content="[^"]*" \/>/, '<meta name="robots" content="noindex, follow" />');
+  return trocar(h, /\s*<link rel="canonical" href="[^"]*" \/>/, '');
+}
+
 export function paginasEstaticas() {
   let pastaSaida = 'dist';
   return {
@@ -47,6 +54,10 @@ export function paginasEstaticas() {
       Object.keys(PAGINAS).filter(c => !c.includes('/')).forEach(caminho => {
         writeFileSync(join(pastaSaida, `${caminho}.html`), htmlDaPagina(base, caminho));
       });
+      // Endereço que não existe: a Vercel entrega o 404.html com o código 404 de
+      // verdade, para o Google não guardar páginas inexistentes. O React abre
+      // normalmente e mostra a tela "Erro 404".
+      writeFileSync(join(pastaSaida, '404.html'), htmlNaoEncontrada(base));
       const hoje = new Date().toISOString().slice(0, 10);
       const urls = paginasIndexaveis().map(c => {
         const prioridade = PAGINAS[c].prioridade ?? 0.7;
@@ -82,7 +93,7 @@ export function modoOffline() {
       const arquivos = listarArquivos(pastaSaida)
         .map(p => ({ caminho: relative(pastaSaida, p).split('\\').join('/'), tamanho: statSync(p).size }))
         .filter(a => EXTENSOES_OFFLINE.test(a.caminho) && !FORA_DO_OFFLINE.test(a.caminho) && a.tamanho <= LIMITE_ARQUIVO)
-        .filter(a => !/^(sw\.js|icone-512\.png|icone-maskable-512\.png|logo-preview\.png)$/.test(a.caminho))
+        .filter(a => !/^(sw\.js|icone-512\.png|icone-maskable-512\.png|logo-preview\.png|previa-links\.jpg|404\.html)$/.test(a.caminho))
         // Páginas pelo endereço limpo (o vercel.json entrega /gerador a partir de gerador.html).
         .map(a => (a.caminho === 'index.html' ? '/' : `/${a.caminho.replace(/\.html$/, '')}`))
         .sort();

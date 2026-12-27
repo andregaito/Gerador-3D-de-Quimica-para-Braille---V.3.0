@@ -12,7 +12,7 @@
 
 export const SITE_URL = 'https://quimicaaoalcancedasmaos.com.br';
 export const NOME_SITE = 'Química ao Alcance das Mãos';
-export const IMAGEM_PADRAO = `${SITE_URL}/logo-preview.png`;
+export const IMAGEM_PADRAO = `${SITE_URL}/previa-links.jpg`;
 export const DESCRICAO_PADRAO = 'Gerador 3D de Química para Braille: converte fórmulas químicas e textos em modelos STL para impressão 3D e leitura tátil, seguindo a Grafia Química Braille para Uso no Brasil.';
 
 export const PAGINAS = {

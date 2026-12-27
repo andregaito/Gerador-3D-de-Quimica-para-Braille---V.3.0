@@ -14,6 +14,23 @@ Categorias usadas em cada versão:
 - **Removido**: algo que saiu do site ou do código.
 - **Manutenção**: organização interna do código, sem efeito visível.
 
+## [3.20.2] - 2026-12-27
+
+Ajustes para o Google e para as prévias de links no domínio novo.
+
+### Corrigido
+- **Endereços que não existem** agora respondem com o código 404 e pedem para ficar fora do Google. Antes respondiam como página normal e apontavam para o Gerador. A tela "Erro 404" continua a mesma.
+- **Endereços com barra no final** (ex.: `/reguas/`) são levados para o endereço sem a barra, para não haver duas versões da mesma página.
+
+### Alterado
+- **Prévia de links** (WhatsApp, redes sociais): imagem nova no formato recomendado (1200 × 630), com o nome do projeto, de 928 KB para 86 KB.
+
+### Adicionado
+- **Dados estruturados** com o nome do site e do projeto, para o Google mostrar o nome certo nos resultados.
+
+### Manutenção
+- Licença renomeada para `LICENSE`, para o GitHub reconhecer a AGPL-3.0. O texto não mudou.
+
 ## [3.20.1] - 2026-12-27
 
 ### Alterado
