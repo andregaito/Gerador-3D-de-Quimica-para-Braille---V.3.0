@@ -5,6 +5,7 @@ import {
   PAREDE_MINIMA_VERSO, medidasBraille, quebrarBrailleIonico, normalizarFormulaIonica, posicionarConteudoIonico
 } from './blocoIonicoLayout';
 import { MEDIDAS_BRAILLE_NORMA, LIMITE_MESA_MM } from './brailleMedidas';
+import { cabeNoRetangulo, extrudarLacos, montarPlaca, moverLacos } from './gerador3d/montagem';
 import { PROFUNDIDADE_ENCAIXE, SOBRA_CORTE, profundidadeEncaixe } from './gerador3d/segundaCor';
 
 const { cuboid, roundedCuboid } = primitives;
@@ -29,6 +30,19 @@ const textoNaFaixa = (texto, espessuraAtual, x, y, zMin, zMax) => translate(
   scale([1, 1, (zMax - zMin) / Math.abs(espessuraAtual)], texto)
 );
 
+/** Perfil [raio, altura] da calota, do topo (raio 0) à base. */
+function perfilCalota(diametro, altura) {
+  const raio = calcularRaioEsfera(diametro, altura);
+  const zCentro = altura - raio;
+  const anguloBase = Math.asin(Math.min(diametro / 2 / raio, 1));
+  const perfil = [[0, altura]];
+  for (let i = 1; i <= DEGRAUS_PONTO; i++) {
+    const a = (anguloBase * i) / DEGRAUS_PONTO;
+    perfil.push([raio * Math.sin(a), zCentro + raio * Math.cos(a)]);
+  }
+  return perfil;
+}
+
 const calotasEmCache = new Map();
 
 /**
@@ -43,14 +57,7 @@ export function calotaBraille(diametro, altura, pino = null) {
   const chave = `${diametro}|${altura}|${pino?.raio}|${pino?.profundidade}`;
   if (calotasEmCache.has(chave)) return calotasEmCache.get(chave);
   const raioBase = diametro / 2;
-  const raio = calcularRaioEsfera(diametro, altura);
-  const zCentro = altura - raio;
-  const anguloBase = Math.asin(Math.min(raioBase / raio, 1));
-  const perfil = [[0, altura]];
-  for (let i = 1; i <= DEGRAUS_PONTO; i++) {
-    const a = (anguloBase * i) / DEGRAUS_PONTO;
-    perfil.push([raio * Math.sin(a), zCentro + raio * Math.cos(a)]);
-  }
+  const perfil = perfilCalota(diametro, altura);
   const raioPino = Math.min(pino?.raio ?? raioBase, raioBase);
   const fundo = -Math.max(pino?.profundidade ?? 0, AFUNDAMENTO_PONTO);
   if (raioPino < raioBase) perfil.push([raioBase, -AFUNDAMENTO_PONTO / 2], [raioPino, -AFUNDAMENTO_PONTO / 2]);
@@ -97,6 +104,28 @@ function calcularRaioEsfera(diametroBase, alturaCalota) {
 // ============================================================================
 // GERADOR ORIGINAL BRAILLE (MANTIDO)
 // ============================================================================
+/**
+ * Contorno da placa para a montagem direta (ver gerador3d/montagem.js):
+ * { contorno, lateral, espessura, plano }. `plano` ([x0, y0, x1, y1]) é a parte
+ * reta das faces; com bordas arredondadas ela é menor que a placa, e `lateral`
+ * traz as faces curvas em volta.
+ */
+function baseDaPlaca(placa, [comprimento, largura, espessura], arredondada) {
+  if (!arredondada) {
+    return { contorno: [[0, 0], [comprimento, 0], [comprimento, largura], [0, largura]], espessura, plano: [0, 0, comprimento, largura] };
+  }
+  const naAltura = (z) => ({ vertices }) => vertices.every(v => Math.abs(v[2] - z) < 1e-6);
+  const faces = geom3.toPolygons(placa);
+  const contorno = faces.find(naAltura(espessura)).vertices.map(([x, y]) => [x, y]);
+  const xs = contorno.map(p => p[0]); const ys = contorno.map(p => p[1]);
+  return {
+    contorno,
+    lateral: faces.filter(f => !naAltura(espessura)(f) && !naAltura(0)(f)).map(f => f.vertices),
+    espessura,
+    plano: [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)]
+  };
+}
+
 /** Só a geometria da placa (sem as informações de cor). */
 export const gerarModeloJSCAD = (...args) => gerarPlacaBraille(...args)?.geometria ?? null;
 
@@ -170,7 +199,7 @@ export function gerarPlacaBraille(cells, config = {}, textoVerso = null) {
       // Com a quebra automática de linhas, o texto do verso também quebra
       // entre palavras para caber na largura do Braille (senão uma frase
       // longa esticaria a placa para muito além dos 25 cm da mesa).
-      if (textoVerso.quebrarLinhas && textoGerado && textoGerado.geometria) {
+      if (textoVerso.quebrarLinhas && textoGerado) {
         const larguraAlvo = Math.max(comprimentoPlaca - 2 * margemTexto, 20);
         let tentativa = textoGerado;
         let maxCaracteres = null;
@@ -179,11 +208,11 @@ export function gerarPlacaBraille(cells, config = {}, textoVerso = null) {
           const porCaractere = tentativa.largura / (maxCaracteres ?? maiorLinha);
           maxCaracteres = Math.max(Math.floor(larguraAlvo / porCaractere) - i, 4);
           tentativa = gerarVerso(quebrarTextoPorPalavras(textoVerso.texto, maxCaracteres));
-          if (!tentativa || !tentativa.geometria) break;
+          if (!tentativa) break;
           textoGerado = tentativa;
         }
       }
-      if (textoGerado && textoGerado.geometria) {
+      if (textoGerado) {
         comprimentoPlaca = Math.max(comprimentoPlaca, textoGerado.largura + (2 * margemTexto));
         larguraPlaca = Math.max(larguraPlaca, textoGerado.altura + (2 * margemTexto));
       }
@@ -222,64 +251,84 @@ export function gerarPlacaBraille(cells, config = {}, textoVerso = null) {
   // Os pontos se tocam? (só acontece se alguém mudar as distâncias nas opções avançadas)
   const folgaMinima = Math.min(DIST_PONTOS_X, DIST_CELAS - DIST_PONTOS_X, DIST_LINHAS - 2 * DIST_PONTOS_Y);
   const sobrepoem = folgaMinima < DIAMETRO_PONTO + 0.05;
-  const pontos = juntarPontosBraille(centros, zSuperficie, DIAMETRO_PONTO, ALTURA_PONTO, sobrepoem);
+  // Onde o texto entra: o verso é gravado (dentro da placa) ou em relevo (fora),
+  // e a segunda cor da peça colorida entra na placa pela frente.
+  const temVerso = !!textoGerado && !textoVerso.soFrente;
+  const zVerso = -espessuraTexto;
+  const profundidade = profundidadeEncaixe(ESPESSURA_PLACA - (temVerso ? Math.max(zVerso, 0) : 0));
+  const zFrente = ESPESSURA_PLACA - profundidade;
+  // O texto é centralizado nas duas faces. No verso ele é espelhado na vertical
+  // (mantendo a esquerda/direita): o bloco é lido virando-o 180° no eixo X, e
+  // essa rotação inverte o eixo Y. Sem isso, apareceria de cabeça para baixo.
+  const xTexto = textoGerado ? (comprimentoPlaca - textoGerado.largura) / 2 : 0;
+  const yTexto = textoGerado ? (larguraPlaca - textoGerado.altura) / 2 : 0;
 
-  let malhaBraille = placa && pontos ? union(placa, pontos) : (placa || pontos);
-  if (!malhaBraille) return null;
-  let corpo = placa; // corpo da peça colorida: a mesma placa, sem as bolinhas
+  let geometria = null; // peça de uma cor
+  let corpo = null;     // corpo da peça colorida: a placa sem as bolinhas e com o encaixe do texto
+  let textoFrente = null;
+  if (placa) {
+    const base = baseDaPlaca(placa, [comprimentoPlaca, larguraPlaca, ESPESSURA_PLACA], RAIO_BORDA > 0);
+    const lacosVerso = temVerso && textoGerado.lacos ? moverLacos(textoGerado.lacos, xTexto, yTexto + textoGerado.altura, true) : null;
+    const lacosFrente = textoGerado?.lacos ? moverLacos(textoGerado.lacos, xTexto, yTexto) : null;
+    const cabe = (lacos) => !!lacos && cabeNoRetangulo(lacos, base.plano);
+    const versoDireto = !temVerso || cabe(lacosVerso);
+    const verso = temVerso ? { lacos: lacosVerso, z: zVerso } : null;
 
-  if (textoGerado && textoGerado.geometria && !textoVerso.soFrente) {
-    const larguraFinal = textoGerado.largura;
-    const alturaFinal = textoGerado.altura;
+    // Bolinhas fora da parte plana da placa (bordas bem arredondadas) ou que se
+    // tocam ficam como sólidos à parte, um pouco enterrados na placa.
+    const raioPonto = DIAMETRO_PONTO / 2;
+    const [px0, py0, px1, py1] = base.plano;
+    const naFace = ([x, y]) => !sobrepoem && ALTURA_PONTO <= raioPonto
+      && Math.min(x - px0, px1 - x, y - py0, py1 - y) > raioPonto + 0.01;
+    const bolinhas = { centros: centros.filter(naFace), perfil: perfilCalota(DIAMETRO_PONTO, ALTURA_PONTO).reverse(), lados: SEGMENTOS_PONTO };
+    const soltas = juntarPontosBraille(centros.filter(c => !naFace(c)), zSuperficie, DIAMETRO_PONTO, ALTURA_PONTO, sobrepoem);
+    if (versoDireto) geometria = montarPlaca({ ...base, verso, bolinhas });
+    if (geometria && soltas) geometria = geom3.create([...geom3.toPolygons(geometria), ...geom3.toPolygons(soltas)]);
 
-    // Espelha verticalmente (mantendo a esquerda/direita intactas): o
-    // bloco físico é lido virando-o 180° no eixo X (Braille passa a
-    // ficar voltado para baixo). Essa rotação física inverte o eixo Y
-    // do que está gravado no verso: sem este espelhamento aqui no
-    // modelo, o texto apareceria de cabeça para baixo depois de virado.
-    // (o JSCAD não aceita escala negativa; mirrorY faz o espelhamento y -> -y)
-    let geometriaTexto = translate([0, alturaFinal, 0], mirrorY(textoGerado.geometria));
+    // Sem montagem direta (texto sobre a borda arredondada), a peça sai pelos
+    // cortes 3D do JSCAD: o mesmo resultado, só que mais demorado.
+    const comVerso = (solido) => {
+      if (!temVerso) return solido;
+      const texto = translate([xTexto, yTexto + textoGerado.altura, zVerso / 2], mirrorY(textoGerado.geometria));
+      return espessuraTexto > 0 ? union(solido, texto) : subtract(solido, texto);
+    };
+    if (!geometria) {
+      const pontos = juntarPontosBraille(centros, zSuperficie, DIAMETRO_PONTO, ALTURA_PONTO, sobrepoem);
+      geometria = comVerso(pontos ? union(placa, pontos) : placa);
+    }
 
-    // Centraliza o bloco de texto no verso da placa (face Z=0).
-    const offsetX = (comprimentoPlaca - larguraFinal) / 2;
-    const offsetY = (larguraPlaca - alturaFinal) / 2;
-    // Relevo positivo: bloco inteiramente fora da placa (Z < 0), unido.
-    // Relevo negativo: bloco inteiramente dentro da placa, subtraído.
-    const zPos = espessuraTexto > 0 ? -(espessuraTexto / 2) : (Math.abs(espessuraTexto) / 2);
-
-    geometriaTexto = translate([offsetX, offsetY, zPos], geometriaTexto);
-    malhaBraille = espessuraTexto > 0 ? union(malhaBraille, geometriaTexto) : subtract(malhaBraille, geometriaTexto);
-    corpo = espessuraTexto > 0 ? union(corpo, geometriaTexto) : subtract(corpo, geometriaTexto);
+    // Peça colorida: o mesmo texto do verso, agora na frente.
+    if (textoGerado && cabe(lacosFrente)) {
+      textoFrente = extrudarLacos(lacosFrente, zFrente, ESPESSURA_PLACA);
+      if (textoFrente && versoDireto) corpo = montarPlaca({ ...base, frente: { lacos: lacosFrente, z: zFrente }, verso });
+    } else if (!textoGerado) corpo = placa;
+    if (!corpo) {
+      const naFaixa = (topo) => textoNaFaixa(textoGerado.geometria, espessuraTexto, xTexto, yTexto, zFrente, topo);
+      // Com bordas arredondadas, o texto não passa da superfície da placa.
+      textoFrente = RAIO_BORDA > 0 ? intersect(placa, naFaixa(ESPESSURA_PLACA)) : naFaixa(ESPESSURA_PLACA);
+      corpo = subtract(comVerso(placa), naFaixa(ESPESSURA_PLACA + SOBRA_CORTE));
+    }
+  } else {
+    geometria = juntarPontosBraille(centros, zSuperficie, DIAMETRO_PONTO, ALTURA_PONTO, sobrepoem);
   }
-
-  // Peça colorida: quanto o texto e as bolinhas entram na placa.
-  const gravadoNoVerso = textoGerado?.geometria && !textoVerso.soFrente ? Math.max(-espessuraTexto, 0) : 0;
-  const profundidade = profundidadeEncaixe(ESPESSURA_PLACA - gravadoNoVerso);
+  if (!geometria) return null;
 
   const partes = [];
-  let textoFrente = null;
-  if (corpo && textoGerado && textoGerado.geometria) {
-    // O mesmo texto do verso, agora na frente.
-    const x = (comprimentoPlaca - textoGerado.largura) / 2;
-    const y = (larguraPlaca - textoGerado.altura) / 2;
-    const fundo = ESPESSURA_PLACA - profundidade;
-    textoFrente = textoNaFaixa(textoGerado.geometria, espessuraTexto, x, y, fundo, ESPESSURA_PLACA);
-    // Com bordas arredondadas, o texto não passa da superfície da placa.
-    if (RAIO_BORDA > 0) textoFrente = intersect(placa, textoFrente);
-    corpo = subtract(corpo, textoNaFaixa(textoGerado.geometria, espessuraTexto, x, y, fundo, ESPESSURA_PLACA + SOBRA_CORTE));
-  }
   if (corpo) partes.push({ nome: 'Corpo', detalhe: false, geometria: corpo });
   if (textoFrente) partes.push({ nome: 'Texto da frente', detalhe: true, geometria: textoFrente });
-  if (pontos) {
+  if (centros.length) {
     // Os pinos ocupam o mesmo espaço do corpo de propósito: o fatiador dá a
     // região à última parte da lista, e recortar centenas de furos seria lento.
     // Com margem pequena o pino afina, para não aparecer na lateral da placa.
     const pino = { raio: Math.max(Math.min(DIAMETRO_PONTO / 2, MARGEM - 0.4), 0.3), profundidade };
-    const geometria = placa ? juntarPontosBraille(centros, zSuperficie, DIAMETRO_PONTO, ALTURA_PONTO, sobrepoem, pino) : pontos;
-    partes.push({ nome: 'Braille', detalhe: true, geometria });
+    partes.push({
+      nome: 'Braille',
+      detalhe: true,
+      geometria: placa ? juntarPontosBraille(centros, zSuperficie, DIAMETRO_PONTO, ALTURA_PONTO, sobrepoem, pino) : geometria
+    });
   }
 
-  return { geometria: malhaBraille, partes };
+  return { geometria, partes };
 }
 
 // ============================================================================
@@ -287,9 +336,9 @@ export function gerarPlacaBraille(cells, config = {}, textoVerso = null) {
 // As medidas e regras de padronização ficam em blocoIonicoLayout.js.
 // ============================================================================
 
-/** Linhas Braille em relevo (pontos sempre para fora), canto inferior esquerdo em (x, y). */
-function gerarLinhasBraille(linhas, x, y, zSuperficie, pino = null) {
-  const { alturaPonto, diametroPonto, distPontos, distCelas, distLinhas } = BRAILLE_IONICO;
+/** Centro de cada ponto das linhas Braille, com o canto inferior esquerdo delas em (x, y). */
+function centrosDasLinhas(linhas, x, y) {
+  const { diametroPonto, distPontos, distCelas, distLinhas } = BRAILLE_IONICO;
   // Coordenadas do centro de cada ponto a partir do canto da cela (com meio ponto de margem).
   const r0 = diametroPonto / 2;
   const coords = {
@@ -306,7 +355,45 @@ function gerarLinhasBraille(linhas, x, y, zSuperficie, pino = null) {
       });
     });
   });
-  return juntarPontosBraille(centros, zSuperficie, diametroPonto, alturaPonto, false, pino);
+  return centros;
+}
+
+/** Contorno (anti-horário) do bloco iônico visto de cima, com os pinos ou os rasgos. */
+function contornoIonico({ tipo, larguraCorpo, largura, alturaTotal, centrosEncaixes, alturaEncaixe, rasgo }) {
+  if (tipo === 'cation') {
+    const meia = alturaEncaixe / 2;
+    const pinos = centrosEncaixes.flatMap(cy => [[larguraCorpo, cy - meia], [largura, cy - meia], [largura, cy + meia], [larguraCorpo, cy + meia]]);
+    return [[0, 0], [larguraCorpo, 0], ...pinos, [larguraCorpo, alturaTotal], [0, alturaTotal]];
+  }
+  const meia = rasgo.altura / 2;
+  const rasgos = [...centrosEncaixes].reverse().flatMap(cy => [[0, cy + meia], [rasgo.largura, cy + meia], [rasgo.largura, cy - meia], [0, cy - meia]]);
+  return [[0, 0], [larguraCorpo, 0], [larguraCorpo, alturaTotal], [0, alturaTotal], ...rasgos];
+}
+
+/** O bloco iônico em sólidos do JSCAD, sem texto nem Braille. */
+function blocoSolido({ tipo, larguraCorpo, alturaTotal, espessura, larguraEncaixe, alturaEncaixe, folga, centrosEncaixes }) {
+  // Corpo, a partir de (0, 0, 0). No cátion, o pino completa a largura da peça.
+  let malha = translate([larguraCorpo / 2, alturaTotal / 2, espessura / 2], cuboid({ size: [larguraCorpo, alturaTotal, espessura] }));
+
+  // Encaixes, um por carga, centralizados em cada faixa.
+  const SOBREPOSICAO = 0.05; // O pino entra um pouco no corpo para a união ficar sólida
+  if (tipo === 'cation') {
+    const pinos = centrosEncaixes.map(cy => translate(
+      [larguraCorpo + (larguraEncaixe - SOBREPOSICAO) / 2, cy, espessura / 2],
+      cuboid({ size: [larguraEncaixe + SOBREPOSICAO, alturaEncaixe, espessura] })
+    ));
+    malha = union(malha, ...pinos);
+  } else {
+    // Rasgo = pino + folga (em Y e na profundidade); atravessa toda a espessura
+    // e passa 1 mm para fora da face esquerda para o corte sair limpo.
+    const profundidade = larguraEncaixe + folga;
+    const rasgos = centrosEncaixes.map(cy => translate(
+      [(profundidade - 1) / 2, cy, espessura / 2],
+      cuboid({ size: [profundidade + 1, alturaEncaixe + folga, espessura + 2] })
+    ));
+    malha = subtract(malha, ...rasgos);
+  }
+  return malha;
 }
 
 /**
@@ -336,31 +423,9 @@ export function geradorBlocoIonicoJSCAD(params) {
 
   const m = calcularMedidasBlocoIonico(params);
   if (m.erros.length) throw new ErroMedidasIonico(m.erros);
-  const { tipo, largura, larguraCorpo, alturaTotal, espessura, larguraEncaixe, alturaEncaixe, folga } = m;
+  const { largura, alturaTotal, espessura } = m;
 
-  // 1. Corpo, a partir de (0, 0, 0). No cátion, o pino completa a largura da peça.
-  let malha = translate([larguraCorpo / 2, alturaTotal / 2, espessura / 2], cuboid({ size: [larguraCorpo, alturaTotal, espessura] }));
-
-  // 2. Encaixes, um por carga, centralizados em cada faixa.
-  const SOBREPOSICAO = 0.05; // O pino entra um pouco no corpo para a união ficar sólida
-  if (tipo === 'cation') {
-    const pinos = m.centrosEncaixes.map(cy => translate(
-      [larguraCorpo + (larguraEncaixe - SOBREPOSICAO) / 2, cy, espessura / 2],
-      cuboid({ size: [larguraEncaixe + SOBREPOSICAO, alturaEncaixe, espessura] })
-    ));
-    malha = union(malha, ...pinos);
-  } else {
-    // Rasgo = pino + folga (em Y e na profundidade); atravessa toda a espessura
-    // e passa 1 mm para fora da face esquerda para o corte sair limpo.
-    const profundidade = larguraEncaixe + folga;
-    const rasgos = m.centrosEncaixes.map(cy => translate(
-      [(profundidade - 1) / 2, cy, espessura / 2],
-      cuboid({ size: [profundidade + 1, alturaEncaixe + folga, espessura + 2] })
-    ));
-    malha = subtract(malha, ...rasgos);
-  }
-
-  // 3. Texto vetorial (mesma técnica do texto no verso do Gerador Braille).
+  // 1. Texto vetorial (mesma técnica do texto no verso do Gerador Braille).
   const textoNormalizado = normalizarFormulaIonica(formula);
   const espT = parseFloat(espessuraTexto) || 0;
   const tamanhoPedido = Math.max(parseFloat(tamanhoTexto) || PADROES_BLOCO_IONICO.tamanhoTexto, 1);
@@ -375,10 +440,6 @@ export function geradorBlocoIonicoJSCAD(params) {
     // coincidentes, que geram películas e furos na malha.
     ? gerarTextoRelevo({ texto: textoNormalizado, fonte, alturaTextoMM: tamanho, espessura: espessuraRelevo > 0 ? espessuraRelevo + 0.1 : espessuraRelevo - 0.2 })
     : null);
-
-  // Peça colorida, em sólidos separados: corpo, texto da frente e Braille.
-  let corpo = malha;
-  let textoFrente = null;
 
   let texto = gerarTexto(tamanhoPedido);
   const braille = medidasBraille(Math.max(...linhasBraille.map(l => l.length)), linhasBraille.length);
@@ -398,27 +459,24 @@ export function geradorBlocoIonicoJSCAD(params) {
   const profVerso = textoVersoAtivo && textoNormalizado
     ? Math.min(Math.abs(parseFloat(profundidadeVerso) || 0), profundidadeMaxVerso) : 0;
 
-  if (texto && pos.texto) {
-    // Relevo positivo: sobre a face de cima. Negativo: gravado para dentro.
-    const zTexto = espessuraRelevo > 0 ? espessura + espessuraRelevo / 2 - 0.05 : espessura - Math.abs(espessuraRelevo) / 2 + 0.1;
-    const tx = pos.texto.x + (pos.texto.largura - texto.largura) / 2;
-    const ty = pos.texto.y + (pos.texto.altura - texto.altura) / 2;
-    const geomTexto = translate([tx, ty, zTexto], texto.geometria);
-    if (!centralizado) malha = espessuraRelevo > 0 ? union(malha, geomTexto) : subtract(malha, geomTexto);
-    // Peça colorida: a letra vai do encaixe dentro do corpo até o topo do relevo,
-    // até a face (nivelada) ou até o fundo da gravação.
-    const alturaSolido = espessuraRelevo > 0 ? espessuraRelevo + 0.1 : Math.abs(espessuraRelevo) + 0.2;
-    const base = espessura - profundidadeFrente;
-    const topo = !centralizado && espessuraRelevo > 0 ? espessura + espessuraRelevo : base;
-    const zEncaixe = base - profundidadeEncaixe(base - profVerso);
-    textoFrente = textoNaFaixa(texto.geometria, alturaSolido, tx, ty, zEncaixe, topo);
-    corpo = subtract(corpo, textoNaFaixa(texto.geometria, alturaSolido, tx, ty, zEncaixe, espessura + SOBRA_CORTE));
-  }
+  // 2. Texto da frente. Relevo positivo: sobre a face de cima. Negativo:
+  // gravado para dentro. Na peça colorida, a letra vai do encaixe dentro do
+  // corpo até o topo do relevo, até a face (nivelada) ou até o fundo da gravação.
+  const frente = texto && pos.texto ? {
+    x: pos.texto.x + (pos.texto.largura - texto.largura) / 2,
+    y: pos.texto.y + (pos.texto.altura - texto.altura) / 2,
+    alturaSolido: Math.abs(espessuraRelevo) + (espessuraRelevo > 0 ? 0.1 : 0.2)
+  } : null;
+  const base = espessura - profundidadeFrente;
+  const topo = !centralizado && espessuraRelevo > 0 ? espessura + espessuraRelevo : base;
+  const zEncaixe = base - profundidadeEncaixe(base - profVerso);
+  const lacosFrente = frente && texto.lacos ? moverLacos(texto.lacos, frente.x, frente.y) : null;
 
-  // 4. Texto no verso (face de baixo, Z = 0): sempre gravado para dentro
+  // 3. Texto no verso (face de baixo, Z = 0): sempre gravado para dentro
   // (relevo negativo). Fica rente à mesa de impressão, então não precisa de
   // suporte, e não se desgasta com o uso: para apagá-lo seria preciso lixar
   // o bloco inteiro até a profundidade da gravação.
+  let gravacao = null; // { lacos, solido() }
   const verso = { ativo: false, tamanhoPedido: tamanhoPedido, tamanhoFinal: 0, reduzido: false, profundidade: 0 };
   if (profVerso > 0) {
     // Sólido 0,2 mm mais alto que a gravação, saindo para fora da face de
@@ -437,28 +495,53 @@ export function geradorBlocoIonicoJSCAD(params) {
       // cátion continua à direita, então a ordem cátion-ânion se mantém).
       // Essa rotação inverte o eixo Y do que está gravado embaixo; por isso
       // o texto é espelhado em Y aqui, como no verso do Gerador Braille.
-      const espelhado = translate([0, textoV.altura, 0], mirrorY(textoV.geometria));
       const tx = posV.texto.x + (posV.texto.largura - textoV.largura) / 2;
       const tyFrente = posV.texto.y + (posV.texto.altura - textoV.altura) / 2;
       const ty = alturaTotal - tyFrente - textoV.altura;
-      const zVerso = profVerso / 2 - 0.1;
-      const gravacao = translate([tx, ty, zVerso], espelhado);
-      malha = subtract(malha, gravacao);
-      corpo = subtract(corpo, gravacao); // na peça colorida o verso fica na cor do corpo
+      gravacao = {
+        lacos: textoV.lacos ? moverLacos(textoV.lacos, tx, ty + textoV.altura, true) : null,
+        solido: () => translate([tx, ty + textoV.altura, profVerso / 2 - 0.1], mirrorY(textoV.geometria))
+      };
       Object.assign(verso, { ativo: true, tamanhoFinal: tamanhoV, reduzido: posV.reducao < 1, profundidade: profVerso });
     }
   }
 
-  // 5. Braille: sempre em relevo, mesmo quando o texto é gravado para dentro.
-  let pontosColoridos = null;
-  if (pos.braille && cells.length) {
-    const pontos = gerarLinhasBraille(linhasBraille, pos.braille.x, pos.braille.y, espessura);
-    if (pontos) {
-      malha = union(malha, pontos);
-      const pino = { raio: BRAILLE_IONICO.diametroPonto / 2, profundidade: profundidadeEncaixe(espessura - profVerso) };
-      pontosColoridos = gerarLinhasBraille(linhasBraille, pos.braille.x, pos.braille.y, espessura, pino);
-    }
+  // 4. Braille: sempre em relevo, mesmo quando o texto é gravado para dentro.
+  const { alturaPonto, diametroPonto } = BRAILLE_IONICO;
+  const centros = pos.braille && cells.length ? centrosDasLinhas(linhasBraille, pos.braille.x, pos.braille.y) : [];
+  const bolinhas = { centros, perfil: perfilCalota(diametroPonto, alturaPonto).reverse(), lados: SEGMENTOS_PONTO };
+
+  // 5. Peça de uma cor (malha) e corpo da peça colorida, na montagem direta.
+  const temLacos = (!frente || lacosFrente) && (!gravacao || gravacao.lacos);
+  const montar = (zTexto, comBolinhas) => (temLacos ? montarPlaca({
+    contorno: contornoIonico(m),
+    espessura,
+    frente: lacosFrente && zTexto !== null ? { lacos: lacosFrente, z: zTexto } : null,
+    verso: gravacao ? { lacos: gravacao.lacos, z: profVerso } : null,
+    bolinhas: comBolinhas ? bolinhas : null
+  }) : null);
+  const zRelevo = espessura + espessuraRelevo;
+  let malha = montar(centralizado ? null : zRelevo, true);
+  let corpo = montar(zEncaixe, false);
+
+  // Se não der para montar direto, cortes 3D do JSCAD: o mesmo resultado, mais demorado.
+  if (!malha || !corpo) {
+    const bloco = blocoSolido(m);
+    const gravarVerso = (g) => (gravacao ? subtract(g, gravacao.solido()) : g);
+    const faixa = (z0, z1) => textoNaFaixa(texto.geometria, frente.alturaSolido, frente.x, frente.y, z0, z1);
+    malha = bloco;
+    // O sólido do texto passa um pouco da face, para não deixar faces coincidentes.
+    if (frente && !centralizado) malha = espessuraRelevo > 0 ? union(bloco, faixa(espessura - 0.1, zRelevo)) : subtract(bloco, faixa(zRelevo, espessura + 0.2));
+    malha = gravarVerso(malha);
+    const pontos = juntarPontosBraille(centros, espessura, diametroPonto, alturaPonto);
+    if (pontos) malha = union(malha, pontos);
+    corpo = gravarVerso(frente ? subtract(bloco, faixa(zEncaixe, espessura + SOBRA_CORTE)) : bloco);
   }
+  const textoFrente = frente
+    ? (lacosFrente && extrudarLacos(lacosFrente, zEncaixe, topo)) ?? textoNaFaixa(texto.geometria, frente.alturaSolido, frente.x, frente.y, zEncaixe, topo)
+    : null;
+  const pino = { raio: diametroPonto / 2, profundidade: profundidadeEncaixe(espessura - profVerso) };
+  const pontosColoridos = juntarPontosBraille(centros, espessura, diametroPonto, alturaPonto, false, pino);
 
   // Centraliza a peça na mesa de impressão (X e Y), apoiada em Z = 0.
   const centralizar = (g) => translate([-largura / 2, -alturaTotal / 2, 0], g);

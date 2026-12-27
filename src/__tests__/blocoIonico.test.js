@@ -16,7 +16,8 @@ vi.mock('../textoRelevo3d', async (original) => {
       const e = Math.abs(espessura);
       const barra = transforms.translate([w / 2, h / 4, 0], primitives.cuboid({ size: [w, h / 2, e] }));
       const canto = transforms.translate([h / 4, 3 * h / 4, 0], primitives.cuboid({ size: [h / 2, h / 2, e] }));
-      return { geometria: booleans.union(barra, canto), largura: w, altura: h };
+      const lacos = [[[0, 0], [w, 0], [w, h / 2], [h / 2, h / 2], [h / 2, h], [0, h]]];
+      return { geometria: booleans.union(barra, canto), lacos, largura: w, altura: h };
     }
   };
 });
