@@ -62,7 +62,7 @@ https://www.orcaslicer.com/download/
 
 📜 Licença
 Este projeto é software livre e está licenciado sob os termos da GNU Affero General Public License V 3.0 (AGPLv3).
-Você tem a liberdade de usar, estudar, compartilhar e modificar este sistema, garantindo que ele permaneça sempre de código aberto e gratuito para a comunidade educacional. Para mais detalhes, consulte o arquivo LICENSE no repositório.
+Você tem a liberdade de usar, estudar, compartilhar e modificar este sistema, garantindo que ele permaneça sempre de código aberto e gratuito para a comunidade educacional. Para mais detalhes, consulte o arquivo [LICENSE](LICENSE) no repositório.
 
 
 ## 🚀 Como Rodar o Projeto Localmente
