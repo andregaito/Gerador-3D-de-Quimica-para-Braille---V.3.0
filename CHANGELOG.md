@@ -14,6 +14,17 @@ Categorias usadas em cada versão:
 - **Removido**: algo que saiu do site ou do código.
 - **Manutenção**: organização interna do código, sem efeito visível.
 
+## [3.16.0] - 2026-12-27
+
+Site no endereço próprio: **quimicaaoalcancedasmaos.com.br**.
+
+### Alterado
+- Endereço canônico, `sitemap.xml`, `robots.txt` e prévias de links (Open Graph/Twitter) usam `https://quimicaaoalcancedasmaos.com.br`, sem `www`. O link do formulário de impressão nas issues do GitHub também.
+- O endereço antigo `quimicaaoalcancedasmaos.vercel.app` continua abrindo o site, sem redirecionamento, para os QR codes já impressos e para quem instalou o site no aparelho.
+
+### Manutenção
+- Teste que confere se o `index.html` e o `SITE_URL` usam o mesmo endereço.
+
 ## [3.15.0] - 2026-12-27
 
 Dados Radioativos com montagem em 3D e imagens novas.

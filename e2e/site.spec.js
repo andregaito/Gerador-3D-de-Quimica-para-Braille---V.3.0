@@ -11,7 +11,7 @@ test('endereço que não existe mostra a página 404 com atalhos', async ({ page
 test('cada página tem título, descrição e endereço canônico próprios', async ({ page }) => {
   await page.goto('/reguas');
   await expect(page).toHaveTitle('Réguas Químicas | Química ao Alcance das Mãos');
-  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://quimicaaoalcancedasmaos.vercel.app/reguas');
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://quimicaaoalcancedasmaos.com.br/reguas');
   await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', /réguas/i);
 });
 
