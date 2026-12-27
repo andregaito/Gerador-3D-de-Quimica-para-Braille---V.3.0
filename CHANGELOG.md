@@ -14,6 +14,19 @@ Categorias usadas em cada versão:
 - **Removido**: algo que saiu do site ou do código.
 - **Manutenção**: organização interna do código, sem efeito visível.
 
+## [3.18.0] - 2026-12-27
+
+Modo RGB nas peças 3D e o mesmo seletor de cor no celular e no computador.
+
+### Corrigido
+- **Modo RGB**: a peça na pré-visualização 3D dos Giroscópios Atômicos, dos Blocos Iônicos e das Réguas Químicas (e a régua do quadro 2D) agora muda de cor junto com o site. Antes, ficava parada na última cor sólida. Ligar o modo RGB também descarta a cor escolhida só para a peça; escolher outra depois volta a fixá-la.
+
+### Alterado
+- **Cor Livre no celular**: abre o mesmo painel do computador, com o quadro de cores, a barra de tons e os números em RGB, HSL ou HEX, em tamanho bom para o dedo. Antes, o celular mostrava a lista de cores do próprio aparelho. Vale para a paleta do site e para a cor das peças. O conta-gotas aparece só nos navegadores que têm esse recurso (Chrome e Edge no computador).
+
+### Acessibilidade
+- O painel de cor funciona pelo teclado (setas mudam a cor, Shift + seta anda de 10 em 10, Esc fecha) e tem nomes para leitores de tela.
+
 ## [3.17.0] - 2026-12-27
 
 Site mais compacto no celular, abertura em azul e versão no rodapé.

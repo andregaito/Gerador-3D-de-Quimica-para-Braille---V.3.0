@@ -2,9 +2,11 @@ import { useState, useEffect } from 'react';
 import { Palette, Glasses } from 'lucide-react';
 import { CORES_LINHA_1, CORES_LINHA_2, CORES_ACESSIBILIDADE } from '../../data/theme';
 import { useModoRGB } from '../../context/ModoRGBContext';
+import SeletorCor from './SeletorCor';
 
 const ColorTester = ({ corPrincipal, setCorPrincipal }) => {
   const [menuAberto, setMenuAberto] = useState(false);
+  const [corLivreAberta, setCorLivreAberta] = useState(false);
   // O ciclo RGB roda no App (ver src/App.jsx) para não parar ao trocar de página.
   const { modoRGB: isRainbowMode, ativarModoRGB } = useModoRGB();
   const isRoxo = corPrincipal === '#511576' && !isRainbowMode;
@@ -14,12 +16,13 @@ const ColorTester = ({ corPrincipal, setCorPrincipal }) => {
   const reduzirMovimento = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
   const coresLinha2 = reduzirMovimento ? CORES_LINHA_2.filter(c => c.hex !== 'rainbow') : CORES_LINHA_2;
 
-  // Fecha o menu ao dar scroll
+  // Fecha o menu ao dar scroll, menos com a Cor Livre aberta: no celular, o
+  // teclado que abre para digitar os números rola a página sozinho.
   useEffect(() => {
-    const handleScroll = () => { if (menuAberto) setMenuAberto(false); };
+    const handleScroll = () => { if (menuAberto && !corLivreAberta) setMenuAberto(false); };
     window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
-  }, [menuAberto]);
+  }, [menuAberto, corLivreAberta]);
 
   // Função para lidar com a seleção de uma cor manual
   const handleColorSelect = (hex) => {
@@ -116,15 +119,10 @@ const ColorTester = ({ corPrincipal, setCorPrincipal }) => {
             <div className="border-t border-slate-100 my-1"></div>
             
             {/* Seletor Livre RGB */}
-            <label className="flex items-center justify-between px-1 cursor-pointer hover:bg-slate-50 rounded p-1.5 transition-colors">
+            <div className="flex items-center justify-between px-1 p-1.5">
               <span className="text-xs font-semibold text-slate-700">Cor Livre (RGB)</span>
-              <input 
-                type="color" 
-                value={isRainbowMode ? '#000000' : corPrincipal} 
-                onChange={(e) => setCorPrincipal(e.target.value)} 
-                className="w-7 h-7 rounded cursor-pointer border-0 p-0 shadow-sm" 
-              />
-            </label>
+              <SeletorCor rotulo="Cor Livre (RGB)" cor={corPrincipal} onChange={setCorPrincipal} onAbrir={setCorLivreAberta} className="w-7 h-7" />
+            </div>
           </div>
         )}
       </div>

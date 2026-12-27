@@ -114,10 +114,10 @@ export default function App() {
   }, [altoContraste]);
 
   const gerador = useBrailleGerador();
-  // A cor dos blocos segue a cor sólida, para o modelo 3D não ser recriado a cada passo do ciclo RGB.
-  const ionico = useBlocoIonico(corSolida);
-  const giroscopio = useGiroscopio(corSolida);
-  const regua = useRegua(corSolida);
+  // As peças seguem a cor do site, inclusive no modo RGB (ver useCorDaPeca).
+  const ionico = useBlocoIonico(corPrincipal, modoRGB);
+  const giroscopio = useGiroscopio(corPrincipal, modoRGB);
+  const regua = useRegua(corPrincipal, modoRGB);
 
   // Cada página recebe só o tema; o estado da sua ferramenta vem pelo contexto.
   const propsDasPaginas = { theme, corPrincipal, setCorPrincipal, autoRotate, setAutoRotate };

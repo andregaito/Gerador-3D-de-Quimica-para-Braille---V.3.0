@@ -5,6 +5,7 @@ import SeletorElemento from '../../components/common/SeletorElemento';
 import Visualizador3D from '../../components/common/Visualizador3D';
 import AvisoTamanhoMesa from '../../components/common/AvisoTamanhoMesa';
 import GerandoModelo from '../../components/common/GerandoModelo';
+import SeletorCor from '../../components/common/SeletorCor';
 import BotaoBaixarSTL from '../../components/common/BotaoBaixarSTL';
 import { nomeArquivoSeguro } from '../../utils/formulaQuimica';
 import { useGiroscopioContexto } from '../../context/FerramentasContext';
@@ -46,7 +47,7 @@ const EsquemaGiroscopio = ({ medidas, simbolo, massa, cor }) => {
 const GiroscopiosTab = ({ theme, corPrincipal, setCorPrincipal, autoRotate, setAutoRotate }) => {
   const giroscopio = useGiroscopioContexto();
   const {
-    config, atualizar, selecionarElemento, setEletrons, setFormatoMassa,
+    config, corModelo, setCorModelo, atualizar, selecionarElemento, setEletrons, setFormatoMassa,
     stlUrl, gerando, gerar, cancelar, medidasModelo, desatualizado, baixar,
     dimensoes, setDimensoes, mostrarDimensoes, setMostrarDimensoes,
     mostrarMedidas, setMostrarMedidas,
@@ -277,7 +278,7 @@ const GiroscopiosTab = ({ theme, corPrincipal, setCorPrincipal, autoRotate, setA
               <div className="flex items-center gap-1.5 bg-slate-100 px-3 py-1 rounded-full border border-slate-300">
                 <Palette className="w-4 h-4 text-slate-600" />
                 <span className="text-xs font-semibold text-slate-700 hidden sm:inline">Cor (RGB):</span>
-                <input type="color" aria-label="Cor do giroscópio na pré-visualização" value={config.corModelo} onChange={(e) => atualizar({ corModelo: e.target.value, corCustomizada: true })} className="w-6 h-6 rounded border-0 cursor-pointer p-0" title="Mudar cor do giroscópio livremente" />
+                <SeletorCor rotulo="Cor do giroscópio na pré-visualização" titulo="Mudar cor do giroscópio livremente" cor={corModelo} onChange={setCorModelo} className="w-6 h-6" />
               </div>
             </div>
             <BotaoBaixarSTL theme={theme} desatualizado={desatualizado} onBaixar={handleDownload} onGerarDeNovo={gerar} gerando={gerando} />
@@ -285,7 +286,7 @@ const GiroscopiosTab = ({ theme, corPrincipal, setCorPrincipal, autoRotate, setA
 
           <Visualizador3D
             url={stlUrl}
-            cor={config.corModelo}
+            cor={corModelo}
             dimensions={dimensoes}
             onDimensionsParsed={setDimensoes}
             mostrarDimensoes={mostrarDimensoes}

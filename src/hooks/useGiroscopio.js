@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useModelo3D } from './useModelo3D';
+import { useCorDaPeca } from './useCorDaPeca';
 import { elementoPorNumero } from '../data/elementosQuimicos';
 import { PADROES_GIROSCOPIO, formatarMassa, normalizarCamadas } from '../giroscopioLayout';
 
@@ -22,16 +23,14 @@ export const dadosDoElemento = (numero, casasMassa = 'todas', separador = '.') =
  * personalizado), elétrons por camada, textos do núcleo, medidas e geração
  * da malha 3D. Fica no App para não perder o que foi feito ao trocar de aba.
  */
-export const useGiroscopio = (corPrincipal) => {
+export const useGiroscopio = (corPrincipal, modoRGB) => {
   const [config, setConfig] = useState(() => ({
     ...PADROES_GIROSCOPIO,
     ...dadosDoElemento(1),
     casasMassa: 'todas',
     separadorMassa: '.',
     posicaoNumero: 'sobrescrito',
-    fonte: 'sans',
-    corModelo: corPrincipal,
-    corCustomizada: false
+    fonte: 'sans'
   }));
 
   const [dimensoes, setDimensoes] = useState(null);
@@ -40,16 +39,9 @@ export const useGiroscopio = (corPrincipal) => {
   const [statusMensagem, setStatusMensagem] = useState('');
   const [avisoTexto, setAvisoTexto] = useState('');
   const [erroMensagem, setErroMensagem] = useState('');
-  // A cor só muda a pré-visualização: não deixa o arquivo "desatualizado".
-  const { corModelo: _cor, corCustomizada: _corPropria, ...peca } = config;
-  const modelo3D = useModelo3D(JSON.stringify(peca));
-
-  // A cor do modelo acompanha o tema, a menos que o usuário tenha escolhido outra.
-  const [corTemaAnterior, setCorTemaAnterior] = useState(corPrincipal);
-  if (corTemaAnterior !== corPrincipal) {
-    setCorTemaAnterior(corPrincipal);
-    if (!config.corCustomizada) setConfig(prev => ({ ...prev, corModelo: corPrincipal }));
-  }
+  // A cor fica fora do config: ela só muda a pré-visualização e não deixa o arquivo "desatualizado".
+  const [corModelo, setCorModelo] = useCorDaPeca(corPrincipal, modoRGB);
+  const modelo3D = useModelo3D(JSON.stringify(config));
 
   /** Preenche tudo com os dados do elemento (1 a 118). */
   const selecionarElemento = (numero) => {
@@ -78,7 +70,7 @@ export const useGiroscopio = (corPrincipal) => {
     setDimensoes(null); setErroMensagem(''); setAvisoTexto('');
     setStatusMensagem('Gerando o giroscópio, aguarde…');
     try {
-      const r = await modelo3D.gerar('giroscopio', { config: peca });
+      const r = await modelo3D.gerar('giroscopio', { config });
       if (!r) return;
       const { texto } = r.info;
       if (texto && texto.reduzido) {
@@ -99,7 +91,7 @@ export const useGiroscopio = (corPrincipal) => {
   const cancelar = () => { modelo3D.cancelar(); setStatusMensagem('Geração cancelada.'); };
 
   return {
-    config, atualizar, selecionarElemento, setEletrons, setFormatoMassa,
+    config, corModelo, setCorModelo, atualizar, selecionarElemento, setEletrons, setFormatoMassa,
     stlUrl: modelo3D.stlUrl, gerando: modelo3D.gerando, gerar, cancelar,
     medidasModelo: modelo3D.medidas, desatualizado: modelo3D.desatualizado, baixar: modelo3D.baixar,
     dimensoes, setDimensoes, mostrarDimensoes, setMostrarDimensoes,
