@@ -9,7 +9,9 @@ const ESPERADOS = {
   agua: 'C2v', amonia: 'C3v', amonio: 'Td', metano: 'Td', 'gas-carbonico': 'D∞h', oxigenio: 'D∞h', 'cloreto-hidrogenio': 'C∞v',
   'trifluoreto-boro': 'D3h', 'pentacloreto-fosforo': 'D3h', 'tetrafluoreto-enxofre': 'C2v', 'trifluoreto-cloro': 'C2v', 'hexafluoreto-enxofre': 'Oh',
   'tetrafluoreto-xenonio': 'D4h', etano: 'D3d', eteno: 'D2h', etino: 'D∞h', etanol: 'Cs', 'acido-acetico': 'Cs', propanona: 'C2v',
-  benzeno: 'D6h', 'ciclo-hexano': 'D3d', fenol: 'Cs', glicina: 'C1'
+  benzeno: 'D6h', 'ciclo-hexano': 'D3d', fenol: 'Cs', glicina: 'C1',
+  fulereno: 'Ih', diamante: 'Td', grafeno: 'D2h', pireno: 'D2h', perileno: 'D2h', naftaleno: 'D2h', 'cobalto-aqua': 'Th', 'cobalto-cloro': 'Td',
+  trioxalatoferrato: 'D3', helio: 'Kh', ozonio: 'C2v', 'peroxido-hidrogenio': 'C2', 'trioxido-enxofre': 'D3h', cloroformio: 'C3v', 'hidroxido-sodio': 'C∞v'
 };
 const contar = (r) => Object.fromEntries(r.elementos.map(e => [e.id, e.quantos]));
 const solta = (lista) => ({ atomos: lista.map(([z, ...p], i) => ({ id: i + 1, z, q: 0, p })), ligacoes: [] });
@@ -52,11 +54,14 @@ test('modelos: nenhum ângulo dos centros planos e tetraédricos fica muito fora
     const posicao = new Map(mol.atomos.map(a => [a.id, a.p]));
     const dom = dominios(mol);
     vizinhos(mol).forEach((ligados, centro) => {
+      const z = mol.atomos.find(a => a.id === centro).z;
       const lugares = dom.get(centro).n + dom.get(centro).pares;
       if (lugares !== 3 && lugares !== 4) return;
+      // Enxofre com pares isolados: perto de 90° (H₂S, tiazol).
+      const ideal = lugares === 3 ? 120 : z === 16 && dom.get(centro).pares ? 96 : 109.5;
       ligados.forEach((l, i) => ligados.slice(i + 1).forEach(m => {
         const graus = angulo(posicao.get(l.id), posicao.get(centro), posicao.get(m.id));
-        expect(Math.abs(graus - (lugares === 3 ? 120 : 109.5)), `${id}, átomo ${centro}`).toBeLessThan(18);
+        expect(Math.abs(graus - ideal), `${id}, átomo ${centro}`).toBeLessThan(18);
       }));
     });
   });

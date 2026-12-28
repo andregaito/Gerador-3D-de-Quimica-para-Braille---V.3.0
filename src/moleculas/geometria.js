@@ -87,7 +87,8 @@ export function montarTermos(mol, posicoes) {
   const planoEm = (id) => { const d = dom.get(id); return d.n + d.pares === 3; };
 
   const ehO = (id) => porId.get(id).z === 8;
-  const nitro = (n, x) => porId.get(n).z === 7 && porId.get(n).q === 1 && ehO(x) && viz.get(x).length === 1 && viz.get(n).filter(l => ehO(l.id)).length === 2;
+  const nitro = (n, x) => porId.get(n).z === 7 && porId.get(n).q === 1 && ehO(x) && viz.get(x).length === 1 && viz.get(n).filter(l => ehO(l.id) && viz.get(l.id).length === 1).length === 2;
+  const ozonio = (n, x) => ehO(n) && porId.get(n).q === 1 && ehO(x) && viz.get(n).length === 2;
 
   const comprimento = new Map();
   const distancias = []; // [i, j, d0, k]
@@ -96,6 +97,7 @@ export function montarTermos(mol, posicoes) {
     let d0 = comprimentoIdeal(za, zb, o);
     if (aromaticas.has(`${a} ${b}`)) d0 = za === 6 && zb === 6 ? 1.395 : (comprimentoIdeal(za, zb, 1) + comprimentoIdeal(za, zb, 2)) / 2;
     else if (nitro(a, b) || nitro(b, a)) d0 = 1.24; // as duas ligações N–O do grupo nitro são iguais
+    else if (ozonio(a, b) || ozonio(b, a)) d0 = 1.28; // iguais no ozônio
     else if (o === 1 && planoEm(a) && planoEm(b) && za > 1 && zb > 1) d0 -= 0.06; // conjugação encurta a ligação simples
     comprimento.set(`${a} ${b}`, d0); comprimento.set(`${b} ${a}`, d0);
     distancias.push([indice.get(a), indice.get(b), d0, 700]);
@@ -134,6 +136,7 @@ export function montarTermos(mol, posicoes) {
     if (o === 3 || sa < 3 || sb < 3) return;
     if (aromaticas.has(`${a} ${b}`) || o === 2) termo = [8, 2, -1];
     else if (sa === 3 && sb === 3) termo = [da.plano || db.plano ? 4 : 1.5, 2, -1];
+    else if (da.pares === 2 && db.pares === 2 && o === 1) termo = [1.5, 2, 1]; // O–O e S–S: um lado cruzado com o outro, como na água oxigenada
     else if (sa === 4 && sb === 4) termo = [0.35, 3, 1];
     else if (conjugado(a, b) || conjugado(b, a)) termo = [1.5, 2, -1]; // fenol, ácidos, ésteres
     // Metila (ou outro carbono sp3) em um átomo plano: um dos H fica na direção da ligação dupla, como na propanona.

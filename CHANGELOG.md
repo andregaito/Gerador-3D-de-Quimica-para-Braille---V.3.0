@@ -14,6 +14,24 @@ Categorias usadas em cada versão:
 - **Removido**: algo que saiu do site ou do código.
 - **Manutenção**: organização interna do código, sem efeito visível.
 
+## [4.3.0] - 2026-12-28
+
+Gerador de Moléculas: busca e mais moléculas prontas.
+
+### Adicionado
+- **Buscar molécula**: campo que acha as moléculas prontas pelo nome, por outro nome (glicerina, soda cáustica, acetileno) ou pela fórmula (H3PO4), com ou sem acento.
+- **44 moléculas prontas**, com a estrutura, o nome e a fórmula conferidos:
+  - Orgânicas: glicerol, tiazol, benzamida, ácido salicílico, quinoxalina, 2,3-dimetilquinoxalina, pireno, perileno, azuleno, naftaleno, EDTA, THF, fluoresceína, dopamina, dodecil sulfato de sódio (SDS), um macrociclo de pirrol e catecol, ácido cítrico, ácido fórmico, acetato de etila, butano, clorofórmio, éter dietílico, formaldeído, metanol, propano e tolueno.
+  - Inorgânicas: hidróxido de sódio, ácido fosfórico, ácido nítrico, ácido carbônico, cloro, hélio, hidrogênio, monóxido de carbono, ozônio, peróxido de hidrogênio, sulfeto de hidrogênio e trióxido de enxofre.
+  - Alótropos do carbono (grupo novo): diamante, fulereno C₆₀ e grafeno.
+  - Complexos de coordenação (grupo novo): o par rosa e azul do cobalto, [Co(H₂O)₆]²⁺ e [CoCl₄]²⁻, e o trioxalatoferrato(III).
+
+### Alterado
+- A lista de moléculas prontas fica em ordem alfabética dentro de cada grupo.
+- As inorgânicas mais comuns aparecem com a fórmula dos livros (NH₃, H₂SO₄, NaOH) na página e no nome do arquivo, e não mais na ordem de Hill (H₃N, H₂O₄S).
+- As moléculas grandes abrem na hora, também no celular: as posições dos átomos já vêm prontas.
+- As ligações coordenadas com metais (água, cloreto, oxalato) são reconhecidas e não geram mais o aviso de excesso de ligações.
+
 ## [4.2.0] - 2026-12-28
 
 Gerador de Moléculas: orbitais, potencial eletrostático, vibrações e simetria da molécula montada.

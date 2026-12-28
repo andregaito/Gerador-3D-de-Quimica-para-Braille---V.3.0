@@ -3,7 +3,7 @@ import { montarModelo } from '../modelos';
 import { deitar } from '../tracado';
 import { MODELOS } from '../listaModelos';
 import { adicionarHidrogenios, arrumarGeometria, energia, montarTermos } from '../geometria';
-import { comprimentoIdeal, dominios, hidrogeniosFaltando, lerSmiles, nomeDaGeometria, resumo } from '../quimica';
+import { aneisPequenos, comprimentoIdeal, dominios, hidrogeniosFaltando, lerSmiles, nomeDaGeometria, resumo, valenciasExcedidas } from '../quimica';
 import { elemento, lugarNaTabela, zDoSimbolo } from '../elementos';
 import { angulo, diedro, distancia } from '../vetores';
 
@@ -20,12 +20,13 @@ describe('geometria das moléculas (VSEPR)', () => {
     ['amonio', 'N', Array(6).fill(109.47)], ['gas-carbonico', 'C', [180]], ['dioxido-enxofre', 'S', [118]],
     ['trifluoreto-boro', 'B', [120, 120, 120]], ['hexafluoreto-enxofre', 'S', [...Array(12).fill(90), 180, 180, 180]],
     ['pentacloreto-fosforo', 'P', [...Array(6).fill(90), 120, 120, 120, 180]], ['trifluoreto-cloro', 'Cl', [90, 90, 180]],
-    ['tetrafluoreto-xenonio', 'Xe', [90, 90, 90, 90, 180, 180]], ['tetrafluoreto-enxofre', 'S', [90, 90, 90, 90, 120, 180]]
-  ])('%s: ângulos em volta de %s', (id, centro, esperados) => {
+    ['tetrafluoreto-xenonio', 'Xe', [90, 90, 90, 90, 180, 180]], ['hidroxido-sodio', 'O', [180]], ['trioxido-enxofre', 'S', [120, 120, 120]],
+    ['cobalto-aqua', 'Co', [...Array(12).fill(90), 180, 180, 180]], ['cobalto-cloro', 'Co', Array(6).fill(109.47)], ['trioxalatoferrato', 'Fe', [...Array(12).fill(90), 180, 180, 180], 10], ['tetrafluoreto-enxofre', 'S', [90, 90, 90, 90, 120, 180]]
+  ])('%s: ângulos em volta de %s', (id, centro, esperados, folga = 1.5) => {
     const mol = montarModelo(id);
     const achados = angulosEm(mol, por(mol, centro)[0]);
     expect(achados).toHaveLength(esperados.length);
-    achados.forEach((a, i) => expect(Math.abs(a - esperados[i])).toBeLessThan(1.5));
+    achados.forEach((a, i) => expect(Math.abs(a - esperados[i])).toBeLessThan(folga));
   });
 
   test('benzeno: plano, com seis ligações iguais de 1,39 Å', () => {
@@ -73,7 +74,11 @@ describe('geometria das moléculas (VSEPR)', () => {
   test.each([
     ['metilamina', 'CH5N'], ['dietilenoglicol', 'C4H10O3'], ['glicina', 'C2H5NO2'], ['vanilina', 'C8H8O3'], ['paba', 'C7H7NO2'], ['fenolftaleina', 'C20H14O4'],
     ['glufosinato', 'C5H12NO4P'], ['ddt', 'C14H9Cl5'], ['tnt', 'C7H5N3O6'], ['adenina', 'C5H5N5'], ['guanina', 'C5H5N5O'], ['citosina', 'C4H5N3O'],
-    ['timina', 'C5H6N2O2'], ['uracila', 'C4H4N2O2'], ['peg', 'C8H18O5'], ['pet', 'C10H10O5']
+    ['timina', 'C5H6N2O2'], ['uracila', 'C4H4N2O2'], ['peg', 'C8H18O5'], ['pet', 'C10H10O5'],
+    ['glicerol', 'C3H8O3'], ['tiazol', 'C3H3NS'], ['benzamida', 'C7H7NO'], ['acido-salicilico', 'C7H6O3'], ['quinoxalina', 'C8H6N2'], ['dimetilquinoxalina', 'C10H10N2'],
+    ['pireno', 'C16H10'], ['azuleno', 'C10H8'], ['edta', 'C10H16N2O8'], ['thf', 'C4H8O'], ['fluoresceina', 'C20H12O5'], ['dopamina', 'C8H11NO2'], ['perileno', 'C20H12'],
+    ['sds', 'C12H25NaO4S'], ['macrociclo-pirrol-catecol', 'C40H28N4O8'], ['fulereno', 'C60'], ['grafeno', 'C42H16'], ['diamante', 'C14H24'], ['acido-citrico', 'C6H8O7'],
+    ['acido-fosforico', 'H3PO4'], ['hidroxido-sodio', 'NaOH'], ['acido-nitrico', 'HNO3'], ['peroxido-hidrogenio', 'H2O2'], ['helio', 'He'], ['ozonio', 'O3']
   ])('%s tem a fórmula %s', (id, formula) => {
     const r = resumo(montarModelo(id));
     expect(r.formulaSimples).toBe(formula);
@@ -131,6 +136,23 @@ describe('geometria das moléculas (VSEPR)', () => {
 });
 
 describe('regras químicas', () => {
+  test('complexos: a carga vem do metal e dos ligantes, e as ligações coordenadas não passam do limite', () => {
+    const carga = (id) => { const mol = montarModelo(id); expect(valenciasExcedidas(mol), id).toEqual([]); return resumo(mol).formula; };
+    expect(carga('cobalto-aqua')).toBe('CoH₁₂O₆²⁺');
+    expect(carga('cobalto-cloro')).toBe('CoCl₄²⁻');
+    expect(carga('trioxalatoferrato')).toBe('C₆FeO₁₂³⁻');
+    // Sem metal, três ligações no oxigênio continuam sendo avisadas.
+    expect(valenciasExcedidas(lerSmiles('O(C)(C)C'))).toHaveLength(1);
+  });
+
+  test('fulereno: 12 pentágonos, 20 hexágonos e nenhuma dupla em pentágono', () => {
+    const mol = montarModelo('fulereno');
+    const aneis = aneisPequenos(mol);
+    expect([5, 6].map(n => aneis.filter(r => r.length === n).length)).toEqual([12, 20]);
+    const pentagonos = aneis.filter(r => r.length === 5);
+    mol.ligacoes.filter(l => l.o === 2).forEach(l => expect(pentagonos.some(r => r.includes(l.a) && r.includes(l.b))).toBe(false));
+  });
+
   test.each([
     ['C', 0, 0, 4], ['N', 1, 0, 4], ['N', 0, 1, 2], ['O', -1, 0, 1], ['O', 1, 1, 2], ['B', -1, 0, 4], ['B', 0, 0, 3], ['S', 0, 6, 0], ['S', 0, 2, 0],
     ['P', 0, 4, 1], ['P', 0, 0, 3], ['Cl', 0, 0, 1], ['Cl', -1, 0, 0], ['Na', 0, 0, 0], ['Fe', 0, 2, 0], ['He', 0, 0, 0]
@@ -143,7 +165,7 @@ describe('regras químicas', () => {
     expect(resumo(etanol).formula).toBe('C₂H₆O');
     expect(resumo(etanol).massa).toBeCloseTo(46.07, 1);
     const amonio = montarModelo('amonio');
-    expect(resumo(amonio).formula).toBe('H₄N⁺');
+    expect(resumo(amonio).formula).toBe('NH₄⁺');
     expect(nomeDaGeometria(dominios(amonio).get(1))).toBe('tetraédrica');
     expect(nomeDaGeometria(dominios(montarModelo('trifluoreto-cloro')).get(2))).toBe('em forma de T');
     expect(lerSmiles('OS(=O)(=O)O').ligacoes.map(l => l.o)).toEqual([1, 2, 2, 1]);
