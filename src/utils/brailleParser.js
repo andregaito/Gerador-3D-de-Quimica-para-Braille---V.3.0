@@ -104,7 +104,20 @@ const celasDoCoeficiente = (valor, q) => {
 };
 
 const ehSobrescrito = (c) => SOBRESCRITOS.includes(c) || c === '⁺' || c === '⁻';
+const CARGA_SOBRESCRITA = /^[⁰¹²³⁴⁵⁶⁷⁸⁹]*[⁺⁻]$/;
 const ehSubscrito = (c) => SUBSCRITOS.includes(c) || c === '₊' || c === '₋';
+
+/** Carga elétrica dentro de um texto: ponto 5 + número + sinal (Grafia Química, cap. 6). */
+function celasDaCarga(trecho) {
+  const chars = [...trecho];
+  const valor = chars.slice(0, -1).map(c => SOBRESCRITOS.indexOf(c)).join('');
+  const positiva = '⁺+'.includes(chars[chars.length - 1]);
+  return [
+    cela(BRAILLE_MAP.chargeIndicator, '⠐', 'Indicador de carga'),
+    ...(valor && valor !== '1' ? numeroCima(valor) : []),
+    positiva ? cela(BRAILLE_MAP.plus, '+', 'Carga positiva') : cela(BRAILLE_MAP.minus, '-', 'Carga negativa')
+  ];
+}
 
 /** Expoente ou índice com indicador de posição: 10²³ = 16 + número; mol⁻¹ = 16 + sinal + número. */
 function celasDePosicao(trecho, superior) {
@@ -186,7 +199,8 @@ function celasDoTexto(palavra, ignorados) {
   const chars = [...palavra];
   const soLetras = chars.filter(ehLetra);
   // Palavra inteira em maiúsculas (UFRJ, QUÍMICA): sinal de caixa alta (46 46) uma vez só.
-  const caixaAlta = soLetras.length >= 2 && soLetras.every(c => c === c.toUpperCase());
+  const temDipolo = /δ[⁺⁻]/.test(palavra); // Hδ⁺-Oδ⁻ são símbolos de elementos, não uma sigla
+  const caixaAlta = soLetras.length >= 2 && soLetras.every(c => c === c.toUpperCase()) && !temDipolo;
   if (caixaAlta) {
     const grupo = novoGrupo();
     BRAILLE_MAP.capsWordIndicator.forEach((dots, i) => out.push(cela(dots, i === 0 ? '⠨⠨' : '', 'Caixa alta', { grupo })));
@@ -210,8 +224,22 @@ function celasDoTexto(palavra, ignorados) {
     if (ehSobrescrito(c) || ehSubscrito(c)) {
       const doMesmoTipo = ehSobrescrito(c) ? ehSobrescrito : ehSubscrito;
       let trecho = '';
+      const antes = chars[i - 1] || '';
       while (i < chars.length && doMesmoTipo(chars[i])) trecho += chars[i++];
-      out.push(...celasDePosicao(trecho, ehSobrescrito(c)));
+      // Número antes do sinal, depois de um símbolo (A⁻, X²⁺), é carga; sinal antes do número (mol⁻¹) é expoente.
+      const ehCarga = CARGA_SOBRESCRITA.test(trecho) && (ehLetra(antes) || ehSubscrito(antes) || antes === ')' || antes === ']');
+      out.push(...(ehCarga ? celasDaCarga(trecho) : celasDePosicao(trecho, ehSobrescrito(c))));
+      continue;
+    }
+    if (c === 'δ' && /[⁺⁻]/.test(chars[i + 1] || '')) {
+      // Dipolo (Hδ⁺): o indicador de carga vem antes do delta (Grafia Química, 6.4).
+      const [indicador, sinal] = celasDaCarga(chars[i + 1]);
+      out.push(indicador, ...sinalComposto([prefixoGrego.minuscula, letrasGregas['δ']], c, `Letra grega ${c}`), sinal);
+      i += 2;
+      if (/[-−–]/.test(chars[i] || '') && /[A-Z]/.test(chars[i + 1] || '')) {
+        out.push(...sinalComposto(BRAILLE_MAP.ligacoes[1], chars[i], DESCRICAO_LIGACAO[1]));
+        i++;
+      }
       continue;
     }
     if (c === '°' && i > 0 && ehLetra(chars[i - 1])) {
@@ -270,12 +298,28 @@ function lerEspecieComPontuacao(palavra, opcoes) {
 }
 
 /**
+ * Separa íons escritos juntos, para cada carga sair com o indicador de carga:
+ * "Na⁺Cl⁻" -> ["Na⁺", "Cl⁻"], "Fe²⁺/Fe³⁺" -> ["Fe²⁺", "/", "Fe³⁺"],
+ * "[H⁺][OH⁻]" -> ["[H⁺]", "[OH⁻]"]. null se algum pedaço não for fórmula.
+ */
+function separarIonsColados(palavra) {
+  const partes = palavra.split('/')
+    .flatMap((p, i) => (i ? ['/', p] : [p]))
+    .flatMap(p => p.replace(/([⁺⁻])(?=[A-Z]|[[(][A-Z[])/g, '$1\n').replace(/\](?=\[)/g, ']\n').split('\n'));
+  if (partes.length < 2) return null;
+  const lidas = partes.filter(p => p !== '/').map(p => lerEspecieComPontuacao(p));
+  return lidas.every(Boolean) && lidas.some(l => l.especie.carga) ? partes : null;
+}
+
+/**
  * Separa operadores colados: "2H2+O2" -> ["2H2", "+", "O2"], "A=B" -> ["A", "=", "B"].
  * Não separa a carga (H+, H+(aq)) nem o que está escrito como C-14 e Fe+3. Numa
  * equação com seta, o = colado é ligação dupla (CH2=CH2+H2→CH3-CH3).
  */
 function separarOperadoresColados(palavra, temSeta) {
   if (analisarEspecie(palavra)) return [palavra];
+  const ions = separarIonsColados(palavra);
+  if (ions) return ions;
   const partes = [];
   let atual = '';
   const chars = [...palavra];
@@ -386,7 +430,7 @@ function traduzirLinha(linha, { ignorados, interpretacoes, leitura, notas, opcoe
       interpretacoes.push({ formatada: `${t.coeficiente}e⁻`, ambigua: false });
     } else {
       out.push(...celasDoTexto(t.texto, ignorados));
-      if (EXPRESSAO.test(t.texto)) interpretacoes.push({ formatada: t.texto, ambigua: false });
+      if (t.texto !== '/' && EXPRESSAO.test(t.texto)) interpretacoes.push({ formatada: t.texto, ambigua: false });
     }
   });
 

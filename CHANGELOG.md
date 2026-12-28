@@ -14,6 +14,20 @@ Categorias usadas em cada versão:
 - **Removido**: algo que saiu do site ou do código.
 - **Manutenção**: organização interna do código, sem efeito visível.
 
+## [3.24.2] - 2026-12-28
+
+Correção da página inicial e das cargas no meio de uma fórmula em Braille.
+
+### Corrigido
+- **Página inicial**: a aba do navegador mostrava "Página não encontrada", e a página pedia aos buscadores para não ser indexada. Título, descrição e endereço oficial estão certos de novo.
+- **Braille**: íons escritos juntos (`Na⁺Cl⁻`, `Fe²⁺/Fe³⁺`, `[H⁺][OH⁻]`) usam o indicador de carga, o ponto 5, em cada íon (Grafia Química Braille, cap. 6). Antes a carga saía como expoente.
+- **Braille**: a carga parcial de um dipolo (`Hδ⁺-Clδ⁻`) segue o item 6.4 da norma, com o ponto 5 antes do delta.
+- **Tradutor de Braille para texto**: lê esses mesmos casos de volta.
+
+### Manutenção
+- Imagens do site sem dados internos desnecessários, com um teste que confere isso.
+- Teste no navegador para o título e a indexação da página inicial.
+
 ## [3.24.1] - 2026-12-28
 
 Ajustes na página inicial.
