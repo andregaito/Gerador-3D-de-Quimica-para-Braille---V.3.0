@@ -5,7 +5,7 @@ import { BufferAttribute, BufferGeometry, Color, DoubleSide, Quaternion, Vector3
 import { Maximize, Minus, Plus } from 'lucide-react';
 import { elemento } from '../../moleculas/elementos';
 import { PADROES_MOLECULA, raioDoAtomo, varetas } from '../../moleculas/tracado';
-import { norma, soma, sub, unitario, vezes } from '../../moleculas/vetores';
+import { norma, perpendicular, soma, sub, unitario, vetorial, vezes } from '../../moleculas/vetores';
 import { CAMPO, CILINDRO, EIXO_Y, ESFERA, FUNDO, limites, texturaDo } from './cena';
 
 // Visualizador de "Estude a molécula": a molécula com o orbital, o potencial,
@@ -148,6 +148,25 @@ const Setas = ({ mol, movimento }) => mol.atomos.map((a, i) => {
   );
 });
 
+/** Etiquetas δ⁺ e δ⁻ logo para fora da superfície, ao lado de cada átomo com carga parcial. */
+const Cargas = ({ mol, parciais, cores }) => mol.atomos.map((a, i) => {
+  if (!parciais[i]) return null;
+  // Para o lado oposto ao das ligações; cercado de vizinhos, por cima do plano deles.
+  const ligados = mol.ligacoes.flatMap(l => (l.a === a.id ? [l.b] : l.b === a.id ? [l.a] : [])).map(id => unitario(sub(mol.atomos.find(x => x.id === id).p, a.p)));
+  const fora = vezes(ligados.reduce(soma, [0, 0, 0]), -1);
+  let direcao = unitario(fora);
+  if (norma(fora) < 0.5) {
+    const normal = ligados.length > 1 ? vetorial(ligados[0], ligados[1]) : [0, 0, 1];
+    direcao = norma(normal) > 0.1 ? unitario(normal) : perpendicular(ligados[0]);
+    if (direcao[2] < 0) direcao = vezes(direcao, -1);
+  }
+  return (
+    <sprite key={a.id} position={soma(a.p, vezes(direcao, elemento(a.z).vdw + 0.45))} scale={0.75} renderOrder={4}>
+      <spriteMaterial map={texturaDo(parciais[i] > 0 ? 'δ+' : 'δ−', '#ffffff', cores[parciais[i] > 0 ? 1 : 0])} transparent depthTest={false} />
+    </sprite>
+  );
+});
+
 const Camera = ({ controles, centro, raio, vez }) => {
   const { camera, size, invalidate } = useThree();
   const proporcao = Math.min(1, size.width / size.height);
@@ -165,13 +184,13 @@ const Camera = ({ controles, centro, raio, vez }) => {
 };
 
 /**
- * `orbital` { positiva, negativa }, `potencial` { malha, corDe }, `vibracao`
+ * `orbital` { positiva, negativa }, `potencial` { malha, corDe, parciais, coresDasCargas }, `vibracao`
  * { movimento, tocando, setas } ou `simetria` { simetria, visiveis }.
  */
 const VisorEstudo = ({ mol, orbital, cores, potencial, vibracao, simetria, descricao, vez, onEnquadrar, className = '' }) => {
   const controles = useRef(null);
   const { centro, raio } = limites(mol, 1.2);
-  const folga = simetria ? raio * 1.05 + 1.6 : raio + 1.3;
+  const folga = simetria ? raio * 1.05 + 1.6 : raio + (potencial ? 1.8 : 1.3);
 
   const aproximar = (fator) => {
     const c = controles.current;
@@ -207,6 +226,7 @@ const VisorEstudo = ({ mol, orbital, cores, potencial, vibracao, simetria, descr
             {orbital && <Nuvem malha={orbital.positiva} cor={cores[0]} opacidade={0.72} />}
             {orbital && <Nuvem malha={orbital.negativa} cor={cores[1]} opacidade={0.72} />}
             {potencial && <Nuvem malha={potencial.malha} corDe={potencial.corDe} opacidade={0.82} />}
+            {potencial && <Cargas mol={mol} parciais={potencial.parciais} cores={potencial.coresDasCargas} />}
             {simetria && <Simetria {...simetria} />}
           </Canvas>
         </div>

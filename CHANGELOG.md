@@ -21,7 +21,7 @@ Gerador de Moléculas: orbitais, potencial eletrostático, vibrações e simetri
 ### Adicionado
 - **Estude a molécula**, nova parte do Gerador de Moléculas, com um visualizador 3D próprio:
   - **Orbitais**: todos os orbitais moleculares de valência, com a energia, a ocupação, o HOMO e o LUMO, e as duas fases em cores diferentes.
-  - **Potencial eletrostático**: a superfície da densidade eletrônica pintada do vermelho (negativo) ao azul (positivo), com a escala em kJ/mol, os átomos dos extremos e o momento dipolar.
+  - **Potencial eletrostático**: a superfície da densidade eletrônica pintada do vermelho (negativo) ao azul (positivo), com a escala em kJ/mol, as cargas parciais **δ⁻** e **δ⁺** dos átomos em ligações polares e o momento dipolar.
   - **Vibrações**: a frequência de cada vibração, o tipo de movimento (estiramento ou deformação) e as ligações que se mexem, com animação e setas.
   - **Simetria**: o grupo pontual e os eixos, planos e o centro de inversão, que podem ser mostrados um a um na molécula. Funciona com todos os elementos.
 - Os cálculos usam o MOPAC 7 (métodos AM1, PM3 e MNDO) e rodam no aparelho do visitante: nada é enviado para fora. São aproximados, e a página avisa. Ela avisa também quando o método muda a forma da molécula, como no trifluoreto de cloro.

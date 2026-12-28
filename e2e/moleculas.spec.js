@@ -137,6 +137,8 @@ test('estudo: orbitais, potencial, vibrações e simetria', async ({ page }) => 
   await expect(page.locator('[data-visor-estudo] [role=application]')).toHaveAttribute('aria-label', /Orbital 5 de 6 de H₂O/);
   await estudar('Potencial eletrostático');
   await expect(page.getByText('Mais negativo (vermelho):').locator('..')).toContainText('perto de O1');
+  await expect(page.locator('[data-cargas-parciais]')).toContainText('δ⁻ (negativa) em O1');
+  await expect(page.locator('[data-cargas-parciais]')).toContainText('δ⁺ (positiva) em H1, H2');
   await expect(page.getByText('Momento dipolar:').locator('..')).toContainText('1,86 D');
   await estudar('Vibrações');
   await expect(page.getByRole('radiogroup', { name: /Vibrações/ }).getByRole('radio')).toHaveCount(3);

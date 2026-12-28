@@ -2,6 +2,7 @@ import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } fro
 import { Activity, FlipHorizontal2, Orbit, Pause, Play, Zap } from 'lucide-react';
 import GerandoModelo from '../common/GerandoModelo';
 import { cancelarEstudo, pedirEstudo } from '../../moleculas/estudo/cliente';
+import { cargasParciais } from '../../moleculas/polaridade';
 import { moleculasDiferentes } from '../../moleculas/quimica';
 import { distancia } from '../../moleculas/vetores';
 
@@ -17,6 +18,7 @@ const ESTUDOS = [
 const FASES = ['#1d4ed8', '#f59e0b']; // azul e laranja: diferentes também no daltonismo
 const CORES_SIMETRIA = ['#1d4ed8', '#b45309', '#0f766e', '#7e22ce', '#be123c', '#334155', '#15803d', '#0e7490'];
 const EXTREMOS = [[190, 18, 60], [243, 244, 246], [29, 78, 216]]; // vermelho, claro, azul
+const CORES_CARGA = ['#be123c', '#1d4ed8']; // δ⁻ e δ⁺
 
 const numero = (n, casas = 0) => (Math.abs(n) < 0.5 * 10 ** -casas ? 0 : n).toFixed(casas).replace('-', '−').replace('.', ',');
 const comSinal = (n, casas = 0) => (n > 0.5 * 10 ** -casas ? '+' : '') + numero(n, casas);
@@ -142,7 +144,9 @@ const EstudoMolecula = ({ mol, nomes, theme }) => {
       const p = [dados.vertices[i], dados.vertices[i + 1], dados.vertices[i + 2]];
       return molecula.atomos.reduce((m, a) => (distancia(a.p, p) < distancia(m.p, p) ? a : m));
     };
-    return { malha: dados, corDe: corEntre(de, ate), de, ate, negativo: nomes.get(perto(minimo).id), positivo: nomes.get(perto(maximo).id) };
+    const parciais = cargasParciais(molecula, dados.cargas);
+    const com = (sinal) => molecula.atomos.filter((_, i) => parciais[i] === sinal).map(a => nomes.get(a.id)).join(', ');
+    return { malha: dados, corDe: corEntre(de, ate), de, ate, parciais, coresDasCargas: CORES_CARGA, comNegativa: com(-1), comPositiva: com(1), negativo: nomes.get(perto(minimo).id), positivo: nomes.get(perto(maximo).id) };
   }, [estudo, dados, molecula, nomes]);
   const simetria = useMemo(() => (estudo === 'simetria' && dados ? { ...dados, elementos: dados.elementos.map((e, i) => ({ ...e, cor: CORES_SIMETRIA[i % CORES_SIMETRIA.length] })) } : null), [estudo, dados]);
   const mostrados = useMemo(() => visiveis ?? new Set(simetria?.elementos.slice(0, 1).map(e => e.id)), [visiveis, simetria]);
@@ -151,7 +155,7 @@ const EstudoMolecula = ({ mol, nomes, theme }) => {
   const formula = peca?.nome ?? '';
   const descricao = !dados ? '' : {
     orbitais: () => `Orbital ${k + 1} de ${orbitais.energias.length} de ${formula}, com energia de ${numero(orbitais.energias[k], 2)} elétron-volts.`,
-    potencial: () => `Potencial eletrostático de ${formula}. Mais negativo perto de ${potencial.negativo} e mais positivo perto de ${potencial.positivo}.`,
+    potencial: () => `Potencial eletrostático de ${formula}. Mais negativo perto de ${potencial.negativo} e mais positivo perto de ${potencial.positivo}.${potencial.comNegativa ? ` Carga parcial negativa em ${potencial.comNegativa}.` : ''}${potencial.comPositiva ? ` Carga parcial positiva em ${potencial.comPositiva}.` : ''}`,
     vibracoes: () => (vibracao ? `Vibração de ${numero(vibracao.frequencia)} centímetros recíprocos: ${vibracao.tipo} ${vibracao.ligacoes.join(', ')}.` : `${formula} não vibra.`),
     simetria: () => `Simetria de ${formula}: grupo ${simetria.grupo}.`
   }[estudo]();
@@ -211,7 +215,7 @@ const EstudoMolecula = ({ mol, nomes, theme }) => {
                     <p className="flex flex-wrap gap-x-4 gap-y-1 font-semibold">
                       {['fase +', 'fase −'].map((f, i) => <span key={f} className="flex items-center gap-1.5"><span className="w-4 h-4 rounded-full border border-slate-500" style={{ backgroundColor: FASES[i] }} aria-hidden="true" />{f}</span>)}
                     </p>
-                    <p>O HOMO é o orbital ocupado de maior energia, e o LUMO, o vazio de menor energia. Dentro da nuvem fica 80% da probabilidade de achar o elétron.</p>
+                    <p>O HOMO é o orbital ocupado de maior energia, e o LUMO, o vazio de menor energia. Dentro da nuvem fica 80% da probabilidade de achar o elétron. As fases + e − são o sinal da função de onda, e não cargas elétricas.</p>
                     {orbitais.ocupacao.includes(1) && <p>SOMO é um orbital com um elétron só. A energia dele não se compara diretamente com a dos outros.</p>}
                   </>
                 )}
@@ -219,7 +223,16 @@ const EstudoMolecula = ({ mol, nomes, theme }) => {
                   <>
                     <div>
                       <div className="h-5 rounded border border-slate-500" aria-hidden="true" style={{ background: `linear-gradient(to right, ${EXTREMOS.map(c => `rgb(${c.join(', ')})`).join(', ')})` }} />
-                      <p className="flex justify-between font-semibold mt-1"><span>{comSinal(potencial.de)}</span>{potencial.de < 0 && potencial.ate > 0 && <span>0</span>}<span>{comSinal(potencial.ate)} kJ/mol</span></p>
+                      <p className="flex justify-between font-semibold mt-1"><span>{potencial.comNegativa && 'δ⁻ '}{comSinal(potencial.de)}</span>{potencial.de < 0 && potencial.ate > 0 && <span>0</span>}<span>{comSinal(potencial.ate)} kJ/mol{potencial.comPositiva && ' δ⁺'}</span></p>
+                    </div>
+                    <div data-cargas-parciais>
+                      {potencial.comNegativa || potencial.comPositiva ? (
+                        <>
+                          <p className="font-semibold">Cargas parciais:</p>
+                          {potencial.comNegativa && <p><strong className="text-lg">δ⁻</strong> (negativa) em {potencial.comNegativa}</p>}
+                          {potencial.comPositiva && <p><strong className="text-lg">δ⁺</strong> (positiva) em {potencial.comPositiva}</p>}
+                        </>
+                      ) : <p>Sem δ⁻ e δ⁺: as ligações desta molécula são apolares ou quase.</p>}
                     </div>
                     <p><strong>Mais negativo (vermelho):</strong> {comSinal(dados.minimo)} kJ/mol, perto de {potencial.negativo}. Atrai cargas positivas.</p>
                     <p><strong>Mais positivo (azul):</strong> {comSinal(dados.maximo)} kJ/mol, perto de {potencial.positivo}. Atrai cargas negativas.</p>

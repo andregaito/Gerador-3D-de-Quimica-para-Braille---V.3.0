@@ -13,7 +13,7 @@ export const EIXO_Y = new Vector3(0, 1, 0);
 export const MESA = 250; // mm, em quadrados de 1 cm, igual à grade do visualizador
 
 const texturas = new Map();
-/** Imagem com o símbolo do átomo, na cor que se lê sobre a dele. Com `fundo`, vira uma etiqueta redonda, com índice depois da primeira letra. */
+/** Imagem com o símbolo do átomo, na cor que se lê sobre a dele. Com `fundo`, vira uma etiqueta redonda, com índice depois da primeira letra (ou expoente, em "δ+" e "δ−"). */
 export function texturaDo(texto, cor, fundo = null) {
   const chave = `${texto} ${cor} ${fundo}`;
   if (!texturas.has(chave)) {
@@ -26,7 +26,7 @@ export function texturaDo(texto, cor, fundo = null) {
     c.fillStyle = fundo ? cor : corDosDetalhes(cor);
     if (fundo && texto.length > 1) {
       c.font = 'bold 66px Arial, sans-serif'; c.fillText(texto[0], 47, 60);
-      c.font = 'bold 44px Arial, sans-serif'; c.fillText(texto.slice(1), 86, 80);
+      c.font = 'bold 44px Arial, sans-serif'; c.fillText(texto.slice(1), 86, texto[0] === 'δ' ? 42 : 80);
     } else c.fillText(texto, 64, 70);
     texturas.set(chave, new CanvasTexture(tela));
   }

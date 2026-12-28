@@ -2,6 +2,7 @@ import { describe, expect, test } from 'vitest';
 import { montarModelo } from '../../modelos';
 import { distancia } from '../../vetores';
 import { calcular, spinDe } from '../calculo';
+import { cargasParciais } from '../../polaridade';
 import { encaixar } from '../algebra';
 import { estudar } from '../estudar';
 import { densidadeNaGrade, nuvemDoOrbital, potencialEm, preparar } from '../superficies';
@@ -42,6 +43,16 @@ describe('orbitais e potencial', () => {
     expect(m.maximo).toBeGreaterThan(100);
     expect(perto(m.minimo)).toBe(8);
     expect(perto(m.maximo)).toBe(1);
+  });
+
+  test('δ⁻ e δ⁺ como nos livros', async () => {
+    const parciais = async (id) => { const mol = montarModelo(id); return cargasParciais(mol, (await calcular(mol)).cargas).map((s, i) => `${mol.atomos[i].z}${s > 0 ? '+' : s < 0 ? '-' : ''}`).join(' '); };
+    expect(await parciais('agua')).toBe('8- 1+ 1+');
+    expect(await parciais('cloreto-hidrogenio')).toBe('17- 1+');
+    expect(await parciais('gas-carbonico')).toBe('8- 6+ 8-');
+    expect(await parciais('metano')).toBe('6 1 1 1 1');
+    expect(await parciais('nitrogenio')).toBe('7 7');
+    expect(await parciais('propanona')).toBe('6 6+ 8- 6 1 1 1 1 1 1');
   });
 
   test('não aparece superfície dentro dos átomos da terceira linha', async () => {
