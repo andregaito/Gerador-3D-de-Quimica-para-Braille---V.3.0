@@ -61,6 +61,28 @@ test('tema preto: textos claros nas caixas escuras; branco: subtítulo aparece',
   await expect(titulo.locator('+ p')).toHaveCSS('color', 'rgb(15, 23, 42)');
 });
 
+test('Blocos Iônicos: os botões de cátion e ânion e a peça mudam de cor com a paleta', async ({ page }) => {
+  await page.goto('/ionicos');
+  const cation = page.getByRole('button', { name: /Cátion \+1/ });
+  const anion = page.getByRole('button', { name: /Ânion -1/ });
+  const escolher = async (nome) => {
+    await page.evaluate(() => window.scrollTo(0, 0)); // rolar a página fecha o menu de cores
+    await page.waitForTimeout(200);
+    await page.getByRole('button', { name: 'Escolher cor do site' }).click();
+    await page.getByRole('button', { name: nome, exact: true }).click();
+  };
+  await expect(cation).toHaveCSS('background-color', 'rgb(14, 82, 194)');
+  await escolher('Cor Ciano');
+  await expect(cation).toHaveCSS('background-color', 'rgb(6, 182, 212)');
+  await anion.click();
+  await expect(anion).toHaveCSS('background-color', 'rgb(234, 88, 12)');
+  await page.getByRole('button', { name: /Visualizar STL/ }).click();
+  await expect(page.getByTitle('Iniciar rotação')).toHaveCSS('border-top-color', 'rgb(234, 88, 12)', { timeout: 60_000 });
+  await escolher('Cor Marrom');
+  await expect(anion).toHaveCSS('background-color', 'rgb(138, 90, 58)');
+  await expect(page.getByTitle('Iniciar rotação')).toHaveCSS('border-top-color', 'rgb(138, 90, 58)');
+});
+
 test('modo offline: depois da 1ª visita o gerador abre e gera sem internet', async ({ page, context }) => {
   await page.goto('/gerador');
   await page.evaluate(async () => {

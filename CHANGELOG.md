@@ -14,6 +14,23 @@ Categorias usadas em cada versão:
 - **Removido**: algo que saiu do site ou do código.
 - **Manutenção**: organização interna do código, sem efeito visível.
 
+## [3.25.3] - 2026-12-28
+
+Cores de cátions e ânions que acompanham a paleta do site.
+
+### Corrigido
+- **Blocos Iônicos**: os botões de cátion e ânion mudam de cor com a paleta, com as mesmas cores da peça 3D. Antes ficavam sempre em azul e vermelho.
+
+### Alterado
+- **Blocos Iônicos**: cada paleta tem um par de cores definido para cátions e ânions, e uma cor não troca de carga entre as paletas. Azuis, verdes e amarelos são cátions; vermelhos, laranjas, marrons, roxos e lilases são ânions. A exceção são as paletas para protanopia, deuteranopia e alto contraste, em que o ânion é amarelado. Assim, kits de paletas diferentes podem ser usados juntos.
+- **Blocos Iônicos**: na paleta bege, as letras e o Braille usam a outra cor do par: marrom claro no bloco bege e bege no bloco marrom claro.
+- **Blocos Iônicos**: na Cor Livre, a cor escolhida fica com a carga que tem nas outras paletas, e a outra carga recebe uma cor contrastante. No Arco-Íris (RGB), o cátion usa a cor do site e o ânion, a oposta.
+
+### Acessibilidade
+- **Blocos Iônicos**: as paletas para tritanopia e acromatopsia trocaram a ordem do par, para seguir a mesma regra: cátion verde e ânion magenta; cátion cinza-claro e ânion cinza-escuro.
+- **Blocos Iônicos**: no alto contraste, os botões usam o par da peça: cátion branco e ânion amarelo, com letras pretas.
+- **Blocos Iônicos**: o botão escolhido ganha um anel em volta, para não depender só da cor.
+
 ## [3.25.2] - 2026-12-28
 
 Correção das partículas nucleares em Braille e das falhas menores do relatório da v3.25.1.

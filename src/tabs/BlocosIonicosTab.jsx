@@ -1,6 +1,6 @@
 import { Box, Sliders, ChevronDown, ChevronUp, Info, Layers, Palette, Eye, EyeOff, Type } from 'lucide-react';
 import { PainelAba, CabecalhoAba, DestaqueAba, TEXTO_ABA } from '../components/common/PainelAba';
-import { corLegivelNaCaixa, ehAltoContraste } from '../data/theme';
+import { coresBotaoIon, corDetalhesIon, corLegivelNaCaixa } from '../data/theme';
 import ConfigSlider from '../components/common/ConfigSlider';
 import Visualizador3D from '../components/common/Visualizador3D';
 import AvisoTamanhoMesa from '../components/common/AvisoTamanhoMesa';
@@ -11,10 +11,16 @@ import SwitchPecaColorida from '../components/common/SwitchPecaColorida';
 import { corDosDetalhes } from '../gerador3d/cores';
 import AvisoCargaDiferente from '../components/common/AvisoCargaDiferente';
 import { nomeArquivoSeguro } from '../utils/formulaQuimica';
+import { useModoRGB } from '../context/ModoRGBContext';
 import { useBlocoIonicoContexto } from '../context/FerramentasContext';
 import { calcularMedidasBlocoIonico } from '../blocoIonicoLayout';
 
 const mm = (n) => `${n.toFixed(1).replace('.', ',')} mm`;
+
+const TIPOS_DE_ION = [
+  { tipo: 'cation', nome: 'Cátion', sinal: '+', encaixe: 'Encaixe Positivo' },
+  { tipo: 'anion', nome: 'Ânion', sinal: '-', encaixe: 'Encaixe Negativo' }
+];
 
 const POSICOES_BRAILLE = [
   { valor: 'centralizado', nome: 'Centralizado na peça', descricao: 'No Colorido 3MF, a fórmula fica plana atrás das bolinhas. No Monocor STL, a frente leva só o Braille.' },
@@ -22,6 +28,7 @@ const POSICOES_BRAILLE = [
 ];
 
 const BlocosIonicosTab = ({ theme, corPrincipal, setCorPrincipal, autoRotate, setAutoRotate }) => {
+  const { modoRGB } = useModoRGB();
   const ionico = useBlocoIonicoContexto();
   const {
     ionConfig, setIonConfig, selecionarTipoValencia, corModeloIon, setCorModeloIon,
@@ -47,9 +54,7 @@ const BlocosIonicosTab = ({ theme, corPrincipal, setCorPrincipal, autoRotate, se
     const formula = nomeArquivoSeguro(ionConfig.formula, { padrao: 'ion' });
     return `BlocoIonico_${formula}_${ionConfig.tipo === 'cation' ? 'cation' : 'anion'}${ionConfig.valencia}`;
   };
-  // No alto contraste, as letras e os pontos escuros são pretos de verdade.
-  const corAutomatica = corDosDetalhes(corModeloIon);
-  const corDetalhes = ehAltoContraste(corPrincipal) && corAutomatica !== '#ffffff' ? '#000000' : corAutomatica;
+  const corDetalhes = corDetalhesIon(corPrincipal, corModeloIon, corDosDetalhes(corModeloIon));
   const handleDownload = () => baixarModeloIon(`${nomeArquivo()}.stl`);
   const handleDownloadColorido = () => baixarModeloColoridoIon(`${nomeArquivo()}_colorido.3mf`, corModeloIon, corDetalhes);
 
@@ -79,28 +84,25 @@ const BlocosIonicosTab = ({ theme, corPrincipal, setCorPrincipal, autoRotate, se
           <fieldset>
             <legend className="block text-sm font-bold text-slate-700 mb-2 uppercase tracking-wide">1. Escolha o Tipo de Íon e a Valência (Carga)</legend>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-              {[1, 2, 3, 4].map((val) => (
-                <button
-                  key={`cat-${val}`} type="button"
-                  onClick={() => selecionarTipoValencia('cation', val)}
-                  aria-pressed={ionConfig.tipo === 'cation' && ionConfig.valencia === val}
-                  className={`p-3 rounded-lg border-2 font-bold flex flex-col items-center justify-center transition-all cursor-pointer ${ionConfig.tipo === 'cation' && ionConfig.valencia === val ? 'bg-blue-600 text-white border-blue-700 shadow-md transform scale-105' : 'bg-blue-50 text-blue-900 border-blue-200 hover:bg-blue-100'}`}
-                >
-                  <span className="text-lg">Cátion +{val}</span>
-                  <span className="text-xs font-normal uppercase tracking-wider mt-1">Encaixe Positivo</span>
-                </button>
-              ))}
-              {[1, 2, 3, 4].map((val) => (
-                <button
-                  key={`an-${val}`} type="button"
-                  onClick={() => selecionarTipoValencia('anion', val)}
-                  aria-pressed={ionConfig.tipo === 'anion' && ionConfig.valencia === val}
-                  className={`p-3 rounded-lg border-2 font-bold flex flex-col items-center justify-center transition-all cursor-pointer ${ionConfig.tipo === 'anion' && ionConfig.valencia === val ? 'bg-red-600 text-white border-red-700 shadow-md transform scale-105' : 'bg-red-50 text-red-900 border-red-200 hover:bg-red-100'}`}
-                >
-                  <span className="text-lg">Ânion -{val}</span>
-                  <span className="text-xs font-normal uppercase tracking-wider mt-1">Encaixe Negativo</span>
-                </button>
-              ))}
+              {TIPOS_DE_ION.map(({ tipo, nome, sinal, encaixe }) => {
+                const cores = coresBotaoIon(theme, tipo, modoRGB);
+                return [1, 2, 3, 4].map((val) => {
+                  const ativo = ionConfig.tipo === tipo && ionConfig.valencia === val;
+                  const c = ativo ? cores.ativo : cores.inativo;
+                  return (
+                    <button
+                      key={`${tipo}-${val}`} type="button"
+                      onClick={() => selecionarTipoValencia(tipo, val)}
+                      aria-pressed={ativo}
+                      className={`p-3 rounded-lg border-2 font-bold flex flex-col items-center justify-center transition-all cursor-pointer ${ativo ? 'transform scale-105' : 'hover:opacity-80'}`}
+                      style={{ backgroundColor: c.fundo, color: c.texto, borderColor: c.borda, boxShadow: ativo ? `0 0 0 2px ${theme.fundoCaixa}, 0 0 0 5px ${c.anel}` : undefined }}
+                    >
+                      <span className="text-lg">{nome} {sinal}{val}</span>
+                      <span className="text-xs font-normal uppercase tracking-wider mt-1">{encaixe}</span>
+                    </button>
+                  );
+                });
+              })}
             </div>
           </fieldset>
 
