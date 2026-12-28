@@ -13,12 +13,13 @@ describe('rotas e menu', () => {
     expect(new Set(caminhos).size).toBe(caminhos.length);
   });
 
-  test('o menu tem o Início, o Gerador e o submenu "Materiais Didáticos", nesta ordem, com Blocos Iônicos primeiro', () => {
+  test('o menu tem o Início, o Gerador, as Moléculas e o submenu "Materiais Didáticos", nesta ordem, com Blocos Iônicos primeiro', () => {
     const menu = montarMenu();
     expect(menu[0]).toEqual({ id: '', label: 'Início' });
     expect(menu[1].id).toBe('gerador');
-    expect(menu[2].label).toBe('Materiais Didáticos');
-    expect(menu[2].subItems[0].id).toBe('ionicos');
+    expect(menu[2]).toEqual({ id: 'moleculas', label: 'Gerador de Moléculas' });
+    expect(menu[3].label).toBe('Materiais Didáticos');
+    expect(menu[3].subItems[0].id).toBe('ionicos');
   });
 
   test('páginas fora do menu (cartas) continuam com rota', () => {

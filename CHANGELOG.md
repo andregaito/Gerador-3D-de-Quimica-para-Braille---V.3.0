@@ -14,6 +14,28 @@ Categorias usadas em cada versão:
 - **Removido**: algo que saiu do site ou do código.
 - **Manutenção**: organização interna do código, sem efeito visível.
 
+## [3.26.0] - 2026-12-28
+
+Gerador de Moléculas: monte a molécula em 3D no navegador e baixe a peça para imprimir.
+
+### Adicionado
+- **Gerador de Moléculas** (`/moleculas`), no menu logo depois do Gerador Braille. O funcionamento segue o dos editores de moléculas como o WebMO, com código próprio:
+  - **Montar**: toque no vazio para colocar um átomo, arraste a partir de um átomo para ligar outro e toque na ligação para trocar entre simples, dupla e tripla. Os 118 elementos estão na tabela periódica.
+  - **Ajustar**: meça e mude distâncias, ângulos e ângulos diedros, ou arraste um átomo.
+  - **Apagar**, **Desfazer**, **Refazer** e carga de cada átomo.
+  - **Arrumar tudo**: completa os hidrogênios e corrige a geometria (VSEPR, comprimentos usuais, anéis e ligações duplas planas).
+  - 29 modelos prontos, entre inorgânicas, orgânicas e exemplos de geometria molecular.
+  - Fórmula, massa molar, geometria em volta de cada átomo e aviso de ligações demais.
+- **Peça da molécula** em bolas e varetas ou em espaço preenchido, com escala, tamanho dos átomos, diâmetro das ligações e base plana ajustáveis. Sai deitada para a impressão.
+- **Colorido 3MF** com uma cor e um filamento para cada elemento, e **Monocor STL** em um sólido só.
+
+### Acessibilidade
+- Tudo o que se faz arrastando no editor também se faz por botões e listas, com o teclado e o leitor de tela. Cada átomo mostra o seu símbolo, para não depender só da cor.
+
+### Manutenção
+- Biblioteca Manifold (Apache 2.0) para unir as esferas e as varetas em malhas fechadas, baixada só ao gerar uma molécula e guardada para o uso sem internet.
+- O arquivo 3MF aceita mais de duas cores.
+
 ## [3.25.3] - 2026-12-28
 
 Cores de cátions e ânions que acompanham a paleta do site.

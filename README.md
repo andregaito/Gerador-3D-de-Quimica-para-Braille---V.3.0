@@ -36,6 +36,7 @@ Também fazem parte da equipe Fernanda das Neves Costa (coordenação institucio
 | Ferramenta | Para que serve |
 | --- | --- |
 | [Gerador Braille](https://quimicaaoalcancedasmaos.com.br/gerador) | Placas 3D em Braille a partir de fórmulas, palavras ou textos |
+| [Gerador de Moléculas](https://quimicaaoalcancedasmaos.com.br/moleculas) | Editor 3D para montar moléculas e baixar a peça em uma cor ou colorida |
 | [Blocos Iônicos](https://quimicaaoalcancedasmaos.com.br/ionicos) | Blocos de encaixe para ensinar ligação iônica, valência e balanceamento |
 | [Dados Radioativos](https://quimicaaoalcancedasmaos.com.br/dados-radioativos) | Jogo de dados para ensinar decaimento radioativo e meia-vida |
 | [Giroscópios Atômicos](https://quimicaaoalcancedasmaos.com.br/giroscopios) | Modelo atômico com anéis, impresso já montado |
@@ -113,6 +114,7 @@ O GitHub Actions roda `lint`, `test`, `build` e os testes de navegador em cada p
 | `src/hooks/` | Estado e ações das ferramentas |
 | `src/utils/` | Funções puras: tradução Braille, tradutor reverso, sugestões químicas, download dos arquivos |
 | `src/gerador3d/`, `src/braille3d.js`, `src/textoRelevo3d.js` | Geometria das peças 3D, baixada só quando alguém gera um modelo |
+| `src/moleculas/`, `src/molecula3d.js` | Gerador de Moléculas: regras químicas, geometria e peça 3D (com a biblioteca [Manifold](https://github.com/elalish/manifold), Apache 2.0) |
 | `build/` | Páginas para os buscadores, modo offline e versão do rodapé |
 | `public/downloads/` | Arquivos para download. Use nomes em minúsculas, sem espaços nem acentos |
 | `vercel.json` | Rotas do site e headers de segurança |

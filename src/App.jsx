@@ -9,6 +9,7 @@ import { useBrailleGerador } from './hooks/useBrailleGerador';
 import { useBlocoIonico } from './hooks/useBlocoIonico';
 import { useGiroscopio } from './hooks/useGiroscopio';
 import { useRegua } from './hooks/useRegua';
+import { useMolecula } from './hooks/useMolecula';
 import { usePersistedState } from './hooks/usePersistedState';
 import { ModoRGBContext } from './context/ModoRGBContext';
 import { ProvedorFerramentas } from './context/FerramentasContext';
@@ -135,13 +136,14 @@ export default function App() {
   const ionico = useBlocoIonico(corPrincipal, modoRGB);
   const giroscopio = useGiroscopio(corPrincipal, modoRGB);
   const regua = useRegua(corPrincipal, modoRGB);
+  const molecula = useMolecula(corPrincipal, modoRGB);
 
   // Cada página recebe só o tema; o estado da sua ferramenta vem pelo contexto.
   const propsDasPaginas = { theme, corPrincipal, setCorPrincipal, autoRotate, setAutoRotate };
 
   return (
     <ModoRGBContext.Provider value={contextoRGB}>
-    <ProvedorFerramentas gerador={gerador} ionico={ionico} giroscopio={giroscopio} regua={regua}>
+    <ProvedorFerramentas gerador={gerador} ionico={ionico} giroscopio={giroscopio} regua={regua} molecula={molecula}>
       <Router>
         <AnunciarTrocaDePagina mainRef={mainRef} />
         <div className="flex flex-col min-h-screen font-sans text-slate-800 transition-colors duration-500" style={{ backgroundColor: theme.fundoPrincipal }}>

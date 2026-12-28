@@ -1,0 +1,178 @@
+import { elemento, zDoSimbolo } from './elementos';
+
+// ============================================================================
+// REGRAS QUÍMICAS DO GERADOR DE MOLÉCULAS
+//
+// Molécula = { atomos: [{ id, z, q, p: [x, y, z] }], ligacoes: [{ a, b, o }] }
+// z = número atômico, q = carga formal, p = posição em Å, o = ordem (1 a 3),
+// a e b = ids dos átomos.
+// ============================================================================
+
+export const MAX_ATOMOS = 120;
+
+/** Vizinhos de cada átomo: Map id -> [{ id, o }]. */
+export function vizinhos(mol) {
+  const mapa = new Map(mol.atomos.map(a => [a.id, []]));
+  mol.ligacoes.forEach(({ a, b, o }) => { mapa.get(a).push({ id: b, o }); mapa.get(b).push({ id: a, o }); });
+  return mapa;
+}
+
+// Elementos que recebem hidrogênios sozinhos (os metais não).
+const COM_HIDROGENIO = new Set([1, 5, 6, 7, 8, 9, 14, 15, 16, 17, 32, 33, 34, 35, 52, 53]);
+
+/** Quantos hidrogênios faltam para completar a valência do átomo. */
+export function hidrogeniosFaltando(atomo, somaOrdens) {
+  const { valencia: v, periodo } = elemento(atomo.z);
+  if (!COM_HIDROGENIO.has(atomo.z)) return 0;
+  let alvo;
+  if (atomo.z === 1) alvo = atomo.q ? 0 : 1;
+  else if (v === 3) alvo = 3 - atomo.q; // BH4-: quatro ligações
+  else if (v === 4) alvo = 4 - Math.abs(atomo.q);
+  else alvo = 8 - v + atomo.q; // NH4+: quatro; OH-: uma
+  // Fósforo, enxofre e os de baixo expandem a camada: 3 ou 5; 2, 4 ou 6 ligações.
+  if ((v === 5 || v === 6) && periodo >= 3) while (alvo < somaOrdens && alvo + 2 <= v + atomo.q) alvo += 2;
+  return Math.max(0, alvo - somaOrdens);
+}
+
+/**
+ * O que há em volta de cada átomo (teoria VSEPR): Map id -> { n, pares, dupla, plano }.
+ * n = átomos ligados; pares = pares de elétrons isolados que ocupam lugar.
+ */
+export function dominios(mol, viz = vizinhos(mol)) {
+  const porId = new Map(mol.atomos.map(a => [a.id, a]));
+  const mapa = new Map();
+  mol.atomos.forEach(a => {
+    const ligados = viz.get(a.id);
+    const ordens = ligados.reduce((s, l) => s + l.o, 0);
+    const { valencia: v } = elemento(a.z);
+    const livres = v === null || a.z <= 2 ? 0 : Math.max(0, v - a.q - ordens);
+    // Um elétron sozinho também ocupa lugar no nitrogênio do NO2, mas não no radical CH3.
+    const pares = v >= 5 ? Math.ceil(livres / 2) : Math.floor(livres / 2);
+    mapa.set(a.id, { n: ligados.length, pares, ordens, dupla: ligados.some(l => l.o > 1), plano: false });
+  });
+  // Nitrogênio ao lado de C=O, C=C...: o par isolado entra na ressonância e o átomo fica plano.
+  mol.atomos.forEach(a => {
+    const d = mapa.get(a.id);
+    if (a.z !== 7 || d.pares !== 1 || d.n !== 3) return;
+    if (viz.get(a.id).some(l => porId.get(l.id).z === 6 && mapa.get(l.id).dupla && mapa.get(l.id).n === 3)) { d.plano = true; d.pares = 0; }
+  });
+  return mapa;
+}
+
+const GEOMETRIAS = {
+  '2,0': 'linear', '3,0': 'trigonal plana', '2,1': 'angular', '4,0': 'tetraédrica', '3,1': 'piramidal trigonal', '2,2': 'angular',
+  '5,0': 'bipirâmide trigonal', '4,1': 'gangorra', '3,2': 'em forma de T', '2,3': 'linear',
+  '6,0': 'octaédrica', '5,1': 'pirâmide de base quadrada', '4,2': 'quadrado planar', '7,0': 'bipirâmide pentagonal'
+};
+
+/** Nome da geometria em volta do átomo; null com menos de dois vizinhos. */
+export const nomeDaGeometria = (d) => GEOMETRIAS[`${d.n},${d.pares}`] ?? null;
+
+// Comprimentos médios medidos (Å) das ligações mais comuns; as outras saem da
+// soma dos raios covalentes. Chave: símbolos em ordem alfabética + ordem.
+const COMPRIMENTOS = {
+  CC1: 1.53, CC2: 1.34, CC3: 1.20, CH1: 1.09, CN1: 1.47, CN2: 1.28, CN3: 1.16, CO1: 1.43, CO2: 1.21, CO3: 1.13,
+  HO1: 0.96, HN1: 1.01, HS1: 1.34, HH1: 0.74, FH1: 0.92, ClH1: 1.27, BrH1: 1.41, HI1: 1.61, HP1: 1.42, HSi1: 1.48, BH1: 1.19,
+  CF1: 1.35, CCl1: 1.77, BrC1: 1.94, CI1: 2.14, CS1: 1.82, CS2: 1.56, NN1: 1.45, NN2: 1.25, NN3: 1.10, NO1: 1.40, NO2: 1.21,
+  OO1: 1.45, OO2: 1.21, OS1: 1.57, OS2: 1.43, OP1: 1.60, OP2: 1.48, FF1: 1.42, ClCl1: 1.99, BrBr1: 2.28, II1: 2.67, BF1: 1.31, ClP1: 2.04, FS1: 1.56
+};
+
+export function comprimentoIdeal(z1, z2, ordem) {
+  const [a, b] = [elemento(z1), elemento(z2)];
+  return COMPRIMENTOS[[a.simbolo, b.simbolo].sort().join('') + ordem] ?? a.raios[ordem - 1] + b.raios[ordem - 1];
+}
+
+const trocarAlgarismos = (n, lista) => String(n).replace(/\d/g, d => lista[d]);
+export const textoCarga = (q) => (q === 0 ? '' : `${Math.abs(q) > 1 ? trocarAlgarismos(Math.abs(q), '⁰¹²³⁴⁵⁶⁷⁸⁹') : ''}${q > 0 ? '⁺' : '⁻'}`);
+
+/** Fórmula molecular na ordem de Hill (C, H e o resto em ordem alfabética), massa molar, carga e pedaços soltos. */
+export function resumo(mol) {
+  const contagem = new Map();
+  let massa = 0; let carga = 0;
+  mol.atomos.forEach(a => {
+    const e = elemento(a.z);
+    contagem.set(e.simbolo, (contagem.get(e.simbolo) || 0) + 1);
+    massa += e.massa; carga += a.q;
+  });
+  const peso = (s) => (!contagem.has('C') ? 0 : s === 'C' ? 0 : s === 'H' ? 1 : 2);
+  const simbolos = [...contagem.keys()].sort((s, t) => peso(s) - peso(t) || (s < t ? -1 : 1));
+  const montar = (numero) => simbolos.map(s => s + (contagem.get(s) > 1 ? numero(contagem.get(s)) : '')).join('');
+  return { formula: montar(n => trocarAlgarismos(n, '₀₁₂₃₄₅₆₇₈₉')) + textoCarga(carga), formulaSimples: montar(String), massa, carga, pedacos: contarPedacos(mol) };
+}
+
+/** Ids ligados a `inicio`, sem passar pelos que já estão em `vistos` (que é preenchido). */
+export function alcancar(viz, inicio, vistos = new Set()) {
+  const pilha = [inicio];
+  vistos.add(inicio);
+  while (pilha.length) {
+    viz.get(pilha.pop()).forEach(({ id }) => { if (!vistos.has(id)) { vistos.add(id); pilha.push(id); } });
+  }
+  return vistos;
+}
+
+function contarPedacos(mol) {
+  const viz = vizinhos(mol);
+  const vistos = new Set();
+  return mol.atomos.filter(({ id }) => !vistos.has(id) && alcancar(viz, id, vistos)).length;
+}
+
+export const NOMES_ORDEM = ['', 'simples', 'dupla', 'tripla'];
+
+/** Rótulo de cada átomo para as listas e o leitor de tela: "C1", "C2", "O1"... */
+export function rotulos(mol) {
+  const contagem = {};
+  return new Map(mol.atomos.map(a => {
+    const s = elemento(a.z).simbolo;
+    contagem[s] = (contagem[s] || 0) + 1;
+    return [a.id, `${s}${contagem[s]}`];
+  }));
+}
+
+/** Lê um SMILES simples (sem estereoquímica nem átomos aromáticos em minúsculas). Usado nos modelos prontos. */
+export function lerSmiles(texto) {
+  const atomos = []; const ligacoes = [];
+  const pilha = []; const aneis = new Map();
+  let anterior = null; let ordem = 1;
+  for (const [t] of texto.matchAll(/\[[A-Z][a-z]?(?:[+-]\d?)?\]|Cl|Br|[A-Z]|[()=#]|\d/g)) {
+    if (t === '(') pilha.push(anterior);
+    else if (t === ')') anterior = pilha.pop();
+    else if (t === '=') ordem = 2;
+    else if (t === '#') ordem = 3;
+    else if (/^\d$/.test(t)) {
+      const abertura = aneis.get(t);
+      if (abertura) { ligacoes.push({ a: abertura.id, b: anterior, o: Math.max(abertura.ordem, ordem) }); aneis.delete(t); } else aneis.set(t, { id: anterior, ordem });
+      ordem = 1;
+    } else {
+      const [, simbolo, sinal, n] = t.match(/^\[?([A-Z][a-z]?)([+-])?(\d)?\]?$/);
+      const id = atomos.length + 1;
+      atomos.push({ id, z: zDoSimbolo(simbolo), q: sinal ? Number(`${sinal}${n || 1}`) : 0, p: [0, 0, 0] });
+      if (anterior !== null) ligacoes.push({ a: anterior, b: id, o: ordem });
+      anterior = id; ordem = 1;
+    }
+  }
+  return { atomos, ligacoes };
+}
+
+/** Anéis de 5 e 6 átomos, como listas de ids na ordem do anel. */
+export function aneisPequenos(mol, viz = vizinhos(mol)) {
+  const achados = new Map();
+  const visitar = (caminho) => viz.get(caminho[caminho.length - 1]).forEach(({ id }) => {
+    if (id === caminho[0] && caminho.length >= 5) {
+      const chave = [...caminho].sort((x, y) => x - y).join(' ');
+      if (!achados.has(chave)) achados.set(chave, caminho);
+    } else if (id > caminho[0] && caminho.length < 6 && !caminho.includes(id)) visitar([...caminho, id]);
+  });
+  mol.atomos.forEach(a => { if (viz.get(a.id).length > 1) visitar([a.id]); });
+  return [...achados.values()];
+}
+
+/** Átomos com mais ligações do que o usual: [{ id, ordens, maximo }]. Só avisa, não impede. */
+export function valenciasExcedidas(mol) {
+  const dom = dominios(mol);
+  const maximos = { 1: () => 1, 5: q => 3 - q, 6: q => 4 - Math.abs(q), 7: () => 4, 8: q => 2 + q, 9: q => 1 + q };
+  return mol.atomos.flatMap(a => {
+    const maximo = maximos[a.z]?.(a.q);
+    const { ordens } = dom.get(a.id);
+    return maximo !== undefined && ordens > maximo ? [{ id: a.id, ordens, maximo: Math.max(0, maximo) }] : [];
+  });
+}

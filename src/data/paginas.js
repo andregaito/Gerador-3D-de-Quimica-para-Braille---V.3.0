@@ -23,6 +23,7 @@ export const PAGINA_INICIAL = {
 
 export const PAGINAS = {
   gerador: { titulo: 'Gerador Braille', descricao: DESCRICAO_PADRAO, prioridade: 1.0 },
+  moleculas: { titulo: 'Gerador de Moléculas', descricao: 'Monte moléculas em 3D no navegador, átomo a átomo, com a geometria corrigida, e baixe o modelo de graça para impressão 3D, em uma cor ou colorido.', prioridade: 0.9 },
   ionicos: { titulo: 'Blocos Iônicos', descricao: 'Gere blocos de encaixe para ensinar ligação iônica, valência e balanceamento, com fórmula em relevo e Braille opcional. Arquivos STL gratuitos para impressão 3D.' },
   'dados-radioativos': { titulo: 'Dados Radioativos', descricao: 'Jogo de dados para ensinar decaimento radioativo e meia-vida. Arquivos 3MF gratuitos para impressoras de uma cor e multicoloridas.' },
   giroscopios: { titulo: 'Giroscópios Atômicos', descricao: 'Modelo atômico em giroscópio, impresso já montado: escolha o elemento e os elétrons por camada e baixe o STL gratuito.' },
