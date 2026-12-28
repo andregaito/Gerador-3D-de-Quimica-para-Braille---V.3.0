@@ -101,6 +101,57 @@ test('medidas: o comprimento alonga a peça e a escala não engrossa as ligaçõ
   expect(await largura()).toBe(antes);
 });
 
+test('várias moléculas: massa de cada uma, nome do arquivo com "_" e Limpar', async ({ page }) => {
+  await abrir(page);
+  await page.getByRole('button', { name: 'N, Nitrogênio' }).click();
+  await page.getByRole('button', { name: 'Colocar N solto' }).click();
+  await page.getByRole('button', { name: 'Ligar N aqui' }).click();
+  await page.locator('#molOutro').selectOption('N1');
+  await page.locator('#molOrdem').selectOption('3');
+  await page.getByRole('button', { name: 'H, Hidrogênio' }).click();
+  for (let i = 0; i < 3; i++) {
+    await page.locator('#molAtomo').selectOption('');
+    await page.getByRole('button', { name: 'Colocar H solto' }).click();
+    await page.getByRole('button', { name: 'Ligar H aqui' }).click();
+  }
+  await expect(resumo(page)).toHaveText('Total: 8 átomos • H₂: Massa Molar 2,02 g/mol • N₂: Massa Molar 28,01 g/mol • Massa Molar Total 34,06 g/mol');
+  await page.getByRole('button', { name: /Visualizar STL/ }).click();
+  const [stl] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Baixar Monocor STL' }).click({ timeout: 60_000 })]);
+  expect(stl.suggestedFilename()).toBe('Molecula_3H2_N2.stl');
+  // No estudo, escolhe-se uma das moléculas.
+  await page.getByRole('button', { name: 'Simetria', exact: true }).click();
+  await page.getByRole('group', { name: 'Qual molécula estudar' }).getByRole('button', { name: 'N₂' }).click();
+  await expect(page.locator('[data-grupo-pontual]')).toHaveText('D∞h');
+  await page.getByRole('button', { name: 'Limpar', exact: true }).click();
+  await expect(resumo(page)).toHaveText('Molécula vazia.');
+});
+
+test('estudo: orbitais, potencial, vibrações e simetria', async ({ page }) => {
+  await abrir(page);
+  await page.locator('#molModelo').selectOption('agua');
+  const estudar = (nome) => page.getByRole('button', { name: nome, exact: true }).click();
+  await estudar('Orbitais');
+  const orbitais = page.getByRole('radiogroup', { name: /Orbitais/ });
+  await expect(orbitais.getByRole('radio', { checked: true })).toHaveAccessibleName(/4\. −12,4\d eV \(HOMO\)/, { timeout: 30_000 });
+  await orbitais.getByRole('radio', { checked: true }).press('ArrowUp'); // um acima: o LUMO
+  await expect(page.locator('[data-visor-estudo] [role=application]')).toHaveAttribute('aria-label', /Orbital 5 de 6 de H₂O/);
+  await estudar('Potencial eletrostático');
+  await expect(page.getByText('Mais negativo (vermelho):').locator('..')).toContainText('perto de O1');
+  await expect(page.locator('[data-cargas-parciais]')).toContainText('δ⁻ (negativa) em O1');
+  await expect(page.locator('[data-cargas-parciais]')).toContainText('δ⁺ (positiva) em H1, H2');
+  await expect(page.getByText('Momento dipolar:').locator('..')).toContainText('1,86 D');
+  await estudar('Vibrações');
+  await expect(page.getByRole('radiogroup', { name: /Vibrações/ }).getByRole('radio')).toHaveCount(3);
+  await page.getByRole('button', { name: 'Pausar' }).click();
+  await expect(page.getByRole('button', { name: 'Animar' })).toBeVisible();
+  // Trocar de molécula refaz o estudo; um elemento sem dados é explicado.
+  await page.locator('#molModelo').selectOption('tetrafluoreto-xenonio');
+  await expect(page.getByRole('alert')).toContainText('não tem dados para Xe');
+  await estudar('Simetria');
+  await expect(page.locator('[data-grupo-pontual]')).toHaveText('D4h');
+  await page.getByRole('checkbox', { name: /σh/ }).check();
+});
+
 test.describe('celular', () => {
   test.use({ viewport: { width: 360, height: 740 }, hasTouch: true, isMobile: true });
   for (const cor of ['#0e52c2', '#010101']) {

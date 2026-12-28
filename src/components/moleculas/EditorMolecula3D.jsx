@@ -1,12 +1,13 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Canvas, useFrame } from '@react-three/fiber';
-import { BackSide, CanvasTexture, CylinderGeometry, Fog, Object3D, Quaternion, SphereGeometry, Vector3 } from 'three';
+import { Canvas } from '@react-three/fiber';
+import { Fog, Quaternion, Vector3 } from 'three';
 import { Maximize, Minus, Plus } from 'lucide-react';
-import { corDosDetalhes } from '../../gerador3d/cores';
 import { elemento } from '../../moleculas/elementos';
-import { comprimentoIdeal, textoCarga } from '../../moleculas/quimica';
+import { comprimentoIdeal } from '../../moleculas/quimica';
 import { esticar, fatorDoComprimento, raioDaVareta, raioDoAtomo, varetas } from '../../moleculas/tracado';
-import { distancia, soma, sub, unitario, vezes } from '../../moleculas/vetores';
+import { soma, sub, unitario, vezes } from '../../moleculas/vetores';
+import { CAMPO, COR_ESCOLHIDO, EIXO_Y, FUNDO, limites } from './cena';
+import { Ambiente, Atomo, Vareta } from './pecas3D';
 
 // ============================================================================
 // EDITOR 3D DE MOLÉCULAS
@@ -16,103 +17,8 @@ import { distancia, soma, sub, unitario, vezes } from '../../moleculas/vetores';
 // Embaixo fica a mesa da impressora, com sombra, como no visualizador do STL.
 // ============================================================================
 
-const FUNDO = '#e8edf4'; // claro em todos os temas: o carbono é escuro e o hidrogênio, branco
-const COR_ESCOLHIDO = '#c0189a';
-const CAMPO = 35; // graus
-const ESFERA = new SphereGeometry(1, 32, 20);
-const CILINDRO = new CylinderGeometry(1, 1, 1, 16, 1, true);
-const EIXO_Y = new Vector3(0, 1, 0);
 // Vista inicial: a molécula deitada na mesa, vista de cima e um pouco de frente.
 const VISTA_INICIAL = new Quaternion().setFromAxisAngle(new Vector3(1, 0, 0), 32 * Math.PI / 180);
-const MESA = 250; // mm, em quadrados de 1 cm, igual à grade do visualizador
-
-const texturas = new Map();
-/** Imagem com o símbolo do átomo, na cor que se lê sobre a dele. */
-function texturaDo(texto, cor) {
-  const chave = `${texto} ${cor}`;
-  if (!texturas.has(chave)) {
-    const tela = document.createElement('canvas');
-    tela.width = tela.height = 128;
-    const c = tela.getContext('2d');
-    c.font = `bold ${texto.length > 3 ? 44 : texto.length > 2 ? 56 : texto.length > 1 ? 72 : 88}px Arial, sans-serif`;
-    c.textAlign = 'center'; c.textBaseline = 'middle';
-    c.fillStyle = corDosDetalhes(cor);
-    c.fillText(texto, 64, 70);
-    texturas.set(chave, new CanvasTexture(tela));
-  }
-  return texturas.get(chave);
-}
-
-const Vareta = ({ de, ate, raio, cor, opacidade = 1 }) => {
-  const { posicao, giro, tamanho } = useMemo(() => ({
-    posicao: vezes(soma(de, ate), 0.5),
-    giro: new Quaternion().setFromUnitVectors(EIXO_Y, new Vector3(...unitario(sub(ate, de)))),
-    tamanho: distancia(de, ate)
-  }), [de, ate]);
-  return (
-    <mesh geometry={CILINDRO} position={posicao} quaternion={giro} scale={[raio, tamanho, raio]} castShadow={opacidade === 1} receiveShadow>
-      <meshStandardMaterial color={cor} roughness={0.4} metalness={0.1} transparent={opacidade < 1} opacity={opacidade} />
-    </mesh>
-  );
-};
-
-const Atomo = ({ atomo, raio, escolhido, simbolo, opacidade = 1 }) => {
-  const { cor, simbolo: nome } = elemento(atomo.z);
-  const rotulo = useRef(null);
-  // O símbolo fica sempre na frente do átomo, virado para quem olha.
-  useFrame(({ camera }) => {
-    if (!rotulo.current) return;
-    const p = new Vector3(...atomo.p);
-    rotulo.current.position.copy(p).addScaledVector(camera.position.clone().sub(p).normalize(), raio * 1.04);
-  });
-  return (
-    <>
-      <mesh geometry={ESFERA} position={atomo.p} scale={raio} castShadow={opacidade === 1} receiveShadow>
-        <meshStandardMaterial color={cor} roughness={0.3} metalness={0.1} transparent={opacidade < 1} opacity={opacidade} />
-      </mesh>
-      {escolhido && (
-        <mesh geometry={ESFERA} position={atomo.p} scale={raio + 0.1}>
-          <meshBasicMaterial color={COR_ESCOLHIDO} side={BackSide} />
-        </mesh>
-      )}
-      {simbolo && (
-        <sprite ref={rotulo} scale={raio * 1.5}>
-          <spriteMaterial map={texturaDo(simbolo === true ? nome + textoCarga(atomo.q) : simbolo, cor)} transparent depthWrite={false} />
-        </sprite>
-      )}
-    </>
-  );
-};
-
-/** Centro da molécula e raio da esfera que cabe em volta dela. */
-const limites = ({ atomos }) => {
-  const centro = atomos.length ? vezes(atomos.reduce((s, a) => soma(s, a.p), [0, 0, 0]), 1 / atomos.length) : [0, 0, 0];
-  return { centro, raio: atomos.reduce((r, a) => Math.max(r, distancia(a.p, centro) + 0.6), 2.8) };
-};
-
-/** Luz com sombra, mesa quadriculada e neblina leve: o que dá a noção de profundidade. */
-const Ambiente = ({ centro, raio, chao, escala }) => {
-  const [alvo] = useState(() => new Object3D());
-  const meia = raio * 1.5;
-  const mesa = MESA / escala;
-  return (
-    <>
-      <hemisphereLight args={['#ffffff', '#64748b', 1]} position={[0, 0, 1]} />
-      <ambientLight intensity={0.35} />
-      <primitive object={alvo} position={centro} />
-      <directionalLight target={alvo} position={soma(centro, vezes([-0.45, 0.4, 1], raio * 3))} intensity={1.7}
-        castShadow shadow-mapSize={[1024, 1024]} shadow-normalBias={0.03} shadow-bias={-0.0005}>
-        <orthographicCamera attach="shadow-camera" args={[-meia, meia, meia, -meia, 0.1, raio * 8]} />
-      </directionalLight>
-      <directionalLight position={[8, -12, -6]} intensity={0.5} />
-      <mesh position={[centro[0], centro[1], chao - 0.01]} scale={Math.max(mesa, raio * 6)} receiveShadow>
-        <planeGeometry />
-        <shadowMaterial opacity={0.28} />
-      </mesh>
-      <gridHelper args={[mesa, MESA / 10, '#7c8ba1', '#b6c2d2']} position={[centro[0], centro[1], chao]} rotation={[Math.PI / 2, 0, 0]} />
-    </>
-  );
-};
 
 const EditorMolecula3D = ({
   mol: original, modo, zAtual, selecao, config, mostrarSimbolos, enquadrar, className = '',

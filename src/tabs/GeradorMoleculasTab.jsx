@@ -1,5 +1,5 @@
-import { Suspense, lazy, useState } from 'react';
-import { Atom, Box, ChevronDown, ChevronUp, Eraser, Eye, EyeOff, FilePlus, Hammer, Info, Palette, Redo2, RotateCcw, Ruler, Sliders, Undo2, Wand2 } from 'lucide-react';
+import { Fragment, Suspense, lazy, useState } from 'react';
+import { Atom, Box, ChevronDown, ChevronUp, Eraser, Eye, EyeOff, Hammer, Info, Palette, Redo2, RotateCcw, Ruler, Sliders, Trash2, Undo2, Wand2 } from 'lucide-react';
 import { PainelAba, CabecalhoAba, DestaqueAba, TEXTO_ABA } from '../components/common/PainelAba';
 import ConfigSlider from '../components/common/ConfigSlider';
 import Visualizador3D from '../components/common/Visualizador3D';
@@ -10,6 +10,7 @@ import BotaoBaixarSTL from '../components/common/BotaoBaixarSTL';
 import SwitchPecaColorida from '../components/common/SwitchPecaColorida';
 import TabelaPeriodica from '../components/moleculas/TabelaPeriodica';
 import PainelAtomos from '../components/moleculas/PainelAtomos';
+import EstudoMolecula from '../components/moleculas/EstudoMolecula';
 import PainelMedida from '../components/moleculas/PainelMedida';
 import { corDosDetalhes } from '../gerador3d/cores';
 import { useMoleculaContexto } from '../context/FerramentasContext';
@@ -31,6 +32,7 @@ const FERRAMENTAS = [
   { id: 'apagar', nome: 'Apagar', Icone: Eraser }
 ];
 const inteiro = (n) => String(Math.round(n));
+const gramas = (n) => `${n.toFixed(2).replace('.', ',')} g/mol`;
 const mm = (n) => `${n.toFixed(1).replace('.', ',')} mm`;
 const classeBotao = 'flex items-center justify-center gap-1.5 px-3 py-2 text-sm max-md:text-base max-md:py-3 font-semibold rounded-md border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 disabled:opacity-50 disabled:cursor-not-allowed';
 
@@ -38,7 +40,7 @@ const GeradorMoleculasTab = ({ theme, corPrincipal, setCorPrincipal, autoRotate,
   const molecula = useMoleculaContexto();
   const {
     mol, nomes, resumo, modo, setModo, zAtual, setZAtual, selecao, setSelecao, podeDesfazer, podeRefazer, desfazer, refazer,
-    adicionarHidrogenios, arrumarGeometria, arrumarTudo, abrirModelo, novaMolecula, enquadrar, mostrarSimbolos, setMostrarSimbolos,
+    adicionarHidrogenios, arrumarGeometria, arrumarTudo, abrirModelo, limpar, enquadrar, mostrarSimbolos, setMostrarSimbolos,
     config, atualizarConfig, mostrarMedidas, setMostrarMedidas, mensagem, erro, gerar, cancelar, gerando,
     stlUrl, partes, medidasModelo, desatualizado, baixar, baixarColorido,
     dimensoes, setDimensoes, mostrarDimensoes, setMostrarDimensoes, pecaColorida, setPecaColorida, corModelo, setCorModelo
@@ -104,7 +106,7 @@ const GeradorMoleculasTab = ({ theme, corPrincipal, setCorPrincipal, autoRotate,
           <h2 id="molTitulo2" className={rotuloSecao}>2. Monte a molécula</h2>
 
           <div className="flex flex-wrap items-center gap-2">
-            <button type="button" className={classeBotao} onClick={novaMolecula} disabled={vazia}><FilePlus className="w-4 h-4" aria-hidden="true" /> Nova</button>
+            <button type="button" className={classeBotao} onClick={limpar} disabled={vazia}><Trash2 className="w-4 h-4" aria-hidden="true" /> Limpar</button>
             <label htmlFor="molModelo" className="sr-only">Abrir um modelo pronto</label>
             <select id="molModelo" value="" onChange={(e) => abrirModelo(e.target.value)} className={`${classeBotao} max-w-[16rem] cursor-pointer`}>
               <option value="" disabled>Modelos prontos…</option>
@@ -138,7 +140,9 @@ const GeradorMoleculasTab = ({ theme, corPrincipal, setCorPrincipal, autoRotate,
           </Suspense>
 
           <p className="text-sm sm:text-base text-slate-800" data-resumo-molecula>
-            {vazia ? 'Molécula vazia.' : <><strong className="text-lg">{resumo.formula}</strong> · {mol.atomos.length} {mol.atomos.length === 1 ? 'átomo' : 'átomos'} · massa molar {resumo.massa.toFixed(2).replace('.', ',')} g/mol</>}
+            {vazia ? 'Molécula vazia.' : resumo.pedacos > 1 ? (
+              <>Total: {mol.atomos.length} átomos {resumo.moleculas.map(m => <Fragment key={m.formula}>• <strong>{m.formula}</strong>: Massa Molar {gramas(m.massa)} </Fragment>)}• <strong>Massa Molar Total</strong> {gramas(resumo.massa)}</>
+            ) : <><strong className="text-lg">{resumo.formula}</strong> · {mol.atomos.length} {mol.atomos.length === 1 ? 'átomo' : 'átomos'} · massa molar {gramas(resumo.massa)}</>}
           </p>
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-2" role="group" aria-label="Arrumar a molécula">
@@ -161,8 +165,13 @@ const GeradorMoleculasTab = ({ theme, corPrincipal, setCorPrincipal, autoRotate,
           <PainelAtomos molecula={molecula} theme={theme} />
         </section>
 
+        <section aria-labelledby="molTitulo4" className="pt-4 border-t border-slate-200">
+          <h2 id="molTitulo4" className={rotuloSecao}>4. Estude a molécula</h2>
+          <EstudoMolecula mol={mol} nomes={nomes} theme={theme} />
+        </section>
+
         <form onSubmit={gerar} className="pt-4 border-t border-slate-200 space-y-4">
-          <h2 className={rotuloSecao}>4. Peça para impressão</h2>
+          <h2 className={rotuloSecao}>5. Peça para impressão</h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2" role="group" aria-label="Tipo de modelo">
             {[['varetas', 'Bolas e varetas'], ['cheio', 'Espaço preenchido']].map(([id, nome]) => (
               <button key={id} type="button" onClick={() => atualizarConfig({ estilo: id })} aria-pressed={config.estilo === id}
@@ -197,7 +206,7 @@ const GeradorMoleculasTab = ({ theme, corPrincipal, setCorPrincipal, autoRotate,
           </div>
 
           {resumo.pedacos > 1 && (
-            <p role="status" className="text-sm font-semibold text-amber-900 bg-amber-50 border border-amber-300 rounded-lg p-3">A molécula tem {resumo.pedacos} pedaços sem ligação entre si. Eles saem soltos na impressão.</p>
+            <p role="status" className="text-sm font-semibold text-amber-900 bg-amber-50 border border-amber-300 rounded-lg p-3">O desenho tem {resumo.pedacos} moléculas sem ligação entre si ({resumo.formula}). Elas saem soltas na impressão, no mesmo arquivo.</p>
           )}
 
           <button type="submit" disabled={gerando || vazia}

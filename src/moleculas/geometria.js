@@ -136,6 +136,12 @@ export function montarTermos(mol, posicoes) {
     else if (sa === 3 && sb === 3) termo = [da.plano || db.plano ? 4 : 1.5, 2, -1];
     else if (sa === 4 && sb === 4) termo = [0.35, 3, 1];
     else if (conjugado(a, b) || conjugado(b, a)) termo = [1.5, 2, -1]; // fenol, ácidos, ésteres
+    // Metila (ou outro carbono sp3) em um átomo plano: um dos H fica na direção da ligação dupla, como na propanona.
+    [[a, b, sa, sb], [b, a, sb, sa]].filter(([, , x, y]) => x === 4 && y === 3).forEach(([sp3, plano]) => {
+      const outros = viz.get(plano).filter(l => l.id !== sp3);
+      const alvo = outros.find(l => l.o === 2) ?? outros[0];
+      viz.get(sp3).forEach(x => { if (x.id !== plano && x.id !== alvo?.id && alvo) torcoes.push([...[x.id, sp3, plano, alvo.id].map(id => indice.get(id)), 0.35, 3, -1]); });
+    });
     if (!termo) return;
     viz.get(a).forEach(x => viz.get(b).forEach(y => {
       if (x.id === b || y.id === a || x.id === y.id) return;

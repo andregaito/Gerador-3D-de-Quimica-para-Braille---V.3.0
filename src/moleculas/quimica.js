@@ -85,11 +85,11 @@ export function comprimentoIdeal(z1, z2, ordem) {
 const trocarAlgarismos = (n, lista) => String(n).replace(/\d/g, d => lista[d]);
 export const textoCarga = (q) => (q === 0 ? '' : `${Math.abs(q) > 1 ? trocarAlgarismos(Math.abs(q), '⁰¹²³⁴⁵⁶⁷⁸⁹') : ''}${q > 0 ? '⁺' : '⁻'}`);
 
-/** Fórmula molecular na ordem de Hill (C, H e o resto em ordem alfabética), massa molar, carga e pedaços soltos. */
-export function resumo(mol) {
+/** Fórmula na ordem de Hill (C, H e o resto em ordem alfabética), massa molar e carga de um grupo de átomos. */
+function resumoDos(atomos) {
   const contagem = new Map();
   let massa = 0; let carga = 0;
-  mol.atomos.forEach(a => {
+  atomos.forEach(a => {
     const e = elemento(a.z);
     contagem.set(e.simbolo, (contagem.get(e.simbolo) || 0) + 1);
     massa += e.massa; carga += a.q;
@@ -97,8 +97,64 @@ export function resumo(mol) {
   const peso = (s) => (!contagem.has('C') ? 0 : s === 'C' ? 0 : s === 'H' ? 1 : 2);
   const simbolos = [...contagem.keys()].sort((s, t) => peso(s) - peso(t) || (s < t ? -1 : 1));
   const montar = (numero) => simbolos.map(s => s + (contagem.get(s) > 1 ? numero(contagem.get(s)) : '')).join('');
-  return { formula: montar(n => trocarAlgarismos(n, '₀₁₂₃₄₅₆₇₈₉')) + textoCarga(carga), formulaSimples: montar(String), massa, carga, pedacos: contarPedacos(mol) };
+  return { formula: montar(n => trocarAlgarismos(n, '₀₁₂₃₄₅₆₇₈₉')) + textoCarga(carga), formulaSimples: montar(String), massa, carga };
 }
+
+/** As moléculas soltas do desenho: cada uma é { atomos, ligacoes }. */
+export function separar(mol) {
+  const viz = vizinhos(mol);
+  const vistos = new Set();
+  return mol.atomos.filter(({ id }) => !vistos.has(id)).flatMap(({ id }) => {
+    if (vistos.has(id)) return [];
+    const ids = alcancar(viz, id);
+    ids.forEach(i => vistos.add(i));
+    return [{ atomos: mol.atomos.filter(a => ids.has(a.id)), ligacoes: mol.ligacoes.filter(l => ids.has(l.a)) }];
+  });
+}
+
+/**
+ * Fórmula, massa molar e carga do desenho todo. Com várias moléculas soltas,
+ * `moleculas` traz uma linha por fórmula, com a quantidade, e as fórmulas
+ * aparecem lado a lado ("3 H₂ + N₂" e "3H2_N2"), e não somadas ("H₆N₂").
+ */
+export function resumo(mol) {
+  const pedacos = separar(mol).map(p => resumoDos(p.atomos));
+  const porFormula = new Map();
+  pedacos.forEach(p => porFormula.set(p.formula, { ...p, quantidade: (porFormula.get(p.formula)?.quantidade ?? 0) + 1 }));
+  const moleculas = [...porFormula.values()].sort((a, b) => (a.formula < b.formula ? -1 : 1));
+  const total = { ...resumoDos(mol.atomos), pedacos: pedacos.length, moleculas };
+  if (pedacos.length < 2) return total;
+  const lado = (campo, espaco, juncao) => moleculas.map(m => (m.quantidade > 1 ? m.quantidade + espaco : '') + m[campo]).join(juncao);
+  return { ...total, formula: lado('formula', ' ', ' + '), formulaSimples: lado('formulaSimples', '', '_') };
+}
+
+/**
+ * As moléculas do desenho sem repetir as iguais: [{ nome, mol }]. Iguais são as que têm
+ * os mesmos átomos com as mesmas ligações; isômeros ganham um número: "C₂H₆O (1)".
+ */
+export function moleculasDiferentes(mol) {
+  const vistas = new Map();
+  separar(mol).forEach(p => {
+    const viz = vizinhos(p);
+    let marca = new Map(p.atomos.map(a => [a.id, `${a.z},${a.q}`]));
+    // Cada volta junta à marca do átomo as dos vizinhos; os números deixam as marcas curtas.
+    for (let volta = 0; volta < 6; volta++) {
+      const nova = new Map(p.atomos.map(a => [a.id, `${marca.get(a.id)}(${viz.get(a.id).map(l => l.o + marca.get(l.id)).sort().join()})`]));
+      marca = new Map([...nova].map(([id, m]) => [id, resumir(m)]));
+    }
+    const { formula } = resumoDos(p.atomos);
+    const chave = `${formula} ${[...marca.values()].sort().join()}`;
+    if (!vistas.has(chave)) vistas.set(chave, { nome: formula, mol: p });
+  });
+  const lista = [...vistas.values()].sort((a, b) => (a.nome < b.nome ? -1 : a.nome > b.nome ? 1 : 0));
+  return lista.map(m => {
+    const iguais = lista.filter(o => o.nome === m.nome);
+    return iguais.length > 1 ? { ...m, nome: `${m.nome} (${iguais.indexOf(m) + 1})` } : m;
+  });
+}
+
+/** Resumo curto de um texto (FNV-1a). */
+const resumir = (texto) => { let h = 2166136261; for (let i = 0; i < texto.length; i++) h = Math.imul(h ^ texto.charCodeAt(i), 16777619); return (h >>> 0).toString(36); };
 
 /** Ids ligados a `inicio`, sem passar pelos que já estão em `vistos` (que é preenchido). */
 export function alcancar(viz, inicio, vistos = new Set()) {
@@ -108,12 +164,6 @@ export function alcancar(viz, inicio, vistos = new Set()) {
     viz.get(pilha.pop()).forEach(({ id }) => { if (!vistos.has(id)) { vistos.add(id); pilha.push(id); } });
   }
   return vistos;
-}
-
-function contarPedacos(mol) {
-  const viz = vizinhos(mol);
-  const vistos = new Set();
-  return mol.atomos.filter(({ id }) => !vistos.has(id) && alcancar(viz, id, vistos)).length;
 }
 
 export const NOMES_ORDEM = ['', 'simples', 'dupla', 'tripla'];
