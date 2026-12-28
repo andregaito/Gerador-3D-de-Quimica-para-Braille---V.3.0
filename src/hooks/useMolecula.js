@@ -33,7 +33,7 @@ export const useMolecula = (corPrincipal, modoRGB) => {
   const [enquadrar, setEnquadrar] = useState({ vez: 0, deFrente: false });
   const [mostrarSimbolos, setMostrarSimbolos] = usePersistedState('qam:moleculaSimbolos', true);
   const [config, setConfig] = useState(PADROES_MOLECULA);
-  const [mostrarMedidas, setMostrarMedidas] = useState(false);
+  const [mostrarMedidas, setMostrarMedidas] = useState(true);
   const [mensagem, setMensagem] = useState('');
   const [erro, setErro] = useState('');
   const [dimensoes, setDimensoes] = useState(null);

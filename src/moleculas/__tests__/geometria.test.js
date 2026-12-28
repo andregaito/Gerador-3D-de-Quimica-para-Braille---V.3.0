@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import { montarModelo } from '../modelos';
+import { deitar } from '../tracado';
 import { MODELOS } from '../listaModelos';
 import { adicionarHidrogenios, arrumarGeometria, energia, montarTermos } from '../geometria';
 import { comprimentoIdeal, dominios, hidrogeniosFaltando, lerSmiles, nomeDaGeometria, resumo } from '../quimica';
@@ -66,6 +67,25 @@ describe('geometria das moléculas (VSEPR)', () => {
     const ligados = new Set(mol.ligacoes.flatMap(l => [`${l.a} ${l.b}`, `${l.b} ${l.a}`]));
     mol.atomos.forEach((a, i) => mol.atomos.slice(i + 1).forEach(b => { if (!ligados.has(`${a.id} ${b.id}`)) expect(distancia(a.p, b.p)).toBeGreaterThan(1.4); }));
     expect(resumo(mol).pedacos).toBe(1);
+  });
+
+  // Fórmulas conferidas com o RDKit, a partir dos mesmos SMILES.
+  test.each([
+    ['metilamina', 'CH5N'], ['dietilenoglicol', 'C4H10O3'], ['glicina', 'C2H5NO2'], ['vanilina', 'C8H8O3'], ['paba', 'C7H7NO2'], ['fenolftaleina', 'C20H14O4'],
+    ['glufosinato', 'C5H12NO4P'], ['ddt', 'C14H9Cl5'], ['tnt', 'C7H5N3O6'], ['adenina', 'C5H5N5'], ['guanina', 'C5H5N5O'], ['citosina', 'C4H5N3O'],
+    ['timina', 'C5H6N2O2'], ['uracila', 'C4H4N2O2'], ['peg', 'C8H18O5'], ['pet', 'C10H10O5']
+  ])('%s tem a fórmula %s', (id, formula) => {
+    const r = resumo(montarModelo(id));
+    expect(r.formulaSimples).toBe(formula);
+    expect(r.carga).toBe(0);
+  });
+
+  test('bases nitrogenadas: anéis planos', () => {
+    for (const id of ['adenina', 'guanina', 'citosina', 'timina', 'uracila']) {
+      const mol = deitar({ ...montarModelo(id) });
+      const pesados = mol.atomos.filter(a => a.z > 1).map(a => a.p[2]);
+      expect(Math.max(...pesados) - Math.min(...pesados)).toBeLessThan(0.25);
+    }
   });
 
   test('cafeína: os nitrogênios ligados a C=O ficam planos', () => {

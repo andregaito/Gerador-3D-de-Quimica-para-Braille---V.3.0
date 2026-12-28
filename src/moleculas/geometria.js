@@ -86,12 +86,16 @@ export function montarTermos(mol, posicoes) {
     .forEach(r => r.forEach((x, i) => { const y = r[(i + 1) % 6]; aromaticas.add(`${x} ${y}`).add(`${y} ${x}`); }));
   const planoEm = (id) => { const d = dom.get(id); return d.n + d.pares === 3; };
 
+  const ehO = (id) => porId.get(id).z === 8;
+  const nitro = (n, x) => porId.get(n).z === 7 && porId.get(n).q === 1 && ehO(x) && viz.get(x).length === 1 && viz.get(n).filter(l => ehO(l.id)).length === 2;
+
   const comprimento = new Map();
   const distancias = []; // [i, j, d0, k]
   mol.ligacoes.forEach(({ a, b, o }) => {
     const [za, zb] = [porId.get(a).z, porId.get(b).z];
     let d0 = comprimentoIdeal(za, zb, o);
     if (aromaticas.has(`${a} ${b}`)) d0 = za === 6 && zb === 6 ? 1.395 : (comprimentoIdeal(za, zb, 1) + comprimentoIdeal(za, zb, 2)) / 2;
+    else if (nitro(a, b) || nitro(b, a)) d0 = 1.24; // as duas ligações N–O do grupo nitro são iguais
     else if (o === 1 && planoEm(a) && planoEm(b) && za > 1 && zb > 1) d0 -= 0.06; // conjugação encurta a ligação simples
     comprimento.set(`${a} ${b}`, d0); comprimento.set(`${b} ${a}`, d0);
     distancias.push([indice.get(a), indice.get(b), d0, 700]);

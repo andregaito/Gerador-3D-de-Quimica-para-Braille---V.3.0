@@ -1,7 +1,7 @@
 import Module from 'manifold-3d';
 import wasmUrl from 'manifold-3d/manifold.wasm?url';
 import { elemento } from './moleculas/elementos';
-import { deitar, raioDoAtomo, varetas } from './moleculas/tracado';
+import { deitar, esticar, raioDoAtomo, varetas } from './moleculas/tracado';
 import { soma, sub, vezes, norma, unitario, perpendicular, vetorial } from './moleculas/vetores';
 
 /**
@@ -25,6 +25,8 @@ const carregarManifold = () => {
 const PINO = 3; // mm que uma cor entra na outra, no meio da vareta, para a emenda não soltar
 const RAIO_PINO = 0.55; // parte do raio da vareta
 
+const LASCA = 0.01; // mm³
+
 const malhaDe = (solido) => {
   const { numProp, vertProperties, triVerts } = solido.getMesh();
   const total = vertProperties.length / numProp;
@@ -38,7 +40,7 @@ export async function gerarMolecula(molecula, config) {
   const criados = []; // a memória do WebAssembly não é liberada sozinha
   const guardar = (m) => { criados.push(m); return m; };
   try {
-    const mol = deitar(molecula);
+    const mol = deitar(esticar(molecula, config));
     const { escala } = config;
     const lados = mol.atomos.length > 40 ? 32 : 48;
 
@@ -72,7 +74,13 @@ export async function gerarMolecula(molecula, config) {
     const caixa = tudo.boundingBox();
     const corte = caixa.min[2] + config.basePlana;
     const centro = [-(caixa.min[0] + caixa.max[0]) / 2, -(caixa.min[1] + caixa.max[1]) / 2, -corte];
-    const acabar = (m) => guardar((config.basePlana > 0 ? guardar(m.trimByPlane([0, 0, 1], corte)) : m).translate(centro));
+    // Onde varetas grossas se cruzam podem sobrar lascas sem volume, que o fatiador conta como peças.
+    const semLascas = (m) => {
+      const pedacos = m.decompose().map(guardar);
+      const inteiros = pedacos.filter(p => p.volume() > LASCA);
+      return inteiros.length === pedacos.length ? m : guardar(Manifold.union(inteiros));
+    };
+    const acabar = (m) => semLascas(guardar((config.basePlana > 0 ? guardar(m.trimByPlane([0, 0, 1], corte)) : m).translate(centro)));
 
     const peca = acabar(tudo);
     const { min, max } = peca.boundingBox();
