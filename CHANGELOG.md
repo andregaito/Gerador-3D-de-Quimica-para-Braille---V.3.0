@@ -14,6 +14,20 @@ Categorias usadas em cada versão:
 - **Removido**: algo que saiu do site ou do código.
 - **Manutenção**: organização interna do código, sem efeito visível.
 
+## [3.24.1] - 2026-12-28
+
+Ajustes na página inicial.
+
+### Adicionado
+- **Página inicial**: fotos dos chaveiros de átomo e do Kit Geometria Molecular com texturas em "Outras peças que já imprimimos".
+
+### Alterado
+- **Página inicial**: título, textos e paleta de cores no mesmo formato e na mesma posição das outras abas.
+- **Página inicial**: foto dos Dados Iônicos em rosa e ciano no lugar dos Dados Radioativos empilhados, e legenda da atividade na Nave do Conhecimento.
+
+### Acessibilidade
+- **Página inicial**: a frase em Braille agora é texto Unicode, que pode ser selecionado e copiado.
+
 ## [3.24.0] - 2026-12-28
 
 O site ganha uma página inicial própria.

@@ -259,6 +259,12 @@ test('página inicial: abre no endereço principal, mostra as fotos e leva ao ge
   await page.goto('/');
   await expect(page).toHaveURL(/:\d+\/$/);
   await expect(page.getByRole('heading', { name: 'Química que se lê com as mãos' })).toBeVisible();
+  // A frase em Braille é texto de verdade: dá para selecionar e copiar
+  const selecionado = await page.getByRole('img', { name: 'A mesma frase em Braille' }).evaluate(el => {
+    getSelection().selectAllChildren(el);
+    return getSelection().toString();
+  });
+  expect(selecionado).toMatch(/^[\u2800-\u28FF]{29,}$/);
   for (const img of await page.locator('#painel-inicio img').all()) {
     await img.scrollIntoViewIfNeeded();
     await expect.poll(() => img.evaluate(i => i.naturalWidth)).toBeGreaterThan(0);
