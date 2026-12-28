@@ -53,15 +53,19 @@ test('modelos: nenhum ângulo dos centros planos e tetraédricos fica muito fora
     const mol = montarModelo(id);
     const posicao = new Map(mol.atomos.map(a => [a.id, a.p]));
     const dom = dominios(mol);
-    vizinhos(mol).forEach((ligados, centro) => {
+    const viz = vizinhos(mol);
+    // Em um anel de 4 (penicilinas), os ângulos ficam perto de 90° dentro dele e se abrem fora.
+    const noAnelDeQuatro = (c) => viz.get(c).some((a, i) => viz.get(c).slice(i + 1).some(b => viz.get(a.id).some(x => x.id !== c && viz.get(b.id).some(y => y.id === x.id))));
+    viz.forEach((ligados, centro) => {
       const z = mol.atomos.find(a => a.id === centro).z;
       const lugares = dom.get(centro).n + dom.get(centro).pares;
       if (lugares !== 3 && lugares !== 4) return;
       // Enxofre com pares isolados: perto de 90° (H₂S, tiazol).
       const ideal = lugares === 3 ? 120 : z === 16 && dom.get(centro).pares ? 96 : 109.5;
       ligados.forEach((l, i) => ligados.slice(i + 1).forEach(m => {
+        if (viz.get(l.id).some(x => x.id === m.id)) return; // anel de 3: 60°
         const graus = angulo(posicao.get(l.id), posicao.get(centro), posicao.get(m.id));
-        expect(Math.abs(graus - ideal), `${id}, átomo ${centro}`).toBeLessThan(18);
+        expect(Math.abs(graus - ideal), `${id}, átomo ${centro}`).toBeLessThan(noAnelDeQuatro(centro) ? 35 : 18);
       }));
     });
   });

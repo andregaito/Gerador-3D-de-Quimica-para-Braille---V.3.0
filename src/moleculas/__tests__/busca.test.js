@@ -11,8 +11,8 @@ describe('busca de moléculas prontas', () => {
     ['acetileno', 'etino'], ['aas', 'aspirina'], ['tnt', 'tnt'], ['ferrioxalato', 'trioxalatoferrato'], ['co2', 'gas-carbonico'], ['hexaaqua', 'cobalto-aqua'], ['tetraidrofurano', 'thf']
   ])('"%s" acha primeiro %s', (texto, id) => expect(ids(texto)[0]).toBe(id));
 
-  test('cobalto acha o par rosa e azul; texto vazio e nome desconhecido não acham nada', () => {
-    expect(ids('cobalto').sort()).toEqual(['cobalto-aqua', 'cobalto-cloro']);
+  test('cobalto acha o par rosa e azul e o complexo com amônia; texto vazio e nome desconhecido não acham nada', () => {
+    expect(ids('cobalto').sort()).toEqual(['cobalto-aqua', 'cobalto-cloro', 'hexaamincobalto']);
     expect(ids('  ')).toEqual([]);
     expect(ids('xyzw')).toEqual([]);
   });
@@ -25,9 +25,9 @@ describe('busca de moléculas prontas', () => {
 test('lista: ids sem repetição e nomes em ordem alfabética em cada grupo', () => {
   expect(new Set(MODELOS.map(m => m.id)).size).toBe(MODELOS.length);
   const nomes = (grupo) => MODELOS.filter(m => m.grupo === grupo).map(m => m.nome);
-  expect(nomes('Alótropos do carbono').map(n => n.split(' ')[0])).toEqual(['Diamante', 'Fulereno', 'Grafeno']);
-  expect(nomes('Orgânicas').slice(0, 2)).toEqual(['Acetato de etila', 'Ácido acético']);
-  const organicas = nomes('Orgânicas');
+  expect(nomes('Hidrocarbonetos').slice(0, 2)).toEqual(['Antraceno', 'Azuleno']);
+  const organicas = nomes('Outras orgânicas');
   expect(organicas.indexOf('2,3-Dimetilquinoxalina')).toBe(organicas.indexOf('Dietilenoglicol') + 1);
-  expect(GRUPOS).toHaveLength(7);
+  expect(GRUPOS).toHaveLength(15);
+  expect(MODELOS).toHaveLength(300);
 });

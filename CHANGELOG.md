@@ -14,6 +14,42 @@ Categorias usadas em cada versão:
 - **Removido**: algo que saiu do site ou do código.
 - **Manutenção**: organização interna do código, sem efeito visível.
 
+## [4.4.0] - 2026-12-28
+
+Gerador de Moléculas: "Estude a molécula" com os 118 elementos e 300 moléculas prontas.
+
+### Corrigido
+- **Orbitais, potencial, vibrações e simetria funcionam com os 118 elementos.** Antes, átomos sozinhos (He), sódio, paládio e a maioria dos metais davam "O método de cálculo não tem dados". O que o MOPAC 7 não calcula segue agora pelo método de Hückel estendido, com dados próprios para cada elemento. Um átomo sozinho mostra os orbitais da configuração eletrônica dele (1s, 2p, 3d...).
+- As bolinhas δ⁺ e δ⁻ ficam atrás da molécula e da malha do potencial quando estão do outro lado.
+- O nitrogênio das penicilinas não é mais desenhado plano, e os complexos de Pd e Pt com quatro ligantes ficam em um quadrado.
+
+### Adicionado
+- **Dois toques** no desenho escondem ou mostram as bolinhas δ⁺ e δ⁻. Um botão ao lado faz o mesmo.
+- **211 moléculas prontas**, somando 300, em 15 grupos:
+  - Ácidos inorgânicos (14): fluoreto de hidrogênio (HF, ácido fluorídrico), brometo de hidrogênio (HBr, ácido bromídrico), iodeto de hidrogênio (HI, ácido iodídrico), ácido cianídrico (HCN), ácido hipocloroso (HClO), ácido cloroso (HClO₂), ácido clórico (HClO₃), ácido perclórico (HClO₄), ácido nitroso (HNO₂), ácido sulfuroso (H₂SO₃), ácido fosforoso (H₃PO₃), ácido hipofosforoso (H₃PO₂), ácido bórico (H₃BO₃), ácido crômico (H₂CrO₄).
+  - Bases inorgânicas (8): hidróxido de potássio, hidróxido de lítio, hidróxido de cálcio (Ca(OH)₂, iônico), hidróxido de magnésio (Mg(OH)₂, iônico), hidróxido de bário (Ba(OH)₂, iônico), hidróxido de alumínio (Al(OH)₃), hidróxido de ferro(III) (Fe(OH)₃), hidrazina.
+  - Sais (22): cloreto de sódio, cloreto de potássio, fluoreto de sódio, iodeto de potássio, cloreto de prata (AgCl), cloreto de magnésio, cloreto de cálcio, cloreto de alumínio (AlCl₃), cloreto de ferro(III) (FeCl₃), bicarbonato de sódio, carbonato de sódio, carbonato de cálcio, sulfato de cálcio, sulfato de bário, sulfato de cobre(II), nitrato de sódio, nitrato de potássio, nitrato de prata, hipoclorito de sódio, permanganato de potássio, dicromato de potássio, estearato de sódio (sabão).
+  - Óxidos (14): monóxido de nitrogênio (NO, óxido nítrico), dióxido de nitrogênio (NO₂), óxido nitroso (N₂O, gás do riso), tetróxido de dinitrogênio (N₂O₄), óxido de cálcio, óxido de magnésio, óxido de sódio, peróxido de sódio, dióxido de silício (SiO₂, unidade da sílica), dióxido de titânio (TiO₂), óxido de alumínio, óxido de ferro(III), pentóxido de fósforo (P₄O₁₀), heptóxido de dicloro (Cl₂O₇).
+  - Inorgânicas (18): gás flúor, bromo, iodo, neônio, argônio, criptônio, xenônio, radônio, fosfina, dissulfeto de carbono, hidreto de lítio, hidrônio (íon), hidróxido (íon), nitrato (íon), carbonato (íon), sulfato (íon), fosfato (íon), cianeto (íon).
+  - Geometria molecular (5): cloreto de berílio (linear), difluoreto de xenônio (linear), trifluoreto de nitrogênio (piramidal trigonal), pentafluoreto de bromo (pirâmide de base quadrada), heptafluoreto de iodo (bipirâmide pentagonal).
+  - Alótropos (2): fósforo branco (P₄), enxofre (S₈).
+  - Complexos de coordenação (7): ferroceno, hexacianoferrato(II) (ferrocianeto), tetraamincobre(II), diaminprata(I) (reagente de Tollens), cisplatina, tetracarbonilníquel, hexaamincobalto(III).
+  - Hidrocarbonetos (22): pentano, hexano, metilpropano (isobutano), dimetilpropano (neopentano), 2,2,4-Trimetilpentano (isoctano), propeno, cis-But-2-eno, trans-But-2-eno, buta-1,3-dieno, isopreno (2-metilbuta-1,3-dieno), propino, ciclopropano, ciclopentano, estireno (vinilbenzeno), o-Xileno (1,2-dimetilbenzeno), m-Xileno (1,3-dimetilbenzeno), p-Xileno (1,4-dimetilbenzeno), antraceno, fenantreno, benzo[a]pireno, limoneno (aroma de laranja), betacaroteno.
+  - Orgânicas (31): propan-2-ol (álcool isopropílico), etilenoglicol (etano-1,2-diol), éter dimetílico (metoximetano), acetaldeído (etanal), benzaldeído (aroma de amêndoa), cinamaldeído (aroma de canela), butanona, ácido butanoico (ácido butírico), ácido benzoico, ácido oxálico, ácido lático, ácido maleico (cis), ácido fumárico (trans), ácido tartárico, ácido esteárico (ácido graxo saturado), ácido oleico (ácido graxo insaturado), acetato de isoamila (aroma de banana), butanoato de etila (aroma de abacaxi), salicilato de metila, anilina, trimetilamina (cheiro de peixe), piridina, pirrol, furano, nitrobenzeno, tetracloreto de carbono, cloreto de vinila (cloroeteno), diclorodifluorometano (freon-12, CFC), eugenol (aroma de cravo), mentol, cânfora.
+  - Medicamentos (14): ibuprofeno, diclofenaco, dipirona sódica, penicilina G (benzilpenicilina), amoxicilina, morfina, lidocaína, benzocaína, fluoxetina, sulfanilamida, talidomida, metformina, diazepam, omeprazol.
+  - Biomoléculas (20): alanina (L-alanina), cisteína (L-cisteína), fenilalanina (L-fenilalanina), triptofano (L-triptofano), ácido glutâmico (L-), glicose (α-D-glicose, cíclica), glicose (D-glicose, cadeia aberta), frutose (D-frutose, cadeia aberta), sacarose (açúcar comum), lactose (β-lactose), desoxirribose (2-desoxi-D-ribose, β), vitamina C (ácido ascórbico), vitamina A (retinol), colesterol, testosterona, estradiol, adrenalina (epinefrina), serotonina, nicotina, capsaicina (ardência da pimenta).
+  - Agrotóxicos (16): glifosato, 2,4-D (ácido 2,4-diclorofenoxiacético), atrazina, paraquat (íon), diuron, trifluralina, carbaril, carbofurano, malationa, parationa, clorpirifós, acefato, lindano (γ-hexaclorociclo-hexano, BHC), aldrin, imidacloprido, fipronil.
+  - Polímeros (18): baquelite (fenol e formaldeído), trecho de 4 fenóis, polietileno (PE), trecho de 5 unidades, polipropileno (PP), trecho de 4 unidades, policloreto de vinila (PVC), trecho de 4 unidades, poliestireno (PS), trecho de 3 unidades, politetrafluoroetileno (PTFE, teflon), trecho de 4 unidades, polimetacrilato de metila (PMMA, acrílico), trecho de 3 unidades, poliacrilonitrila (PAN), trecho de 3 unidades, borracha natural (cis-poli-isopreno), trecho de 3 unidades, neopreno (policloropreno), trecho de 2 unidades, náilon 6,6, 1 unidade, kevlar, 1 unidade, poli(ácido lático) (PLA), trecho de 3 unidades, policarbonato, 1 unidade, silicone (polidimetilsiloxano), trecho de 3 unidades, celulose, trecho de 2 glicoses, amido, trecho de 2 glicoses, poliacetileno (trans), trecho de 4 unidades.
+
+### Alterado
+- A página diz qual cálculo foi usado (MOPAC, Hückel, átomo sozinho ou campo de força) e que os valores são aproximados.
+- Quando o potencial é quase igual em toda a volta, como no hélio, a página diz isso em vez de apontar um lado mais negativo.
+- Grupos novos na lista: ácidos, bases, sais, óxidos, hidrocarbonetos, agrotóxicos e outros.
+
+### Manutenção
+- `scripts/gerar-atomos.py` gera os dados dos 118 elementos, e `scripts/gerar-estereo.py`, os modelos com isomeria.
+- Testes com cada um dos 118 elementos, sozinho e ligado, nos quatro estudos.
+
 ## [4.3.0] - 2026-12-28
 
 Gerador de Moléculas: busca e mais moléculas prontas.

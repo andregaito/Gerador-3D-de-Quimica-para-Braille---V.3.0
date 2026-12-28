@@ -1,11 +1,15 @@
-import { elemento } from './elementos';
 import { vizinhos } from './quimica';
 
-// Eletronegatividade de Pauling dos elementos que o cálculo de potencial aceita.
+// Eletronegatividade de Pauling por número atômico. He, Ne, Ar e Rn não têm valor; do 104 em diante, vale o do elemento de cima na tabela.
 const PAULING = {
-  H: 2.20, Li: 0.98, Be: 1.57, B: 2.04, C: 2.55, N: 3.04, O: 3.44, F: 3.98, Mg: 1.31, Al: 1.61, Si: 1.90, P: 2.19, S: 2.58, Cl: 3.16,
-  Zn: 1.65, Ga: 1.81, Ge: 2.01, As: 2.18, Se: 2.55, Br: 2.96, Cd: 1.69, In: 1.78, Sn: 1.96, Sb: 2.05, Te: 2.10, I: 2.66, Hg: 2.00, Tl: 1.62, Pb: 2.33, Bi: 2.02
+  1: 2.20, 3: 0.98, 4: 1.57, 5: 2.04, 6: 2.55, 7: 3.04, 8: 3.44, 9: 3.98, 11: 0.93, 12: 1.31, 13: 1.61, 14: 1.90, 15: 2.19, 16: 2.58, 17: 3.16,
+  19: 0.82, 20: 1.00, 21: 1.36, 22: 1.54, 23: 1.63, 24: 1.66, 25: 1.55, 26: 1.83, 27: 1.88, 28: 1.91, 29: 1.90, 30: 1.65, 31: 1.81, 32: 2.01, 33: 2.18, 34: 2.55, 35: 2.96, 36: 3.00,
+  37: 0.82, 38: 0.95, 39: 1.22, 40: 1.33, 41: 1.6, 42: 2.16, 43: 1.9, 44: 2.2, 45: 2.28, 46: 2.20, 47: 1.93, 48: 1.69, 49: 1.78, 50: 1.96, 51: 2.05, 52: 2.1, 53: 2.66, 54: 2.60,
+  55: 0.79, 56: 0.89, 57: 1.10, 58: 1.12, 59: 1.13, 60: 1.14, 61: 1.13, 62: 1.17, 63: 1.2, 64: 1.20, 65: 1.2, 66: 1.22, 67: 1.23, 68: 1.24, 69: 1.25, 70: 1.1, 71: 1.27,
+  72: 1.3, 73: 1.5, 74: 2.36, 75: 1.9, 76: 2.2, 77: 2.20, 78: 2.28, 79: 2.54, 80: 2.00, 81: 1.62, 82: 2.33, 83: 2.02, 84: 2.0, 85: 2.2,
+  87: 0.7, 88: 0.9, 89: 1.1, 90: 1.3, 91: 1.5, 92: 1.38, 93: 1.36, 94: 1.28, 95: 1.3, 96: 1.3, 97: 1.3, 98: 1.3, 99: 1.3, 100: 1.3, 101: 1.3, 102: 1.3, 103: 1.3
 };
+const eletronegatividade = (z) => PAULING[z > 103 ? z - 32 : z];
 const LIGACAO_POLAR = 0.4; // diferença mínima: C–H (0,35) fica de fora, como nos livros
 
 /**
@@ -14,7 +18,7 @@ const LIGACAO_POLAR = 0.4; // diferença mínima: C–H (0,35) fica de fora, com
  * sinal que a eletronegatividade indica.
  */
 export function cargasParciais(mol, cargas) {
-  const z = new Map(mol.atomos.map(a => [a.id, PAULING[elemento(a.z).simbolo]]));
+  const z = new Map(mol.atomos.map(a => [a.id, eletronegatividade(a.z)]));
   const viz = vizinhos(mol);
   return mol.atomos.map((a, i) => {
     const puxao = viz.get(a.id).reduce((s, l) => { const d = z.get(l.id) - z.get(a.id); return Math.abs(d) >= LIGACAO_POLAR ? s + d : s; }, 0);

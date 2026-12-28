@@ -148,7 +148,7 @@ const Setas = ({ mol, movimento }) => mol.atomos.map((a, i) => {
   );
 });
 
-/** Etiquetas δ⁺ e δ⁻ logo para fora da superfície, ao lado de cada átomo com carga parcial. */
+/** Etiquetas δ⁺ e δ⁻ logo para fora da superfície, ao lado de cada átomo com carga parcial. A molécula e a superfície escondem as que estão atrás delas. */
 const Cargas = ({ mol, parciais, cores }) => mol.atomos.map((a, i) => {
   if (!parciais[i]) return null;
   // Para o lado oposto ao das ligações; cercado de vizinhos, por cima do plano deles.
@@ -162,7 +162,7 @@ const Cargas = ({ mol, parciais, cores }) => mol.atomos.map((a, i) => {
   }
   return (
     <sprite key={a.id} position={soma(a.p, vezes(direcao, elemento(a.z).vdw + 0.45))} scale={0.75} renderOrder={4}>
-      <spriteMaterial map={texturaDo(parciais[i] > 0 ? 'δ+' : 'δ−', '#ffffff', cores[parciais[i] > 0 ? 1 : 0])} transparent depthTest={false} />
+      <spriteMaterial map={texturaDo(parciais[i] > 0 ? 'δ+' : 'δ−', '#ffffff', cores[parciais[i] > 0 ? 1 : 0])} transparent alphaTest={0.5} />
     </sprite>
   );
 });
@@ -180,17 +180,52 @@ const Camera = ({ controles, centro, raio, vez }) => {
     // Só muda a vista ao trocar de molécula, de tipo de estudo ou no botão.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [vez, camera, proporcao]);
+  // Uma nuvem maior que a vista (o 6s do césio, por exemplo) afasta a câmera, sem mudar o giro.
+  useEffect(() => {
+    const c = controles.current; const d = raio / Math.sin((CAMPO / 2) * Math.PI / 180) / proporcao;
+    if (!c || camera.position.distanceTo(c.target) >= d) return;
+    camera.position.sub(c.target).setLength(d).add(c.target);
+    c.update(); invalidate();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [raio]);
   return null;
 };
 
+const TOQUE = { tempo: 350, movimento: 10, entre: 40 }; // ms do toque e do intervalo; px que o dedo pode andar em um toque e entre os dois
+/** Chama `aoTocar` com dois toques (ou dois cliques) rápidos no mesmo lugar; girar e aproximar com os dedos não contam. */
+function useDoisToques(aoTocar) {
+  const dedos = useRef(new Map()); const anterior = useRef(null);
+  if (!aoTocar) return {};
+  const soltar = (e) => { const d = dedos.current.get(e.pointerId); dedos.current.delete(e.pointerId); return d; };
+  return {
+    onPointerDown: (e) => {
+      dedos.current.set(e.pointerId, { x: e.clientX, y: e.clientY, t: e.timeStamp });
+      if (dedos.current.size > 1) { anterior.current = null; dedos.current.forEach(d => { d.varios = true; }); }
+    },
+    onPointerCancel: soltar,
+    onPointerUp: (e) => {
+      const d = soltar(e); const a = anterior.current;
+      anterior.current = null;
+      if (!d || d.varios || e.button > 0 || e.timeStamp - d.t > TOQUE.tempo || Math.hypot(e.clientX - d.x, e.clientY - d.y) > TOQUE.movimento) return;
+      if (a && d.t - a.t < TOQUE.tempo && Math.hypot(d.x - a.x, d.y - a.y) < TOQUE.entre) aoTocar();
+      else anterior.current = { x: d.x, y: d.y, t: e.timeStamp };
+    }
+  };
+}
+
+const alcance = ({ vertices }, centro) => { let r = 0; for (let i = 0; i < vertices.length; i += 3) r = Math.max(r, Math.hypot(vertices[i] - centro[0], vertices[i + 1] - centro[1], vertices[i + 2] - centro[2])); return r; };
+
 /**
- * `orbital` { positiva, negativa }, `potencial` { malha, corDe, parciais, coresDasCargas }, `vibracao`
+ * `orbital` { positiva, negativa }, `potencial` { malha, corDe, parciais, coresDasCargas } (`parciais` nulo esconde as etiquetas), `vibracao`
  * { movimento, tocando, setas } ou `simetria` { simetria, visiveis }.
  */
-const VisorEstudo = ({ mol, orbital, cores, potencial, vibracao, simetria, descricao, vez, onEnquadrar, className = '' }) => {
+const VisorEstudo = ({ mol, orbital, cores, potencial, vibracao, simetria, descricao, vez, onEnquadrar, onDoisToques, className = '' }) => {
   const controles = useRef(null);
   const { centro, raio } = limites(mol, 1.2);
-  const folga = simetria ? raio * 1.05 + 1.6 : raio + (potencial ? 1.8 : 1.3);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const nuvem = useMemo(() => (orbital ? Math.max(alcance(orbital.positiva, centro), alcance(orbital.negativa, centro)) : 0), [orbital]);
+  const folga = simetria ? raio * 1.05 + 1.6 : Math.max(raio + (potencial ? 1.8 : 1.3), nuvem * 1.05);
+  const toques = useDoisToques(onDoisToques);
 
   const aproximar = (fator) => {
     const c = controles.current;
@@ -211,7 +246,7 @@ const VisorEstudo = ({ mol, orbital, cores, potencial, vibracao, simetria, descr
   const botao = 'p-2 rounded-md bg-[#ffffff] text-[#0f172a] border border-[#94a3b8] shadow hover:bg-[#e2e8f0] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#0f172a]';
   return (
     <div className={`relative rounded-lg overflow-hidden border border-slate-300 ${className}`} style={{ backgroundColor: FUNDO }} data-visor-estudo>
-      <div role="application" tabIndex={0} aria-label={`${descricao} Setas giram; mais e menos aproximam.`} onKeyDown={aoTeclar}
+      <div role="application" tabIndex={0} aria-label={`${descricao} Setas giram; mais e menos aproximam.`} onKeyDown={aoTeclar} {...toques}
         className="absolute inset-0 touch-none focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-[-4px] focus-visible:outline-[#c0189a]">
         <div aria-hidden="true" className="absolute inset-0">
           <Canvas frameloop={vibracao?.tocando ? 'always' : 'demand'} camera={{ fov: CAMPO, near: 0.1, far: 500 }}>
@@ -226,7 +261,7 @@ const VisorEstudo = ({ mol, orbital, cores, potencial, vibracao, simetria, descr
             {orbital && <Nuvem malha={orbital.positiva} cor={cores[0]} opacidade={0.72} />}
             {orbital && <Nuvem malha={orbital.negativa} cor={cores[1]} opacidade={0.72} />}
             {potencial && <Nuvem malha={potencial.malha} corDe={potencial.corDe} opacidade={0.82} />}
-            {potencial && <Cargas mol={mol} parciais={potencial.parciais} cores={potencial.coresDasCargas} />}
+            {potencial?.parciais && <Cargas mol={mol} parciais={potencial.parciais} cores={potencial.coresDasCargas} />}
             {simetria && <Simetria {...simetria} />}
           </Canvas>
         </div>

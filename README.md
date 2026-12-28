@@ -36,7 +36,7 @@ Também fazem parte da equipe Fernanda das Neves Costa (coordenação institucio
 | Ferramenta | Para que serve |
 | --- | --- |
 | [Gerador Braille](https://quimicaaoalcancedasmaos.com.br/gerador) | Placas 3D em Braille a partir de fórmulas, palavras ou textos |
-| [Gerador de Moléculas](https://quimicaaoalcancedasmaos.com.br/moleculas) | Editor 3D para montar moléculas, ver orbitais, potencial eletrostático, vibrações e simetria, e baixar a peça em uma cor ou colorida |
+| [Gerador de Moléculas](https://quimicaaoalcancedasmaos.com.br/moleculas) | Editor 3D para montar moléculas, ver orbitais, potencial eletrostático, vibrações e simetria, com 300 moléculas prontas, e baixar a peça em uma cor ou colorida |
 | [Blocos Iônicos](https://quimicaaoalcancedasmaos.com.br/ionicos) | Blocos de encaixe para ensinar ligação iônica, valência e balanceamento |
 | [Dados Radioativos](https://quimicaaoalcancedasmaos.com.br/dados-radioativos) | Jogo de dados para ensinar decaimento radioativo e meia-vida |
 | [Giroscópios Atômicos](https://quimicaaoalcancedasmaos.com.br/giroscopios) | Modelo atômico com anéis, impresso já montado |
@@ -115,7 +115,7 @@ O GitHub Actions roda `lint`, `test`, `build` e os testes de navegador em cada p
 | `src/utils/` | Funções puras: tradução Braille, tradutor reverso, sugestões químicas, download dos arquivos |
 | `src/gerador3d/`, `src/braille3d.js`, `src/textoRelevo3d.js` | Geometria das peças 3D, baixada só quando alguém gera um modelo |
 | `src/moleculas/`, `src/molecula3d.js` | Gerador de Moléculas: regras químicas, geometria e peça 3D (com a biblioteca [Manifold](https://github.com/elalish/manifold), Apache 2.0) |
-| `src/moleculas/simetria.js`, `src/moleculas/estudo/` | "Estude a molécula": simetria (código próprio) e orbitais, potencial e vibrações calculados no navegador com o MOPAC 7 (domínio público), pelo pacote [mopac7-wasm](https://github.com/cheminfo/mopac7-wasm) (MIT) |
+| `src/moleculas/simetria.js`, `src/moleculas/estudo/` | "Estude a molécula": simetria (código próprio) e orbitais, potencial e vibrações calculados no navegador com o MOPAC 7 (domínio público), pelo pacote [mopac7-wasm](https://github.com/cheminfo/mopac7-wasm) (MIT); o que ele não tem (metais, gases nobres, átomos sozinhos) segue pelo método de Hückel estendido, com código e dados próprios para os 118 elementos (`scripts/gerar-atomos.py`) |
 | `build/` | Páginas para os buscadores, modo offline e versão do rodapé |
 | `public/downloads/` | Arquivos para download. Use nomes em minúsculas, sem espaços nem acentos |
 | `vercel.json` | Rotas do site e headers de segurança |

@@ -181,3 +181,9 @@ describe('regras químicas', () => {
     expect(elemento(26).valencia).toBeNull();
   });
 });
+
+test('cisplatina: os dois Cl são vizinhos no quadrado, e os dois N também', () => {
+  const mol = montarModelo('cisplatina');
+  const [pt] = por(mol, 'Pt');
+  ['Cl', 'N'].forEach(s => { const [a, b] = por(mol, s); expect(angulo(a.p, pt.p, b.p)).toBeCloseTo(90, 0); });
+});
