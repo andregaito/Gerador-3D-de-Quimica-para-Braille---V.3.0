@@ -191,9 +191,10 @@ const garantirContraste = (tema) => {
 // ============================================================================
 // BLOCOS IÔNICOS: PAR DE CORES DE CADA PALETA (definido por André Gaito)
 // O cátion e o ânion usam o mesmo par nos botões, na peça 3D e no arquivo 3MF.
-// Uma cor não troca de carga entre as paletas: azuis e verdes são sempre
-// cátions; vermelhos, laranjas, amarelos, marrons e roxos são sempre ânions.
-// Exceção: o roxo azulado da paleta amarela é cátion.
+// Uma cor não troca de carga entre as paletas: azuis, verdes e amarelos são
+// cátions; vermelhos, laranjas, marrons, roxos e lilases são ânions. Nos cinzas,
+// o tom claro é o cátion.
+// Exceção: protanopia, deuteranopia e alto contraste têm ânion amarelado.
 // Assim, kits impressos em paletas diferentes podem ser usados juntos.
 // ============================================================================
 const MAPA_COR_ION = {
@@ -202,10 +203,10 @@ const MAPA_COR_ION = {
   '#511576': { cation: '#1a8441', anion: '#511576' },
   '#db2777': { cation: '#db2777', anion: '#a855f7' },
   '#ea580c': { cation: '#339b9b', anion: '#ea580c' },
-  '#ca8a04': { cation: '#5b35c9', anion: '#ca8a04' },
-  '#1a8441': { cation: '#06b6d4', anion: '#ea580c' },
+  '#ca8a04': { cation: '#ca8a04', anion: '#5b35c9' },
+  '#1a8441': { cation: '#1a8441', anion: '#ea580c' },
   '#06b6d4': { cation: '#06b6d4', anion: '#ea580c' },
-  '#a855f7': { cation: '#b7e0ff', anion: '#a78be3' },
+  '#a855f7': { cation: '#7cc4f5', anion: '#8764d1' },
   // Bege: as letras e o Braille usam a outra cor do par (ver corDetalhesIon).
   '#f5f5dc': { cation: '#e1cdb4', anion: '#b78a5c', detalhesDoPar: true },
   '#8b4513': { cation: '#3d6d8c', anion: '#8a5a3a' },
@@ -214,8 +215,8 @@ const MAPA_COR_ION = {
   // Acessibilidade: pares que cada tipo de visão distingue bem.
   '#0072b2': { cation: '#0072b2', anion: '#e69f00' },
   '#005a9c': { cation: '#005a9c', anion: '#e69f00' },
-  '#ad1457': { cation: '#ad1457', anion: '#009e73' },
-  '#3d3d3d': { cation: '#222222', anion: '#bbbbbb' },
+  '#ad1457': { cation: '#009e73', anion: '#ad1457' },
+  '#3d3d3d': { cation: '#bbbbbb', anion: '#222222' },
   '#010101': { cation: '#ffffff', anion: '#ffd400' }
 };
 
@@ -238,25 +239,36 @@ const corOposta = (hex) => {
   return paraHex(alvo);
 };
 
-/** Azuis e verdes são cores de cátion; nos cinzas, o tom mais claro da dupla. */
-const ehCorDeCation = (hex, oposta) => {
+/** Posição na roda de cores (0 a 360), ou null nos cinzas. */
+const tom = (hex) => {
   const [r, g, b] = lerCor(hex);
   const max = Math.max(r, g, b), faixa = max - Math.min(r, g, b);
-  if (faixa < 20) return luminancia(lerCor(hex)) > luminancia(lerCor(oposta));
-  const setor = max === r ? ((g - b) / faixa + 6) % 6 : max === g ? (b - r) / faixa + 2 : (r - g) / faixa + 4;
-  return setor * 60 >= 80 && setor * 60 < 260;
+  if (faixa < 20) return null;
+  return 60 * (max === r ? ((g - b) / faixa + 6) % 6 : max === g ? (b - r) / faixa + 2 : (r - g) / faixa + 4);
+};
+
+// Do amarelo ao azul, e o rosa, são cores de cátion; as outras, de ânion.
+const tomDeCation = (t) => (t >= 40 && t < 250) || (t >= 320 && t < 345);
+
+/** Par da Cor Livre: a cor escolhida fica com a carga que ela tem nas paletas. */
+const parDaCorLivre = (hex) => {
+  const t = tom(hex);
+  const oposta = corOposta(hex);
+  if (t === null) return luminancia(lerCor(hex)) > luminancia(lerCor(oposta)) ? { cation: hex, anion: oposta } : { cation: oposta, anion: hex };
+  if (!tomDeCation(t)) return { cation: oposta, anion: hex };
+  if (!tomDeCation((t + 180) % 360)) return { cation: hex, anion: oposta };
+  // A cor oposta também seria de cátion: usa o ânion da paleta mais parecida.
+  const paleta = t < 80 ? '#ca8a04' : t < 180 ? '#1a8441' : t < 260 ? '#0e52c2' : '#db2777';
+  return { cation: hex, anion: MAPA_COR_ION[paleta].anion };
 };
 
 /**
- * Cor do cátion ou do ânion em cada paleta. Na Cor Livre, a cor escolhida fica
- * com a carga que ela tem nas outras paletas, e a oposta com a outra carga. No
- * Arco-Íris todas as cores passam: o cátion é a cor do site e o ânion, a oposta.
+ * Cor do cátion ou do ânion em cada paleta. No Arco-Íris todas as cores
+ * passam: o cátion é a cor do site e o ânion, a oposta.
  */
 export const getIonColorBasedOnTheme = (themeHex, ionType, modoRGB = false) => {
-  if (MAPA_COR_ION[themeHex] && !modoRGB) return MAPA_COR_ION[themeHex][ionType];
-  const oposta = corOposta(themeHex);
-  const temaNoCation = modoRGB || ehCorDeCation(themeHex, oposta);
-  return (ionType === 'cation') === temaNoCation ? themeHex : oposta;
+  if (modoRGB) return ionType === 'cation' ? themeHex : corOposta(themeHex);
+  return (MAPA_COR_ION[themeHex] || parDaCorLivre(themeHex))[ionType];
 };
 
 /** Cor das letras e do Braille no bloco: `automatica`, menos no alto contraste e na paleta bege. */

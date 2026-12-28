@@ -95,8 +95,8 @@ describe('contraste do menu (WCAG AA 4,5:1)', () => {
   test.each([...todas, ...livres, ...ciclo])('cátion e ânion: par bem diferente e botões legíveis no tema %s', (cor) => {
     const t = getTheme(cor);
     const [cation, anion] = ['cation', 'anion'].map(tipo => getIonColorBasedOnTheme(cor, tipo));
-    // Tons suaves escolhidos para lilás, bege e marrom têm um limite menor.
-    expect(diferencaPerceptual(cation, anion)).toBeGreaterThanOrEqual(['#010101', '#a855f7', '#f5f5dc', '#8b4513'].includes(cor) ? 0.12 : 0.2);
+    // Tons suaves escolhidos para bege e marrom têm um limite menor.
+    expect(diferencaPerceptual(cation, anion)).toBeGreaterThanOrEqual(['#010101', '#f5f5dc', '#8b4513'].includes(cor) ? 0.12 : 0.2);
     for (const tipo of ['cation', 'anion']) {
       const b = coresBotaoIon(t, tipo);
       expect(b.ativo.fundo).toBe(getIonColorBasedOnTheme(cor, tipo));
@@ -111,17 +111,26 @@ describe('contraste do menu (WCAG AA 4,5:1)', () => {
   test.each([
     ['Azul', '#0e52c2', '#0e52c2', '#dc2626'], ['Vermelho', '#dc2626', '#0e52c2', '#dc2626'],
     ['Roxo', '#511576', '#1a8441', '#511576'], ['Rosa', '#db2777', '#db2777', '#a855f7'],
-    ['Laranja', '#ea580c', '#339b9b', '#ea580c'], ['Amarelo', '#ca8a04', '#5b35c9', '#ca8a04'],
-    ['Verde', '#1a8441', '#06b6d4', '#ea580c'], ['Ciano', '#06b6d4', '#06b6d4', '#ea580c'],
-    ['Lilás', '#a855f7', '#b7e0ff', '#a78be3'], ['Bege', '#f5f5dc', '#e1cdb4', '#b78a5c'],
+    ['Laranja', '#ea580c', '#339b9b', '#ea580c'], ['Amarelo', '#ca8a04', '#ca8a04', '#5b35c9'],
+    ['Verde', '#1a8441', '#1a8441', '#ea580c'], ['Ciano', '#06b6d4', '#06b6d4', '#ea580c'],
+    ['Lilás', '#a855f7', '#7cc4f5', '#8764d1'], ['Bege', '#f5f5dc', '#e1cdb4', '#b78a5c'],
     ['Marrom', '#8b4513', '#3d6d8c', '#8a5a3a'], ['Branco', '#ffffff', '#ffffff', '#64748b'],
-    ['Preto', '#000000', '#ffffff', '#000000'], ['Alto contraste', '#010101', '#ffffff', '#ffd400']
+    ['Preto', '#000000', '#ffffff', '#000000'], ['Alto contraste', '#010101', '#ffffff', '#ffd400'],
+    ['Protanopia', '#0072b2', '#0072b2', '#e69f00'], ['Deuteranopia', '#005a9c', '#005a9c', '#e69f00'],
+    ['Tritanopia', '#ad1457', '#009e73', '#ad1457'], ['Acromatopsia', '#3d3d3d', '#bbbbbb', '#222222']
   ])('par da paleta %s', (_, tema, cation, anion) => {
     expect(['cation', 'anion'].map(tipo => getIonColorBasedOnTheme(tema, tipo))).toEqual([cation, anion]);
   });
 
-  test.each([['#0000ff', 'cation'], ['#123456', 'cation'], ['#00ff80', 'cation'], ['#ff8000', 'anion'], ['#ff0000', 'anion'], ['#ffff00', 'anion'], ['#7a5230', 'anion'], ['#fefefe', 'cation'], ['#0a0a0a', 'anion']])('Cor Livre %s fica com a mesma carga das paletas (%s)', (cor, tipo) => {
+  test.each([['#0000ff', 'cation'], ['#123456', 'cation'], ['#00ff80', 'cation'], ['#ff8000', 'anion'], ['#ff0000', 'anion'], ['#ffff00', 'cation'], ['#ff40b0', 'cation'], ['#8000ff', 'anion'], ['#7a5230', 'anion'], ['#fefefe', 'cation'], ['#0a0a0a', 'anion']])('Cor Livre %s fica com a mesma carga das paletas (%s)', (cor, tipo) => {
     expect(getIonColorBasedOnTheme(cor, tipo)).toBe(cor);
+  });
+
+  test('Cor Livre: azul não faz par com amarelo, nem verde com rosa (todos são cátions nas paletas)', () => {
+    expect(getIonColorBasedOnTheme('#0000ff', 'anion')).toBe('#dc2626');
+    expect(getIonColorBasedOnTheme('#ffff00', 'anion')).toBe('#5b35c9');
+    expect(getIonColorBasedOnTheme('#00ff80', 'anion')).toBe('#ea580c');
+    expect(getIonColorBasedOnTheme('#ff40b0', 'anion')).toBe('#a855f7');
   });
 
   test('Arco-Íris: o cátion segue a cor do site, mesmo quando ela passa por uma cor de paleta', () => {
