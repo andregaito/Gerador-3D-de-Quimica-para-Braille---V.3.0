@@ -1,10 +1,11 @@
+import { Fragment } from 'react';
 import { Link } from 'react-router-dom';
-import ColorTester from '../components/common/ColorTester';
-import LinhaBraille from '../components/inicio/LinhaBraille';
+import { PainelAba, CabecalhoAba, TEXTO_ABA, TITULO_SECAO_ABA } from '../components/common/PainelAba';
+import { traduzirParaBraille, cellsToBrailleUnicode } from '../utils/brailleParser';
 import {
   fotoBlocos, fotoRegua, fotoDados, fotoGiroscopio, fotoDadosIonicos, fotoGeometria,
-  fotoReguasNaImpressora, fotoAndreImpressora, fotoOficina, fotoPilhaDeDados, fotoPartida, fotoBrailleRelevo, fotoDadosNaImpressora,
-  fotoDodecaedrano, fotoFulereno, fotoNanotubos, fotoCaraCarbono, fotoAndreApresentando, fotoVisitaIBC
+  fotoReguasNaImpressora, fotoAndreImpressora, fotoOficina, fotoDadosIonicosCores, fotoPartida, fotoBrailleRelevo, fotoDadosNaImpressora,
+  fotoDodecaedrano, fotoChaveiros, fotoGeometriaTexturas, fotoFulereno, fotoNanotubos, fotoCaraCarbono, fotoAndreApresentando, fotoVisitaIBC
 } from '../data/fotosInicio';
 
 // Página inicial (endereço "/"): apresenta o projeto a quem chega pelo Google ou
@@ -24,8 +25,8 @@ const EM_USO = [
   { foto: fotoDadosNaImpressora, legenda: 'Dados Radioativos impressos abertos, prontos para dobrar', alt: 'Placa da impressora 3D coberta de dados planificados, brancos por cima e roxos por baixo, com um deles já dobrado em cubo.' },
   { foto: fotoBrailleRelevo, legenda: 'Braille impresso em relevo e gravado', alt: 'Mão segura duas plaquinhas pretas com pontos Braille: uma com pontos gravados, outra com pontos em relevo.' },
   { foto: fotoAndreImpressora, legenda: 'André Gaito com uma das impressoras do projeto', alt: 'André segura uma impressora 3D Anycubic Kobra X em um corredor.' },
-  { foto: fotoOficina, legenda: 'Atividade com os Dados Radioativos', alt: 'André e quatro participantes em volta de uma mesa com dados e outras peças.' },
-  { foto: fotoPilhaDeDados, legenda: 'Dados Radioativos empilhados por cor', alt: 'Homem sorri enquanto empilha dados verdes, roxos, amarelos e laranja.' },
+  { foto: fotoOficina, legenda: 'Atividade didática na Nave do Conhecimento', alt: 'André e quatro participantes em volta de uma mesa com dados e outras peças.' },
+  { foto: fotoDadosIonicosCores, legenda: 'Dados Iônicos: cátions em ciano e ânions em rosa', alt: 'Dados impressos em 3D com íons gravados nas faces: sódio, hidrogênio, ferro e bário em ciano; hidróxido e cianeto em rosa.' },
   { foto: fotoPartida, legenda: 'Partida de Cara Carbono, do ATOMIZANDO, no laboratório', alt: 'Jogador pensa diante do tabuleiro lilás, com o tabuleiro verde do adversário ao lado, na bancada do laboratório.' }
 ];
 
@@ -33,53 +34,58 @@ const OUTRAS_PECAS = [
   { nome: 'Dodecaedrano (C₂₀H₂₀)', foto: fotoDodecaedrano, alt: 'Molécula em forma de gaiola, com esferas vermelhas ligadas por hastes brancas.' },
   { nome: 'Fulereno (C₆₀)', foto: fotoFulereno, alt: 'Mão segura uma molécula preta em forma de bola, com átomos ligados em pentágonos e hexágonos.' },
   { nome: 'Nanotubos de carbono', foto: fotoNanotubos, alt: 'Dois tubos pretos formados por hexágonos, em pé sobre a mesa.' },
-  { nome: 'Cara Carbono, jogo de química', credito: 'Créditos: ATOMIZANDO', foto: fotoCaraCarbono, alt: 'Quatro tabuleiros, dois lilases e dois verdes, com fichas brancas e o nome Atomizando em relevo.' }
+  { nome: 'Cara Carbono, jogo de química', credito: 'Créditos: ATOMIZANDO', foto: fotoCaraCarbono, alt: 'Quatro tabuleiros, dois lilases e dois verdes, com fichas brancas e o nome Atomizando em relevo.' },
+  { nome: 'Chaveiros de átomo', foto: fotoChaveiros, alt: 'Mão segura vários chaveiros dourados em forma de átomo, com órbitas pretas e elétrons azuis; outros estão espalhados embaixo.' },
+  { nome: 'Kit Geometria Molecular, com texturas', foto: fotoGeometriaTexturas, alt: 'Dois modelos de molécula com um átomo preto ligado a quatro brancos: no da esquerda, três dos átomos brancos têm textura ondulada; no da direita, todos são lisos.' }
 ];
 
 const FOCO = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-slate-700';
-const TEXTO = 'text-lg md:text-base leading-relaxed';
+const TEXTO = 'leading-relaxed';
+
+const FRASE = 'Química que se lê com as mãos';
+// Texto Unicode (e não desenho), para poder ser selecionado e copiado. O <wbr /> deixa
+// a linha quebrar entre as palavras, porque o espaço em Braille (U+2800) não quebra sozinho.
+const FRASE_EM_BRAILLE = cellsToBrailleUnicode(traduzirParaBraille(FRASE).celas).match(/[^\u2800]+\u2800?/g);
 
 const InicioTab = ({ theme, corPrincipal, setCorPrincipal }) => {
   const linkNoTexto = { color: theme.corTexto };
   return (
-    <div
-      id="painel-inicio"
-      className="relative rounded-xl shadow-sm transition-colors duration-500 text-slate-700 text-left fade-in"
-      style={{ backgroundColor: theme.fundoCaixa, border: `2px solid ${theme.bordaGeral}` }}
-    >
-      <div className="absolute top-6 right-6 z-10">
-        <ColorTester corPrincipal={corPrincipal} setCorPrincipal={setCorPrincipal} />
-      </div>
+    <PainelAba id="painel-inicio" theme={theme}>
+      <CabecalhoAba
+        theme={theme} corPrincipal={corPrincipal} setCorPrincipal={setCorPrincipal}
+        titulo={FRASE}
+        subtitulo={
+          <span role="img" aria-label="A mesma frase em Braille" className="text-xl leading-snug select-text">
+            {FRASE_EM_BRAILLE.map((palavra, i) => <Fragment key={i}>{palavra}<wbr /></Fragment>)}
+          </span>
+        }
+      />
 
       {/* Abertura: só texto, sem foto */}
-      <section className="p-8 sm:p-12 sm:pb-4 md:pt-14">
-        <h2 className="text-4xl sm:text-6xl md:text-5xl font-extrabold text-slate-900 tracking-tight leading-[1.08] text-balance pr-28 md:pr-32">
-          Química que se lê com as mãos
-        </h2>
-        <LinhaBraille texto="Química que se lê com as mãos" cor={theme.corTexto} className="mt-6 w-full max-w-[43rem]" />
-        <p className="mt-7 max-w-[43rem] text-xl md:text-lg leading-relaxed">
+      <section>
+        <p className={TEXTO_ABA}>
           Materiais didáticos em impressão 3D, com relevo e Braille, para estudantes cegos, com baixa visão e videntes aprenderem juntos. Personalize no site, baixe de graça e imprima.
         </p>
-        <div className="mt-8 flex flex-wrap gap-3">
-          <Link to="/gerador" className={`px-6 py-3.5 rounded-lg text-xl md:text-lg font-bold border-2 hover:opacity-90 transition-opacity ${FOCO}`} style={{ backgroundColor: theme.corSolida, borderColor: theme.corSolida, color: theme.textoSolido }}>
+        <div className="mt-6 flex flex-wrap gap-3">
+          <Link to="/gerador" className={`px-6 py-3 rounded-lg font-bold border-2 hover:opacity-90 transition-opacity ${FOCO}`} style={{ backgroundColor: theme.corSolida, borderColor: theme.corSolida, color: theme.textoSolido }}>
             Abrir o gerador
           </Link>
-          <Link to="/sobre" className={`px-6 py-3.5 rounded-lg text-xl md:text-lg font-bold border-2 hover:opacity-80 transition-opacity ${FOCO}`} style={{ borderColor: theme.corTexto, color: theme.corTexto }}>
+          <Link to="/sobre" className={`px-6 py-3 rounded-lg font-bold border-2 hover:opacity-80 transition-opacity ${FOCO}`} style={{ borderColor: theme.corTexto, color: theme.corTexto }}>
             Conhecer o projeto
           </Link>
         </div>
       </section>
 
-      <div className="p-8 sm:p-12 space-y-14">
+      <div className="space-y-14 pt-2">
         {/* Materiais que já podem ser baixados */}
         <section>
-          <h3 className="text-3xl md:text-2xl font-bold text-slate-900 tracking-tight">Escolha um material para imprimir</h3>
+          <h3 className={TITULO_SECAO_ABA}>Escolha um material para imprimir</h3>
           <ul className="mt-6 grid sm:grid-cols-2 gap-x-8 gap-y-10">
             {MATERIAIS.map(m => (
               <li key={m.para}>
                 <Link to={m.para} className={`group block rounded-lg ${FOCO}`}>
                   <img src={m.foto} alt={m.alt} loading="lazy" width="900" height="675" className="w-full aspect-[4/3] object-cover rounded-lg" />
-                  <span className="block mt-3 text-2xl md:text-xl font-bold group-hover:underline underline-offset-4" style={linkNoTexto}>{m.nome}</span>
+                  <span className="block mt-3 text-lg font-bold group-hover:underline underline-offset-4" style={linkNoTexto}>{m.nome}</span>
                   <span className={`block mt-1 ${TEXTO}`}>{m.texto}</span>
                   {m.emBreve && <span className={`block mt-2 font-semibold text-slate-800 ${TEXTO}`}>Em desenvolvimento: o arquivo ainda não está no site.</span>}
                 </Link>
@@ -93,7 +99,7 @@ const InicioTab = ({ theme, corPrincipal, setCorPrincipal }) => {
 
         {/* Produção e uso das peças */}
         <section>
-          <h3 className="text-3xl md:text-2xl font-bold text-slate-900 tracking-tight">Da impressora para as mãos</h3>
+          <h3 className={TITULO_SECAO_ABA}>Da impressora para as mãos</h3>
           <ul className="mt-6 flex flex-wrap justify-center gap-x-6 gap-y-6">
             {EM_USO.map(f => (
               <li key={f.legenda} className="w-full sm:w-[calc(50%-0.75rem)] md:w-[calc((100%-3rem)/3)]">
@@ -106,13 +112,13 @@ const InicioTab = ({ theme, corPrincipal, setCorPrincipal }) => {
 
         {/* Peças impressas que ainda não têm arquivo no site */}
         <section>
-          <h3 className="text-3xl md:text-2xl font-bold text-slate-900 tracking-tight">Outras peças que já imprimimos</h3>
+          <h3 className={TITULO_SECAO_ABA}>Outras peças que já imprimimos</h3>
           <p className={`mt-2 ${TEXTO}`}>Estes modelos ainda não têm arquivo para baixar no site.</p>
-          <ul className="mt-6 grid grid-cols-1 min-[600px]:grid-cols-2 md:grid-cols-4 gap-x-4 gap-y-6 sm:gap-x-6">
+          <ul className="mt-6 grid grid-cols-1 min-[600px]:grid-cols-2 md:grid-cols-3 gap-x-4 gap-y-6 sm:gap-x-6">
             {OUTRAS_PECAS.map(p => (
               <li key={p.nome}>
                 <img src={p.foto} alt={p.alt} loading="lazy" width="800" height="600" className="w-full aspect-[4/3] object-cover rounded-lg" />
-                <p className="mt-2 text-lg md:text-base font-semibold text-slate-800">{p.nome}</p>
+                <p className="mt-2 font-semibold text-slate-800">{p.nome}</p>
                 {p.credito && <p className={TEXTO}>{p.credito}</p>}
               </li>
             ))}
@@ -127,7 +133,7 @@ const InicioTab = ({ theme, corPrincipal, setCorPrincipal }) => {
             className="w-full aspect-[4/3] object-cover rounded-lg"
           />
           <div className="space-y-4">
-            <h3 className="text-3xl md:text-2xl font-bold text-slate-900 tracking-tight">Como o projeto começou</h3>
+            <h3 className={TITULO_SECAO_ABA}>Como o projeto começou</h3>
             <p className={TEXTO}>
               André Gaito, licenciando em Química na UFRJ, começou a unir impressão 3D e ensino de química entre 2023 e 2024, como hobby. A ideia virou seu trabalho de conclusão de curso e esta plataforma aberta e gratuita.
             </p>
@@ -148,7 +154,7 @@ const InicioTab = ({ theme, corPrincipal, setCorPrincipal }) => {
             <figcaption className={`mt-2 ${TEXTO}`}>Raissa Ecard em visita ao IBC, em 2026</figcaption>
           </figure>
           <div className="space-y-4">
-            <h3 className="text-3xl md:text-2xl font-bold text-slate-900 tracking-tight">Parcerias</h3>
+            <h3 className={TITULO_SECAO_ABA}>Parcerias</h3>
             <ul className={`space-y-3 ${TEXTO}`}>
               <li><strong>Instituto Benjamin Constant (IBC):</strong> aprovou o projeto, recebeu nossas primeiras visitas em 2026 e terá as atividades oficiais em 2027.</li>
               <li><strong>Instituto Federal do Rio de Janeiro (IFRJ)</strong></li>
@@ -159,7 +165,7 @@ const InicioTab = ({ theme, corPrincipal, setCorPrincipal }) => {
           </div>
         </section>
       </div>
-    </div>
+    </PainelAba>
   );
 };
 
