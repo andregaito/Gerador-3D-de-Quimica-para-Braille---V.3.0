@@ -34,9 +34,23 @@ export function hidrogeniosFaltando(atomo, somaOrdens) {
   return Math.max(0, alvo - somaOrdens);
 }
 
+const ALCALINOS = new Set([3, 11, 19, 37, 55]);
+
+// Quantas ligações o átomo faz sozinho, sem ceder um par de elétrons.
+const LIGACOES_USUAIS = { 4: q => 4 - Math.abs(q), 5: q => 3 + q, 6: q => 2 + q, 7: q => 1 + q };
+
+/** Ligações coordenadas: as que passam da conta do átomo por ele estar preso a um metal dos blocos d ou f (H₂O e Cl⁻ no cobalto). */
+function coordenadas(atomo, ligados, porId) {
+  const usuais = LIGACOES_USUAIS[elemento(atomo.z).valencia]?.(atomo.q);
+  if (usuais === undefined) return 0;
+  const metais = ligados.filter(l => elemento(porId.get(l.id).z).valencia === null).length;
+  return Math.min(metais, Math.max(0, ligados.reduce((s, l) => s + l.o, 0) - usuais));
+}
+
 /**
- * O que há em volta de cada átomo (teoria VSEPR): Map id -> { n, pares, dupla, plano }.
- * n = átomos ligados; pares = pares de elétrons isolados que ocupam lugar.
+ * O que há em volta de cada átomo (teoria VSEPR): Map id -> { n, pares, ordens, cedidas, dupla, plano }.
+ * n = átomos ligados; pares = pares de elétrons isolados que ocupam lugar;
+ * cedidas = ligações coordenadas, em que o átomo entra com os dois elétrons.
  */
 export function dominios(mol, viz = vizinhos(mol)) {
   const porId = new Map(mol.atomos.map(a => [a.id, a]));
@@ -45,11 +59,19 @@ export function dominios(mol, viz = vizinhos(mol)) {
     const ligados = viz.get(a.id);
     const ordens = ligados.reduce((s, l) => s + l.o, 0);
     const { valencia: v } = elemento(a.z);
-    const livres = v === null || a.z <= 2 ? 0 : Math.max(0, v - a.q - ordens);
+    const cedidas = coordenadas(a, ligados, porId);
+    const livres = v === null || a.z <= 2 ? 0 : Math.max(0, v - a.q - ordens - cedidas);
     // Um elétron sozinho também ocupa lugar no nitrogênio do NO2, mas não no radical CH3.
     const pares = v >= 5 ? Math.ceil(livres / 2) : Math.floor(livres / 2);
-    mapa.set(a.id, { n: ligados.length, pares, ordens, dupla: ligados.some(l => l.o > 1), plano: false });
+    mapa.set(a.id, { n: ligados.length, pares, ordens, cedidas, dupla: ligados.some(l => l.o > 1), plano: false });
   });
+  // Hidróxidos dos metais alcalinos (NaOH) são lineares: a ligação é iônica.
+  mol.atomos.forEach(a => {
+    const ligados = viz.get(a.id).map(l => porId.get(l.id).z);
+    if (a.z === 8 && ligados.length === 2 && ligados.includes(1) && ligados.some(z => ALCALINOS.has(z))) mapa.get(a.id).pares = 0;
+  });
+  // Água presa a um metal: o oxigênio fica quase plano.
+  mapa.forEach(d => { if (d.cedidas && d.n === 3 && d.pares === 1) { d.plano = true; d.pares = 0; } });
   // Nitrogênio ao lado de C=O, C=C...: o par isolado entra na ressonância e o átomo fica plano.
   mol.atomos.forEach(a => {
     const d = mapa.get(a.id);
@@ -74,7 +96,8 @@ const COMPRIMENTOS = {
   CC1: 1.53, CC2: 1.34, CC3: 1.20, CH1: 1.09, CN1: 1.47, CN2: 1.28, CN3: 1.16, CO1: 1.43, CO2: 1.21, CO3: 1.13,
   HO1: 0.96, HN1: 1.01, HS1: 1.34, HH1: 0.74, FH1: 0.92, ClH1: 1.27, BrH1: 1.41, HI1: 1.61, HP1: 1.42, HSi1: 1.48, BH1: 1.19,
   CF1: 1.35, CCl1: 1.77, BrC1: 1.94, CI1: 2.14, CS1: 1.82, CS2: 1.56, NN1: 1.45, NN2: 1.25, NN3: 1.10, NO1: 1.40, NO2: 1.21,
-  OO1: 1.45, OO2: 1.21, OS1: 1.57, OS2: 1.43, OP1: 1.60, OP2: 1.48, FF1: 1.42, ClCl1: 1.99, BrBr1: 2.28, II1: 2.67, BF1: 1.31, ClP1: 2.04, FS1: 1.56
+  OO1: 1.45, OO2: 1.21, OS1: 1.57, OS2: 1.43, OP1: 1.60, OP2: 1.48, FF1: 1.42, ClCl1: 1.99, BrBr1: 2.28, II1: 2.67, BF1: 1.31, ClP1: 2.04, FS1: 1.56,
+  ClCo1: 2.27, CoO1: 2.09, FeO1: 2.01, NaO1: 1.95
 };
 
 export function comprimentoIdeal(z1, z2, ordem) {
@@ -85,7 +108,11 @@ export function comprimentoIdeal(z1, z2, ordem) {
 const trocarAlgarismos = (n, lista) => String(n).replace(/\d/g, d => lista[d]);
 export const textoCarga = (q) => (q === 0 ? '' : `${Math.abs(q) > 1 ? trocarAlgarismos(Math.abs(q), '⁰¹²³⁴⁵⁶⁷⁸⁹') : ''}${q > 0 ? '⁺' : '⁻'}`);
 
-/** Fórmula na ordem de Hill (C, H e o resto em ordem alfabética), massa molar e carga de um grupo de átomos. */
+// Inorgânicas que os livros escrevem fora da ordem de Hill (H₃N, ClH, H₂O₄S...).
+const USUAIS = Object.fromEntries(['NH3', 'NH4', 'NaOH', 'KOH', 'HCl', 'HF', 'HBr', 'HI', 'SO2', 'SO3', 'SF4', 'SF6', 'H2SO4', 'H2SO3', 'H3PO4', 'PCl3', 'PCl5', 'ClF3', 'XeF4', 'XeF2', 'NO2', 'NaCl', 'CoCl4', 'OH', 'SO4', 'PO4']
+  .map(f => [f.match(/[A-Z][a-z]?\d*/g).sort((a, b) => (a.replace(/\d/g, '') < b.replace(/\d/g, '') ? -1 : 1)).join(''), f]));
+
+/** Fórmula usual ou, sem uma conhecida, na ordem de Hill (C, H e o resto em ordem alfabética), massa molar e carga de um grupo de átomos. */
 function resumoDos(atomos) {
   const contagem = new Map();
   let massa = 0; let carga = 0;
@@ -96,8 +123,9 @@ function resumoDos(atomos) {
   });
   const peso = (s) => (!contagem.has('C') ? 0 : s === 'C' ? 0 : s === 'H' ? 1 : 2);
   const simbolos = [...contagem.keys()].sort((s, t) => peso(s) - peso(t) || (s < t ? -1 : 1));
-  const montar = (numero) => simbolos.map(s => s + (contagem.get(s) > 1 ? numero(contagem.get(s)) : '')).join('');
-  return { formula: montar(n => trocarAlgarismos(n, '₀₁₂₃₄₅₆₇₈₉')) + textoCarga(carga), formulaSimples: montar(String), massa, carga };
+  const hill = simbolos.map(s => s + (contagem.get(s) > 1 ? contagem.get(s) : '')).join('');
+  const formulaSimples = USUAIS[hill] ?? hill;
+  return { formula: trocarAlgarismos(formulaSimples, '₀₁₂₃₄₅₆₇₈₉') + textoCarga(carga), formulaSimples, massa, carga };
 }
 
 /** As moléculas soltas do desenho: cada uma é { atomos, ligacoes }. */
@@ -183,12 +211,12 @@ export function lerSmiles(texto) {
   const atomos = []; const ligacoes = [];
   const pilha = []; const aneis = new Map();
   let anterior = null; let ordem = 1;
-  for (const [t] of texto.matchAll(/\[[A-Z][a-z]?(?:[+-]\d?)?\]|Cl|Br|[A-Z]|[()=#]|\d/g)) {
+  for (const [t] of texto.matchAll(/\[[A-Z][a-z]?(?:[+-]\d?)?\]|Cl|Br|[A-Z]|[()=#]|%\d\d|\d/g)) {
     if (t === '(') pilha.push(anterior);
     else if (t === ')') anterior = pilha.pop();
     else if (t === '=') ordem = 2;
     else if (t === '#') ordem = 3;
-    else if (/^\d$/.test(t)) {
+    else if (/^%?\d+$/.test(t)) {
       const abertura = aneis.get(t);
       if (abertura) { ligacoes.push({ a: abertura.id, b: anterior, o: Math.max(abertura.ordem, ordem) }); aneis.delete(t); } else aneis.set(t, { id: anterior, ordem });
       ordem = 1;
@@ -222,7 +250,7 @@ export function valenciasExcedidas(mol) {
   const maximos = { 1: () => 1, 5: q => 3 - q, 6: q => 4 - Math.abs(q), 7: () => 4, 8: q => 2 + q, 9: q => 1 + q };
   return mol.atomos.flatMap(a => {
     const maximo = maximos[a.z]?.(a.q);
-    const { ordens } = dom.get(a.id);
+    const ordens = dom.get(a.id).ordens - dom.get(a.id).cedidas;
     return maximo !== undefined && ordens > maximo ? [{ id: a.id, ordens, maximo: Math.max(0, maximo) }] : [];
   });
 }

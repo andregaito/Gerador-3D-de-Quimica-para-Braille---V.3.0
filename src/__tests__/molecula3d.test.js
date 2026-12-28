@@ -37,7 +37,7 @@ const pedacos = ({ indices }) => {
 };
 
 describe('peça 3D da molécula', () => {
-  test.each([['agua', {}], ['gas-carbonico', {}], ['etino', { basePlana: 0 }], ['benzeno', {}], ['cafeina', {}], ['aspirina', { estilo: 'cheio' }], ['agua', { estilo: 'cheio' }], ['trifluoreto-boro', { escala: 6, vareta: 180 }], ['tnt', { comprimento: 80 }], ['agua', { comprimento: 250 }]])('%s %o: STL e partes fechados, e as partes somam a peça inteira', async (id, extra) => {
+  test.each([['agua', {}], ['gas-carbonico', {}], ['etino', { basePlana: 0 }], ['benzeno', {}], ['cafeina', {}], ['aspirina', { estilo: 'cheio' }], ['agua', { estilo: 'cheio' }], ['trifluoreto-boro', { escala: 6, vareta: 180 }], ['tnt', { comprimento: 80 }], ['agua', { comprimento: 250 }], ['fulereno', {}], ['cobalto-aqua', {}], ['hidroxido-sodio', {}], ['helio', {}]])('%s %o: STL e partes fechados, e as partes somam a peça inteira', async (id, extra) => {
     const r = await gerar(id, extra);
     const peca = lerStl(r.stl);
     expect(arestasAbertas(peca)).toBe(0);

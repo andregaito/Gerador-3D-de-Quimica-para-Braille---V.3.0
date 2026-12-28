@@ -11,12 +11,13 @@ import SwitchPecaColorida from '../components/common/SwitchPecaColorida';
 import TabelaPeriodica from '../components/moleculas/TabelaPeriodica';
 import PainelAtomos from '../components/moleculas/PainelAtomos';
 import EstudoMolecula from '../components/moleculas/EstudoMolecula';
+import BuscaMolecula from '../components/moleculas/BuscaMolecula';
 import PainelMedida from '../components/moleculas/PainelMedida';
 import { corDosDetalhes } from '../gerador3d/cores';
 import { useMoleculaContexto } from '../context/FerramentasContext';
 import { elemento } from '../moleculas/elementos';
 import { valenciasExcedidas } from '../moleculas/quimica';
-import { MODELOS } from '../moleculas/listaModelos';
+import { GRUPOS, MODELOS } from '../moleculas/listaModelos';
 import { PADROES_MOLECULA, medidasPrevistas } from '../moleculas/tracado';
 
 // O Three.js só é baixado por quem abre esta página.
@@ -25,7 +26,6 @@ const EditorMolecula3D = lazy(() => import('../components/moleculas/EditorMolecu
 // Mais alto no celular, onde a página é reduzida (src/utils/janelaCelular.js).
 const ALTURA_EDITOR = 'h-[460px] max-md:h-[640px]';
 const COMUNS = [1, 6, 7, 8, 9, 15, 16, 17, 35, 53];
-const GRUPOS = [...new Set(MODELOS.map(m => m.grupo))];
 const FERRAMENTAS = [
   { id: 'montar', nome: 'Montar', Icone: Hammer },
   { id: 'ajustar', nome: 'Ajustar', Icone: Ruler },
@@ -105,13 +105,19 @@ const GeradorMoleculasTab = ({ theme, corPrincipal, setCorPrincipal, autoRotate,
         <section aria-labelledby="molTitulo2" className="pt-4 border-t border-slate-200 space-y-3">
           <h2 id="molTitulo2" className={rotuloSecao}>2. Monte a molécula</h2>
 
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <BuscaMolecula onEscolher={abrirModelo} theme={theme} />
+            <div className="min-w-0">
+              <label htmlFor="molModelo" className="block text-sm max-md:text-base font-semibold text-slate-700 mb-1">Ou escolha na lista</label>
+              <select id="molModelo" value="" onChange={(e) => abrirModelo(e.target.value)} className="w-full px-3 py-2 max-md:py-3 text-base rounded-md border border-slate-400 bg-white text-slate-800 cursor-pointer">
+                <option value="" disabled>Moléculas prontas ({MODELOS.length})…</option>
+                {GRUPOS.map(g => <optgroup key={g} label={g}>{MODELOS.filter(m => m.grupo === g).map(m => <option key={m.id} value={m.id}>{m.nome}</option>)}</optgroup>)}
+              </select>
+            </div>
+          </div>
+
           <div className="flex flex-wrap items-center gap-2">
             <button type="button" className={classeBotao} onClick={limpar} disabled={vazia}><Trash2 className="w-4 h-4" aria-hidden="true" /> Limpar</button>
-            <label htmlFor="molModelo" className="sr-only">Abrir um modelo pronto</label>
-            <select id="molModelo" value="" onChange={(e) => abrirModelo(e.target.value)} className={`${classeBotao} max-w-[16rem] cursor-pointer`}>
-              <option value="" disabled>Modelos prontos…</option>
-              {GRUPOS.map(g => <optgroup key={g} label={g}>{MODELOS.filter(m => m.grupo === g).map(m => <option key={m.id} value={m.id}>{m.nome}</option>)}</optgroup>)}
-            </select>
             <button type="button" className={classeBotao} onClick={desfazer} disabled={!podeDesfazer}><Undo2 className="w-4 h-4" aria-hidden="true" /> Desfazer</button>
             <button type="button" className={classeBotao} onClick={refazer} disabled={!podeRefazer}><Redo2 className="w-4 h-4" aria-hidden="true" /> Refazer</button>
             <button type="button" className={classeBotao} onClick={() => setMostrarSimbolos(!mostrarSimbolos)} aria-pressed={mostrarSimbolos}>

@@ -101,6 +101,23 @@ test('medidas: o comprimento alonga a peça e a escala não engrossa as ligaçõ
   expect(await largura()).toBe(antes);
 });
 
+test('busca: acha pelo nome sem acento e pela fórmula, e abre com o teclado ou com um toque', async ({ page }) => {
+  await abrir(page);
+  const busca = page.getByRole('combobox', { name: 'Buscar molécula' });
+  await busca.fill('acido fosf');
+  await expect(page.getByRole('listbox', { name: 'Moléculas encontradas' }).getByRole('option', { name: /Ácido fosfórico H₃PO₄/ })).toHaveAttribute('aria-selected', 'true');
+  await busca.press('Enter');
+  await expect(resumo(page)).toContainText('H₃PO₄ · 8 átomos');
+  await expect(busca).toHaveValue('');
+  await busca.fill('cobalto');
+  await page.getByRole('listbox', { name: 'Moléculas encontradas' }).getByRole('option', { name: /Hexa-aquacobalto/ }).click();
+  await expect(resumo(page)).toContainText('CoH₁₂O₆²⁺ · 19 átomos');
+  await busca.fill('xyzw');
+  await expect(page.getByText('Nenhuma molécula pronta com esse nome.')).toBeVisible();
+  await busca.press('Escape');
+  await expect(page.getByText('Nenhuma molécula pronta com esse nome.')).toBeHidden();
+});
+
 test('várias moléculas: massa de cada uma, nome do arquivo com "_" e Limpar', async ({ page }) => {
   await abrir(page);
   await page.getByRole('button', { name: 'N, Nitrogênio' }).click();
