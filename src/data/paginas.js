@@ -25,13 +25,13 @@ export const PAGINAS = {
   geometria: { titulo: 'Kit Geometria Molecular', descricao: 'Material didático em desenvolvimento do projeto Química ao Alcance das Mãos.', indexar: false },
   carimbos: { titulo: 'Carimbos Atômicos', descricao: 'Material didático em desenvolvimento do projeto Química ao Alcance das Mãos.', indexar: false },
   spinner: { titulo: 'Spinner Elementar', descricao: 'Material didático em desenvolvimento do projeto Química ao Alcance das Mãos.', indexar: false },
-  sobre: { titulo: 'Sobre o Projeto', descricao: 'Conheça o Química ao Alcance das Mãos: tecnologia assistiva e impressão 3D para levar o ensino de química a estudantes cegos e com baixa visão.' },
+  sobre: { titulo: 'Sobre o Projeto', descricao: 'Como surgiu o Química ao Alcance das Mãos, criado por André Gaito na UFRJ: impressão 3D para ensinar química a estudantes cegos e com baixa visão.' },
   instrucoes: { titulo: 'Instruções', descricao: 'Passo a passo para imprimir os modelos em Braille: configuração do OrcaSlicer, impressão multicolorida e dicas de acabamento.' },
   'manual-do-professor': { titulo: 'Manual do Professor', descricao: 'Planos de aula e atividades com os kits do Química ao Alcance das Mãos. Página em construção.', indexar: false },
   'producoes-cientificas': { titulo: 'Produções Científicas', descricao: 'Artigos, trabalhos e eventos do projeto Química ao Alcance das Mãos, e como citar o projeto em ABNT, APA e BibTeX.' },
   'saiba-mais': { titulo: 'Saiba Mais', descricao: 'A parceria com o Instituto Benjamin Constant, a validação com pessoas cegas e daltônicas e os próximos passos do projeto.' },
   parcerias: { titulo: 'Parcerias', descricao: 'Apoie o projeto, peça um kit de materiais didáticos e descubra onde imprimir em 3D de graça no Rio de Janeiro.' },
-  equipe: { titulo: 'Equipe', descricao: 'Quem faz o Química ao Alcance das Mãos: pesquisadores, professores e estudantes da UFRJ e parceiros.' },
+  equipe: { titulo: 'Equipe', descricao: 'Quem faz o Química ao Alcance das Mãos, criado e coordenado por André Gaito: pesquisadores, professores e estudantes da UFRJ e parceiros.' },
   bug: { titulo: 'Achou um Bug?', descricao: 'Encontrou um erro ou imprimiu uma peça? Conte para a gente: relatos e fotos ajudam a melhorar o projeto.' },
   quimicards: { titulo: 'Cartas', descricao: 'Conceitos químicos em cartas.', indexar: false }
 };

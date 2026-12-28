@@ -41,7 +41,7 @@ const SaibaMaisTab = ({ theme, corPrincipal, setCorPrincipal }) => (
         Em 2027, os materiais serão validados no IBC <strong>com pessoas cegas e com daltonismo</strong>, que vão usar as peças e dizer o que funciona e o que precisa mudar. Além disso, um professor de química do IBC fará a <strong>revisão técnica dos materiais em Braille</strong>: a escrita 2D do site, as peças impressas em 3D e os materiais impressos.
       </p>
       <p className={TEXTO_ABA}>
-        Os primeiros testes das peças foram feitos pelo <strong>Prof. Dr. Ricardo Cunha Michel</strong> (Instituto de Química da UFRJ), por <strong>Raissa Ecard</strong>, <strong>Hugo Reis</strong> e <strong>André Gaito</strong>. Desde a versão 3.9, as celas Braille em 3D seguem as medidas das Normas Técnicas para a Produção de Textos em Braille (ponto de 2 mm, 2,7 mm entre pontos e 6,6 mm entre celas), e a escrita química segue a Grafia Química Braille para Uso no Brasil.
+        As primeiras validações das peças impressas por <strong>André Gaito</strong> foram feitas pelo <strong>Prof. Dr. Ricardo Michel</strong> (LabITAn, IQ - UFRJ), por <strong>Raissa Ecard</strong> e por <strong>Hugo Reis</strong>. Desde a versão 3.9, as celas Braille em 3D seguem as medidas das Normas Técnicas para a Produção de Textos em Braille (ponto de 2 mm, 2,7 mm entre pontos e 6,6 mm entre celas), e a escrita química segue a Grafia Química Braille para Uso no Brasil.
       </p>
     </SecaoAba>
 

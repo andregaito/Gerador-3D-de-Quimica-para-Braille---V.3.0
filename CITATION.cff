@@ -1,0 +1,22 @@
+# Cria o botão "Cite this repository" no GitHub.
+# A cada versão nova, atualize version e date-released (o teste citacao.test.js confere).
+cff-version: 1.2.0
+message: "Se você usar este projeto, cite-o como abaixo."
+type: software
+title: "Química ao Alcance das Mãos: gerador 3D de química para Braille"
+authors:
+  - family-names: "Gaito"
+    given-names: "André Vinnicios S."
+    affiliation: "Universidade Federal do Rio de Janeiro (UFRJ)"
+version: "3.23.3"
+date-released: "2026-12-27"
+url: "https://quimicaaoalcancedasmaos.com.br"
+repository-code: "https://github.com/andregaito/Gerador-3D-de-Quimica-para-Braille---V.3.0"
+license: AGPL-3.0
+keywords:
+  - braille
+  - química
+  - impressão 3D
+  - acessibilidade
+  - tecnologia assistiva
+  - ensino de química

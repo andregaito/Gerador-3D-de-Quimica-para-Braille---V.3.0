@@ -12,8 +12,8 @@ describe('endereço oficial do site', () => {
 
   it('o index.html usa o mesmo endereço do SITE_URL', () => {
     const enderecos = ler('index.html').match(/https:\/\/[^/"]+/g)
-      // fora do domínio só podem aparecer o vocabulário dos dados estruturados e o link do GitHub
-      .filter(e => !['https://schema.org', 'https://github.com'].includes(e));
+      // fora do domínio só podem aparecer o vocabulário dos dados estruturados e os perfis do projeto e do autor
+      .filter(e => !['https://schema.org', 'https://github.com', 'https://www.linkedin.com'].includes(e));
     expect(enderecos.length).toBeGreaterThan(0);
     expect(new Set(enderecos)).toEqual(new Set([SITE_URL]));
   });
