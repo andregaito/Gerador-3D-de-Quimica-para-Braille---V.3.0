@@ -193,6 +193,7 @@ const garantirContraste = (tema) => {
 // O cátion e o ânion usam o mesmo par nos botões, na peça 3D e no arquivo 3MF.
 // Uma cor não troca de carga entre as paletas: azuis e verdes são sempre
 // cátions; vermelhos, laranjas, amarelos, marrons e roxos são sempre ânions.
+// Exceção: o roxo azulado da paleta amarela é cátion.
 // Assim, kits impressos em paletas diferentes podem ser usados juntos.
 // ============================================================================
 const MAPA_COR_ION = {
