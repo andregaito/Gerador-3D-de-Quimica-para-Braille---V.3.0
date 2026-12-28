@@ -17,6 +17,10 @@ html {
   }
 }
 
+/* Modo RGB (Arco-Íris): a cor já muda aos poucos, a cada 80 ms. Sem a transição do CSS, o
+   texto e o fundo do menu e dos botões trocam juntos, e o contraste calculado vale o tempo todo. */
+html[data-rgb] :is(nav, nav *, #conteudo button, #conteudo a) { transition-property: transform, opacity; }
+
 /* Tema preto: desenhos em traço escuro (formas da régua) e textos dos gráficos ficam claros. */
 html[data-tema="escuro"] .desenho-escuro { filter: invert(1); }
 html[data-tema="escuro"] { color-scheme: dark; }

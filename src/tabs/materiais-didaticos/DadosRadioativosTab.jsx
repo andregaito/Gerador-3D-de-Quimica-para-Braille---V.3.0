@@ -441,7 +441,7 @@ const DadosRadioativosTab = ({ theme, corPrincipal, setCorPrincipal }) => {
           </p>
 
           {/* Tabela de Tempos de Impressão */}
-          <div className="overflow-x-auto mb-8 shadow-sm rounded-lg border border-slate-200">
+          <div className="overflow-x-auto mb-8 shadow-sm rounded-lg border border-slate-200" tabIndex={0} role="region" aria-label="Tempos de impressão por componente">
             <table className="w-full text-left border-collapse">
               <thead>
                 <tr style={{ backgroundColor: `${theme.corTexto}20` }}>

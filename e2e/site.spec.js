@@ -80,6 +80,31 @@ test('modo offline: depois da 1ª visita o gerador abre e gera sem internet', as
   await context.setOffline(false);
 });
 
+test('Arco-Íris: o texto do menu mantém o contraste enquanto a cor muda', async ({ page }) => {
+  await page.goto('/sobre');
+  await page.getByRole('button', { name: 'Escolher cor do site' }).click();
+  await page.getByRole('button', { name: 'Cor Arco-Íris (RGB)' }).click();
+  await expect(page.locator('html')).toHaveAttribute('data-rgb', 'sim');
+  await page.waitForTimeout(700); // fim da transição da cor anterior
+  const menor = await page.evaluate(async () => {
+    const ler = (cor) => { const n = cor.match(/[\d.]+/g).map(Number); return n.length < 4 ? [...n, 1] : n; };
+    const sobre = (c, f) => c.slice(0, 3).map((v, i) => v * c[3] + f[i] * (1 - c[3]));
+    const luz = (c) => c.map(v => v / 255).map(v => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)).reduce((s, v, i) => s + v * [0.2126, 0.7152, 0.0722][i], 0);
+    const nav = document.querySelector('nav');
+    const link = [...nav.querySelectorAll('a')].find(a => !a.hasAttribute('aria-current'));
+    let min = 21;
+    const fim = performance.now() + 14_500; // um ciclo inteiro
+    while (performance.now() < fim) {
+      const fundo = ler(getComputedStyle(nav).backgroundColor).slice(0, 3);
+      const [a, b] = [luz(sobre(ler(getComputedStyle(link).color), fundo)), luz(fundo)].sort((x, y) => y - x);
+      min = Math.min(min, (a + 0.05) / (b + 0.05));
+      await new Promise(r => setTimeout(r, 40));
+    }
+    return min;
+  });
+  expect(menor).toBeGreaterThanOrEqual(4.45); // folga do arredondamento das cores
+});
+
 test.describe('celular', () => {
   test.use({ viewport: { width: 360, height: 740 }, hasTouch: true, isMobile: true });
 

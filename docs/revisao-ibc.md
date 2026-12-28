@@ -1,6 +1,6 @@
 # Ficha de revisão do Braille (para o professor de química do IBC)
 
-Esta ficha reúne o que o site gera hoje (versão 3.25.0, de 28/12/2026), para a revisão técnica dos materiais em Braille: a escrita no site (2D), as peças impressas em 3D e os materiais impressos. Basta marcar **OK** ou escrever a forma correta.
+Esta ficha reúne o que o site gera hoje (versão 3.25.2, de 28/12/2026), para a revisão técnica dos materiais em Braille: a escrita no site (2D), as peças impressas em 3D e os materiais impressos. Basta marcar **OK** ou escrever a forma correta.
 
 Referências usadas pelo site:
 - *Grafia Química Braille para Uso no Brasil*, 3ª edição (2017).
@@ -62,6 +62,17 @@ Sinais incluídos nas versões 3.24.2 e 3.25.0:
 | `1s², 2s², 2p⁵` | ⠼⠁⠎⠡⠼⠃⠂⠀⠼⠃⠎⠡⠼⠃⠂⠀⠼⠃⠏⠡⠼⠑ | | |
 | `100 °C` | ⠼⠁⠚⠚⠴⠨⠉ | | |
 
+Partículas das equações nucleares, revistas na versão 3.25.2 (número de baixo primeiro, como em `¹⁴₇N` no capítulo 3):
+
+| Entrada | Celas geradas | OK? | Forma correta |
+|---|---|---|---|
+| `⁴₂α` | ⠌⠼⠃⠡⠼⠙⠈⠁ | | |
+| `¹₀n` | ⠌⠼⠚⠡⠼⠁⠝ | | |
+| `⁰₋₁β` | ⠌⠤⠼⠁⠡⠼⠚⠈⠃ | | |
+| `⁰₋₁e` | ⠌⠤⠼⠁⠡⠼⠚⠑ | | |
+| `β⁻` | ⠈⠃⠐⠤ | | |
+| `R-X` | ⠨⠗⠐⠂⠨⠭ | | |
+
 Letras gregas minúsculas (anexo da 3ª edição), com o prefixo ponto 4:
 
 | Letra | Celas | OK? | Letra | Celas | OK? |
@@ -91,5 +102,7 @@ Letras gregas minúsculas (anexo da 3ª edição), com o prefixo ponto 4:
 5. **Setas de gás e precipitado**: a 3ª edição recomenda (g) e (s) e não define celas para as setas. O site usa as da edição anterior (456 1 e 456 3), coladas na fórmula. Está certo?
 6. **Radical R**: a 3ª edição não traz exemplo com o R de cadeia carbônica. O site escreve maiúscula + r e, quando há traço, o sinal de ligação simples (5 2). Está certo?
 7. **Isótopo metaestável** (⁹⁹ᵐTc): a norma não traz este caso. O site põe a letra m logo depois do número de massa, sem outro sinal. Está certo?
+8. **Carga em partículas** (`β⁻`, `β⁺`): a norma mostra o ponto 5 no elétron (e⁻), mas não traz o caso das letras gregas. O site usa o mesmo ponto 5. Está certo?
+9. **Elétron com número de massa e carga** (`⁰₋₁e`): a letra e tem as mesmas celas do algarismo 5, então ⠼⠚⠑ também pode ser lido como 05. É preciso um sinal ou uma cela vazia antes do e?
 
 Revisor(a): ____________________  Data: ___/___/______

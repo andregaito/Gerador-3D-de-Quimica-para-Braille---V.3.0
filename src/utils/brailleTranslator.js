@@ -56,6 +56,26 @@ const LETRA_DE_INDICE = { [U(BRAILLE_MAP.letters.n)]: 'ₙ', [U(BRAILLE_MAP.lett
 const TERMO = `(?:${NUM}(${ALGARISMO}+))?([${Object.keys(LETRA_DE_INDICE).join('')}])`;
 const INDICE_SIMPLES = new RegExp(`^${ABAIXO}${TERMO}`);
 const INDICE_COM_SOMA = new RegExp(`^${ABAIXO}${U(BRAILLE_MAP.parentesesAuxiliares.abre)}${TERMO}([${MAIS}${MENOS}])${NUM}(${ALGARISMO}+)${U(BRAILLE_MAP.parentesesAuxiliares.fecha)}`);
+// Carga depois de uma partícula: ponto 5, número (se houver) e sinal.
+const CARGA_SOLTA = new RegExp(`^${CARGA}(?:${NUM}(${ALGARISMO}+))?([${MAIS}${MENOS}])`);
+// Partícula com os dois números: ⁴₂α, ¹₀n, ⁰₋₁e. A última cela é sempre o símbolo, mesmo
+// quando ela também poderia ser um algarismo (o "e" tem as celas do 5).
+const PARTICULA = new RegExp(`^(?:${NUM}(${ALGARISMO}+))?${ABAIXO}([${MAIS}${MENOS}]?)${NUM}(${ALGARISMO}+)${ACIMA}([${MAIS}${MENOS}]?)${NUM}(${ALGARISMO}+)([^${CAPS}]{1,2}?)(${CARGA}.*)?$`);
+/** Lê uma palavra como partícula das equações nucleares, com o número de massa primeiro, como em tinta. */
+function lerParticula(palavra) {
+  const m = palavra.match(PARTICULA);
+  if (!m) return null;
+  const algarismos = (celas = '') => [...celas].map(c => REVERSE_UPPER_NUM_MAP[c]).join('');
+  const [, coeficiente, sinalBaixo, baixo, sinalCima, cima, celasDoSimbolo, celasDaCarga] = m;
+  const simbolo = GREGAS[celasDoSimbolo] || REVERSE_LETTER_MAP[celasDoSimbolo];
+  if (!simbolo || !/^[a-zα-ω]$/.test(simbolo)) return null;
+  const carga = celasDaCarga ? celasDaCarga.match(CARGA_SOLTA) : null;
+  if (celasDaCarga && carga?.[0] !== celasDaCarga) return null;
+  const sinal = (cela, mais, menos) => (cela ? (cela === MAIS ? mais : menos) : '');
+  return algarismos(coeficiente) + sinal(sinalCima, '⁺', '⁻') + emPosicao(algarismos(cima), SOBRESCRITOS)
+    + sinal(sinalBaixo, '₊', '₋') + emPosicao(algarismos(baixo), SUBSCRITOS) + simbolo
+    + (carga ? emPosicao(algarismos(carga[1]), SOBRESCRITOS) + sinal(carga[2], '⁺', '⁻') : '');
+}
 /** Lê um índice geral no começo de `cs`: { texto, tamanho } ou null. */
 function lerIndiceGeral(cs) {
   const s = cs.join('');
@@ -95,6 +115,7 @@ function lerFormula(cs) {
   let elementos = 0;
   let temIndiceOuCarga = false;
   let temGrupoR = false;
+  let temX = false;
   const lerNumeroCima = () => {
     let n = '';
     while (i < cs.length && REVERSE_UPPER_NUM_MAP[cs[i]]) { n += REVERSE_UPPER_NUM_MAP[cs[i]]; i++; }
@@ -146,6 +167,7 @@ function lerFormula(cs) {
       const duas = l2 && /^[a-z]$/.test(l2) ? l1.toUpperCase() + l2 : null;
       if (duas && SIMBOLOS_ELEMENTOS.has(duas)) { out += duas; i += 3; }
       else if (SIMBOLOS_ELEMENTOS.has(l1.toUpperCase())) { out += l1.toUpperCase(); i += 2; }
+      else if (l1 === 'x') { out += 'X'; i += 2; temX = true; } // R-X: conferido no fim
       else if (l1 === 'r') { out += 'R'; i += 2; temGrupoR = true; continue; } // R-OH: conferido no fim
       else return null;
       elementos++;
@@ -178,6 +200,7 @@ function lerFormula(cs) {
     }
   }
   if (!elementos || profundidade !== 0) return null;
+  if (temX && !temGrupoR) return null;
   if (temGrupoR && !analisarEspecie(out.replace(/'$/, ''))) return null;
   // "⠨⠋⠑" (Fe) sozinho também é texto válido ("Fe"): o resultado é o mesmo.
   return { texto: out, forte: temIndiceOuCarga || elementos >= 2 };
@@ -200,6 +223,13 @@ function lerTexto(cs, contexto) {
       if (cs[i] !== NUM) { out += cs[i] === MENOS ? (acima ? '⁻' : '₋') : (acima ? '⁺' : '₊'); i++; }
       const n = lerNumero(cs, i);
       if (n && /^\d+$/.test(n.texto)) { out += emPosicao(n.texto, acima ? SOBRESCRITOS : SUBSCRITOS); i = n.fim - 1; }
+      continue;
+    }
+    const carga = c === CARGA && out ? cs.slice(i).join('').match(CARGA_SOLTA) : null;
+    if (carga) {
+      // Carga fora de uma fórmula: β⁻, α²⁺, e⁺
+      out += emPosicao([...(carga[1] || '')].map(x => REVERSE_UPPER_NUM_MAP[x]).join(''), SOBRESCRITOS) + (carga[2] === MAIS ? '⁺' : '⁻');
+      i += carga[0].length - 1;
       continue;
     }
     if (c === CARGA && GREGAS[cs[i + 1] + cs[i + 2]] === 'δ' && (cs[i + 3] === MAIS || cs[i + 3] === MENOS)) {
@@ -254,7 +284,8 @@ function lerTexto(cs, contexto) {
     if (PONTUACAO_TEXTO[c]) { out += PONTUACAO_TEXTO[c]; continue; }
     out += c; // caractere que não é Braille: mantém como está
   }
-  return out;
+  // Partícula seguida de pontuação (⁴₂α.): em tinta o número de massa vem primeiro.
+  return out.replace(/^(["(]?\d*)([₀-₉₊₋]+)([⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻]+)(?=[a-zα-ω])/, '$1$3$2');
 }
 
 /**
@@ -281,7 +312,7 @@ export const translateBrailleToText = (text) => {
         // "⠼⠑ ⠑⠐⠤" = 5e-: o coeficiente do elétron vem separado por uma cela vazia
       } else {
         const formula = lerFormula(cs);
-        resultado = formula && formula.forte ? formula.texto : lerTexto(cs, contexto);
+        resultado = formula && formula.forte ? formula.texto : lerParticula(p) || lerTexto(cs, contexto);
       }
       deslocamento += p.length + 1;
       return resultado;

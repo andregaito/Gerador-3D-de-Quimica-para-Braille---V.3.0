@@ -49,6 +49,10 @@ const EQUIVALENTES = [
 
 // Partículas das equações nucleares: ¹₀n, ⁰₋₁e, ⁴₂α.
 const PARTICULA = /^\d*[⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻]+[₀₁₂₃₄₅₆₇₈₉₊₋]*[a-zα-ω][⁺⁻]?$/;
+// Número de massa e atômico antes de uma partícula, na ordem da escrita em tinta.
+const INDICES_DA_PARTICULA = /^([⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻]+)([₀₁₂₃₄₅₆₇₈₉₊₋]+)(?=[a-zα-ω])/;
+// Substâncias genéricas de uma equação: A + B → C, aA + bB ⇌ cC.
+const GENERICA = /^(\d+|[a-z])?[A-Z]$/;
 
 const DESCRICAO_SETA = {
   '→': 'Seta para a direita', '←': 'Seta para a esquerda',
@@ -245,9 +249,17 @@ function celasDoTexto(palavra, ignorados) {
       const doMesmoTipo = ehSobrescrito(c) ? ehSobrescrito : ehSubscrito;
       let trecho = '';
       const antes = chars[i - 1] || '';
+      // Partícula (⁴₂α, ¹₀n): o número de baixo vem primeiro, como nos elementos (Grafia Química, cap. 3).
+      const daParticula = !ehLetra(antes) && !letrasGregas[antes] && !/[)\]]/.test(antes) && chars.slice(i).join('').match(INDICES_DA_PARTICULA);
+      if (daParticula) {
+        const [tudo, massa, atomico] = daParticula;
+        out.push(...celasDePosicao(atomico, false), ...celasDePosicao(massa, true));
+        i += [...tudo].length;
+        continue;
+      }
       while (i < chars.length && doMesmoTipo(chars[i])) trecho += chars[i++];
       // Número antes do sinal, depois de um símbolo (A⁻, X²⁺), é carga; sinal antes do número (mol⁻¹) é expoente.
-      const ehCarga = CARGA_SOBRESCRITA.test(trecho) && (ehLetra(antes) || ehSubscrito(antes) || antes === ')' || antes === ']');
+      const ehCarga = CARGA_SOBRESCRITA.test(trecho) && (ehLetra(antes) || !!letrasGregas[antes.toLowerCase()] || ehSubscrito(antes) || antes === ')' || antes === ']');
       out.push(...(ehCarga ? celasDaCarga(trecho) : celasDePosicao(trecho, ehSobrescrito(c))));
       continue;
     }
@@ -346,14 +358,14 @@ function separarOperadoresColados(palavra, temSeta) {
   for (let i = 0; i < chars.length; i++) {
     const c = chars[i];
     const resto = chars.slice(i + 1).join('');
-    const ehOperador = (c === '+' || (c === '=' && !temSeta)) && atual && /^[A-Z([0-9⁰¹²³⁴⁵⁶⁷⁸⁹₀₁₂₃₄₅₆₇₈₉½⅓⅔¼¾]/.test(resto)
+    const ehOperador = (c === '+' || (c === '=' && !temSeta)) && atual && /^[A-Z([0-9⁰¹²³⁴⁵⁶⁷⁸⁹₀₁₂₃₄₅₆₇₈₉½⅓⅔¼¾]|^[a-z][A-Z](?![A-Za-z])/.test(resto)
       && !/^\((aq|s|l|g|v)\)/.test(resto) && !/^\d+$/.test(resto);
     if (ehOperador) { partes.push(atual, c); atual = ''; } else atual += c;
   }
   if (atual) partes.push(atual);
   if (partes.length === 1) return partes;
   // Só aceita a separação se todas as partes forem fórmulas ou operadores.
-  const valida = partes.every(p => p === '+' || p === '=' || PARTICULA.test(p) || analisarEspecie(p));
+  const valida = partes.every(p => p === '+' || p === '=' || PARTICULA.test(p) || (temSeta && GENERICA.test(p)) || analisarEspecie(p));
   return valida ? partes : [palavra];
 }
 
