@@ -15,7 +15,7 @@ const EquipeTab = ({ theme, corPrincipal, setCorPrincipal }) => (
 
       {/* Margem de segurança para o texto não sobrepor a paleta */}
       <div className="pr-16 sm:pr-[0px]">
-        <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight text-left">Nossa Equipe</h2>
+        <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight text-left">Nossa Equipe</h1>
         <p className="text-slate-600 mt-2 text-justify">Conheça os pesquisadores, desenvolvedores e professores que tornam o projeto Química ao Alcance das Mãos possível.</p>
       </div>
     </div>
@@ -30,7 +30,7 @@ const EquipeTab = ({ theme, corPrincipal, setCorPrincipal }) => (
           <div className="flex-1 space-y-2">
             <div>
               
-              <h3 className="text-lg font-bold text-slate-800 leading-tight">{membro.nome}</h3>
+              <h2 className="text-lg font-bold text-slate-800 leading-tight">{membro.nome}</h2>
               <p className="text-sm font-semibold transition-colors text-justify" style={{ color: theme.corTexto }}>{membro.titulo}</p>
             </div>
             

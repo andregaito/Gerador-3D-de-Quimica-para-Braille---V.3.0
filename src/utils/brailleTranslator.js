@@ -1,5 +1,5 @@
 import { BRAILLE_MAP, getU, REVERSE_LETTER_MAP, REVERSE_LOW_NUM_MAP, REVERSE_UPPER_NUM_MAP } from '../data/brailleMap';
-import { SIMBOLOS_ELEMENTOS, SOBRESCRITOS, SUBSCRITOS, formatarFracao } from './formulaQuimica';
+import { analisarEspecie, SIMBOLOS_ELEMENTOS, SOBRESCRITOS, SUBSCRITOS, formatarFracao } from './formulaQuimica';
 
 // ============================================================================
 // TRADUTOR REVERSO: Braille Unicode -> português / fórmula química
@@ -50,13 +50,33 @@ function lerNumero(cs, i) {
   return { texto: baixo ? formatarFracao(`${baixo}/${cima}`) : cima, fim: j };
 }
 
+// Índice das fórmulas gerais: ⠌⠝ (ₙ), ⠌⠼⠃⠝ (₂ₙ) ou ⠌⠢⠼⠃⠝⠖⠼⠃⠔ (₂ₙ₊₂).
+const ALGARISMO = `[${Object.keys(REVERSE_UPPER_NUM_MAP).join('')}]`;
+const LETRA_DE_INDICE = { [U(BRAILLE_MAP.letters.n)]: 'ₙ', [U(BRAILLE_MAP.letters.m)]: 'ₘ', [U(BRAILLE_MAP.letters.x)]: 'ₓ' };
+const TERMO = `(?:${NUM}(${ALGARISMO}+))?([${Object.keys(LETRA_DE_INDICE).join('')}])`;
+const INDICE_SIMPLES = new RegExp(`^${ABAIXO}${TERMO}`);
+const INDICE_COM_SOMA = new RegExp(`^${ABAIXO}${U(BRAILLE_MAP.parentesesAuxiliares.abre)}${TERMO}([${MAIS}${MENOS}])${NUM}(${ALGARISMO}+)${U(BRAILLE_MAP.parentesesAuxiliares.fecha)}`);
+/** Lê um índice geral no começo de `cs`: { texto, tamanho } ou null. */
+function lerIndiceGeral(cs) {
+  const s = cs.join('');
+  const m = s.match(INDICE_COM_SOMA) || s.match(INDICE_SIMPLES);
+  if (!m) return null;
+  const sub = (celas = '') => [...celas].map(c => SUBSCRITOS[+REVERSE_UPPER_NUM_MAP[c]]).join('');
+  const [tudo, fator, letra, sinal, numero] = m;
+  return { texto: sub(fator) + LETRA_DE_INDICE[letra] + (sinal ? (sinal === MAIS ? '₊' : '₋') + sub(numero) : ''), tamanho: tudo.length };
+}
+
+// Número de oxidação colado ao nome: ferro(III).
+const ROMANO = [U(BRAILLE_MAP.letters.i), U(BRAILLE_MAP.letters.v), U(BRAILLE_MAP.letters.x)].join('');
+const NOX_ROMANO = new RegExp(`^${ABRE}((?:${CAPS}[${ROMANO}])+|${CAPS}${CAPS}[${ROMANO}]+)${FECHA}`);
+
 const SINAIS_PALAVRA = new Map([
   [BRAILLE_MAP.arrows['→'].map(U).join(''), '→'],
   [BRAILLE_MAP.arrows['←'].map(U).join(''), '←'],
   [BRAILLE_MAP.arrows['⇌'].map(U).join(''), '⇌'],
   [BRAILLE_MAP.arrows['↔'].map(U).join(''), '↔'],
   [MAIS, '+'], [IGUAL, '='], [MENOS, '-'],
-  [VEZES, '×'], [U([2, 5, 6]), '÷'], [U([2, 4, 6]), '<'],
+  [GRAU, '°'], [VEZES, '×'], [U([2, 5, 6]), '÷'], [U([2, 4, 6]), '<'],
   [BRAILLE_MAP.electron.map(U).join(''), 'e-']
 ]);
 
@@ -74,6 +94,7 @@ function lerFormula(cs) {
   let out = '';
   let elementos = 0;
   let temIndiceOuCarga = false;
+  let temGrupoR = false;
   const lerNumeroCima = () => {
     let n = '';
     while (i < cs.length && REVERSE_UPPER_NUM_MAP[cs[i]]) { n += REVERSE_UPPER_NUM_MAP[cs[i]]; i++; }
@@ -91,19 +112,25 @@ function lerFormula(cs) {
     const c = cs[i];
     const ligacao = LIGACOES.find(([par]) => casaPar(cs, i, par));
     const seta = SETAS_VERTICAIS.find(([par]) => casaPar(cs, i, par));
-    if ((c === ABAIXO || c === ACIMA) && cs[i + 1] === NUM) {
+    const indiceGeral = c === ABAIXO && /[A-Za-z)\]]$/.test(out) ? lerIndiceGeral(cs.slice(i)) : null;
+    if (indiceGeral) {
+      out += indiceGeral.texto; i += indiceGeral.tamanho; temIndiceOuCarga = true;
+    } else if ((c === ABAIXO || c === ACIMA) && cs[i + 1] === NUM) {
       // Número atômico e de massa: em tinta a massa vem primeiro (¹⁴₇N).
       const primeiro = c === ABAIXO ? lerNumero(cs, i + 1) : null;
       if (c === ABAIXO && !primeiro) return null;
       let j = primeiro ? primeiro.fim : i;
       let massa = '';
       if (cs[j] === ACIMA) { const m = lerNumero(cs, j + 1); if (!m) return null; massa = m.texto; j = m.fim; }
+      const metaestavel = massa && cs[j] === U(BRAILLE_MAP.letters.m) && cs[j + 1] === CAPS;
+      if (metaestavel) j++;
       if (cs[j] !== CAPS) return null;
-      out += emPosicao(massa, SOBRESCRITOS) + (primeiro ? emPosicao(primeiro.texto, SUBSCRITOS) : '');
+      out += emPosicao(massa, SOBRESCRITOS) + (metaestavel ? 'ᵐ' : '') + (primeiro ? emPosicao(primeiro.texto, SUBSCRITOS) : '');
       i = j; temIndiceOuCarga = true;
     } else if (ligacao && (elementos || cs[i + 2] === CAPS)) { out += ligacao[1]; i += 2; temIndiceOuCarga = true;
     } else if (seta && elementos && i + 2 === cs.length) { out += seta[1]; i += 2; temIndiceOuCarga = true;
     } else if (c === RADICAL && elementos && i + 1 === cs.length) { out += '•'; i++; temIndiceOuCarga = true;
+    } else if (c === PONTO && temGrupoR && i + 1 === cs.length) { out += "'"; i++; // R-COO-R'
     } else if (c === PONTO && elementos && (cs[i + 1] === NUM || cs[i + 1] === CAPS)) {
       out += '·'; i++;
       if (cs[i] === NUM) { const n = lerNumero(cs, i); if (!n) return null; out += n.texto; i = n.fim; }
@@ -119,11 +146,12 @@ function lerFormula(cs) {
       const duas = l2 && /^[a-z]$/.test(l2) ? l1.toUpperCase() + l2 : null;
       if (duas && SIMBOLOS_ELEMENTOS.has(duas)) { out += duas; i += 3; }
       else if (SIMBOLOS_ELEMENTOS.has(l1.toUpperCase())) { out += l1.toUpperCase(); i += 2; }
+      else if (l1 === 'r') { out += 'R'; i += 2; temGrupoR = true; continue; } // R-OH: conferido no fim
       else return null;
       elementos++;
     } else if (REVERSE_LOW_NUM_MAP[c] && out && /[A-Za-z)\]]$|\d$/.test(out)) {
       out += REVERSE_LOW_NUM_MAP[c]; i++; temIndiceOuCarga = true;
-    } else if (c === ABRE && cs[i + 1] === CAPS) { out += '('; profundidade++; i++;
+    } else if (c === ABRE && (cs[i + 1] === CAPS || (elementos && LIGACOES.some(([par]) => casaPar(cs, i + 1, par))))) { out += '('; profundidade++; i++;
     } else if (c === ABRE_C && (cs[i + 1] === CAPS || cs[i + 1] === ABRE)) { out += '['; profundidade++; i++;
     } else if ((c === FECHA || c === FECHA_C) && profundidade > 0) { out += c === FECHA ? ')' : ']'; profundidade--; i++;
     } else if (c === CARGA) {
@@ -150,6 +178,7 @@ function lerFormula(cs) {
     }
   }
   if (!elementos || profundidade !== 0) return null;
+  if (temGrupoR && !analisarEspecie(out.replace(/'$/, ''))) return null;
   // "⠨⠋⠑" (Fe) sozinho também é texto válido ("Fe"): o resultado é o mesmo.
   return { texto: out, forte: temIndiceOuCarga || elementos >= 2 };
 }
@@ -178,6 +207,8 @@ function lerTexto(cs, contexto) {
       if (cs[i + 1] === CARGA && cs[i + 2] === U([2]) && cs[i + 3] === CAPS) { out += '-'; i += 2; } // ligação simples
       continue;
     }
+    const vertical = SETAS_VERTICAIS.find(([par]) => casaPar(cs, i, par));
+    if (vertical) { out += vertical[1]; i++; continue; }
     if (GREGAS[c + cs[i + 1]]) { out += GREGAS[c + cs[i + 1]]; i++; continue; }
     if (c === U([6]) && cs[i + 1] === U([2])) { out += '/'; i++; continue; }
     if (c === GRAU && (/\d$/.test(out) || (i === 0 && cs[1] === CAPS))) { out += '°'; continue; }
@@ -198,6 +229,12 @@ function lerTexto(cs, contexto) {
       continue;
     }
     if (c === U([4, 5, 6]) && cs[i + 1] === U([3, 5, 6])) { out += '%'; i++; continue; }
+    const nox = c === ABRE && out ? cs.slice(i).join('').match(NOX_ROMANO) : null;
+    if (nox) {
+      out += `(${[...nox[1]].filter(x => x !== CAPS).map(x => REVERSE_LETTER_MAP[x].toUpperCase()).join('')})`;
+      i += nox[0].length - 1;
+      continue;
+    }
     // Parênteses e colchetes: só se fecham na mesma linha; senão são letras acentuadas.
     // Abre só no começo da palavra (depois de aspas); fecha só no fim (antes de pontuação).
     const noComeco = cs.slice(caixaAlta ? 2 : 0, i).every(x => x === U([2, 3, 6]));

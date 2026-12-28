@@ -53,7 +53,7 @@ test('tema preto: textos claros nas caixas escuras; branco: subtítulo aparece',
     await page.getByRole('button', { name: 'Escolher cor do site' }).click();
     await page.getByRole('button', { name: nome, exact: true }).click();
   };
-  const titulo = page.locator('#conteudo h2').first();
+  const titulo = page.locator('#conteudo h1');
   await escolher('Cor Preto');
   await expect(titulo).toHaveCSS('color', 'rgb(248, 250, 252)');
   await escolher('Cor Branco');
@@ -117,6 +117,13 @@ test.describe('celular', () => {
       expect(Math.abs(primeira.y - ultima.y)).toBeLessThan(1);
       expect(rotulo.y + rotulo.height).toBeLessThanOrEqual(primeira.y);
     }
+    // As 16 letras gregas ficam em duas linhas de oito, com o mesmo alinhamento.
+    const gregas = page.getByRole('group', { name: /letra grega/ }).getByRole('button');
+    await expect(gregas).toHaveCount(16);
+    const [alfa, teta, pi] = [await caixa(gregas.nth(0)), await caixa(gregas.nth(7)), await caixa(gregas.nth(15))];
+    expect(Math.abs(alfa.y - teta.y)).toBeLessThan(1);
+    expect(pi.y).toBeGreaterThan(alfa.y);
+    expect(Math.abs(pi.x - teta.x)).toBeLessThan(1);
     const campo = await caixa(page.locator('#ionInput'));
     const gerar = await caixa(page.getByRole('button', { name: 'Visualizar STL' }));
     expect(gerar.y).toBeGreaterThanOrEqual(campo.y + campo.height);
@@ -289,4 +296,29 @@ test('página inicial: abre no endereço principal, mostra as fotos e leva ao ge
   await expect(page).toHaveURL(/\/gerador$/);
   await page.getByRole('link', { name: /página inicial/ }).click();
   await expect(page.locator('#painel-inicio')).toBeVisible();
+});
+
+test('botões de sinais e letras gregas escrevem na fórmula, na posição do cursor', async ({ page }) => {
+  await page.goto('/gerador');
+  const campo = page.locator('#ionInput');
+  await campo.fill('AgCl');
+  await page.getByRole('button', { name: 'Inserir seta para baixo (precipitado)' }).click();
+  await expect(campo).toHaveValue('AgCl↓');
+  await campo.fill('');
+  await page.getByRole('button', { name: 'Inserir alfa' }).click();
+  await page.getByRole('button', { name: 'Inserir pi', exact: true }).click();
+  await page.getByRole('button', { name: 'Inserir grau' }).click();
+  await page.getByRole('button', { name: 'Inserir seta para cima (gás)' }).click();
+  await expect(campo).toHaveValue('απ°↑');
+  const sinais = await page.getByRole('group', { name: /sinal/ }).boundingBox();
+  const gregas = await page.getByRole('group', { name: /letra grega/ }).boundingBox();
+  expect(gregas.y).toBeGreaterThanOrEqual(sinais.y + sinais.height);
+});
+
+test('cada página tem um título principal só, com o nome da página', async ({ page }) => {
+  for (const [endereco, titulo] of [['/', /mãos/], ['/gerador', /Gerador Braille/], ['/giroscopios', /Giroscópio/], ['/equipe', /Equipe/], ['/parcerias', /Parcerias/], ['/bug', /Bug/]]) {
+    await page.goto(endereco);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(titulo);
+  }
 });

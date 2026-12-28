@@ -1,5 +1,5 @@
 import { ELEMENTOS } from '../data/elementosQuimicos';
-import { formatarEspecie } from './formulaQuimica';
+import { formatarEspecie, SOBRESCRITOS } from './formulaQuimica';
 
 // ============================================================================
 // NOTAS DE "COMO O GERADOR ENTENDEU"
@@ -76,10 +76,36 @@ export function notasDaEspecie(especie, bruto) {
   return notas;
 }
 
+// Configuração eletrônica com números comuns: 1s2 2s2 2p6. Cada subnível tem um
+// limite de elétrons e só existe a partir de um nível.
+const SUBNIVEL = '[1-7][spdf]\\d{1,2}';
+const CONFIGURACAO = new RegExp(`(?<![\\p{L}\\d])${SUBNIVEL}(?:[ ,]+${SUBNIVEL})*(?![\\p{L}\\d])`, 'u');
+const LIMITES = { s: [1, 2], p: [2, 6], d: [3, 10], f: [4, 14] };
+
+/** Sugere os elétrons em sobrescrito (1s² 2s² 2p⁶) quando a linha traz uma configuração eletrônica. */
+export function notaDeSubniveis(linha) {
+  const de = linha.match(CONFIGURACAO)?.[0];
+  if (!de) return null;
+  const validos = de.split(/[ ,]+/).every(s => {
+    const [nivelMinimo, maximo] = LIMITES[s[1]];
+    const eletrons = Number(s.slice(2));
+    return Number(s[0]) >= nivelMinimo && eletrons >= 1 && eletrons <= maximo;
+  });
+  if (!validos) return null;
+  const para = de.replace(/([spdf])(\d+)/g, (_, l, n) => l + [...n].map(d => SOBRESCRITOS[+d]).join(''));
+  return {
+    texto: `${de} sai como está escrito, com números comuns. Numa configuração eletrônica, os elétrons vão em sobrescrito.`,
+    trocas: [{ de, para, rotulo: 'elétrons em sobrescrito' }]
+  };
+}
+
 const escaparRegex = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 /** Troca o primeiro `de` que não esteja no meio de outra palavra (C-14, mas não C-141 nem AC-14). */
 export function trocarTrecho(texto, de, para) {
-  const re = new RegExp(`(?<![\\p{L}\\d])${escaparRegex(de)}(?!\\d)`, 'u');
-  return texto.replace(re, () => para);
+  const comoRegex = (s) => new RegExp(`(?<![\\p{L}\\d])${escaparRegex(s)}(?!\\d)`, 'u');
+  // C^-14 é lido como C⁻¹⁴: procura também a forma digitada com ^.
+  const comCircunflexo = de.replace(/([⁺⁻]?)([⁰¹²³⁴⁵⁶⁷⁸⁹]+)/g, (_, sinal, n) => `^${sinal && (sinal === '⁺' ? '+' : '-')}${[...n].map(c => SOBRESCRITOS.indexOf(c)).join('')}`);
+  const achado = [de, comCircunflexo].find(s => comoRegex(s).test(texto));
+  return achado ? texto.replace(comoRegex(achado), () => para) : texto;
 }

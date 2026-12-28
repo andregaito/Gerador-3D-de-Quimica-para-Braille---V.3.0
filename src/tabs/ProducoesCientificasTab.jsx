@@ -7,7 +7,7 @@ const ICONES = { artigos: FileText, trabalhos: School, eventos: Presentation };
 
 const Producao = ({ item, theme }) => (
   <li className="p-5 rounded-lg border-2 bg-white/60 space-y-1" style={{ borderColor: theme.bordaGeral }}>
-    <h4 className="font-bold text-slate-900">{item.titulo}</h4>
+    <h3 className="font-bold text-slate-900">{item.titulo}</h3>
     <p>{item.autores}</p>
     <p className="text-sm text-slate-600">{[item.onde, item.ano].filter(Boolean).join(', ')}</p>
     {item.link && <a href={item.link} target="_blank" rel="noopener noreferrer" className="font-semibold underline" style={{ color: theme.corTexto }}>Ler: {item.titulo}</a>}
@@ -38,7 +38,7 @@ const ComoCitar = ({ theme }) => {
       {referencias.map(r => (
         <div key={r.id} className="p-5 rounded-lg border-2 bg-white/60 space-y-3" style={{ borderColor: theme.bordaGeral }}>
           <div className="flex items-center justify-between gap-4">
-            <h4 className="font-bold text-slate-900">{r.nome}</h4>
+            <h3 className="font-bold text-slate-900">{r.nome}</h3>
             <button
               type="button"
               onClick={() => copiar(r)}

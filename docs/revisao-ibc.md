@@ -1,6 +1,6 @@
 # Ficha de revisão do Braille (para o professor de química do IBC)
 
-Esta ficha reúne o que o site gera hoje (versão 3.9.0), para a revisão técnica dos materiais em Braille: a escrita no site (2D), as peças impressas em 3D e os materiais impressos. Basta marcar **OK** ou escrever a forma correta.
+Esta ficha reúne o que o site gera hoje (versão 3.25.0, de 28/12/2026), para a revisão técnica dos materiais em Braille: a escrita no site (2D), as peças impressas em 3D e os materiais impressos. Basta marcar **OK** ou escrever a forma correta.
 
 Referências usadas pelo site:
 - *Grafia Química Braille para Uso no Brasil*, 3ª edição (2017).
@@ -47,6 +47,34 @@ Sinais incluídos na versão 3.22.0:
 | `H2↑` | ⠨⠓⠆⠸⠁ | | |
 | `AgCl↓` | ⠨⠁⠛⠨⠉⠇⠸⠄ | | |
 
+Sinais incluídos nas versões 3.24.2 e 3.25.0:
+
+| Entrada | Celas geradas | OK? | Forma correta |
+|---|---|---|---|
+| `Na⁺Cl⁻` | ⠨⠝⠁⠐⠖⠨⠉⠇⠐⠤ | | |
+| `Fe²⁺/Fe³⁺` | ⠨⠋⠑⠐⠼⠃⠖⠠⠂⠨⠋⠑⠐⠼⠉⠖ | | |
+| `Hδ⁺-Clδ⁻` | ⠨⠓⠐⠈⠙⠖⠐⠂⠨⠉⠇⠐⠈⠙⠤ | | |
+| `CₙH₂ₙ₊₂` | ⠨⠉⠌⠝⠨⠓⠌⠢⠼⠃⠝⠖⠼⠃⠔ | | |
+| `CₙH₂ₙ` | ⠨⠉⠌⠝⠨⠓⠌⠼⠃⠝ | | |
+| `R-OH` | ⠨⠗⠐⠂⠨⠕⠨⠓ | | |
+| `RCOOH` | ⠨⠗⠨⠉⠨⠕⠨⠕⠨⠓ | | |
+| `⁹⁹ᵐTc` | ⠡⠼⠊⠊⠍⠨⠞⠉ | | |
+| `1s², 2s², 2p⁵` | ⠼⠁⠎⠡⠼⠃⠂⠀⠼⠃⠎⠡⠼⠃⠂⠀⠼⠃⠏⠡⠼⠑ | | |
+| `100 °C` | ⠼⠁⠚⠚⠴⠨⠉ | | |
+
+Letras gregas minúsculas (anexo da 3ª edição), com o prefixo ponto 4:
+
+| Letra | Celas | OK? | Letra | Celas | OK? |
+|---|---|---|---|---|---|
+| α | ⠈⠁ | | ι | ⠈⠊ | |
+| β | ⠈⠃ | | κ | ⠈⠅ | |
+| γ | ⠈⠛ | | λ | ⠈⠇ | |
+| δ | ⠈⠙ | | μ | ⠈⠍ | |
+| ε | ⠈⠑ | | ν | ⠈⠝ | |
+| ζ | ⠈⠵ | | ξ | ⠈⠭ | |
+| η | ⠈⠱ | | ο | ⠈⠕ | |
+| θ | ⠈⠹ | | π | ⠈⠏ | |
+
 ## 3. Texto em português com fórmula
 
 | Entrada | Celas geradas | OK? | Forma correta |
@@ -59,8 +87,9 @@ Sinais incluídos na versão 3.22.0:
 1. **Parênteses e estado físico usam as mesmas celas** (⠣ … ⠜). O site lê `(aq)`, `(s)`, `(l)` e `(g)` como estado físico e o resto como parênteses de agrupamento. A forma está certa nos dois casos?
 2. **Espaços ao redor dos sinais de equação**: o site deixa uma cela vazia de cada lado de `+`, `=`, `→` e `⇌`, e duas celas vazias antes de uma fórmula no meio do texto.
 3. **Continuação de equação**: quando uma equação passa da linha, a linha seguinte começa com 2 celas de recuo.
-4. **Blocos Iônicos**: com as medidas da norma, alguns íons (por exemplo NO₃⁻ e SO₄²⁻) não cabem na base padrão e o site pede para alargar a base. Vale a pena manter a medida da norma também nessas peças?
-5. **Hidratos**: a 3ª edição da Grafia Química não traz exemplo de água de hidratação. O site usa o ponto (3), que a norma usa em produtos como T·ΔS e que a signografia da ONCE usa nos hidratos. Está certo?
-6. **Setas de gás e precipitado**: a 3ª edição recomenda (g) e (s) e não define celas para as setas. O site usa as da edição anterior (456 1 e 456 3), coladas na fórmula. Está certo?
+4. **Hidratos**: a 3ª edição da Grafia Química não traz exemplo de água de hidratação. O site usa o ponto (3), que a norma usa em produtos como T·ΔS e que a signografia da ONCE usa nos hidratos. Está certo?
+5. **Setas de gás e precipitado**: a 3ª edição recomenda (g) e (s) e não define celas para as setas. O site usa as da edição anterior (456 1 e 456 3), coladas na fórmula. Está certo?
+6. **Radical R**: a 3ª edição não traz exemplo com o R de cadeia carbônica. O site escreve maiúscula + r e, quando há traço, o sinal de ligação simples (5 2). Está certo?
+7. **Isótopo metaestável** (⁹⁹ᵐTc): a norma não traz este caso. O site põe a letra m logo depois do número de massa, sem outro sinal. Está certo?
 
 Revisor(a): ____________________  Data: ___/___/______

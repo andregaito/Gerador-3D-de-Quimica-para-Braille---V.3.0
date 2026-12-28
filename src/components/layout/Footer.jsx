@@ -9,7 +9,7 @@ const Footer = ({ theme }) => (
       <div className="flex items-center space-x-4">
         <img src={iconeAcessibilidade} alt="Símbolo de Acessibilidade" className="w-10 h-10 object-contain opacity-80 flex-shrink-0" />
         <div className="text-left">
-          <h3 className="text-base sm:text-lg font-bold text-white">Química ao Alcance das Mãos:</h3>
+          <h2 className="text-base sm:text-lg font-bold text-white">Química ao Alcance das Mãos:</h2>
           <p className="text-sm text-slate-300 mb-1">Gerador 3D de Química para Braille</p>
           <p className="text-xs text-slate-300">
             Criado por <a href="https://www.linkedin.com/in/andre-gaito-2a58151b1/" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 transition-colors" style={{ color: theme.corNoEscuro }}>André Vinnicios S. Gaito</a>

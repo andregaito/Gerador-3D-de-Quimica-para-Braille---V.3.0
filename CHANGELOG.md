@@ -14,6 +14,32 @@ Categorias usadas em cada versão:
 - **Removido**: algo que saiu do site ou do código.
 - **Manutenção**: organização interna do código, sem efeito visível.
 
+## [3.25.0] - 2026-12-28
+
+Letras gregas e novos sinais nos botões do Gerador Braille, e as correções de Braille e de código do relatório da v3.24.1.
+
+### Adicionado
+- **Gerador Braille**: botões `°`, `↓` e `↑` em "Sinais" e uma linha nova, "Letras gregas", logo abaixo, com α β γ δ ε ζ η θ ι κ λ μ ν ξ ο π.
+- **Braille**: fórmulas gerais da química orgânica (`CnH2n+2`, `CₙH₂ₙ`, `CnH2n+1OH`), como no item 2.1 da Grafia Química Braille, e polímeros (`(C2H4)n`).
+- **Braille**: radical R em grupos orgânicos (`R-OH`, `R-COOH`, `R-O-R'`, `RCOOH`).
+- **Como o gerador entendeu**: `1s2 2s2 2p6` ganha a sugestão de trocar por `1s² 2s² 2p⁶`.
+
+### Corrigido
+- **Braille**: `⁹⁹ᵐTc` não perde mais a letra m, e `10^23` é lido como 10²³.
+- **Braille**: medidas como `J·K⁻¹` não são mais tratadas como sigla em caixa alta.
+- **Tradutor de Braille para texto**: lê `ferro(III)`, `CH3-C(=O)-OH`, as fórmulas gerais, o radical R e os sinais `°`, `↑` e `↓` sozinhos.
+
+### Acessibilidade
+- O título principal de cada página, para leitores de tela, é o nome da página, e não mais o nome do site. Os subtítulos seguem a mesma ordem.
+- O nome lido no logotipo do topo e no seletor de elemento dos Giroscópios contém o texto que aparece na tela, para quem usa comando de voz.
+
+### Desempenho
+- O rodapé não se desloca mais enquanto a página carrega.
+
+### Manutenção
+- Ficha de revisão para o IBC atualizada para esta versão, com os sinais novos.
+- Testes para as fórmulas gerais, o radical R, os botões novos e o título de cada página.
+
 ## [3.24.2] - 2026-12-28
 
 Correção da página inicial e das cargas no meio de uma fórmula em Braille.

@@ -120,8 +120,8 @@ export const checarSugestaoQuimica = (texto) => {
 
   const especie = analisarEspecie(limpo);
   if (!especie || especie.coeficiente) return null;
-  // Isótopos, ligações, hidratos e C-14 têm as próprias notas (notasDeLeitura.js).
-  if (especie.literal || especie.radical || especie.partes.some(p => ['massa', 'atomico', 'ligacao', 'adicao'].includes(p.tipo))) return null;
+  // Isótopos, ligações, fórmulas gerais, hidratos e C-14 têm as próprias notas (notasDeLeitura.js).
+  if (especie.literal || especie.radical || especie.partes.some(p => ['massa', 'atomico', 'ligacao', 'adicao', 'indiceGeral'].includes(p.tipo))) return null;
 
   // Íon de um elemento só (Na2+, Cl2-): confere se é uma carga comum.
   if (especie.carga && especie.elementos === 1 && especie.partes.length === 1) {

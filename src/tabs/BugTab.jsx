@@ -23,7 +23,7 @@ const BugTab = ({ theme, corPrincipal, setCorPrincipal }) => (
       </div>
     </div>
     
-    <h2 className="text-2xl font-bold text-slate-800 mb-4">Achou um Bug ou Tem uma Sugestão?</h2>
+    <h1 className="text-2xl font-bold text-slate-800 mb-4">Achou um Bug ou Tem uma Sugestão?</h1>
     
     {/* Texto principal mais largo e justificado */}
     <p className="text-slate-600 max-w-4xl mx-auto leading-relaxed mb-8 text-justify">

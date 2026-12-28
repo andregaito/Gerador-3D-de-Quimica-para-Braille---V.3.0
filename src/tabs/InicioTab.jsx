@@ -79,7 +79,7 @@ const InicioTab = ({ theme, corPrincipal, setCorPrincipal }) => {
       <div className="space-y-14 pt-2">
         {/* Materiais que já podem ser baixados */}
         <section>
-          <h3 className={TITULO_SECAO_ABA}>Escolha um material para imprimir</h3>
+          <h2 className={TITULO_SECAO_ABA}>Escolha um material para imprimir</h2>
           <ul className="mt-6 grid sm:grid-cols-2 gap-x-8 gap-y-10">
             {MATERIAIS.map(m => (
               <li key={m.para}>
@@ -99,7 +99,7 @@ const InicioTab = ({ theme, corPrincipal, setCorPrincipal }) => {
 
         {/* Produção e uso das peças */}
         <section>
-          <h3 className={TITULO_SECAO_ABA}>Da impressora para as mãos</h3>
+          <h2 className={TITULO_SECAO_ABA}>Da impressora para as mãos</h2>
           <ul className="mt-6 flex flex-wrap justify-center gap-x-6 gap-y-6">
             {EM_USO.map(f => (
               <li key={f.legenda} className="w-full sm:w-[calc(50%-0.75rem)] md:w-[calc((100%-3rem)/3)]">
@@ -112,7 +112,7 @@ const InicioTab = ({ theme, corPrincipal, setCorPrincipal }) => {
 
         {/* Peças impressas que ainda não têm arquivo no site */}
         <section>
-          <h3 className={TITULO_SECAO_ABA}>Outras peças que já imprimimos</h3>
+          <h2 className={TITULO_SECAO_ABA}>Outras peças que já imprimimos</h2>
           <p className={`mt-2 ${TEXTO}`}>Estes modelos ainda não têm arquivo para baixar no site.</p>
           <ul className="mt-6 grid grid-cols-1 min-[600px]:grid-cols-2 md:grid-cols-3 gap-x-4 gap-y-6 sm:gap-x-6">
             {OUTRAS_PECAS.map(p => (
@@ -133,7 +133,7 @@ const InicioTab = ({ theme, corPrincipal, setCorPrincipal }) => {
             className="w-full aspect-[4/3] object-cover rounded-lg"
           />
           <div className="space-y-4">
-            <h3 className={TITULO_SECAO_ABA}>Como o projeto começou</h3>
+            <h2 className={TITULO_SECAO_ABA}>Como o projeto começou</h2>
             <p className={TEXTO}>
               André Gaito, licenciando em Química na UFRJ, começou a unir impressão 3D e ensino de química entre 2023 e 2024, como hobby. A ideia virou seu trabalho de conclusão de curso e esta plataforma aberta e gratuita.
             </p>
@@ -154,7 +154,7 @@ const InicioTab = ({ theme, corPrincipal, setCorPrincipal }) => {
             <figcaption className={`mt-2 ${TEXTO}`}>Raissa Ecard em visita ao IBC, em 2026</figcaption>
           </figure>
           <div className="space-y-4">
-            <h3 className={TITULO_SECAO_ABA}>Parcerias</h3>
+            <h2 className={TITULO_SECAO_ABA}>Parcerias</h2>
             <ul className={`space-y-3 ${TEXTO}`}>
               <li><strong>Instituto Benjamin Constant (IBC):</strong> aprovou o projeto, recebeu nossas primeiras visitas em 2026 e terá as atividades oficiais em 2027.</li>
               <li><strong>Instituto Federal do Rio de Janeiro (IFRJ)</strong></li>

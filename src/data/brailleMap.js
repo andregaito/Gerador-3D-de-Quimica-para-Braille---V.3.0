@@ -59,6 +59,8 @@ export const BRAILLE_MAP = {
   // Indicadores de posição (Grafia Química, cap. 3; CMU): número de massa e
   // expoente em cima, número atômico e índice geral embaixo.
   indicadorSuperior: [1, 6], indicadorInferior: [3, 4],
+  // Parênteses auxiliares do CMU, usados no índice das fórmulas gerais (Grafia Química, 2.1).
+  parentesesAuxiliares: { abre: [2, 6], fecha: [3, 5] },
   // Grafia Química, 8.1: ligações horizontais.
   ligacoes: { 1: [[5], [2]], 2: [[5, 6], [2, 3]], 3: [[4, 5, 6], [1, 2, 3]] },
   // Grafia Química, cap. 10 (radical livre).

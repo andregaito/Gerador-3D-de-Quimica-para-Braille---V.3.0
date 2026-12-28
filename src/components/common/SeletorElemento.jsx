@@ -78,10 +78,10 @@ const SeletorElemento = ({ valor, onSelecionar, modificado, cor, corSobre = '#ff
         onClick={() => (aberto ? setAberto(false) : abrir())}
         aria-haspopup="listbox"
         aria-expanded={aberto}
-        aria-label={`Elemento pré-definido: ${atual ? `${atual.nome}, número atômico ${atual.numero}` : 'nenhum, giroscópio personalizado'}${modificado ? ', com alterações' : ''}. Abrir a lista de elementos`}
         className="w-full flex items-center justify-between gap-3 px-4 py-3 bg-white border-2 rounded-lg text-left shadow-sm hover:bg-slate-50 transition-colors"
         style={{ borderColor: cor }}
       >
+        <span className="sr-only">Elemento pré-definido: </span>
         {atual ? (
           <span className="flex items-center gap-3 min-w-0">
             <span className="w-11 h-11 flex-shrink-0 rounded-md flex flex-col items-center justify-center font-bold leading-none" style={{ backgroundColor: cor, color: corSobre }}>
@@ -96,7 +96,8 @@ const SeletorElemento = ({ valor, onSelecionar, modificado, cor, corSobre = '#ff
         ) : (
           <span className="font-semibold text-slate-700">Personalizado (elemento fictício)</span>
         )}
-        <ChevronDown className={`w-5 h-5 text-slate-600 flex-shrink-0 transition-transform ${aberto ? 'rotate-180' : ''}`} />
+        <span className="sr-only">. Abrir a lista de elementos</span>
+        <ChevronDown aria-hidden="true" className={`w-5 h-5 text-slate-600 flex-shrink-0 transition-transform ${aberto ? 'rotate-180' : ''}`} />
       </button>
 
       {aberto && (

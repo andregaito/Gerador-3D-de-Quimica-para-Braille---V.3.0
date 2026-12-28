@@ -216,21 +216,21 @@ const DadosRadioativosTab = ({ theme, corPrincipal, setCorPrincipal }) => {
       />
 
       <div className="space-y-4">
-        <h3 className="text-xl font-bold text-slate-800">O Experimento Estatístico</h3>
+        <h2 className="text-xl font-bold text-slate-800">O Experimento Estatístico</h2>
         <p className="leading-relaxed text-justify">
           O material didático "Dados Radioativos" é um experimento prático desenvolvido para ensinar os conceitos de decaimento radioativo e tempo de meia-vida através da estatística. Utilizando a probabilidade de rolagem de dados com faces customizadas, os estudantes conseguem visualizar e quantificar um fenômeno químico microscópico de forma tátil e totalmente interativa.
         </p>
       </div>
       
       <div className="space-y-4">
-        <h3 className="text-xl font-bold text-slate-800">Mecânica do Jogo</h3>
+        <h2 className="text-xl font-bold text-slate-800">Mecânica do Jogo</h2>
         <p className="leading-relaxed text-justify">
           Para iniciar, o aluno pode utilizar dados físicos ou clicar no botão <strong>Jogar Dados</strong> para simular os lançamentos digitalmente. Todo dado que exibir o símbolo radioativo virado para cima representa um núcleo que sofreu decaimento e deve ser retirado. O processo é repetido a cada rodada até que todos os dados decaiam a zero.
         </p>
       </div>
       
       <div className="space-y-4 mb-8">
-        <h3 className="text-xl font-bold text-slate-800">Análise Gráfica e Meia-Vida</h3>
+        <h2 className="text-xl font-bold text-slate-800">Análise Gráfica e Meia-Vida</h2>
         <p className="leading-relaxed text-justify">
           Com os resultados anotados após cada lançamento, o estudante constrói um gráfico relacionando o número de rodadas com os dados restantes para encontrar a meia-vida do conjunto. Ao final do jogo, é possível comparar a curva de decaimento experimental com a equação teórica, como: {"N(t) = " + quantidadeInicial + "e^{-" + lambdaFormatado + "t}"} para o cenário escolhido, permitindo assim avaliar a precisão matemática e idealidade (R²) do experimento.
         </p>
@@ -239,7 +239,7 @@ const DadosRadioativosTab = ({ theme, corPrincipal, setCorPrincipal }) => {
       <div className="pt-6 border-t border-slate-200">
         
         <div className="flex flex-col lg:flex-row items-center justify-between mb-8 bg-slate-50 p-5 rounded-lg border border-slate-200 shadow-sm gap-6">
-          <h3 className="text-xl font-bold text-slate-800">Configurações da Simulação</h3>
+          <h2 className="text-xl font-bold text-slate-800">Configurações da Simulação</h2>
           <div className="flex flex-wrap items-center gap-4">
             <div className="flex items-center gap-3">
               <label htmlFor="input-faces" className="font-semibold text-slate-700">Faces Radioativas:</label>
@@ -432,9 +432,9 @@ const DadosRadioativosTab = ({ theme, corPrincipal, setCorPrincipal }) => {
 
         {/* === SEÇÃO FÍSICA E IMPRESSÃO 3D === */}
         <div className="mt-12 pt-8 border-t border-slate-200">
-          <h3 className="text-xl font-bold text-slate-800 mb-4">
+          <h2 className="text-xl font-bold text-slate-800 mb-4">
             Versão Física: Fabricação em Impressão 3D
-          </h3>
+          </h2>
           
           <p className="text-slate-700 mb-6 leading-relaxed text-justify">
             Produza seu próprio conjunto de Dados Radioativos. O arquivo <strong>3MF</strong> disponibilizado contém todas as placas organizadas, numeradas e nomeadas por tipo de conjunto, além do case de armazenamento para os 216 dados. O estojo foi projetado com marcações em Braille para garantir acessibilidade a alunos com deficiência visual.
@@ -476,7 +476,7 @@ const DadosRadioativosTab = ({ theme, corPrincipal, setCorPrincipal }) => {
 
           {/* Instruções de Hardware */}
           <div className="bg-slate-50 p-6 rounded-lg mb-8 border border-slate-200">
-            <h3 className="font-bold text-lg mb-3 text-slate-800">Compatibilidade de Impressão</h3>
+            <h2 className="font-bold text-lg mb-3 text-slate-800">Compatibilidade de Impressão</h2>
             <p className="text-slate-700 mb-3 text-justify">Há dois arquivos 3MF prontos, um para cada tipo de impressora. Escolha o da sua máquina:</p>
             <ul className="list-disc pl-5 text-slate-700 space-y-2">
               <li><strong>Impressoras de uma cor (ex.: Creality Ender-3 V3 KE, Bambu Lab sem AMS):</strong> use o arquivo <em>monocor</em>. Ele já vem preparado para imprimir com um único filamento; se quiser os símbolos coloridos, adicione uma pausa (M600) na camada dos textos e troque o filamento à mão.</li>
@@ -518,7 +518,7 @@ const DadosRadioativosTab = ({ theme, corPrincipal, setCorPrincipal }) => {
           </div>
 
           {/* Montagem: visualizador 3D à esquerda, foto e passo a passo à direita */}
-          <h3 className="font-bold text-lg mb-4 text-slate-800">Montagem e Resultado</h3>
+          <h2 className="font-bold text-lg mb-4 text-slate-800">Montagem e Resultado</h2>
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
             <div className="bg-white p-4 rounded-lg border border-slate-200 shadow-sm">
               <MontagemDado3D theme={theme} />
