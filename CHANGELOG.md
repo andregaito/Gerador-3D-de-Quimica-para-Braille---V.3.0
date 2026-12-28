@@ -14,6 +14,23 @@ Categorias usadas em cada versão:
 - **Removido**: algo que saiu do site ou do código.
 - **Manutenção**: organização interna do código, sem efeito visível.
 
+## [3.25.2] - 2026-12-28
+
+Correção das partículas nucleares em Braille e das falhas menores do relatório da v3.25.1.
+
+### Corrigido
+- **Braille**: em partículas das equações nucleares (`⁴₂α`, `¹₀n`, `⁰₋₁β`), o número de baixo vem antes do de cima, como nos elementos (Grafia Química Braille, cap. 3). Antes saía na ordem trocada. Peças com esses casos precisam ser geradas de novo.
+- **Braille**: `β⁻`, `β⁺` e `α²⁺` usam o indicador de carga, o ponto 5, como o elétron.
+- **Braille**: `R-X` é lido como fórmula, e equações genéricas sem espaços (`A+B→C`) não viram sigla.
+- **Tradutor de Braille para texto**: lê as partículas com os dois números, `β⁻` e `e⁺`.
+
+### Acessibilidade
+- **Arco-Íris (RGB)**: o texto do menu e dos botões mantém o contraste mínimo durante todo o ciclo de cores.
+- **Dados Radioativos**: a tabela de tempos de impressão recebe o foco do teclado, para rolar em telas estreitas.
+
+### Manutenção
+- Ficha de revisão para o IBC com as partículas nucleares e duas perguntas novas.
+
 ## [3.25.1] - 2026-12-28
 
 ### Corrigido

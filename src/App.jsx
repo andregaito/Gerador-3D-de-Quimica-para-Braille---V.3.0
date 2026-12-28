@@ -116,6 +116,12 @@ export default function App() {
     definirLetrasGrandes(altoContraste);
   }, [altoContraste]);
 
+  // Modo RGB ligado: o CSS tira a transição de cor do menu e dos botões (index.css).
+  useEffect(() => {
+    if (modoRGB) document.documentElement.dataset.rgb = 'sim';
+    else delete document.documentElement.dataset.rgb;
+  }, [modoRGB]);
+
   // Tema preto: avisos, campos e textos cinza trocam para as versões de fundo
   // escuro (cores em tailwind.config.js).
   const temaEscuro = ehTemaEscuro(theme);

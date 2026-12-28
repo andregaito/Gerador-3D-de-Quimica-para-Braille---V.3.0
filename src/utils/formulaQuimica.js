@@ -224,7 +224,7 @@ function analisarCorpo(s) {
       const duas = ehMinuscula(chars[i + 1] || '') ? c + chars[i + 1] : null;
       let simbolo;
       if (duas && SIMBOLOS_ELEMENTOS.has(duas)) simbolo = duas;
-      else if (SIMBOLOS_ELEMENTOS.has(c) || (c === 'R' && temGrupoR)) simbolo = c;
+      else if (SIMBOLOS_ELEMENTOS.has(c) || (c === 'R' && temGrupoR) || (c === 'X' && temGrupoR)) simbolo = c; // R-X: X é um halogênio qualquer
       else return null;
       i += simbolo.length;
       // Grafia Química, cap. 3: número atômico primeiro, depois o de massa.
