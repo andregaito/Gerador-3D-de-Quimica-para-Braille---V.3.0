@@ -57,7 +57,7 @@ const SaibaMaisTab = ({ theme, corPrincipal, setCorPrincipal }) => (
         Com grande satisfação, atuamos em estreita parceria com o <a href="https://www.instagram.com/projetoatomizando/" target="_blank" rel="noopener noreferrer" className="font-semibold hover:underline" style={{ color: theme.corTexto }}>Projeto Atomizando (@projetoatomizando)</a>, uma brilhante iniciativa de extensão e divulgação científica da Universidade Federal do Rio de Janeiro (UFRJ). O Atomizando se destaca por aproximar a química do dia a dia e das escolas através de dinâmicas lúdicas, metodologias ativas e experimentação, tornando a aprendizagem muito mais interativa e estimulante.
       </p>
       <p className={TEXTO_ABA}>
-        Na parceria com o Instituto Benjamin Constant (IBC), a <strong>Profa. Dra. Fernanda das Neves Costa</strong> (IPPN/UFRJ), coordenadora do Atomizando, responde pela documentação institucional que autoriza as atividades do projeto no Instituto.
+        Na parceria com o Instituto Benjamin Constant (IBC), a <strong>Profa. Dra. Fernanda das Neves Costa</strong> (IPPN/UFRJ), coordenadora do Atomizando, responde pela articulação institucional e trâmites acadêmicos.
       </p>
     </SecaoAba>
   </PainelAba>

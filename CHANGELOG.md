@@ -14,6 +14,11 @@ Categorias usadas em cada versão:
 - **Removido**: algo que saiu do site ou do código.
 - **Manutenção**: organização interna do código, sem efeito visível.
 
+## [3.23.2] - 2026-12-27
+
+### Alterado
+- **Equipe** e **Saiba Mais**: textos sobre a Profa. Dra. Fernanda das Neves Costa revisados.
+
 ## [3.23.1] - 2026-12-27
 
 Ajustes no modo de alto contraste (óculos).
