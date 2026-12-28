@@ -14,6 +14,20 @@ Categorias usadas em cada versão:
 - **Removido**: algo que saiu do site ou do código.
 - **Manutenção**: organização interna do código, sem efeito visível.
 
+## [3.23.3] - 2026-12-27
+
+Autoria do projeto mais clara no site e no GitHub.
+
+### Adicionado
+- **Sobre o Projeto**: seção "Como o Projeto Surgiu", com o criador do projeto, o começo como hobby e o caminho até as parcerias com o IBC e o IFRJ. Entra no lugar de "Inovação em Equipamentos de Laboratório".
+- **Google**: os dados do site informam quem criou o projeto.
+- **GitHub**: arquivo `CITATION.cff`, que cria o botão "Cite this repository".
+
+### Alterado
+- **Equipe**: coordenação geral do projeto com André Gaito; Profa. Dra. Fernanda das Neves Costa na coordenação institucional da parceria com o IBC.
+- **Saiba Mais**: texto sobre as primeiras validações das peças.
+- **README**: reorganizado, com autoria, origem do projeto, equipe, como citar e direitos autorais.
+
 ## [3.23.2] - 2026-12-27
 
 ### Alterado

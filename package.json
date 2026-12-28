@@ -1,7 +1,9 @@
 {
   "name": "gerador-braille",
+  "author": "André Vinnicios S. Gaito",
+  "license": "AGPL-3.0",
   "private": true,
-  "version": "3.23.2",
+  "version": "3.23.3",
   "type": "module",
   "engines": {
     "node": ">=20.19"

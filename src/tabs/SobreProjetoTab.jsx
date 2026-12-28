@@ -17,8 +17,10 @@ const SobreProjetoTab = ({ theme, corPrincipal, setCorPrincipal }) => (
       <p className={TEXTO_ABA}>O Gerador 3D de Química para Braille nasceu para ser uma ponte entre a tecnologia de prototipagem rápida e a educação inclusiva. Através desta plataforma <strong>Open Source</strong>, qualquer professor, escola ou laboratório maker pode digitar uma fórmula e gerar uma matriz tátil digital (STL) em segundos. O que antes demorava semanas para ser encomendado, agora pode ser fabricado na própria escola via impressão 3D, sob demanda e com baixo custo.</p>
     </SecaoAba>
     
-    <SecaoAba titulo="Inovação em Equipamentos de Laboratório">
-      <p className={TEXTO_ABA}>Acreditamos que a tecnologia assistiva deve ser ágil e escalável. Este gerador é o primeiro passo de uma visão de startup mais ampla focada na criação de equipamentos de laboratório adaptados e materiais didáticos inovadores. Nosso objetivo é consolidar um ecossistema onde o design de hardware torne os laboratórios de ciências espaços 100% acessíveis.</p>
+    <SecaoAba titulo="Como o Projeto Surgiu">
+      <p className={TEXTO_ABA}>O Química ao Alcance das Mãos foi idealizado e é desenvolvido por <strong>André Vinnicios S. Gaito</strong>, licenciando em Química na Universidade Federal do Rio de Janeiro (UFRJ). Tudo começou entre o fim de 2023 e o início de 2024, como um hobby que unia impressão 3D e ensino de química.</p>
+      <p className={TEXTO_ABA}>O hobby cresceu: deu origem ao Trabalho de Conclusão de Curso do André, sobre impressão 3D, ludicidade e acessibilidade no ensino de química, ganhou esta plataforma aberta e gratuita e reuniu uma equipe de professores e estudantes. Hoje é um projeto formal, com parcerias com o <strong>Instituto Benjamin Constant (IBC)</strong>, que aprovou o projeto e receberá as atividades oficiais em 2027, e com o <strong>Instituto Federal do Rio de Janeiro (IFRJ)</strong>.</p>
+      <p className={TEXTO_ABA}>Do hobby à parceria institucional, a convicção é a mesma: a tecnologia assistiva deve ser ágil e escalável. Nosso objetivo é consolidar um ecossistema onde o design de hardware torne os laboratórios de ciências espaços 100% acessíveis.</p>
     </SecaoAba>
   </PainelAba>
 );
