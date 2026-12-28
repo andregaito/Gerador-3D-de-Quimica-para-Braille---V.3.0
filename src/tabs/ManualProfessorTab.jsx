@@ -8,7 +8,7 @@ const LINK_SUGESTAO = `mailto:${EMAIL_PROJETO}?subject=${encodeURIComponent('Man
 
 const PlanoDeAula = ({ plano, theme }) => (
   <article className="border-t border-slate-200 pt-4 space-y-2">
-    <h5 className="font-bold text-slate-900">{plano.titulo}</h5>
+    <h4 className="font-bold text-slate-900">{plano.titulo}</h4>
     {(plano.etapa || plano.duracao) && <p className="text-sm text-slate-600">{[plano.etapa, plano.duracao].filter(Boolean).join(' · ')}</p>}
     {plano.objetivo && <p><strong>Objetivo:</strong> {plano.objetivo}</p>}
     {plano.passos?.length > 0 && <ol className="list-decimal pl-6 space-y-1">{plano.passos.map(p => <li key={p}>{p}</li>)}</ol>}
@@ -35,7 +35,7 @@ const ManualProfessorTab = ({ theme, corPrincipal, setCorPrincipal }) => (
       <ul className="space-y-4">
         {KITS_MANUAL.map(kit => (
           <li key={kit.path} className="p-5 rounded-lg border-2 bg-white/60 space-y-3" style={{ borderColor: theme.bordaGeral }}>
-            <h4 className="text-lg font-bold text-slate-900">{kit.nome}</h4>
+            <h3 className="text-lg font-bold text-slate-900">{kit.nome}</h3>
             <p>{kit.temas}</p>
             {kit.planos.length === 0
               ? <p className="text-sm text-slate-600">Plano de aula em preparação.</p>

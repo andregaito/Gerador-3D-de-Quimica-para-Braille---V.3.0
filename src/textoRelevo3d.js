@@ -179,8 +179,8 @@ export function contornosParaGeom2(contornos) {
 // dígitos/sinais menores, rebaixados ou elevados, em vez de depender do glifo
 // da fonte (muitas fontes não têm esses caracteres ou os desenham finos
 // demais para imprimir).
-const SUBSCRITOS = { '₀': '0', '₁': '1', '₂': '2', '₃': '3', '₄': '4', '₅': '5', '₆': '6', '₇': '7', '₈': '8', '₉': '9', '₊': '+', '₋': '\u2212' };
-const SOBRESCRITOS = { '⁰': '0', '¹': '1', '²': '2', '³': '3', '⁴': '4', '⁵': '5', '⁶': '6', '⁷': '7', '⁸': '8', '⁹': '9', '⁺': '+', '⁻': '\u2212' };
+const SUBSCRITOS = { '₀': '0', '₁': '1', '₂': '2', '₃': '3', '₄': '4', '₅': '5', '₆': '6', '₇': '7', '₈': '8', '₉': '9', '₊': '+', '₋': '\u2212', 'ₙ': 'n', 'ₘ': 'm', 'ₓ': 'x' };
+const SOBRESCRITOS = { '⁰': '0', '¹': '1', '²': '2', '³': '3', '⁴': '4', '⁵': '5', '⁶': '6', '⁷': '7', '⁸': '8', '⁹': '9', '⁺': '+', '⁻': '\u2212', 'ᵐ': 'm' };
 const ESCALA_INDICE = 0.62;      // Tamanho do subscrito/sobrescrito em relação ao normal
 const DESCIDA_SUBSCRITO = 0.16;  // Quanto o subscrito desce, em frações do tamanho da fonte
 const SUBIDA_SOBRESCRITO = 0.32; // Quanto o sobrescrito sobe, em frações do tamanho da fonte

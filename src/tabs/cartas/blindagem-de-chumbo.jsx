@@ -33,18 +33,18 @@ const BlindagemDeChumboTab = ({ theme, corPrincipal, setCorPrincipal }) => {
       )}
 
       <section className="space-y-4 leading-relaxed text-justify">
-        <h3 className="text-xl font-bold text-slate-800">Princípio Químico e Físico</h3>
+        <h2 className="text-xl font-bold text-slate-800">Princípio Químico e Físico</h2>
         <p>
           O chumbo (<strong className="text-slate-900">Pb</strong>, número atômico Z = 82) possui alta densidade (11,34 g/cm³) e elevada seção de choque para absorção de radiação ionizante, como raios gama e raios X.
         </p>
 
-        <h3 className="text-xl font-bold text-slate-800">Mecanismo de Atenuação</h3>
+        <h2 className="text-xl font-bold text-slate-800">Mecanismo de Atenuação</h2>
         <p>
           Devido ao seu alto número atômico, a interação da radiação com os elétrons das camadas internas do átomo de chumbo ocorre predominantemente por <strong className="text-slate-900">Efeito Fotoelétrico</strong> e <strong className="text-slate-900">Espalhamento Compton</strong>, reduzindo a intensidade do feixe incidente.
         </p>
 
         <div className="border-l-4 bg-slate-50 p-4 rounded-r-lg" style={{ borderColor: theme.corTexto }}>
-          <h4 className="font-bold text-slate-900">Efeito no Jogo:</h4>
+          <h3 className="font-bold text-slate-900">Efeito no Jogo:</h3>
           <p className="mt-1 text-slate-700">
             Anula o dano de ataques baseados em decaimento radioativo (alfa, beta ou gama) desferidos contra o jogador nesta rodada.
           </p>

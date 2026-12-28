@@ -13,6 +13,8 @@
 //   isótopo      ¹⁴C     -> indicador de posição + número antes do símbolo
 //   ligação      CH3-CH3 -> simples, dupla (=) ou tripla (≡)
 //   hidrato      CuSO4·5H2O -> ponto + coeficiente
+//   fórmula geral CnH2n+2 -> indicador de índice inferior + expressão com n
+//   radical R    R-OH, RCOOH -> letra R no lugar de uma cadeia carbônica
 //
 // Esse mesmo resultado alimenta o tradutor Braille (brailleParser.js), o
 // corretor de fórmulas (chemSuggestions.js) e o nome do arquivo baixado.
@@ -31,6 +33,7 @@ export const SIMBOLOS_ELEMENTOS = new Set([
 
 export const SUBSCRITOS = '₀₁₂₃₄₅₆₇₈₉';
 export const SOBRESCRITOS = '⁰¹²³⁴⁵⁶⁷⁸⁹';
+export const LETRAS_SUBSCRITAS = { 'ₙ': 'n', 'ₘ': 'm', 'ₓ': 'x' }; // índices com letra: CₙH₂ₙ₊₂, SiOₓ
 const SINAIS_SOBRESCRITOS = { '⁺': '+', '⁻': '-' };
 const MENOS = /[-\u2212\u2013]/; // hífen, sinal de menos (−) e meia-risca (–)
 
@@ -51,6 +54,31 @@ export const formatarFracao = (n) => Object.keys(FRACOES).find(f => FRACOES[f] =
 
 // Coeficiente: 2, 1/2, ½, 1½, 0,5 - seguido do começo de uma fórmula.
 const COEFICIENTE = new RegExp(`^(\\d+/\\d+|\\d+[,.]\\d+|\\d*[½⅓⅔¼¾]|\\d+)(?=[A-Z([${SUP}${SUBSCRITOS}])`);
+
+// ---- Fórmulas gerais da química orgânica (Grafia Química, item 2.1) ----
+// Um algarismo ou parêntese antes do n (H2n, (CH2)n) mostra que o n é índice.
+const TEM_INDICE_N = /[A-Za-z)\]][\d₀-₉]+n(?![a-z])|[)\]]n(?![a-z])|ₙ/;
+const INDICE_COM_N = /([A-Z][a-z]?|[)\]])([\d₀-₉]*)([nₙ])(?![a-z])(?:([+₊\-−–₋])([\d₀-₉]+))?/g;
+/** Índice geral completo, em caracteres comuns: n, 2n, 2n+2, 2n-2. */
+const INDICE_GERAL = /^\d*[nmx]([+-]\d+)?$/;
+
+/**
+ * Passa os índices com a letra n para subscrito: "CnH2n+2" -> "CₙH₂ₙ₊₂".
+ * Sem outro índice com n, "Cn", "Mn" e "Zn" continuam sendo elementos.
+ */
+export function normalizarFormulaGeral(s) {
+  if (!TEM_INDICE_N.test(s)) return s;
+  return s.replace(INDICE_COM_N, (tudo, antes, digitos, n, sinal, numero) => {
+    // ZnCl2n: o "Zn" é o zinco. Só "Cn" vira carbono com índice (o copernício não forma cadeias).
+    if (n === 'n' && !digitos && antes !== 'C' && SIMBOLOS_ELEMENTOS.has(`${antes}n`)) return tudo;
+    const soma = sinal ? ('+₊'.includes(sinal) ? '₊' : '₋') + paraSubscrito(deSubscrito(numero)) : '';
+    return `${antes}${paraSubscrito(deSubscrito(digitos))}ₙ${soma}`;
+  });
+}
+
+// Grupo R escrito sem o traço da ligação: ROH, RCOOH, RNH2.
+const RADICAL_SEM_TRACO = /^R(COOH|COOR|COO|CHO|CONH[2₂]|OH|NH[2₂]|SH)$/;
+
 const PONTO_DE_ADICAO = /[·•∙⋅.]/; // CuSO4·5H2O (também digitado com ponto comum)
 const LIGACOES = { '-': 1, '−': 1, '–': 1, '=': 2, '≡': 3 };
 
@@ -61,8 +89,9 @@ const LIGACOES = { '-': 1, '−': 1, '–': 1, '=': 2, '≡': 3 };
  * {
  *   coeficiente: '2' | '1/2' | '',
  *   partes: [ { tipo: 'elemento', simbolo }, { tipo: 'indice', valor },
+ *             { tipo: 'indiceGeral', valor: '2n+2' },                        // CnH2n+2
  *             { tipo: 'abre', char }, { tipo: 'fecha', char },
- *             { tipo: 'massa', valor, depois }, { tipo: 'atomico', valor }, // ¹⁴C, ₆C, antes do elemento
+ *             { tipo: 'massa', valor, depois, metaestavel }, { tipo: 'atomico', valor }, // ¹⁴C, ₆C, antes do elemento
  *             { tipo: 'ligacao', ordem: 1|2|3, char },                       // CH3-CH3, C=O, C≡C
  *             { tipo: 'adicao' }, { tipo: 'coeficiente', valor } ],          // CuSO4·5H2O
  *   carga: { valor: '2', sinal: '+' } | null,   // valor '' = carga unitária
@@ -81,7 +110,7 @@ const LIGACOES = { '-': 1, '−': 1, '–': 1, '=': 2, '≡': 3 };
  */
 export function analisarEspecie(palavra, { ionico = false } = {}) {
   if (!palavra) return null;
-  let s = palavra;
+  let s = normalizarFormulaGeral(palavra);
   let m;
 
   // ---- 1. Seta de gás/precipitado e estado(s) físico(s) no fim ----
@@ -179,6 +208,7 @@ function analisarCorpo(s) {
   if (!s) return null;
   const partes = [];
   const pilha = [];
+  const temGrupoR = RADICAL_SEM_TRACO.test(s) || /(^|[^A-Za-z])R[₀-₉\d]*[-−–=≡]|[-−–=≡]R(?![a-z])/.test(s);
   let elementos = 0;
   let pendentes = []; // número atômico e de massa à espera do elemento
   let i = 0;
@@ -188,30 +218,37 @@ function analisarCorpo(s) {
   while (i < chars.length) {
     const c = chars[i];
     const anterior = partes[partes.length - 1];
-    const depoisDeAtomo = anterior && ['elemento', 'indice', 'fecha'].includes(anterior.tipo);
+    const depoisDeAtomo = anterior && ['elemento', 'indice', 'indiceGeral', 'fecha'].includes(anterior.tipo);
     if (pendentes.length && !ehMaiuscula(c) && !SOBRESCRITOS.includes(c) && !SUBSCRITOS.includes(c)) return null;
     if (ehMaiuscula(c)) {
       const duas = ehMinuscula(chars[i + 1] || '') ? c + chars[i + 1] : null;
       let simbolo;
       if (duas && SIMBOLOS_ELEMENTOS.has(duas)) simbolo = duas;
-      else if (SIMBOLOS_ELEMENTOS.has(c)) simbolo = c;
+      else if (SIMBOLOS_ELEMENTOS.has(c) || (c === 'R' && temGrupoR)) simbolo = c;
       else return null;
       i += simbolo.length;
       // Grafia Química, cap. 3: número atômico primeiro, depois o de massa.
       partes.push(...pendentes.filter(p => p.tipo === 'atomico'), ...pendentes.filter(p => p.tipo === 'massa'), { tipo: 'elemento', simbolo });
       pendentes = [];
-      elementos++;
+      if (simbolo !== 'R') elementos++;
     } else if (SOBRESCRITOS.includes(c)) {
       const valor = deSobrescrito(lerEnquanto(x => SOBRESCRITOS.includes(x)));
+      // ⁹⁹ᵐTc: o m marca o isótopo metaestável
+      const metaestavel = chars[i] === 'ᵐ' ? { metaestavel: true } : {};
+      if (metaestavel.metaestavel) i++;
       if (pendentes.some(p => p.tipo === 'massa')) return null;
-      if (i < chars.length) { pendentes.push({ tipo: 'massa', valor }); continue; }
+      if (i < chars.length) { pendentes.push({ tipo: 'massa', valor, ...metaestavel }); continue; }
       // No fim (Cl³⁵) é a massa do elemento anterior: a norma escreve sempre antes do símbolo.
       if (!anterior || anterior.tipo !== 'elemento' || partes[partes.length - 2]?.tipo === 'massa') return null;
-      partes.splice(partes.length - 1, 0, { tipo: 'massa', valor, depois: true });
+      partes.splice(partes.length - 1, 0, { tipo: 'massa', valor, depois: true, ...metaestavel });
     } else if (SUBSCRITOS.includes(c) && (pendentes.length || !depoisDeAtomo)) {
       const valor = deSubscrito(lerEnquanto(x => SUBSCRITOS.includes(x)));
       if (pendentes.some(p => p.tipo === 'atomico')) return null;
       pendentes.push({ tipo: 'atomico', valor });
+    } else if (chars.slice(i).join('').match(/^[₀-₉]*[ₙₘₓ]/)) {
+      const valor = deIndiceGeral(lerEnquanto(x => SUBSCRITOS.includes(x) || LETRAS_SUBSCRITAS[x] || x === '₊' || x === '₋'));
+      if (!anterior || (anterior.tipo !== 'elemento' && anterior.tipo !== 'fecha') || !INDICE_GERAL.test(valor)) return null;
+      partes.push({ tipo: 'indiceGeral', valor });
     } else if (ehDigito(c) || SUBSCRITOS.includes(c)) {
       const valor = deSubscrito(lerEnquanto(x => ehDigito(x) || SUBSCRITOS.includes(x)));
       if (!anterior || (anterior.tipo !== 'elemento' && anterior.tipo !== 'fecha')) return null;
@@ -285,7 +322,12 @@ export function pareceFormula(especie) {
 }
 
 const paraSubscrito = (n) => [...String(n)].map(d => SUBSCRITOS[+d]).join('');
+const deIndiceGeral = (s) => [...deSubscrito(s)].map(c => LETRAS_SUBSCRITAS[c] || { '₊': '+', '₋': '-' }[c] || c).join('');
+const paraIndiceGeral = (valor) => valor.replace(/\d+/g, paraSubscrito).replace('+', '₊').replace('-', '₋')
+  .replace(/[nmx]/, l => Object.keys(LETRAS_SUBSCRITAS).find(k => LETRAS_SUBSCRITAS[k] === l));
 const paraSobrescrito = (n) => [...String(n)].map(d => SOBRESCRITOS[+d]).join('');
+
+const numeroDeMassa = (p) => paraSobrescrito(p.valor) + (p.metaestavel ? 'ᵐ' : '');
 
 /** Fórmula escrita "como no livro" (H₂SO₄, NH₄⁺, SO₄²⁻). Usada para mostrar como o site entendeu. */
 export function formatarEspecie(especie) {
@@ -294,12 +336,13 @@ export function formatarEspecie(especie) {
   especie.partes.forEach((p, i) => {
     if (p.tipo === 'elemento') texto += p.simbolo;
     else if (p.tipo === 'indice') texto += paraSubscrito(p.valor);
+    else if (p.tipo === 'indiceGeral') texto += paraIndiceGeral(p.valor);
     else if (p.tipo === 'atomico') {
       // Em tinta a massa vem primeiro (¹⁴₆C); nas celas, o número atômico.
-      const massa = especie.partes[i + 1].tipo === 'massa' ? especie.partes[i + 1].valor : '';
-      texto += paraSobrescrito(massa) + paraSubscrito(p.valor);
+      const massa = especie.partes[i + 1].tipo === 'massa' ? numeroDeMassa(especie.partes[i + 1]) : '';
+      texto += massa + paraSubscrito(p.valor);
     } else if (p.tipo === 'massa') {
-      if (especie.partes[i - 1]?.tipo !== 'atomico') texto += paraSobrescrito(p.valor);
+      if (especie.partes[i - 1]?.tipo !== 'atomico') texto += numeroDeMassa(p);
     }
     else if (p.tipo === 'adicao') texto += '·';
     else if (p.tipo === 'coeficiente') texto += formatarFracao(p.valor);
@@ -354,6 +397,7 @@ export function nomeArquivoSeguro(texto, { maximo = 60, padrao = 'modelo' } = {}
   nome = nome.replace(/([⁰¹²³⁴⁵⁶⁷⁸⁹]*)([⁺⁻])/g, (_, n, s) => `(${[...n].map(c => SOBRESCRITOS.indexOf(c)).join('')}${s === '⁺' ? '+' : '-'})`);
   // ¹⁴₆C -> 14_6C; sinais que alguns sistemas não aceitam no nome viram texto
   nome = nome.replace(/([⁰¹²³⁴⁵⁶⁷⁸⁹])(?=[₀-₉])/g, '$1_').replace(/[·•∙⋅]/g, '.').replace(/≡/g, '(tripla)');
+  nome = nome.replace(/[ₙₘₓ]/g, c => LETRAS_SUBSCRITAS[c]).replace(/₊/g, '+').replace(/₋/g, '-').replace(/ᵐ/g, 'm');
   nome = nome.replace(/[₀-₉]/g, c => String(SUBSCRITOS.indexOf(c)));
   nome = nome.replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹]/g, c => String(SOBRESCRITOS.indexOf(c)));
   nome = nome.replace(/(⇌|⇄|↔|<=>|<->)/g, '=').replace(/(→|->|⟶)/g, '-').replace(/(←|<-)/g, '-');

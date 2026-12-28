@@ -1,6 +1,6 @@
 import { BRAILLE_MAP } from '../data/brailleMap';
-import { analisarEspecie, pareceFormula, formatarEspecie, ESTADOS_FISICOS, FRACOES, SOBRESCRITOS, SUBSCRITOS } from './formulaQuimica';
-import { notasDaEspecie } from './notasDeLeitura';
+import { analisarEspecie, normalizarFormulaGeral, pareceFormula, formatarEspecie, ESTADOS_FISICOS, FRACOES, SOBRESCRITOS, SUBSCRITOS } from './formulaQuimica';
+import { notaDeSubniveis, notasDaEspecie } from './notasDeLeitura';
 
 // ============================================================================
 // TRADUTOR TEXTO -> CELAS BRAILLE (função pura: não lê nem escreve estado do React)
@@ -13,6 +13,7 @@ import { notasDaEspecie } from './notasDeLeitura';
 //
 // Regras da Grafia Química Braille (MEC, 2017) aplicadas aqui:
 //   item 2  índices na parte de baixo da cela, sem sinal de número
+//   2.1     fórmula geral (CnH2n+2): 34 + índice, com 26 e 35 em volta da soma
 //   cap. 3  número atômico (34) e depois número de massa (16), antes do símbolo
 //   item 4  coeficiente com sinal de número, colado na fórmula
 //   item 5  estado físico entre parênteses, colado na fórmula
@@ -41,6 +42,8 @@ const DESCRICAO_LIGACAO = { 1: 'Ligação simples', 2: 'Ligação dupla', 3: 'Li
 // Caracteres diferentes com o mesmo sentido (mu e micro, delta e incremento, grau e ordinal).
 const EQUIVALENTES = [
   [/℃/g, '°C'], [/℉/g, '°F'], [/º(?=\s*[CF](?![\p{L}]))/gu, '°'], [/\u00B5/g, 'μ'], [/\u2206/g, 'Δ'], [/\u2126/g, 'Ω'], [/\u212B/g, 'Å'],
+  // 10^23, m^2, 10^-3: expoente. Com o sinal depois (Fe^3+) é carga, lida em formulaQuimica.js.
+  [/(?<=[\p{L}\d)])\^([+\-−]?)(\d+)(?![\d+\-−])/gu, (_, sinal, n) => (sinal ? (sinal === '+' ? '⁺' : '⁻') : '') + [...n].map(d => SOBRESCRITOS[+d]).join('')],
   [/ς/g, 'σ'], [/ϕ/g, 'φ'], [/ϵ/g, 'ε'], [/[⋅∙]/g, '·']
 ];
 
@@ -78,6 +81,20 @@ const sinalComposto = (lista, label, description, extra = {}) => {
 const numeroCima = (digitos, descricaoSinal = 'Sinal de número', extra = {}) => {
   const out = [cela(BRAILLE_MAP.numberSign, '#', descricaoSinal, extra)];
   for (const d of digitos) out.push(cela(standardNumbers[d], d, `Número ${d}`, extra));
+  return out;
+};
+
+/** Índice com letra: Cₙ = 34 n; H₂ₙ₊₂ = 34 (26) 2n+2 (35), com os parênteses auxiliares só na soma. */
+const celasDoIndiceGeral = (valor, q) => {
+  const [, digitos, letra, sinal, numero] = valor.match(/^(\d*)([a-z])(?:([+-])(\d+))?$/);
+  const out = [cela(BRAILLE_MAP.indicadorInferior, '↓', 'Indicador de índice inferior', q)];
+  if (sinal) out.push(cela(BRAILLE_MAP.parentesesAuxiliares.abre, '(', 'Abre parêntese auxiliar', q));
+  if (digitos) out.push(...numeroCima(digitos, undefined, q));
+  out.push(cela(letters[letra], letra, `Letra ${letra}`, q));
+  if (sinal) {
+    out.push(sinal === '+' ? cela(BRAILLE_MAP.plus, '+', 'Sinal de mais', q) : cela(BRAILLE_MAP.minus, '-', 'Sinal de menos', q));
+    out.push(...numeroCima(numero, undefined, q), cela(BRAILLE_MAP.parentesesAuxiliares.fecha, ')', 'Fecha parêntese auxiliar', q));
+  }
   return out;
 };
 
@@ -152,10 +169,13 @@ function celasDaEspecie(especie) {
       if (minuscula) out.push(cela(letters[minuscula], minuscula, `Letra ${minuscula}`, q));
     } else if (p.tipo === 'indice') {
       for (const d of p.valor) out.push(cela(lowerNumbers[d], d, `Índice ${d}`, q));
+    } else if (p.tipo === 'indiceGeral') {
+      out.push(...celasDoIndiceGeral(p.valor, q));
     } else if (p.tipo === 'atomico') {
       out.push(cela(BRAILLE_MAP.indicadorInferior, '↓', 'Indicador de número atômico', q), ...numeroCima(p.valor, undefined, q));
     } else if (p.tipo === 'massa') {
       out.push(cela(BRAILLE_MAP.indicadorSuperior, '↑', 'Indicador de número de massa', q), ...numeroCima(p.valor, undefined, q));
+      if (p.metaestavel) out.push(cela(letters.m, 'm', 'Letra m (isótopo metaestável)', q));
     } else if (p.tipo === 'ligacao') {
       out.push(...sinalComposto(BRAILLE_MAP.ligacoes[p.ordem], p.char, DESCRICAO_LIGACAO[p.ordem], q));
     } else if (p.tipo === 'adicao') {
@@ -200,7 +220,7 @@ function celasDoTexto(palavra, ignorados) {
   const soLetras = chars.filter(ehLetra);
   // Palavra inteira em maiúsculas (UFRJ, QUÍMICA): sinal de caixa alta (46 46) uma vez só.
   const temDipolo = /δ[⁺⁻]/.test(palavra); // Hδ⁺-Oδ⁻ são símbolos de elementos, não uma sigla
-  const caixaAlta = soLetras.length >= 2 && soLetras.every(c => c === c.toUpperCase()) && !temDipolo;
+  const caixaAlta = soLetras.length >= 2 && !palavra.includes('·') && soLetras.every(c => c === c.toUpperCase()) && !temDipolo;
   if (caixaAlta) {
     const grupo = novoGrupo();
     BRAILLE_MAP.capsWordIndicator.forEach((dots, i) => out.push(cela(dots, i === 0 ? '⠨⠨' : '', 'Caixa alta', { grupo })));
@@ -322,7 +342,7 @@ function separarOperadoresColados(palavra, temSeta) {
   if (ions) return ions;
   const partes = [];
   let atual = '';
-  const chars = [...palavra];
+  const chars = [...normalizarFormulaGeral(palavra)]; // o + de CnH2n+2 faz parte do índice
   for (let i = 0; i < chars.length; i++) {
     const c = chars[i];
     const resto = chars.slice(i + 1).join('');
@@ -435,6 +455,8 @@ function traduzirLinha(linha, { ignorados, interpretacoes, leitura, notas, opcoe
   });
 
   leitura.push(lida);
+  const subniveis = notaDeSubniveis(linha);
+  if (subniveis) notas.push(subniveis);
 
   // Espaços no fim da linha também viram celas vazias.
   const ultimo = tokens[tokens.length - 1];

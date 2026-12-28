@@ -6,9 +6,9 @@ import ColorTester from './ColorTester';
 // e cores. Para mudar o visual de todas as abas de uma vez, edite só aqui.
 //
 // - PainelAba:     a caixa branca com borda (padding, cantos, sombra)
-// - CabecalhoAba:  título + subtítulo na cor principal + paleta no canto,
+// - CabecalhoAba:  título da página (h1) + subtítulo na cor principal + paleta no canto,
 //                  com a linha divisória embaixo
-// - SecaoAba:      bloco de conteúdo com subtítulo (h3) e parágrafos
+// - SecaoAba:      bloco de conteúdo com subtítulo (h2) e parágrafos
 // - DestaqueAba:   caixa de aviso com barra lateral na cor principal
 // - TEXTO_ABA:     classes dos parágrafos (cor, entrelinha, justificado)
 // ============================================================================
@@ -38,7 +38,7 @@ export const CabecalhoAba = ({ theme, corPrincipal, setCorPrincipal, titulo, sub
     {/* Recuo à direita para o texto não passar por baixo da paleta */}
     <div className="pr-28 sm:pr-[140px]">
       {sobretitulo}
-      <h2 className="text-3xl font-extrabold text-slate-900 tracking-tight">{titulo}</h2>
+      <h1 className="text-3xl font-extrabold text-slate-900 tracking-tight">{titulo}</h1>
       {subtitulo && (
         <p className="text-lg font-medium mt-2 transition-colors" style={{ color: theme.corTexto }}>{subtitulo}</p>
       )}
@@ -50,10 +50,10 @@ export const CabecalhoAba = ({ theme, corPrincipal, setCorPrincipal, titulo, sub
 export const SecaoAba = ({ titulo, icone: Icone, className = '', children }) => (
   <section className={`space-y-4 ${className}`}>
     {titulo && (
-      <h3 className={`${TITULO_SECAO_ABA} flex items-center gap-2`}>
+      <h2 className={`${TITULO_SECAO_ABA} flex items-center gap-2`}>
         {Icone && <Icone className="w-5 h-5 text-slate-600" aria-hidden="true" />}
         {titulo}
-      </h3>
+      </h2>
     )}
     {children}
   </section>

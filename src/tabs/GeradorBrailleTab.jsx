@@ -26,7 +26,14 @@ const SINAIS = [
   { char: ' = ', mostrar: '=', nome: 'sinal de igual' },
   { char: ' → ', mostrar: '→', nome: 'seta de reação' },
   { char: ' ⇌ ', mostrar: '⇌', nome: 'seta de equilíbrio' },
-  { char: '≡', nome: 'ligação tripla' }
+  { char: '≡', nome: 'ligação tripla' },
+  { char: '°', nome: 'grau' },
+  { char: '↓', nome: 'seta para baixo (precipitado)' },
+  { char: '↑', nome: 'seta para cima (gás)' }
+];
+const LETRAS_GREGAS = [
+  ['α', 'alfa'], ['β', 'beta'], ['γ', 'gama'], ['δ', 'delta'], ['ε', 'épsilon'], ['ζ', 'zeta'], ['η', 'eta'], ['θ', 'teta'],
+  ['ι', 'iota'], ['κ', 'capa'], ['λ', 'lambda'], ['μ', 'mi'], ['ν', 'ni'], ['ξ', 'csi'], ['ο', 'ômicron'], ['π', 'pi']
 ];
 const mm = (n) => String(n).replace('.', ',');
 
@@ -150,6 +157,14 @@ const GeradorBrailleTab = ({ theme, corPrincipal, setCorPrincipal, autoRotate, s
               <div className="teclas flex flex-wrap gap-1.5">
                 {SINAIS.map(({ char, mostrar, nome }) => (
                   <button key={nome} type="button" onClick={() => inserirCaractere(char)} aria-label={`Inserir ${nome}`} title={nome} className="min-w-8 h-8 px-1.5 rounded-md bg-white border border-blue-200 hover:bg-blue-100 fonte-formula text-lg text-slate-800 transition-colors">{mostrar || char}</button>
+                ))}
+              </div>
+            </div>
+            <div className="grupo-de-teclas flex items-center gap-1.5 pl-6" role="group" aria-label="Inserir letra grega">
+              <span className="text-xs font-semibold mr-1 w-20 flex-shrink-0">Letras gregas:</span>
+              <div className="teclas teclas-em-duas-linhas flex flex-wrap gap-1.5">
+                {LETRAS_GREGAS.map(([char, nome]) => (
+                  <button key={char} type="button" onClick={() => inserirCaractere(char)} aria-label={`Inserir ${nome}`} title={nome} className="w-8 h-8 rounded-md bg-white border border-blue-200 hover:bg-blue-100 fonte-formula text-lg text-slate-800 transition-colors">{char}</button>
                 ))}
               </div>
             </div>

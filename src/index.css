@@ -77,6 +77,8 @@ html[data-contraste="alto"] .grupo-de-teclas { flex-direction: column; align-ite
 html[data-contraste="alto"] .grupo-de-teclas > .w-20 { width: auto; }
 html[data-contraste="alto"] .teclas { flex-wrap: nowrap; gap: 0.25rem; }
 html[data-contraste="alto"] .teclas button { flex: 1 1 0; min-width: 0; max-width: 3.5rem; height: 2.5rem; padding: 0; border-color: #000000; }
+/* As 16 letras gregas ficam em duas linhas de oito, para os botões não encolherem. */
+html[data-contraste="alto"] .teclas-em-duas-linhas { display: grid; grid-template-columns: repeat(8, minmax(0, 3.5rem)); }
 html[data-contraste="alto"] .nome-da-cela { width: 5.5rem; }
 html[data-contraste="alto"] .rotulo-e-valor { flex-wrap: wrap; }
 html[data-contraste="alto"] .grid-flow-col { grid-auto-columns: 7.5rem; }
@@ -108,7 +110,7 @@ html[data-contraste="alto"] footer {
   background: #000000;
   border-top: 4px solid #ffff00;
 }
-html[data-contraste="alto"] footer :is(h3, p) { color: #ffffff; }
+html[data-contraste="alto"] footer :is(h2, p) { color: #ffffff; }
 html[data-contraste="alto"] footer a { color: #ffff00 !important; }
 html[data-contraste="alto"] :is(footer, nav) :focus-visible {
   outline-color: #ffff00 !important;

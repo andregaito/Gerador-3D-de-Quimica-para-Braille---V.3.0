@@ -64,7 +64,7 @@ const FormularioImpressao = ({ theme }) => {
 
   return (
     <form onSubmit={enviar} className="text-left space-y-5 max-w-3xl mx-auto bg-white/60 p-5 sm:p-6 rounded-xl border border-slate-200">
-      <h4 className="text-lg font-bold text-slate-800">Imprimi, funcionou? O que o aluno achou?</h4>
+      <h3 className="text-lg font-bold text-slate-800">Imprimi, funcionou? O que o aluno achou?</h3>
       <p className="text-sm text-slate-600 text-justify">Todos os campos são opcionais. Ao clicar em enviar, seu programa de e-mail abre com o relato já escrito: é só anexar as fotos e enviar. Nada fica guardado no site.</p>
 
       <fieldset className="grid grid-cols-1 sm:grid-cols-2 gap-4">

@@ -44,7 +44,7 @@ function definirNoHead(seletor, criar, atributo, valor) {
 const meta = (atributo, nome) => () => { const m = document.createElement('meta'); m.setAttribute(atributo, nome); return m; };
 
 const CarregandoPagina = () => (
-  <p role="status" className="p-8 text-center text-slate-700 font-medium">Carregando página…</p>
+  <p role="status" className="p-8 min-h-screen text-center text-slate-700 font-medium">Carregando página…</p>
 );
 
 // Atualiza o título da aba do navegador, a descrição e o endereço canônico de

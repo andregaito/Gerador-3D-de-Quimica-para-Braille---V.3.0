@@ -37,7 +37,7 @@ const LigacaoCovalenteTab = ({ theme, corPrincipal, setCorPrincipal }) => {
             />
           </div>
           <div>
-            <h2 className="text-3xl font-extrabold text-white tracking-tight">Ligação Covalente</h2>
+            <h1 className="text-3xl font-extrabold text-white tracking-tight">Ligação Covalente</h1>
             <p className="text-lg font-medium mt-2 text-white/95 text-justify">
               Carta de Ataque: Compartilhamento Forçado
             </p>
@@ -57,7 +57,7 @@ const LigacaoCovalenteTab = ({ theme, corPrincipal, setCorPrincipal }) => {
 
       {/* Seção: O que acontece? */}
       <div className="space-y-4">
-        <h3 className="text-xl font-bold" style={{ color: corTitulo }}>O que acontece?</h3>
+        <h2 className="text-xl font-bold" style={{ color: corTitulo }}>O que acontece?</h2>
 
         {/* Diagrama da Ligação Covalente Animado (O2) em SVG */}
         <div className="bg-white p-6 rounded-xl border border-slate-200 shadow-sm flex flex-col items-center justify-center overflow-hidden">
@@ -139,7 +139,7 @@ const LigacaoCovalenteTab = ({ theme, corPrincipal, setCorPrincipal }) => {
 
       {/* Seção: Em resumo */}
       <div className="space-y-3 border-t border-slate-200 pt-6">
-        <h3 className="text-xl font-bold" style={{ color: corTitulo }}>Em resumo:</h3>
+        <h2 className="text-xl font-bold" style={{ color: corTitulo }}>Em resumo:</h2>
         <p className="leading-relaxed text-justify text-slate-700">
           Na ligação covalente, os átomos compartilham pares de elétrons da sua camada de valência para atingirem a estabilidade eletrônica (completando a regra do octeto com 8 elétrons na camada externa).
         </p>
