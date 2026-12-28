@@ -7,5 +7,5 @@ import { MODELOS } from './listaModelos';
 export const montarModelo = (id) => {
   const grafo = lerSmiles(MODELOS.find(m => m.id === id).smiles);
   // Deitada no plano da tela, para aparecer de frente ao abrir.
-  return deitar(arrumarGeometria(adicionarHidrogenios(posicionarGrafo(grafo)), { tentativas: 12, manterLados: false }));
+  return deitar(arrumarGeometria(adicionarHidrogenios(posicionarGrafo(grafo)), { tentativas: 20, manterLados: false }));
 };

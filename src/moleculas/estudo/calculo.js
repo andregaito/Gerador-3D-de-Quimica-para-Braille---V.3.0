@@ -1,5 +1,7 @@
 import { MOPAC7_LIMITS, Mopac7Error, buildMopac7Input, isElementSupported, parseMopac7Output, runMopac7Job } from 'mopac7-wasm';
 import { elemento } from '../elementos';
+import { vizinhos } from '../quimica';
+import { angulo } from '../vetores';
 import { encaixar } from './algebra';
 
 // ============================================================================
@@ -53,6 +55,18 @@ function conferir(mol) {
 
 const emTrincas = (seq) => Array.from({ length: seq.length / 3 }, (_, i) => [seq[i * 3], seq[i * 3 + 1], seq[i * 3 + 2]]);
 
+const MUDANCA_MAXIMA = 25; // graus
+/** Maior mudança de ângulo de ligação (graus) entre o desenho e a geometria relaxada. */
+function mudancaDeForma(mol, posicoes) {
+  const indice = new Map(mol.atomos.map((a, i) => [a.id, i]));
+  let maior = 0;
+  vizinhos(mol).forEach((ligados, c) => ligados.forEach((l, i) => ligados.slice(i + 1).forEach(m => {
+    const [a, b, d] = [l.id, c, m.id].map(id => indice.get(id));
+    maior = Math.max(maior, Math.abs(angulo(...[a, b, d].map(k => mol.atomos[k].p)) - angulo(...[a, b, d].map(k => posicoes[k]))));
+  })));
+  return maior;
+}
+
 /** Roda o MOPAC e devolve a listagem. */
 export async function rodar(opcoes, posicoes, palavras = []) {
   const { listing } = await runMopac7Job(buildMopac7Input({ ...opcoes, coordinates: posicoes, optimize: true, keywords: palavras }));
@@ -62,10 +76,12 @@ export async function rodar(opcoes, posicoes, palavras = []) {
 /**
  * Relaxa a geometria e lê os orbitais. Devolve:
  * { metodo, opcoes, bruto (resultado do MOPAC), posicoes (Å, no lugar do desenho),
- *   encaixe, ocupacao, cargas, dipolo }.
+ *   encaixe, ocupacao, cargas, dipolo, outraForma }.
+ * Se um método muda muito os ângulos do desenho (o AM1 deixa o ClF₃ em triângulo),
+ * o seguinte é tentado; se todos mudam, fica o primeiro, com `outraForma` ligado.
  */
 export async function calcular(mol, partida = mol.atomos.map(a => a.p)) {
-  let ultimo = null;
+  let ultimo = null; let primeiro = null;
   for (const metodo of conferir(mol)) {
     const opcoes = { elements: simbolos(mol), charge: cargaDe(mol), spin: spinDe(mol), method: metodo };
     try {
@@ -75,14 +91,18 @@ export async function calcular(mol, partida = mol.atomos.map(a => a.p)) {
       if (!bruto.converged || posicoes.length !== mol.atomos.length || !bruto.coordinates.every(Number.isFinite)) throw new Error('O cálculo não terminou.');
       const abertos = Number(listagem.match(/NO\. OF OPEN LEVELS\s*=\s*(\d+)/)?.[1] ?? 0);
       const encaixe = encaixar(posicoes, mol.atomos.map(a => a.p));
-      return {
+      const resultado = {
         metodo, opcoes, bruto, encaixe, posicoes: posicoes.map(encaixe.ponto),
         ocupacao: bruto.orbitals.map((_, i) => (i < bruto.filledLevels ? 2 : i < bruto.filledLevels + abertos ? 1 : 0)),
         cargas: Array.from(bruto.charges),
-        dipolo: opcoes.charge === 0 ? bruto.dipole?.total ?? null : null
+        dipolo: opcoes.charge === 0 ? bruto.dipole?.total ?? null : null,
+        outraForma: mudancaDeForma(mol, posicoes) > MUDANCA_MAXIMA
       };
+      if (!resultado.outraForma) return resultado;
+      primeiro ??= resultado;
     } catch (e) { ultimo = e; }
   }
+  if (primeiro) return primeiro;
   if (!(ultimo instanceof Mopac7Error)) console.error(ultimo);
   throw new ErroDeCalculo('O cálculo não chegou a um resultado para esta molécula. Confira as ligações e as cargas, use “Arrumar tudo” e tente de novo.');
 }

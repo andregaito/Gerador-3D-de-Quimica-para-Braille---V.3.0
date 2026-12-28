@@ -261,6 +261,11 @@ const EstudoMolecula = ({ mol, nomes, theme }) => {
               </div>
             </div>
           )}
+          {dados?.outraForma && (
+            <p role="status" className="text-sm font-semibold text-amber-900 bg-amber-50 border border-amber-300 rounded-lg p-3">
+              O cálculo deixou a molécula com uma forma bem diferente da desenhada. Se o desenho não estava arrumado, use “Arrumar tudo”. Se estava, este método não descreve bem a molécula, e os resultados podem não valer.
+            </p>
+          )}
           {dados?.metodo && (
             <p className="text-sm text-slate-600">
               Cálculo aproximado, feito no seu aparelho com o MOPAC 7 (método {dados.metodo}), para uma molécula isolada e com a geometria relaxada. Serve para estudar e comparar, e não substitui valores medidos.

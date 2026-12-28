@@ -1,7 +1,9 @@
 import { describe, expect, test } from 'vitest';
 import { montarModelo } from '../modelos';
 import { analisarSimetria } from '../simetria';
-import { girar } from '../vetores';
+import { MODELOS } from '../listaModelos';
+import { dominios, vizinhos } from '../quimica';
+import { angulo, girar } from '../vetores';
 
 const ESPERADOS = {
   agua: 'C2v', amonia: 'C3v', amonio: 'Td', metano: 'Td', 'gas-carbonico': 'D∞h', oxigenio: 'D∞h', 'cloreto-hidrogenio': 'C∞v',
@@ -43,3 +45,19 @@ describe('simetria', () => {
     expect(analisarSimetria({ ...m, atomos: m.atomos.map(a => (a.id === 2 ? { ...a, p: a.p.map(x => x * 1.5) } : a)) }).grupo).toBe('Cs');
   });
 });
+
+test('modelos: nenhum ângulo dos centros planos e tetraédricos fica muito fora do usual', () => {
+  MODELOS.forEach(({ id }) => {
+    const mol = montarModelo(id);
+    const posicao = new Map(mol.atomos.map(a => [a.id, a.p]));
+    const dom = dominios(mol);
+    vizinhos(mol).forEach((ligados, centro) => {
+      const lugares = dom.get(centro).n + dom.get(centro).pares;
+      if (lugares !== 3 && lugares !== 4) return;
+      ligados.forEach((l, i) => ligados.slice(i + 1).forEach(m => {
+        const graus = angulo(posicao.get(l.id), posicao.get(centro), posicao.get(m.id));
+        expect(Math.abs(graus - (lugares === 3 ? 120 : 109.5)), `${id}, átomo ${centro}`).toBeLessThan(18);
+      }));
+    });
+  });
+}, 30_000);

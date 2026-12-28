@@ -24,7 +24,10 @@ Gerador de Moléculas: orbitais, potencial eletrostático, vibrações e simetri
   - **Potencial eletrostático**: a superfície da densidade eletrônica pintada do vermelho (negativo) ao azul (positivo), com a escala em kJ/mol, os átomos dos extremos e o momento dipolar.
   - **Vibrações**: a frequência de cada vibração, o tipo de movimento (estiramento ou deformação) e as ligações que se mexem, com animação e setas.
   - **Simetria**: o grupo pontual e os eixos, planos e o centro de inversão, que podem ser mostrados um a um na molécula. Funciona com todos os elementos.
-- Os cálculos usam o MOPAC 7 (métodos AM1, PM3 e MNDO) e rodam no aparelho do visitante: nada é enviado para fora. São aproximados, e a página avisa.
+- Os cálculos usam o MOPAC 7 (métodos AM1, PM3 e MNDO) e rodam no aparelho do visitante: nada é enviado para fora. São aproximados, e a página avisa. Ela avisa também quando o método muda a forma da molécula, como no trifluoreto de cloro.
+
+### Corrigido
+- **Fenolftaleína** (modelo pronto): um dos anéis saía com um canto deformado. Quem baixou a peça na versão 4.1.0 deve gerar de novo.
 
 ### Alterado
 - O botão **Nova** passa a se chamar **Limpar**.

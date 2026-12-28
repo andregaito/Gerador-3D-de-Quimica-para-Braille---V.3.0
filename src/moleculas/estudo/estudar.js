@@ -18,7 +18,7 @@ const preparo = async (mol) => {
   atual.preparo ??= superficies.preparar(atual.base);
   return { ...superficies, preparo: atual.preparo };
 };
-const comuns = ({ metodo, posicoes, cargas, dipolo }) => ({ metodo, posicoes, cargas, dipolo });
+const comuns = ({ metodo, posicoes, cargas, dipolo, outraForma }) => ({ metodo, posicoes, cargas, dipolo, outraForma });
 
 const ESTUDOS = {
   async simetria(mol) { return analisarSimetria(mol); },
@@ -31,7 +31,7 @@ const ESTUDOS = {
   async vibracoes(mol) {
     const { base } = await doMopac(mol);
     const { vibracoes } = await import('./vibracoes');
-    return { metodo: base.metodo, ...(await vibracoes(mol, base)) };
+    return { ...comuns(base), ...(await vibracoes(mol, base)) };
   }
 };
 

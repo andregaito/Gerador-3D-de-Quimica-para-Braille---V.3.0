@@ -57,6 +57,11 @@ describe('orbitais e potencial', () => {
     expect(spinDe(montarModelo('amonio'))).toBe('singlet');
   });
 
+  test('avisa quando o método muda a forma da molécula', async () => {
+    expect((await estudar('orbitais', montarModelo('trifluoreto-cloro'))).outraForma).toBe(true); // T vira triângulo
+    expect((await estudar('orbitais', montarModelo('fenol'))).outraForma).toBe(false);
+  });
+
   test('elementos: usa outro método quando falta no AM1 e explica quando não há nenhum', async () => {
     const selano = { atomos: [{ id: 1, z: 34, q: 0, p: [0, 0, 0] }, { id: 2, z: 1, q: 0, p: [1.46, 0, 0] }, { id: 3, z: 1, q: 0, p: [0, 1.46, 0] }], ligacoes: [{ a: 1, b: 2, o: 1 }, { a: 1, b: 3, o: 1 }] };
     expect((await estudar('orbitais', selano)).metodo).toBe('PM3');
