@@ -12,6 +12,7 @@ const ELEMENTOS = [
 ];
 
 const ATALHOS = [
+  { para: '/', texto: 'Página inicial' },
   { para: '/gerador', texto: 'Gerador Braille 3D' },
   { para: '/ionicos', texto: 'Blocos Iônicos' },
   { para: '/giroscopios', texto: 'Giroscópios Atômicos' },

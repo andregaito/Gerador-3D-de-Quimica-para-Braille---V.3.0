@@ -55,7 +55,7 @@ function AnunciarTrocaDePagina({ mainRef }) {
   const primeiraRenderizacao = useRef(true);
 
   useEffect(() => {
-    const conhecida = pathname === '/' || ROTAS.some(r => `/${r.path}` === pathname.replace(/\/+$/, ''));
+    const conhecida = ROTAS.some(r => `/${r.path}` === pathname.replace(/\/+$/, ''));
     const p = dadosDaPagina(conhecida ? pathname : '/404-nao-encontrada');
     document.title = conhecida ? p.titulo : 'Página não encontrada | Química ao Alcance das Mãos';
     definirNoHead('meta[name="description"]', meta('name', 'description'), 'content', p.descricao);
@@ -150,8 +150,6 @@ export default function App() {
           <main id="conteudo" ref={mainRef} tabIndex={-1} className="flex-grow min-h-[60vh] p-4 sm:p-6 w-full max-w-5xl mx-auto focus:outline-none">
             <Suspense fallback={<CarregandoPagina />}>
               <Routes>
-                <Route path="/" element={<Navigate to="/gerador" replace />} />
-
                 {ROTAS.map(({ path, pagina: Pagina }) => (
                   <Route key={path} path={`/${path}`} element={<Pagina {...propsDasPaginas} />} />
                 ))}

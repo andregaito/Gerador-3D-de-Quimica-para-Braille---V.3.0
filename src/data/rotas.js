@@ -14,6 +14,7 @@ import { lazy } from 'react';
 //              acessadas pelo QR code da carta física)
 // ============================================================================
 
+const InicioTab = lazy(() => import('../tabs/InicioTab'));
 const GeradorBrailleTab = lazy(() => import('../tabs/GeradorBrailleTab'));
 const BlocosIonicosTab = lazy(() => import('../tabs/BlocosIonicosTab'));
 const SobreProjetoTab = lazy(() => import('../tabs/SobreProjetoTab'));
@@ -40,10 +41,12 @@ const LigacaoCovalenteTab = lazy(() => import('../tabs/cartas/ligacao-covalente'
 const MudancaPhTab = lazy(() => import('../tabs/cartas/mudanca-ph'));
 
 export const GRUPOS_MENU = {
-  materiais: { label: 'Materiais Didáticos', posicao: 1 }
+  materiais: { label: 'Materiais Didáticos', posicao: 2 }
 };
 
 export const ROTAS = [
+  // Endereço principal do site (path vazio = "/"). A logo e o nome no topo também levam para cá.
+  { path: '', label: 'Início', pagina: InicioTab },
   { path: 'gerador', label: 'Gerador Braille', pagina: GeradorBrailleTab },
 
   { path: 'ionicos', label: 'Blocos Iônicos', pagina: BlocosIonicosTab, grupo: 'materiais' },

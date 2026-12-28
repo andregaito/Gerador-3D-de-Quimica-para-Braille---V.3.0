@@ -7,6 +7,7 @@ const ler = (caminho) => readFileSync(new URL(`../../../${caminho}`, import.meta
 describe('endereço oficial do site', () => {
   it('é o domínio próprio, sem www', () => {
     expect(SITE_URL).toBe('https://quimicaaoalcancedasmaos.com.br');
+    expect(dadosDaPagina('/').url).toBe(`${SITE_URL}/`);
     expect(dadosDaPagina('/reguas').url).toBe(`${SITE_URL}/reguas`);
   });
 

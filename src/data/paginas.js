@@ -15,6 +15,12 @@ export const NOME_SITE = 'Química ao Alcance das Mãos';
 export const IMAGEM_PADRAO = `${SITE_URL}/previa-links.jpg`;
 export const DESCRICAO_PADRAO = 'Gerador 3D de Química para Braille: converte fórmulas químicas e textos em modelos STL para impressão 3D e leitura tátil, seguindo a Grafia Química Braille para Uso no Brasil.';
 
+// Endereço principal ("/"): usa o próprio index.html, por isso fica fora de PAGINAS.
+export const PAGINA_INICIAL = {
+  titulo: `${NOME_SITE}: materiais 3D em Braille`,
+  descricao: 'Materiais didáticos de química em impressão 3D, com relevo e Braille, gratuitos para professores e escolas. Personalize, baixe e imprima.'
+};
+
 export const PAGINAS = {
   gerador: { titulo: 'Gerador Braille', descricao: DESCRICAO_PADRAO, prioridade: 1.0 },
   ionicos: { titulo: 'Blocos Iônicos', descricao: 'Gere blocos de encaixe para ensinar ligação iônica, valência e balanceamento, com fórmula em relevo e Braille opcional. Arquivos STL gratuitos para impressão 3D.' },
@@ -38,7 +44,8 @@ export const PAGINAS = {
 
 /** Dados de SEO de um endereço (ex.: "/ionicos"), com os padrões do site. */
 export function dadosDaPagina(pathname) {
-  const caminho = String(pathname || '').replace(/^\/+|\/+$/g, '') || 'gerador';
+  const caminho = String(pathname || '').replace(/^\/+|\/+$/g, '');
+  if (!caminho) return { caminho, ...PAGINA_INICIAL, url: `${SITE_URL}/`, imagem: IMAGEM_PADRAO, indexar: true };
   const pagina = PAGINAS[caminho];
   const naoIndexar = !pagina || pagina.indexar === false || caminho.startsWith('quimicards');
   return {
@@ -52,4 +59,4 @@ export function dadosDaPagina(pathname) {
 }
 
 /** Páginas que entram no sitemap.xml. */
-export const paginasIndexaveis = () => Object.keys(PAGINAS).filter(c => dadosDaPagina(c).indexar);
+export const paginasIndexaveis = () => ['', ...Object.keys(PAGINAS)].filter(c => dadosDaPagina(c).indexar);
