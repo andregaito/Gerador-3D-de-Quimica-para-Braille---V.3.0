@@ -1,10 +1,12 @@
 import { elemento } from '../elementos';
 import { escalar, norma, sub, unitario, vetorial } from '../vetores';
 import { encaixar } from './algebra';
-import { ErroDeCalculo, calcular, rodar } from './calculo';
+import { calcular, rodar } from './calculo';
+import { modosDoCampo } from './campo';
 
 // Vibrações normais: o MOPAC calcula a matriz de forças na geometria relaxada
 // (palavra FORCE) e devolve a frequência e o movimento dos átomos em cada modo.
+// Para os elementos que ele não tem, a matriz vem de um campo de força (campo.js).
 
 const SELA = -20; // cm⁻¹: abaixo disso a geometria não era um mínimo e é preciso sair dela
 // Ordem dos símbolos no nome da ligação: C primeiro, H por último, e o mais pesado antes (S–O, N–H).
@@ -74,23 +76,30 @@ export function descrever(mol, posicoes, movimento) {
   return { tipo, ligacoes: [...new Set(partes.filter(p => peso(p) > maior * 0.35).sort((a, b) => peso(b) - peso(a)).map(p => p.nome))].slice(0, 3) };
 }
 
+const normalizar = ({ frequencia, movimento }) => { const maior = Math.max(...movimento.map(norma)) || 1; return { frequencia, movimento: movimento.map(d => d.map(x => x / maior)) }; };
+
 /** Calcula as vibrações a partir do resultado de `calcular`. O movimento vem com o maior deslocamento igual a 1. */
 export async function vibracoes(mol, base) {
   if (mol.atomos.length < 2) return { posicoes: base.posicoes, modos: [] };
   const massas = mol.atomos.map(a => elemento(a.z).massa);
+  // Sem o MOPAC, as frequências saem de um campo de força, na geometria do desenho.
+  const peloCampo = () => {
+    const posicoes = mol.atomos.map(a => a.p);
+    const modos = soVibracoes(posicoes, massas, modosDoCampo(mol, massas)).map(normalizar);
+    return { metodo: 'campo', posicoes, outraForma: false, modos: modos.map(m => ({ ...m, ...descrever(mol, posicoes, m.movimento) })) };
+  };
+  if (!base.opcoes) return peloCampo();
   let atual = base;
   for (let volta = 0; ; volta++) {
-    const lido = lerForcas(await rodar(atual.opcoes, Array.from(atual.bruto.coordinates), ['FORCE', 'LET']), mol.atomos.length);
-    if (!lido) throw new ErroDeCalculo('O cálculo das vibrações não chegou a um resultado para esta molécula.');
+    const lido = await rodar(atual.opcoes, Array.from(atual.bruto.coordinates), ['FORCE', 'LET']).then(l => lerForcas(l, mol.atomos.length), () => null);
+    if (!lido) return peloCampo();
     const encaixe = encaixar(lido.posicoes, atual.posicoes);
-    const modos = soVibracoes(lido.posicoes, massas, lido.modos).map(({ frequencia, movimento }) => {
-      const maior = Math.max(...movimento.map(norma)) || 1;
-      return { frequencia, movimento: movimento.map(d => encaixe.direcao(d).map(x => x / maior)) };
-    });
+    const modos = soVibracoes(lido.posicoes, massas, lido.modos).map(({ frequencia, movimento }) => normalizar({ frequencia, movimento: movimento.map(encaixe.direcao) }));
     if (volta < 2 && modos[0]?.frequencia < SELA) {
       // O desenho estava em um ponto de equilíbrio instável: dá um empurrão e relaxa de novo.
       const empurrado = atual.posicoes.map((p, i) => p.map((x, e) => x + 0.5 * modos[0].movimento[i][e]));
       atual = await calcular(mol, empurrado);
+      if (!atual.opcoes) return peloCampo();
       continue;
     }
     return { posicoes: atual.posicoes, modos: modos.map(m => ({ ...m, ...descrever(mol, atual.posicoes, m.movimento) })) };

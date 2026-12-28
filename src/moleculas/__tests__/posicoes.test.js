@@ -1,13 +1,16 @@
-import { writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { expect, test } from 'vitest';
-import { calcularModelo, montarModelo } from '../modelos';
+import { arrumarGeometria } from '../geometria';
+import { calcularModelo, grafoCompleto, montarModelo } from '../modelos';
 import { MODELOS } from '../listaModelos';
 import { POSICOES } from '../posicoesModelos';
 import { resumo } from '../quimica';
+import { deitar } from '../tracado';
 import { escalar, girar, norma, sub, unitario, vetorial, vezes } from '../vetores';
 
 // Depois de incluir um modelo grande ou mudar a geometria:
 // ATUALIZAR_POSICOES=1 npx vitest run posicoes
+// Um modelo com isomeria (@, / ou \\ no SMILES) precisa antes de scripts/gerar-estereo.py.
 const GRANDE = 24; // átomos
 
 /** Cobalto com seis águas em posições simétricas (Th): cada par de águas opostas em um plano. */
@@ -36,12 +39,41 @@ function piramide() {
   const inclinar = (p) => girar(p, [0, 0, 0], [1, 0, 0], 40);
   return { ...mol, atomos: mol.atomos.map(a => ({ ...a, p: inclinar(eixos.map(e => escalar(a.p, e))) })) };
 }
-const MONTADOS = { 'cobalto-aqua': aquacomplexo, diamante: piramide };
+
+/** Ferroceno com os anéis alinhados (D5h), como na fase gasosa: Fe–C 2,06 Å, C–C 1,43 Å. */
+function ferroceno() {
+  const mol = calcularModelo('ferroceno');
+  const p = new Map([[1, [0, 0, 0]]]);
+  const doFerro = mol.ligacoes.filter(l => l.a === 1 || l.b === 1).map(l => l.a + l.b - 1);
+  const vizinho = (id) => mol.ligacoes.filter(l => [l.a, l.b].includes(id)).map(l => l.a + l.b - id);
+  const raio = 1.43 / 2 / Math.sin(Math.PI / 5); const altura = Math.sqrt(2.06 ** 2 - raio ** 2);
+  [1, -1].forEach(lado => {
+    let id = doFerro.find(c => !p.has(c));
+    for (let k = 0; k < 5; k++) {
+      const [c, s] = [Math.cos(k * 2 * Math.PI / 5), Math.sin(k * 2 * Math.PI / 5)];
+      p.set(id, [raio * c, lado * altura, raio * s]);
+      const h = vizinho(id).find(v => mol.atomos.find(a => a.id === v).z === 1);
+      p.set(h, [(raio + 1.08) * c, lado * altura, (raio + 1.08) * s]);
+      id = vizinho(id).find(v => v !== 1 && !p.has(v));
+    }
+  });
+  return { ...mol, atomos: mol.atomos.map(a => ({ ...a, p: girar(p.get(a.id), [0, 0, 0], [1, 0, 0], 20) })) };
+}
+
+// Isômeros e duas cadeias em que a partida do site prende um hidrogênio entre dois anéis.
+const partidaDeFora = (id) => ['baquelite', 'poliestireno'].includes(id) || /[@/\\]/.test(MODELOS.find(m => m.id === id).smiles);
+const deFora = process.env.ESTEREO ? JSON.parse(readFileSync(process.env.ESTEREO, 'utf8')) : {};
+/** Isômero montado pelo RDKit (ou o já guardado), com a geometria do site. */
+function isomero(id) {
+  const mol = deFora[id] ? (({ atomos, ligacoes }) => ({ ligacoes, atomos: atomos.map((a, i) => ({ ...a, p: deFora[id][i] })) }))(grafoCompleto(MODELOS.find(m => m.id === id).smiles)) : montarModelo(id);
+  return deitar(arrumarGeometria(mol, { tentativas: 1 }));
+}
+const MONTADOS = { ferroceno, 'cobalto-aqua': aquacomplexo, diamante: piramide };
 
 test.runIf(process.env.ATUALIZAR_POSICOES)('atualiza as posições guardadas', () => {
   const linhas = MODELOS.map(m => m.id).sort().flatMap(id => {
-    const mol = MONTADOS[id]?.() ?? calcularModelo(id);
-    if (!MONTADOS[id] && mol.atomos.length < GRANDE) return [];
+    const mol = MONTADOS[id]?.() ?? (partidaDeFora(id) ? isomero(id) : calcularModelo(id));
+    if (!MONTADOS[id] && !partidaDeFora(id) && mol.atomos.length < GRANDE) return [];
     return [`  '${id}': [${mol.atomos.flatMap(a => a.p.map(x => Math.round(x * 1000) || 0)).join(',')}]`];
   });
   writeFileSync('src/moleculas/posicoesModelos.js', `// Posições (em milésimos de Å) dos modelos grandes. Arquivo gerado: ver __tests__/posicoes.test.js.\nexport const POSICOES = {\n${linhas.join(',\n')}\n};\n`);
@@ -51,7 +83,7 @@ test.skipIf(process.env.ATUALIZAR_POSICOES)('posições guardadas: uma por átom
   MODELOS.forEach(({ id }) => {
     const mol = montarModelo(id);
     if (POSICOES[id]) expect(POSICOES[id], id).toHaveLength(mol.atomos.length * 3);
-    else expect(mol.atomos.length, id).toBeLessThan(GRANDE);
+    else { expect(mol.atomos.length, id).toBeLessThan(GRANDE); expect(partidaDeFora(id), id).toBe(false); }
   });
   const calculado = calcularModelo('cafeina');
   const guardado = montarModelo('cafeina');

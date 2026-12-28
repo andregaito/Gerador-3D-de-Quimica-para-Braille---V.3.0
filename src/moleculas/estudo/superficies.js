@@ -1,4 +1,7 @@
 import { MOPAC7_BOHR_PER_ANGSTROM as BOHR, deorthogonalizeCoefficients, mopac7Basis, mopac7OverlapMatrix } from 'mopac7-wasm';
+import { elemento } from '../elementos';
+import { camadasDe } from './camadas';
+import { agrupar, densidadeGeral, esfericos, matrizDensidade, somaDeHermite } from './gaussianas';
 
 // ============================================================================
 // SUPERFÍCIES DOS ORBITAIS E DO POTENCIAL ELETROSTÁTICO
@@ -11,23 +14,46 @@ export const DENSIDADE = 0.002; // elétrons/bohr³: a "pele" da molécula, pert
 const HARTREE_KJ = 2625.5; // kJ/mol
 
 /** Prepara a base (gaussianas), os coeficientes e a grade de pontos em volta da molécula. */
-export function preparar({ bruto, encaixe, ocupacao }) {
+export function preparar({ bruto, encaixe, ocupacao, atomos }) {
   const base = mopac7Basis(bruto);
   const C = deorthogonalizeCoefficients(bruto.coefficients, base, mopac7OverlapMatrix(base));
-  const tabelas = base.shells.map(tabelar);
+  const camadas = base.shells.map((c, i) => ({ ...c, l: base.functions.find(f => f.shell === i).powers.includes(1) ? 1 : 0 }));
   const centros = Array.from({ length: base.centers.length / 3 }, (_, i) => Array.from(base.centers.slice(i * 3, i * 3 + 3)));
-  const funcoes = base.functions.map(f => ({ ...f, centro: centros[f.atomIndex], eixo: f.powers.indexOf(1), tabela: tabelas[f.shell], camada: base.shells[f.shell] }));
+  const funcoes = base.functions.map(f => ({ atomIndex: f.atomIndex, centro: centros[f.atomIndex], polinomio: [[1, ...f.powers]], camada: camadas[f.shell] }));
   const nucleos = centros.map((p, i) => ({ p, carga: Math.round(bruto.electronDensities[i] + bruto.charges[i]) }));
-  return { funcoes, nucleos, C, ocupacao, n: base.functions.length, encaixe };
+  // O MOPAC guarda só a valência: nos metais (Li, Mg, Zn...), a camada de baixo também faz parte da pele do átomo.
+  const internas = atomos.flatMap(({ z }, atomIndex) => (elemento(z).valencia >= 3 || z <= 2 ? [] : camadasDe(z).filter(c => c.n < elemento(z).periodo)
+    .flatMap(camada => esfericos(camada.l).map(polinomio => ({ atomIndex, centro: centros[atomIndex], camada, polinomio })))));
+  return { funcoes, nucleos, C, ocupacao, n: base.functions.length, encaixe, internas };
 }
 
 /** Parte radial de cada camada em uma tabela por r², para não repetir seis exponenciais em cada ponto. */
-function tabelar({ exponents, coefficients }) {
+const tabelas = new WeakMap();
+function tabelar(camada) {
+  if (tabelas.has(camada)) return tabelas.get(camada);
+  const { exponents, coefficients, l } = camada;
   const valor = (r2) => exponents.reduce((s, a, k) => s + coefficients[k] * Math.exp(-a * r2), 0);
   let alcance = 3;
-  while (alcance < 14 && Math.abs(valor(alcance * alcance)) * alcance > 1e-4) alcance += 0.5;
-  const N = 3000; const passo = (alcance * alcance) / N;
-  return { alcance, passo, valores: Float64Array.from({ length: N + 2 }, (_, i) => valor(i * passo)) };
+  while (alcance < 30 && Math.abs(valor(alcance * alcance)) * alcance ** Math.max(1, l) > 1e-4) alcance += 0.5;
+  const N = Math.max(3000, Math.ceil(alcance * alcance / 0.03)); const passo = (alcance * alcance) / N;
+  const tabela = { alcance, passo, valores: Float64Array.from({ length: N + 2 }, (_, i) => valor(i * passo)) };
+  tabelas.set(camada, tabela);
+  return tabela;
+}
+
+const MARGEM = 6.5; // bohr: basta para os orbitais do MOPAC
+/** Espaço em volta dos núcleos: até onde vai 99% do orbital atômico mais espalhado entre os usados. */
+function margemDe({ funcoes, C, n }, orbitais) {
+  let margem = MARGEM;
+  new Set(funcoes.filter((_, i) => orbitais.some(k => Math.abs(C[k * n + i]) > 0.1)).map(f => f.camada)).forEach(camada => {
+    const { alcance, passo, valores } = tabelar(camada);
+    const peso = (r) => (valores[Math.floor(r * r / passo)] * r ** (camada.l + 1)) ** 2;
+    const raios = Array.from({ length: Math.floor(alcance / 0.1) }, (_, i) => (i + 0.5) * 0.1);
+    const total = raios.reduce((s, r) => s + peso(r), 0);
+    let soma = 0; const fim = raios.find(r => { soma += peso(r); return soma > total * 0.99; });
+    margem = Math.max(margem, fim ?? alcance);
+  });
+  return margem;
 }
 
 function criarGrade(nucleos, margem, passoMinimo, maximo) {
@@ -42,10 +68,11 @@ function criarGrade(nucleos, margem, passoMinimo, maximo) {
 function orbitalNaGrade({ funcoes, C, n: nf }, grade, k) {
   const { min, h, n } = grade;
   const campo = new Float32Array(grade.total);
-  funcoes.forEach(({ centro, eixo, tabela }, f) => {
+  funcoes.forEach(({ centro, polinomio, camada }, f) => {
     const c = C[k * nf + f];
     if (Math.abs(c) < 1e-5) return;
-    const { alcance, passo, valores } = tabela;
+    const { alcance, passo, valores } = tabelar(camada);
+    const k0 = new Float64Array(4); // o polinômio em x, com y e z da linha
     const [de, ate] = [0, 1].map(l => [0, 1, 2].map(e => (l ? Math.min(n[e] - 1, Math.floor((centro[e] + alcance - min[e]) / h)) : Math.max(0, Math.ceil((centro[e] - alcance - min[e]) / h)))));
     const limite = alcance * alcance;
     for (let iz = de[2]; iz <= ate[2]; iz++) {
@@ -54,6 +81,9 @@ function orbitalNaGrade({ funcoes, C, n: nf }, grade, k) {
         const y = min[1] + iy * h - centro[1];
         const r0 = z * z + y * y;
         if (r0 > limite) continue;
+        k0.fill(0);
+        polinomio.forEach(([p, i, j, l]) => { k0[i] += c * p * y ** j * z ** l; });
+        const [a0, a1, a2, a3] = k0;
         let i = (iz * n[1] + iy) * n[0] + de[0];
         for (let ix = de[0]; ix <= ate[0]; ix++, i++) {
           const x = min[0] + ix * h - centro[0];
@@ -61,7 +91,7 @@ function orbitalNaGrade({ funcoes, C, n: nf }, grade, k) {
           if (r2 >= limite) continue;
           const t = r2 / passo; const j = t | 0;
           const radial = valores[j] + (t - j) * (valores[j + 1] - valores[j]);
-          campo[i] += c * radial * (eixo < 0 ? 1 : eixo === 0 ? x : eixo === 1 ? y : z);
+          campo[i] += radial * (a0 + x * (a1 + x * (a2 + x * a3)));
         }
       }
     }
@@ -147,19 +177,23 @@ function noLugar({ vertices, normais, indices }, { ponto, direcao }) {
 
 /** As duas fases do orbital: { positiva, negativa }. */
 export function nuvemDoOrbital(preparo, k) {
-  const grade = criarGrade(preparo.nucleos, 6.5, 0.3, 420_000);
+  const grade = criarGrade(preparo.nucleos, margemDe(preparo, [k]), 0.3, 420_000);
   const campo = orbitalNaGrade(preparo, grade, k);
   const corte = corteDaNuvem(campo);
   return { positiva: noLugar(superficie(campo, grade, corte), preparo.encaixe), negativa: noLugar(superficie(campo, grade, corte, -1), preparo.encaixe) };
 }
 
 /** Densidade eletrônica (elétrons de valência) na grade. */
-export function densidadeNaGrade(preparo, grade = criarGrade(preparo.nucleos, 6.5, 0.3, 260_000)) {
+export function densidadeNaGrade(preparo, grade = criarGrade(preparo.nucleos, MARGEM, 0.3, 260_000)) {
   const campo = new Float32Array(grade.total);
   preparo.ocupacao.forEach((o, k) => {
     if (!o) return;
     const orbital = orbitalNaGrade(preparo, grade, k);
     for (let i = 0; i < campo.length; i++) campo[i] += o * orbital[i] * orbital[i];
+  });
+  (preparo.internas ?? []).forEach(f => {
+    const camada = orbitalNaGrade({ funcoes: [f], C: [1], n: 1 }, grade, 0);
+    for (let i = 0; i < campo.length; i++) campo[i] += 2 * camada[i] * camada[i];
   });
   return { campo, grade };
 }
@@ -169,35 +203,42 @@ export function densidadeNaGrade(preparo, grade = criarGrade(preparo.nucleos, 6.
 // gaussianas de Hermite (McMurchie e Davidson) e a função de Boys até a ordem 2.
 
 const PASSO_BOYS = 0.05; const FIM_BOYS = 35;
-const BOYS = (() => { // F0 a F4 em cada ponto da tabela (F3 e F4 servem à interpolação)
-  const N = Math.round(FIM_BOYS / PASSO_BOYS) + 2; const t = new Float64Array(N * 5);
+const ORDENS = 10;
+const BOYS = (() => { // F0 a F9 em cada ponto da tabela (as três últimas servem à interpolação)
+  const N = Math.round(FIM_BOYS / PASSO_BOYS) + 2; const t = new Float64Array(N * ORDENS);
   for (let i = 0; i < N; i++) {
     const T = i * PASSO_BOYS; const e = Math.exp(-T);
-    let termo = 1 / 9; let soma = termo;
-    for (let k = 1; k < 200 && termo > 1e-17 * soma; k++) { termo *= T / (4.5 + k); soma += termo; }
-    t[i * 5 + 4] = e * soma;
-    for (let m = 3; m >= 0; m--) t[i * 5 + m] = (2 * T * t[i * 5 + m + 1] + e) / (2 * m + 1);
+    let termo = 1 / 19; let soma = termo;
+    for (let k = 1; k < 200 && termo > 1e-17 * soma; k++) { termo *= T / (9.5 + k); soma += termo; }
+    t[i * ORDENS + 9] = e * soma;
+    for (let m = 8; m >= 0; m--) t[i * ORDENS + m] = (2 * T * t[i * ORDENS + m + 1] + e) / (2 * m + 1);
   }
   return t;
 })();
 
-/** A densidade como lista de gaussianas de Hermite: [p, Px, Py, Pz, H000, H100, H010, H001, H200, H020, H002, H110, H101, H011]. */
-function densidadeEmHermite({ funcoes, C, ocupacao, n }) {
-  const cheios = ocupacao.flatMap((o, k) => (o ? [[o, k * n]] : []));
-  const P = (i, j) => cheios.reduce((s, [o, k]) => s + o * C[k + i] * C[k + j], 0);
-  // As funções de cada camada em cada átomo (s: uma; p: três).
-  const camadas = new Map();
-  funcoes.forEach((f, i) => {
-    const chave = `${f.atomIndex} ${f.shell}`;
-    if (!camadas.has(chave)) camadas.set(chave, { centro: f.centro, camada: f.camada, funcoes: [] });
-    camadas.get(chave).funcoes.push({ i, eixo: f.eixo });
-  });
-  const lista = [...camadas.values()]; const saida = [];
+const FBOYS = new Float64Array(7);
+/** Função de Boys de 0 a `ordem` (até 6). */
+function boys(ordem, T) {
+  const F = FBOYS;
+  if (T >= FIM_BOYS) {
+    F[0] = 0.5 * Math.sqrt(Math.PI / T);
+    for (let m = 1; m <= ordem; m++) F[m] = (2 * m - 1) * F[m - 1] / (2 * T);
+  } else {
+    const j = Math.round(T / PASSO_BOYS); const u = j * PASSO_BOYS - T; const t = j * ORDENS;
+    for (let m = 0; m <= ordem; m++) F[m] = BOYS[t + m] + u * (BOYS[t + m + 1] + u * 0.5 * (BOYS[t + m + 2] + u / 3 * BOYS[t + m + 3]));
+  }
+  return F;
+}
+
+/** A densidade das camadas s e p como lista de gaussianas de Hermite: [p, Px, Py, Pz, H000, H100, H010, H001, H200, H020, H002, H110, H101, H011]. */
+function densidadeEmHermite(grupos, P) {
+  const lista = grupos.filter(g => g.l < 2).map(g => ({ ...g, funcoes: g.funcoes.map(({ i, polinomio: [[peso, ...potencias]] }) => ({ i, peso, eixo: potencias.indexOf(1) })) }));
+  const saida = [];
   lista.forEach((A, x) => lista.slice(0, x + 1).forEach((B, y) => {
     const dobro = x === y ? 1 : 2;
     const AB = [0, 1, 2].map(e => A.centro[e] - B.centro[e]);
     const r2 = AB[0] ** 2 + AB[1] ** 2 + AB[2] ** 2;
-    const pares = A.funcoes.flatMap(f => B.funcoes.map(g => ({ a: f.eixo, b: g.eixo, p: dobro * P(f.i, g.i) })));
+    const pares = A.funcoes.flatMap(f => B.funcoes.map(g => ({ a: f.eixo, b: g.eixo, p: dobro * f.peso * g.peso * P(f.i, g.i) })));
     A.camada.exponents.forEach((a, k) => B.camada.exponents.forEach((b, l) => {
       const p = a + b;
       const K = A.camada.coefficients[k] * B.camada.coefficients[l] * Math.exp(-a * b / p * r2);
@@ -226,7 +267,9 @@ function densidadeEmHermite({ funcoes, C, ocupacao, n }) {
 
 /** Potencial (hartree por carga unitária) em cada ponto: `pontos` em bohr, em sequência. */
 export function potencialEm(preparo, pontos) {
-  const D = densidadeEmHermite(preparo);
+  const grupos = agrupar(preparo.funcoes); const P = matrizDensidade(preparo);
+  const D = densidadeEmHermite(grupos, P);
+  const altas = densidadeGeral(grupos, P, (A, B) => A.l > 1 || B.l > 1); // pares com camadas d ou f
   const V = new Float64Array(pontos.length / 3);
   for (let i = 0; i < V.length; i++) {
     const [x, y, z] = [pontos[i * 3], pontos[i * 3 + 1], pontos[i * 3 + 2]];
@@ -236,7 +279,7 @@ export function potencialEm(preparo, pontos) {
       const T = p * (X * X + Y * Y + Z * Z);
       let F0; let F1; let F2;
       if (T >= FIM_BOYS) { F0 = 0.5 * Math.sqrt(Math.PI / T); F1 = F0 / (2 * T); F2 = 3 * F1 / (2 * T); } else {
-        const j = Math.round(T / PASSO_BOYS); const u = j * PASSO_BOYS - T; const t = j * 5;
+        const j = Math.round(T / PASSO_BOYS); const u = j * PASSO_BOYS - T; const t = j * ORDENS;
         F2 = BOYS[t + 2] + u * (BOYS[t + 3] + u * 0.5 * BOYS[t + 4]);
         F1 = BOYS[t + 1] + u * (BOYS[t + 2] + u * 0.5 * (BOYS[t + 3] + u / 3 * BOYS[t + 4]));
         F0 = BOYS[t] + u * (BOYS[t + 1] + u * 0.5 * (BOYS[t + 2] + u / 3 * (BOYS[t + 3] + u / 4 * BOYS[t + 4])));
@@ -247,24 +290,40 @@ export function potencialEm(preparo, pontos) {
         + (D[d + 8] + D[d + 9] + D[d + 10]) * R1
         + R2 * (D[d + 8] * X * X + D[d + 9] * Y * Y + D[d + 10] * Z * Z + D[d + 11] * X * Y + D[d + 12] * X * Z + D[d + 13] * Y * Z));
     }
+    altas.forEach(({ p, centro, ordem, H }) => {
+      const d = [centro[0] - x, centro[1] - y, centro[2] - z];
+      soma += 2 * Math.PI / p * somaDeHermite(ordem, H, p, d, boys(ordem, p * (d[0] * d[0] + d[1] * d[1] + d[2] * d[2])));
+    });
     V[i] = preparo.nucleos.reduce((s, { p, carga }) => s + carga / Math.hypot(x - p[0], y - p[1], z - p[2]), 0) - soma;
   }
   return V;
 }
 
+/**
+ * Os elétrons internos ficam fora da conta, e a densidade cai junto do núcleo: sem
+ * isto, uma segunda superfície apareceria dentro dos átomos. Só fica rarefeito o
+ * que tem caminho até a borda da grade.
+ */
+function encherOcos(campo, { n }) {
+  const fora = new Uint8Array(campo.length); const pilha = [0];
+  const passos = [1, n[0], n[0] * n[1]];
+  fora[0] = 1; // um canto da grade
+  while (pilha.length) {
+    const i = pilha.pop();
+    const lugar = [i % n[0], Math.floor(i / n[0]) % n[1], Math.floor(i / passos[2])];
+    for (let e = 0; e < 3; e++) for (const s of [-1, 1]) {
+      const j = i + s * passos[e];
+      if (lugar[e] + s < 0 || lugar[e] + s >= n[e] || fora[j] || campo[j] > DENSIDADE) continue;
+      fora[j] = 1; pilha.push(j);
+    }
+  }
+  for (let i = 0; i < campo.length; i++) if (!fora[i]) campo[i] = Math.max(campo[i], 0.05);
+}
+
 /** Superfície de densidade colorida pelo potencial, em kJ/mol. */
 export function mapaDoPotencial(preparo) {
   const { campo, grade } = densidadeNaGrade(preparo);
-  // Os elétrons internos ficam fora da conta, e a densidade cai junto do núcleo:
-  // sem isto, uma segunda superfície apareceria dentro dos átomos maiores.
-  const { min, h, n } = grade;
-  preparo.nucleos.forEach(({ p }) => {
-    const [de, ate] = [-1, 1].map(s => p.map((x, e) => Math.round((x + s - min[e]) / h)));
-    for (let z = de[2]; z <= ate[2]; z++) for (let y = de[1]; y <= ate[1]; y++) for (let x = de[0]; x <= ate[0]; x++) {
-      const i = (z * n[1] + y) * n[0] + x;
-      campo[i] = Math.max(campo[i], 0.05);
-    }
-  });
+  encherOcos(campo, grade);
   const pele = superficie(campo, grade, DENSIDADE);
   const valores = Float32Array.from(potencialEm(preparo, pele.vertices), v => v * HARTREE_KJ);
   return { ...noLugar(pele, preparo.encaixe), valores, minimo: Math.min(...valores), maximo: Math.max(...valores) };

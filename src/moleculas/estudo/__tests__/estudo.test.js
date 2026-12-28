@@ -5,7 +5,7 @@ import { calcular, spinDe } from '../calculo';
 import { cargasParciais } from '../../polaridade';
 import { encaixar } from '../algebra';
 import { estudar } from '../estudar';
-import { densidadeNaGrade, nuvemDoOrbital, potencialEm, preparar } from '../superficies';
+import { densidadeNaGrade, nuvemDoOrbital, potencialEm } from '../superficies';
 import { vibracoes } from '../vibracoes';
 
 const agua = {
@@ -25,7 +25,7 @@ describe('orbitais e potencial', () => {
     // Valores medidos, para comparar: primeira ionização 12,6 eV e dipolo 1,85 D.
     expect(base.bruto.orbitals[3].energy).toBeCloseTo(-12.46, 1);
     expect(base.dipolo).toBeCloseTo(1.86, 1);
-    const preparo = preparar(base);
+    const { preparo } = base;
     // Referência: mesma base e mesmos coeficientes no PySCF 2 (integral int1e_rinv).
     const V = potencialEm(preparo, PONTOS.flat());
     V.forEach((v, i) => expect(v).toBeCloseTo(PYSCF[i], 4));
@@ -73,10 +73,11 @@ describe('orbitais e potencial', () => {
     expect((await estudar('orbitais', montarModelo('fenol'))).outraForma).toBe(false);
   });
 
-  test('elementos: usa outro método quando falta no AM1 e explica quando não há nenhum', async () => {
+  test('elementos: usa outro método quando falta no AM1, e o de Hückel quando falta em todos', async () => {
     const selano = { atomos: [{ id: 1, z: 34, q: 0, p: [0, 0, 0] }, { id: 2, z: 1, q: 0, p: [1.46, 0, 0] }, { id: 3, z: 1, q: 0, p: [0, 1.46, 0] }], ligacoes: [{ a: 1, b: 2, o: 1 }, { a: 1, b: 3, o: 1 }] };
     expect((await estudar('orbitais', selano)).metodo).toBe('PM3');
-    await expect(estudar('orbitais', atomo(26))).rejects.toThrow(/não tem dados para Fe/);
+    expect((await estudar('orbitais', atomo(26))).metodo).toBe('átomo');
+    expect((await estudar('orbitais', montarModelo('tetrafluoreto-xenonio'))).metodo).toBe('Hückel');
     await expect(estudar('orbitais', atomo(1, 1))).rejects.toThrow(/Sem elétrons/);
   });
 });

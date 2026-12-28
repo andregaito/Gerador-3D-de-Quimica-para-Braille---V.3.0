@@ -1,24 +1,25 @@
 import { MOPAC7_LIMITS, Mopac7Error, buildMopac7Input, isElementSupported, parseMopac7Output, runMopac7Job } from 'mopac7-wasm';
 import { elemento } from '../elementos';
-import { vizinhos } from '../quimica';
-import { angulo } from '../vetores';
+import { comprimentoIdeal, vizinhos } from '../quimica';
+import { angulo, distancia } from '../vetores';
 import { encaixar } from './algebra';
+import { calcularHuckel } from './huckel';
+import { preparar } from './superficies';
 
 // ============================================================================
 // CÁLCULO DA ESTRUTURA ELETRÔNICA
 // Usa o MOPAC 7 (domínio público), compilado para rodar no navegador, com o
 // método semiempírico AM1. Os elementos que o AM1 não tem usam PM3 ou MNDO.
 // Primeiro a geometria é relaxada; os orbitais e as vibrações saem dela.
+// O que o MOPAC não calcula (átomos sozinhos, a maioria dos metais, gases
+// nobres...) segue pelo método de Hückel: ver huckel.js.
 // ============================================================================
 
 const METODOS = ['AM1', 'PM3', 'MNDO'];
 // Sem orbitais no MOPAC 7 (entram só como carga) ou com camada d, que não sabemos desenhar.
 const SEM_ORBITAIS = new Set(['Na', 'K', 'Cr']);
 
-/** Erro com uma explicação para o visitante. */
-export class ErroDeCalculo extends Error {
-  constructor(mensagem) { super(mensagem); this.name = 'ErroDeCalculo'; }
-}
+const METAIS_LEVES = new Set([3, 4, 12]);
 
 const simbolos = (mol) => mol.atomos.map(a => elemento(a.z).simbolo);
 const cargaDe = (mol) => mol.atomos.reduce((s, a) => s + a.q, 0);
@@ -38,19 +39,12 @@ export function spinDe(mol) {
   return eletrons % 2 ? 'doublet' : 'singlet';
 }
 
-function conferir(mol) {
+/** Métodos do MOPAC que servem à molécula; nenhum, quando faltam dados ou ela é grande demais para ele. */
+function metodosDoMopac(mol) {
   const nomes = simbolos(mol);
-  const fora = [...new Set(nomes)].filter(s => !METODOS.some(m => serve(s, m)));
-  if (fora.length) throw new ErroDeCalculo(`O método de cálculo não tem dados para ${fora.join(', ')}. A simetria continua disponível.`);
-  const metodos = METODOS.filter(m => nomes.every(s => serve(s, m)));
-  if (!metodos.length) throw new ErroDeCalculo('Nenhum dos métodos de cálculo tem dados para todos os elementos juntos desta molécula. A simetria continua disponível.');
   const h = nomes.filter(s => s === 'H').length;
-  if (nomes.length - h > MOPAC7_LIMITS.maxHeavyAtoms || h > MOPAC7_LIMITS.maxHydrogenAtoms) {
-    throw new ErroDeCalculo(`Molécula grande demais para o cálculo: o limite é de ${MOPAC7_LIMITS.maxHeavyAtoms} átomos e mais ${MOPAC7_LIMITS.maxHydrogenAtoms} hidrogênios.`);
-  }
-  // Elétrons de valência: sem nenhum (H⁺) ou com número negativo não há o que calcular.
-  if (mol.atomos.reduce((s, a) => s + a.z, 0) - cargaDe(mol) <= 0) throw new ErroDeCalculo('Sem elétrons não há orbitais para mostrar. Confira as cargas.');
-  return metodos;
+  if (nomes.length < 2 || nomes.length - h > MOPAC7_LIMITS.maxHeavyAtoms || h > MOPAC7_LIMITS.maxHydrogenAtoms) return [];
+  return METODOS.filter(m => nomes.every(s => serve(s, m)));
 }
 
 const emTrincas = (seq) => Array.from({ length: seq.length / 3 }, (_, i) => [seq[i * 3], seq[i * 3 + 1], seq[i * 3 + 2]]);
@@ -67,6 +61,13 @@ function mudancaDeForma(mol, posicoes) {
   return maior;
 }
 
+const ESTICADA = 1.4;
+/** Diz se alguma ligação se desfez no cálculo (o AM1 separa o Hg do O no HgO). */
+const soltou = (mol, posicoes) => mol.ligacoes.some(({ a, b, o }) => {
+  const [i, j] = [a, b].map(id => mol.atomos.findIndex(x => x.id === id));
+  return distancia(posicoes[i], posicoes[j]) > ESTICADA * comprimentoIdeal(mol.atomos[i].z, mol.atomos[j].z, o);
+});
+
 /** Roda o MOPAC e devolve a listagem. */
 export async function rodar(opcoes, posicoes, palavras = []) {
   const { listing } = await runMopac7Job(buildMopac7Input({ ...opcoes, coordinates: posicoes, optimize: true, keywords: palavras }));
@@ -75,34 +76,36 @@ export async function rodar(opcoes, posicoes, palavras = []) {
 
 /**
  * Relaxa a geometria e lê os orbitais. Devolve:
- * { metodo, opcoes, bruto (resultado do MOPAC), posicoes (Å, no lugar do desenho),
- *   encaixe, ocupacao, cargas, dipolo, outraForma }.
+ * { metodo, posicoes (Å, no lugar do desenho), energias (eV), nomes (só dos átomos sozinhos),
+ *   ocupacao, cargas, dipolo, outraForma, preparo (para superficies.js) } e, do MOPAC,
+ * { opcoes, bruto }.
  * Se um método muda muito os ângulos do desenho (o AM1 deixa o ClF₃ em triângulo),
  * o seguinte é tentado; se todos mudam, fica o primeiro, com `outraForma` ligado.
  */
 export async function calcular(mol, partida = mol.atomos.map(a => a.p)) {
-  let ultimo = null; let primeiro = null;
-  for (const metodo of conferir(mol)) {
+  let primeiro = null;
+  for (const metodo of metodosDoMopac(mol)) {
     const opcoes = { elements: simbolos(mol), charge: cargaDe(mol), spin: spinDe(mol), method: metodo };
     try {
       const listagem = await rodar(opcoes, partida);
       const bruto = parseMopac7Output(listagem);
       const posicoes = emTrincas(bruto.coordinates);
       if (!bruto.converged || posicoes.length !== mol.atomos.length || !bruto.coordinates.every(Number.isFinite)) throw new Error('O cálculo não terminou.');
+      if (soltou(mol, posicoes)) continue;
       const abertos = Number(listagem.match(/NO\. OF OPEN LEVELS\s*=\s*(\d+)/)?.[1] ?? 0);
       const encaixe = encaixar(posicoes, mol.atomos.map(a => a.p));
       const resultado = {
-        metodo, opcoes, bruto, encaixe, posicoes: posicoes.map(encaixe.ponto),
+        metodo, opcoes, bruto, energias: bruto.orbitals.map(o => o.energy), nomes: null, posicoes: posicoes.map(encaixe.ponto),
         ocupacao: bruto.orbitals.map((_, i) => (i < bruto.filledLevels ? 2 : i < bruto.filledLevels + abertos ? 1 : 0)),
         cargas: Array.from(bruto.charges),
         dipolo: opcoes.charge === 0 ? bruto.dipole?.total ?? null : null,
         outraForma: mudancaDeForma(mol, posicoes) > MUDANCA_MAXIMA
       };
+      resultado.preparo = preparar({ bruto, encaixe, ocupacao: resultado.ocupacao, atomos: mol.atomos });
       if (!resultado.outraForma) return resultado;
       primeiro ??= resultado;
-    } catch (e) { ultimo = e; }
+    } catch (e) { if (!(e instanceof Mopac7Error)) console.error(e); }
   }
-  if (primeiro) return primeiro;
-  if (!(ultimo instanceof Mopac7Error)) console.error(ultimo);
-  throw new ErroDeCalculo('O cálculo não chegou a um resultado para esta molécula. Confira as ligações e as cargas, use “Arrumar tudo” e tente de novo.');
+  // Nos compostos de Li, Be e Mg, a geometria do desenho é mais confiável do que a que o MOPAC deformou.
+  return primeiro && !mol.atomos.some(a => METAIS_LEVES.has(a.z)) ? primeiro : calcularHuckel(mol);
 }

@@ -23,7 +23,7 @@ const COM_HIDROGENIO = new Set([1, 5, 6, 7, 8, 9, 14, 15, 16, 17, 32, 33, 34, 35
 /** Quantos hidrogênios faltam para completar a valência do átomo. */
 export function hidrogeniosFaltando(atomo, somaOrdens) {
   const { valencia: v, periodo } = elemento(atomo.z);
-  if (!COM_HIDROGENIO.has(atomo.z)) return 0;
+  if (!COM_HIDROGENIO.has(atomo.z) || atomo.radical) return 0;
   let alvo;
   if (atomo.z === 1) alvo = atomo.q ? 0 : 1;
   else if (v === 3) alvo = 3 - atomo.q; // BH4-: quatro ligações
@@ -45,6 +45,19 @@ function coordenadas(atomo, ligados, porId) {
   if (usuais === undefined) return 0;
   const metais = ligados.filter(l => elemento(porId.get(l.id).z).valencia === null).length;
   return Math.min(metais, Math.max(0, ligados.reduce((s, l) => s + l.o, 0) - usuais));
+}
+
+/** N comum a um anel de 4 e a outro anel, como nas penicilinas: a tensão não deixa o átomo ficar plano. */
+function naPontaDoAnelDeQuatro(id, viz) {
+  const ligados = viz.get(id).map(l => l.id);
+  const comuns = (a, b) => viz.get(a).some(x => x.id !== id && viz.get(b).some(y => y.id === x.id));
+  const par = ligados.flatMap((a, i) => ligados.slice(i + 1).map(b => [a, b])).find(([a, b]) => comuns(a, b));
+  if (!par) return false;
+  // O terceiro vizinho volta ao anel de 4 sem passar pelo N?
+  const vistos = new Set([id, ligados.find(x => !par.includes(x))]);
+  const fila = [...vistos].slice(1);
+  while (fila.length) for (const { id: v } of viz.get(fila.pop())) { if (par.includes(v)) return true; if (!vistos.has(v)) { vistos.add(v); fila.push(v); } }
+  return false;
 }
 
 /**
@@ -70,12 +83,14 @@ export function dominios(mol, viz = vizinhos(mol)) {
     const ligados = viz.get(a.id).map(l => porId.get(l.id).z);
     if (a.z === 8 && ligados.length === 2 && ligados.includes(1) && ligados.some(z => ALCALINOS.has(z))) mapa.get(a.id).pares = 0;
   });
+  // Metais d⁸ (Pd, Pt e Au³⁺) e o Cu²⁺ com quatro vizinhos formam um quadrado plano; `pares` faz esse papel.
+  mol.atomos.forEach(a => { const d = mapa.get(a.id); if (d.n === 4 && (a.z === 46 || a.z === 78 || (a.z === 79 && a.q === 3) || (a.z === 29 && a.q === 2))) d.pares = 2; });
   // Água presa a um metal: o oxigênio fica quase plano.
   mapa.forEach(d => { if (d.cedidas && d.n === 3 && d.pares === 1) { d.plano = true; d.pares = 0; } });
   // Nitrogênio ao lado de C=O, C=C...: o par isolado entra na ressonância e o átomo fica plano.
   mol.atomos.forEach(a => {
     const d = mapa.get(a.id);
-    if (a.z !== 7 || d.pares !== 1 || d.n !== 3) return;
+    if (a.z !== 7 || d.pares !== 1 || d.n !== 3 || naPontaDoAnelDeQuatro(a.id, viz)) return;
     if (viz.get(a.id).some(l => porId.get(l.id).z === 6 && mapa.get(l.id).dupla && mapa.get(l.id).n === 3)) { d.plano = true; d.pares = 0; }
   });
   return mapa;
@@ -97,7 +112,10 @@ const COMPRIMENTOS = {
   HO1: 0.96, HN1: 1.01, HS1: 1.34, HH1: 0.74, FH1: 0.92, ClH1: 1.27, BrH1: 1.41, HI1: 1.61, HP1: 1.42, HSi1: 1.48, BH1: 1.19,
   CF1: 1.35, CCl1: 1.77, BrC1: 1.94, CI1: 2.14, CS1: 1.82, CS2: 1.56, NN1: 1.45, NN2: 1.25, NN3: 1.10, NO1: 1.40, NO2: 1.21,
   OO1: 1.45, OO2: 1.21, OS1: 1.57, OS2: 1.43, OP1: 1.60, OP2: 1.48, FF1: 1.42, ClCl1: 1.99, BrBr1: 2.28, II1: 2.67, BF1: 1.31, ClP1: 2.04, FS1: 1.56,
-  ClCo1: 2.27, CoO1: 2.09, FeO1: 2.01, NaO1: 1.95
+  ClCo1: 2.27, CoO1: 2.09, FeO1: 2.01, NaO1: 1.95,
+  ClNa1: 2.36, ClK1: 2.67, FNa1: 1.93, IK1: 3.05, HLi1: 1.60, KO1: 2.20, LiO1: 1.58, MgO1: 1.77, CaO1: 2.03, BaO1: 2.20, CaO2: 1.82, MgO2: 1.75, AlO1: 1.70,
+  ClMg1: 2.18, CaCl1: 2.48, AlCl1: 2.06, ClFe1: 2.14, AgCl1: 2.28, BeCl1: 1.80, ClO1: 1.69, ClO2: 1.42, CrO1: 1.77, CrO2: 1.60, MnO1: 1.80, MnO2: 1.60, OSi1: 1.63, BO1: 1.36,
+  FXe1: 1.96, BrF1: 1.75, FI1: 1.83, FN1: 1.37, PP1: 2.21, SS1: 2.05, PS1: 2.07, PS2: 1.90, CSi1: 1.86, CoN1: 1.97, CuN1: 2.03, AgN1: 2.12, NPt1: 2.05, ClPt1: 2.33, CNi1: 1.84, CFe1: 1.92
 };
 
 export function comprimentoIdeal(z1, z2, ordem) {
@@ -108,9 +126,19 @@ export function comprimentoIdeal(z1, z2, ordem) {
 const trocarAlgarismos = (n, lista) => String(n).replace(/\d/g, d => lista[d]);
 export const textoCarga = (q) => (q === 0 ? '' : `${Math.abs(q) > 1 ? trocarAlgarismos(Math.abs(q), '⁰¹²³⁴⁵⁶⁷⁸⁹') : ''}${q > 0 ? '⁺' : '⁻'}`);
 
+/** "Ca(OH)2" vira "CaH2O2": os símbolos em ordem alfabética, com as quantidades somadas. */
+function chaveDeHill(formula) {
+  const conta = {};
+  const somar = (texto, vezes) => [...texto.matchAll(/([A-Z][a-z]?)(\d*)/g)].forEach(([, s, n]) => { conta[s] = (conta[s] ?? 0) + (Number(n) || 1) * vezes; });
+  somar(formula.replace(/\((.*?)\)(\d)/g, (_, dentro, n) => { somar(dentro, Number(n)); return ''; }), 1);
+  return Object.keys(conta).sort().map(s => s + (conta[s] > 1 ? conta[s] : '')).join('');
+}
+
 // Inorgânicas que os livros escrevem fora da ordem de Hill (H₃N, ClH, H₂O₄S...).
-const USUAIS = Object.fromEntries(['NH3', 'NH4', 'NaOH', 'KOH', 'HCl', 'HF', 'HBr', 'HI', 'SO2', 'SO3', 'SF4', 'SF6', 'H2SO4', 'H2SO3', 'H3PO4', 'PCl3', 'PCl5', 'ClF3', 'XeF4', 'XeF2', 'NO2', 'NaCl', 'CoCl4', 'OH', 'SO4', 'PO4']
-  .map(f => [f.match(/[A-Z][a-z]?\d*/g).sort((a, b) => (a.replace(/\d/g, '') < b.replace(/\d/g, '') ? -1 : 1)).join(''), f]));
+const USUAIS = Object.fromEntries(['NH3', 'NH4', 'NaOH', 'KOH', 'HCl', 'HF', 'HBr', 'HI', 'SO2', 'SO3', 'SF4', 'SF6', 'H2SO4', 'H2SO3', 'H3PO4', 'PCl3', 'PCl5', 'ClF3', 'XeF4', 'XeF2', 'NO2', 'NaCl', 'CoCl4', 'OH', 'SO4', 'PO4',
+  'HCN', 'HClO', 'HClO2', 'HClO3', 'HClO4', 'HNO2', 'H3PO3', 'H3PO2', 'H3BO3', 'H2CrO4', 'LiOH', 'Ca(OH)2', 'Mg(OH)2', 'Ba(OH)2', 'Al(OH)3', 'Fe(OH)3', 'N2H4',
+  'KCl', 'NaF', 'KI', 'MgCl2', 'FeCl3', 'NaHCO3', 'Na2CO3', 'CaCO3', 'CaSO4', 'BaSO4', 'NaNO3', 'NaClO', 'K2Cr2O7', 'SiO2', 'TiO2', 'P4O10', 'LiH', 'PH3', 'NF3', 'IF7']
+  .map(f => [chaveDeHill(f), f]));
 
 /** Fórmula usual ou, sem uma conhecida, na ordem de Hill (C, H e o resto em ordem alfabética), massa molar e carga de um grupo de átomos. */
 function resumoDos(atomos) {
@@ -206,12 +234,12 @@ export function rotulos(mol) {
   }));
 }
 
-/** Lê um SMILES simples (sem estereoquímica nem átomos aromáticos em minúsculas). Usado nos modelos prontos. */
+/** Lê um SMILES simples (sem átomos aromáticos em minúsculas; as marcas de isomeria são puladas). "[N.]" é um radical. Usado nos modelos prontos. */
 export function lerSmiles(texto) {
   const atomos = []; const ligacoes = [];
   const pilha = []; const aneis = new Map();
   let anterior = null; let ordem = 1;
-  for (const [t] of texto.matchAll(/\[[A-Z][a-z]?(?:[+-]\d?)?\]|Cl|Br|[A-Z]|[()=#]|%\d\d|\d/g)) {
+  for (const [t] of texto.matchAll(/\[[A-Z][a-z]?@*H?(?:[+-]\d?)?\.?\]|Cl|Br|[A-Z]|[()=#]|%\d\d|\d/g)) {
     if (t === '(') pilha.push(anterior);
     else if (t === ')') anterior = pilha.pop();
     else if (t === '=') ordem = 2;
@@ -221,9 +249,9 @@ export function lerSmiles(texto) {
       if (abertura) { ligacoes.push({ a: abertura.id, b: anterior, o: Math.max(abertura.ordem, ordem) }); aneis.delete(t); } else aneis.set(t, { id: anterior, ordem });
       ordem = 1;
     } else {
-      const [, simbolo, sinal, n] = t.match(/^\[?([A-Z][a-z]?)([+-])?(\d)?\]?$/);
+      const [, simbolo, sinal, n] = t.match(/^\[?([A-Z][a-z]?)@*H?([+-])?(\d)?\.?\]?$/);
       const id = atomos.length + 1;
-      atomos.push({ id, z: zDoSimbolo(simbolo), q: sinal ? Number(`${sinal}${n || 1}`) : 0, p: [0, 0, 0] });
+      atomos.push({ id, z: zDoSimbolo(simbolo), q: sinal ? Number(`${sinal}${n || 1}`) : 0, p: [0, 0, 0], ...(t.includes('.') && { radical: true }) });
       if (anterior !== null) ligacoes.push({ a: anterior, b: id, o: ordem });
       anterior = id; ordem = 1;
     }

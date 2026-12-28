@@ -1,5 +1,5 @@
 import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Activity, FlipHorizontal2, Orbit, Pause, Play, Zap } from 'lucide-react';
+import { Activity, Eye, EyeOff, FlipHorizontal2, Orbit, Pause, Play, Zap } from 'lucide-react';
 import GerandoModelo from '../common/GerandoModelo';
 import { cancelarEstudo, pedirEstudo } from '../../moleculas/estudo/cliente';
 import { cargasParciais } from '../../moleculas/polaridade';
@@ -20,8 +20,16 @@ const CORES_SIMETRIA = ['#1d4ed8', '#b45309', '#0f766e', '#7e22ce', '#be123c', '
 const EXTREMOS = [[190, 18, 60], [243, 244, 246], [29, 78, 216]]; // vermelho, claro, azul
 const CORES_CARGA = ['#be123c', '#1d4ed8']; // δ⁻ e δ⁺
 
+const METODOS = {
+  mopac: (metodo) => `Cálculo aproximado, feito no seu aparelho com o MOPAC 7 (método ${metodo}), para uma molécula isolada e com a geometria relaxada.`,
+  Hückel: () => 'Cálculo aproximado, feito no seu aparelho com o método de Hückel estendido, que serve para todos os elementos. Usa a geometria desenhada, e os valores são estimativas: vale mais comparar do que ler o número.',
+  átomo: () => 'Átomo ou íon sozinho, com a configuração eletrônica do estado fundamental. Os orbitais e as energias são aproximados.',
+  campo: () => 'Vibrações estimadas com um campo de força (molas entre os átomos), na geometria desenhada. As frequências são aproximadas.'
+};
 const numero = (n, casas = 0) => (Math.abs(n) < 0.5 * 10 ** -casas ? 0 : n).toFixed(casas).replace('-', '−').replace('.', ',');
 const comSinal = (n, casas = 0) => (n > 0.5 * 10 ** -casas ? '+' : '') + numero(n, casas);
+const ELETRONS = ['vazio', '1 elétron', '2 elétrons'];
+const IGUAL = 40; // kJ/mol: diferença pequena demais para apontar um lado mais negativo
 const semMovimento = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
 const classeBotao = 'flex items-center justify-center gap-1.5 px-3 py-2 text-sm max-md:text-base max-md:py-3 font-semibold rounded-md border border-slate-300 bg-white hover:bg-slate-100 text-slate-700';
 
@@ -108,6 +116,7 @@ const EstudoMolecula = ({ mol, nomes, theme }) => {
   const [tocando, setTocando] = useState(() => !semMovimento());
   const [setas, setSetas] = useState(semMovimento);
   const [visiveis, setVisiveis] = useState(null);
+  const [comEtiquetas, setComEtiquetas] = useState(true);
   const [vez, setVez] = useState(0);
 
   const pecas = useMemo(() => moleculasDiferentes(mol), [mol]);
@@ -128,7 +137,8 @@ const EstudoMolecula = ({ mol, nomes, theme }) => {
   const itensOrbitais = useMemo(() => orbitais?.energias.map((e, i) => {
     const o = orbitais.ocupacao[i];
     const apelido = o === 1 ? 'SOMO' : i === homo ? 'HOMO' : i === homo + 1 ? 'LUMO' : '';
-    return { id: i, titulo: `${i + 1}. ${numero(e, 2)} eV`, detalhe: `${apelido ? `(${apelido}) ` : ''}· ${['vazio', '1 elétron', '2 elétrons'][o]}` };
+    if (orbitais.nomes) return { id: i, titulo: `${orbitais.nomes[i]} · ${numero(e, 2)} eV`, detalhe: `· ${ELETRONS[o]}` };
+    return { id: i, titulo: `${i + 1}. ${numero(e, 2)} eV`, detalhe: `${apelido ? `(${apelido}) ` : ''}· ${ELETRONS[o]}` };
   }).reverse(), [orbitais, homo]);
   const modos = estudo === 'vibracoes' ? dados?.modos : null;
   const itensModos = useMemo(() => modos?.map((m, i) => ({
@@ -138,7 +148,8 @@ const EstudoMolecula = ({ mol, nomes, theme }) => {
     if (estudo !== 'potencial' || !dados) return null;
     const { minimo, maximo } = dados;
     const lado = Math.max(Math.abs(minimo), Math.abs(maximo));
-    const [de, ate] = minimo < 0 && maximo > 0 ? [-lado, lado] : [minimo, maximo];
+    const igual = maximo - minimo < IGUAL;
+    const [de, ate] = igual ? [-Math.max(lado, 100), Math.max(lado, 100)] : minimo < 0 && maximo > 0 ? [-lado, lado] : [minimo, maximo];
     const perto = (extremo) => {
       const i = dados.valores.indexOf(extremo) * 3;
       const p = [dados.vertices[i], dados.vertices[i + 1], dados.vertices[i + 2]];
@@ -146,7 +157,7 @@ const EstudoMolecula = ({ mol, nomes, theme }) => {
     };
     const parciais = cargasParciais(molecula, dados.cargas);
     const com = (sinal) => molecula.atomos.filter((_, i) => parciais[i] === sinal).map(a => nomes.get(a.id)).join(', ');
-    return { malha: dados, corDe: corEntre(de, ate), de, ate, parciais, coresDasCargas: CORES_CARGA, comNegativa: com(-1), comPositiva: com(1), negativo: nomes.get(perto(minimo).id), positivo: nomes.get(perto(maximo).id) };
+    return { malha: dados, igual, corDe: corEntre(de, ate), de, ate, parciais, coresDasCargas: CORES_CARGA, comNegativa: com(-1), comPositiva: com(1), negativo: nomes.get(perto(minimo).id), positivo: nomes.get(perto(maximo).id) };
   }, [estudo, dados, molecula, nomes]);
   const simetria = useMemo(() => (estudo === 'simetria' && dados ? { ...dados, elementos: dados.elementos.map((e, i) => ({ ...e, cor: CORES_SIMETRIA[i % CORES_SIMETRIA.length] })) } : null), [estudo, dados]);
   const mostrados = useMemo(() => visiveis ?? new Set(simetria?.elementos.slice(0, 1).map(e => e.id)), [visiveis, simetria]);
@@ -154,12 +165,14 @@ const EstudoMolecula = ({ mol, nomes, theme }) => {
 
   const formula = peca?.nome ?? '';
   const descricao = !dados ? '' : {
-    orbitais: () => `Orbital ${k + 1} de ${orbitais.energias.length} de ${formula}, com energia de ${numero(orbitais.energias[k], 2)} elétron-volts.`,
-    potencial: () => `Potencial eletrostático de ${formula}. Mais negativo perto de ${potencial.negativo} e mais positivo perto de ${potencial.positivo}.${potencial.comNegativa ? ` Carga parcial negativa em ${potencial.comNegativa}.` : ''}${potencial.comPositiva ? ` Carga parcial positiva em ${potencial.comPositiva}.` : ''}`,
+    orbitais: () => `Orbital ${orbitais.nomes ? orbitais.nomes[k] : `${k + 1} de ${orbitais.energias.length}`} de ${formula}, com energia de ${numero(orbitais.energias[k], 2)} elétron-volts.`,
+    potencial: () => `Potencial eletrostático de ${formula}. ${potencial.igual ? 'É quase igual em toda a volta.' : `Mais negativo perto de ${potencial.negativo} e mais positivo perto de ${potencial.positivo}.`}${potencial.comNegativa ? ` Carga parcial negativa em ${potencial.comNegativa}.` : ''}${potencial.comPositiva ? ` Carga parcial positiva em ${potencial.comPositiva}.` : ''}`,
     vibracoes: () => (vibracao ? `Vibração de ${numero(vibracao.frequencia)} centímetros recíprocos: ${vibracao.tipo} ${vibracao.ligacoes.join(', ')}.` : `${formula} não vibra.`),
     simetria: () => `Simetria de ${formula}: grupo ${simetria.grupo}.`
   }[estudo]();
   const alternar = (id) => setVisiveis(() => { const s = new Set(mostrados); if (!s.delete(id)) s.add(id); return s; });
+  const etiquetavel = !!(potencial?.comNegativa || potencial?.comPositiva);
+  const alternarEtiquetas = () => setComEtiquetas(!comEtiquetas);
   const calculando = principal.calculando || nuvem.calculando;
   const erro = principal.erro || nuvem.erro;
   const atual = ESTUDOS.find(e => e.id === estudo);
@@ -202,7 +215,7 @@ const EstudoMolecula = ({ mol, nomes, theme }) => {
               <Suspense fallback={<div className={`rounded-lg flex items-center justify-center bg-slate-100 text-slate-700 text-sm border border-slate-300 ${ALTURA}`}>Carregando o visualizador 3D…</div>}>
                 <VisorEstudo
                   mol={molecula} descricao={descricao} vez={vez} onEnquadrar={() => setVez(v => v + 1)} className={ALTURA} cores={FASES}
-                  orbital={nuvem.dados} potencial={potencial}
+                  orbital={nuvem.dados} potencial={potencial && { ...potencial, parciais: comEtiquetas ? potencial.parciais : null }} onDoisToques={etiquetavel ? alternarEtiquetas : undefined}
                   vibracao={vibracao && { movimento: vibracao.movimento, tocando, setas }}
                   simetria={simetria && { simetria, visiveis: mostrados }}
                 />
@@ -215,8 +228,8 @@ const EstudoMolecula = ({ mol, nomes, theme }) => {
                     <p className="flex flex-wrap gap-x-4 gap-y-1 font-semibold">
                       {['fase +', 'fase −'].map((f, i) => <span key={f} className="flex items-center gap-1.5"><span className="w-4 h-4 rounded-full border border-slate-500" style={{ backgroundColor: FASES[i] }} aria-hidden="true" />{f}</span>)}
                     </p>
-                    <p>O HOMO é o orbital ocupado de maior energia, e o LUMO, o vazio de menor energia. Dentro da nuvem fica 80% da probabilidade de achar o elétron. As fases + e − são o sinal da função de onda, e não cargas elétricas.</p>
-                    {orbitais.ocupacao.includes(1) && <p>SOMO é um orbital com um elétron só. A energia dele não se compara diretamente com a dos outros.</p>}
+                    <p>{orbitais.nomes ? 'São os orbitais do átomo: o número é a camada, e a letra, o tipo.' : 'O HOMO é o orbital ocupado de maior energia, e o LUMO, o vazio de menor energia.'} Dentro da nuvem fica 80% da probabilidade de achar o elétron. As fases + e − são o sinal da função de onda, e não cargas elétricas.</p>
+                    {!orbitais.nomes && orbitais.ocupacao.includes(1) && <p>SOMO é um orbital com um elétron só. A energia dele não se compara diretamente com a dos outros.</p>}
                   </>
                 )}
                 {potencial && (
@@ -231,11 +244,16 @@ const EstudoMolecula = ({ mol, nomes, theme }) => {
                           <p className="font-semibold">Cargas parciais:</p>
                           {potencial.comNegativa && <p><strong className="text-lg">δ⁻</strong> (negativa) em {potencial.comNegativa}</p>}
                           {potencial.comPositiva && <p><strong className="text-lg">δ⁺</strong> (positiva) em {potencial.comPositiva}</p>}
+                          <button type="button" className={`${classeBotao} mt-2`} onClick={alternarEtiquetas}>
+                            {comEtiquetas ? <><EyeOff className="w-4 h-4" aria-hidden="true" /> Esconder δ⁺ e δ⁻</> : <><Eye className="w-4 h-4" aria-hidden="true" /> Mostrar δ⁺ e δ⁻</>}
+                          </button>
+                          <p className="mt-1">Dois toques no desenho também escondem ou mostram as bolinhas.</p>
                         </>
-                      ) : <p>Sem δ⁻ e δ⁺: as ligações desta molécula são apolares ou quase.</p>}
+                      ) : <p>{molecula.atomos.length === 1 ? 'Sem δ⁻ e δ⁺: um átomo sozinho não tem ligações.' : 'Sem δ⁻ e δ⁺: as ligações desta molécula são apolares ou quase.'}</p>}
                     </div>
+                    {potencial.igual ? <p><strong>Quase igual em toda a volta:</strong> perto de {comSinal((dados.minimo + dados.maximo) / 2)} kJ/mol.</p> : <>
                     <p><strong>Mais negativo (vermelho):</strong> {comSinal(dados.minimo)} kJ/mol, perto de {potencial.negativo}. Atrai cargas positivas.</p>
-                    <p><strong>Mais positivo (azul):</strong> {comSinal(dados.maximo)} kJ/mol, perto de {potencial.positivo}. Atrai cargas negativas.</p>
+                    <p><strong>Mais positivo (azul):</strong> {comSinal(dados.maximo)} kJ/mol, perto de {potencial.positivo}. Atrai cargas negativas.</p></>}
                     {dados.dipolo !== null && <p><strong>Momento dipolar:</strong> {numero(dados.dipolo, 2)} D</p>}
                     <p>A superfície é a da densidade eletrônica de 0,002 e/bohr³, e a cor mostra o potencial eletrostático em cada ponto dela.</p>
                   </>
@@ -249,7 +267,7 @@ const EstudoMolecula = ({ mol, nomes, theme }) => {
                       <button type="button" className={classeBotao} aria-pressed={setas} onClick={() => setSetas(!setas)} style={setas ? { backgroundColor: theme.corSolida, color: theme.textoSolido } : undefined}>Setas</button>
                     </div>
                     <Lista nome="Vibrações, da menor à maior frequência" itens={itensModos} escolhido={Math.min(modo, modos.length - 1)} onEscolher={setModo} theme={theme} />
-                    <p>{modos.length} {modos.length === 1 ? 'vibração' : 'vibrações'}. O movimento está exagerado para aparecer. As frequências calculadas costumam passar das medidas, em geral perto de 10% e às vezes mais.</p>
+                    <p>{modos.length} {modos.length === 1 ? 'vibração' : 'vibrações'}. O movimento está exagerado para aparecer. {dados.metodo === 'campo' ? '' : 'As frequências calculadas costumam passar das medidas, em geral perto de 10% e às vezes mais.'}</p>
                     {modos[0].frequencia < 0 && <p>Um número com “i” indica um movimento que o cálculo não conseguiu estabilizar.</p>}
                   </>
                 ) : <p>Um átomo sozinho não tem ligações para vibrar.</p>)}
@@ -281,7 +299,7 @@ const EstudoMolecula = ({ mol, nomes, theme }) => {
           )}
           {dados?.metodo && (
             <p className="text-sm text-slate-600">
-              Cálculo aproximado, feito no seu aparelho com o MOPAC 7 (método {dados.metodo}), para uma molécula isolada e com a geometria relaxada. Serve para estudar e comparar, e não substitui valores medidos.
+              {(METODOS[dados.metodo] ?? METODOS.mopac)(dados.metodo)} Serve para estudar e comparar, e não substitui valores medidos.
             </p>
           )}
         </>

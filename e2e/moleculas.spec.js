@@ -161,12 +161,39 @@ test('estudo: orbitais, potencial, vibrações e simetria', async ({ page }) => 
   await expect(page.getByRole('radiogroup', { name: /Vibrações/ }).getByRole('radio')).toHaveCount(3);
   await page.getByRole('button', { name: 'Pausar' }).click();
   await expect(page.getByRole('button', { name: 'Animar' })).toBeVisible();
-  // Trocar de molécula refaz o estudo; um elemento sem dados é explicado.
+  // Trocar de molécula refaz o estudo; sem dados no MOPAC, as vibrações vêm do campo de força.
   await page.locator('#molModelo').selectOption('tetrafluoreto-xenonio');
-  await expect(page.getByRole('alert')).toContainText('não tem dados para Xe');
+  await expect(page.getByText(/campo de força \(molas entre os átomos\)/)).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByRole('radiogroup', { name: /Vibrações/ }).getByRole('radio')).toHaveCount(9);
   await estudar('Simetria');
   await expect(page.locator('[data-grupo-pontual]')).toHaveText('D4h');
   await page.getByRole('checkbox', { name: /σh/ }).check();
+});
+
+test('estudo: funciona com átomos sozinhos e metais, e δ⁺ e δ⁻ somem com dois toques', async ({ page }) => {
+  await abrir(page);
+  const estudar = (nome) => page.getByRole('button', { name: nome, exact: true }).click();
+  const visor = page.locator('[data-visor-estudo] [role=application]');
+  await page.locator('#molModelo').selectOption('helio');
+  await estudar('Orbitais');
+  await expect(page.getByRole('radiogroup', { name: /Orbitais/ }).getByRole('radio', { checked: true })).toHaveAccessibleName(/1s .* 2 elétrons/, { timeout: 30_000 });
+  await estudar('Potencial eletrostático');
+  await expect(page.getByText('Quase igual em toda a volta:')).toBeVisible({ timeout: 30_000 });
+  await page.locator('#molModelo').selectOption('hidroxido-sodio');
+  await expect(page.locator('[data-cargas-parciais]')).toContainText('δ⁺ (positiva) em Na1', { timeout: 30_000 });
+  const esconder = page.getByRole('button', { name: 'Esconder δ⁺ e δ⁻' }); const mostrar = page.getByRole('button', { name: 'Mostrar δ⁺ e δ⁻' });
+  await visor.dblclick({ position: { x: 120, y: 200 } });
+  await expect(mostrar).toBeVisible();
+  // Um toque só e girar a molécula não mudam nada.
+  await page.waitForTimeout(500);
+  await visor.click({ position: { x: 120, y: 200 } });
+  await visor.dragTo(visor, { sourcePosition: { x: 100, y: 200 }, targetPosition: { x: 220, y: 240 } });
+  await expect(mostrar).toBeVisible();
+  await page.waitForTimeout(500);
+  await visor.dblclick({ position: { x: 120, y: 200 } });
+  await expect(esconder).toBeVisible();
+  await esconder.click();
+  await expect(mostrar).toBeVisible();
 });
 
 test.describe('celular', () => {
