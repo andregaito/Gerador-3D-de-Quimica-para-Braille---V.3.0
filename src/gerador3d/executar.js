@@ -45,6 +45,14 @@ const GERADORES = {
   }
 };
 
+// Peças que já saem prontas em malhas, deitadas e apoiadas em Z = 0, sem passar pelo JSCAD.
+const GERADORES_DE_MALHA = {
+  async molecula({ molecula, config }) {
+    const { gerarMolecula } = await import('../molecula3d');
+    return gerarMolecula(molecula, config);
+  }
+};
+
 /** STL binário de uma malha indexada ({ vertices, indices }). */
 export function stlBinario({ vertices, indices }) {
   const total = indices.length / 3;
@@ -94,6 +102,11 @@ export function posicionarJuntas(geometrias, emPe = false) {
 const arredonda = (n) => Math.round(n * 10) / 10;
 
 export async function executarGeracao(tipo, dados) {
+  if (GERADORES_DE_MALHA[tipo]) {
+    const { malha, partes, medidas } = await GERADORES_DE_MALHA[tipo](dados);
+    const [x, y, z] = medidas.map(arredonda);
+    return { stl: stlBinario(malha), partes, medidas: { x, y, z }, info: {} };
+  }
   const gerador = GERADORES[tipo];
   if (!gerador) throw new Error(`Tipo de peça desconhecido: ${tipo}`);
   const { geometria, partes, info } = await gerador(dados);

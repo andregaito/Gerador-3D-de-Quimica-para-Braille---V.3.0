@@ -16,6 +16,7 @@ import { lazy } from 'react';
 
 const InicioTab = lazy(() => import('../tabs/InicioTab'));
 const GeradorBrailleTab = lazy(() => import('../tabs/GeradorBrailleTab'));
+const GeradorMoleculasTab = lazy(() => import('../tabs/GeradorMoleculasTab'));
 const BlocosIonicosTab = lazy(() => import('../tabs/BlocosIonicosTab'));
 const SobreProjetoTab = lazy(() => import('../tabs/SobreProjetoTab'));
 const InstrucoesTab = lazy(() => import('../tabs/InstrucoesTab'));
@@ -41,13 +42,14 @@ const LigacaoCovalenteTab = lazy(() => import('../tabs/cartas/ligacao-covalente'
 const MudancaPhTab = lazy(() => import('../tabs/cartas/mudanca-ph'));
 
 export const GRUPOS_MENU = {
-  materiais: { label: 'Materiais Didáticos', posicao: 2 }
+  materiais: { label: 'Materiais Didáticos', posicao: 3 }
 };
 
 export const ROTAS = [
   // Endereço principal do site (path vazio = "/"). A logo e o nome no topo também levam para cá.
   { path: '', label: 'Início', pagina: InicioTab },
   { path: 'gerador', label: 'Gerador Braille', pagina: GeradorBrailleTab },
+  { path: 'moleculas', label: 'Gerador de Moléculas', pagina: GeradorMoleculasTab },
 
   { path: 'ionicos', label: 'Blocos Iônicos', pagina: BlocosIonicosTab, grupo: 'materiais' },
   { path: 'dados-radioativos', label: 'Dados Radioativos', pagina: DadosRadioativosTab, grupo: 'materiais' },

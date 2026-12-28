@@ -73,7 +73,7 @@ export function paginasEstaticas() {
 // Pastas que NÃO entram no modo offline: arquivos grandes baixados sob
 // demanda (3MF de 15 MB, Realidade Aumentada em teste, modelos das cartas).
 const FORA_DO_OFFLINE = /^(downloads|vendor|marcadores|Modelos-3D-Cartas)\//;
-const EXTENSOES_OFFLINE = /\.(js|css|html|webp|png|svg|jpg|jpeg|gif|woff2?|webmanifest|bin)$/;
+const EXTENSOES_OFFLINE = /\.(js|css|html|webp|png|svg|jpg|jpeg|gif|woff2?|webmanifest|bin|wasm)$/;
 const LIMITE_ARQUIVO = 2 * 1024 * 1024;
 
 function listarArquivos(pasta) {

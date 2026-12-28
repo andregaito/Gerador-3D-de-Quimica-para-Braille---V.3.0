@@ -1,0 +1,33 @@
+// Modelos prontos: nome, grupo e fórmula em SMILES simples. Os hidrogênios e a
+// geometria são calculados na hora. Para incluir outro, acrescente uma linha.
+export const MODELOS = [
+  ['agua', 'Água', 'Inorgânicas', 'O'],
+  ['amonia', 'Amônia', 'Inorgânicas', 'N'],
+  ['amonio', 'Íon amônio', 'Inorgânicas', '[N+]'],
+  ['gas-carbonico', 'Gás carbônico', 'Inorgânicas', 'O=C=O'],
+  ['oxigenio', 'Gás oxigênio', 'Inorgânicas', 'O=O'],
+  ['nitrogenio', 'Gás nitrogênio', 'Inorgânicas', 'N#N'],
+  ['cloreto-hidrogenio', 'Cloreto de hidrogênio', 'Inorgânicas', 'Cl'],
+  ['acido-sulfurico', 'Ácido sulfúrico', 'Inorgânicas', 'OS(=O)(=O)O'],
+  ['dioxido-enxofre', 'Dióxido de enxofre', 'Inorgânicas', 'O=S=O'],
+  ['trifluoreto-boro', 'Trifluoreto de boro (trigonal plana)', 'Geometria molecular', 'FB(F)F'],
+  ['metano', 'Metano (tetraédrica)', 'Geometria molecular', 'C'],
+  ['pentacloreto-fosforo', 'Pentacloreto de fósforo (bipirâmide trigonal)', 'Geometria molecular', 'ClP(Cl)(Cl)(Cl)Cl'],
+  ['tetrafluoreto-enxofre', 'Tetrafluoreto de enxofre (gangorra)', 'Geometria molecular', 'FS(F)(F)F'],
+  ['trifluoreto-cloro', 'Trifluoreto de cloro (em forma de T)', 'Geometria molecular', 'F[Cl](F)F'],
+  ['hexafluoreto-enxofre', 'Hexafluoreto de enxofre (octaédrica)', 'Geometria molecular', 'FS(F)(F)(F)(F)F'],
+  ['tetrafluoreto-xenonio', 'Tetrafluoreto de xenônio (quadrado planar)', 'Geometria molecular', 'F[Xe](F)(F)F'],
+  ['etano', 'Etano', 'Orgânicas', 'CC'],
+  ['eteno', 'Eteno', 'Orgânicas', 'C=C'],
+  ['etino', 'Etino', 'Orgânicas', 'C#C'],
+  ['etanol', 'Etanol', 'Orgânicas', 'CCO'],
+  ['acido-acetico', 'Ácido acético', 'Orgânicas', 'CC(=O)O'],
+  ['propanona', 'Propanona (acetona)', 'Orgânicas', 'CC(=O)C'],
+  ['ureia', 'Ureia', 'Orgânicas', 'NC(=O)N'],
+  ['ciclo-hexano', 'Ciclo-hexano (cadeira)', 'Orgânicas', 'C1CCCCC1'],
+  ['benzeno', 'Benzeno', 'Orgânicas', 'C1=CC=CC=C1'],
+  ['fenol', 'Fenol', 'Orgânicas', 'OC1=CC=CC=C1'],
+  ['aspirina', 'Ácido acetilsalicílico (aspirina)', 'Orgânicas', 'CC(=O)OC1=CC=CC=C1C(=O)O'],
+  ['paracetamol', 'Paracetamol', 'Orgânicas', 'CC(=O)NC1=CC=C(O)C=C1'],
+  ['cafeina', 'Cafeína', 'Orgânicas', 'CN1C=NC2=C1C(=O)N(C)C(=O)N2C']
+].map(([id, nome, grupo, smiles]) => ({ id, nome, grupo, smiles }));

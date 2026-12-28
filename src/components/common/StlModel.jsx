@@ -27,7 +27,7 @@ const caixaDe = (geometrias) => geometrias.reduce((caixa, g) => {
 // `emPe`: o STL vem em pé (Z para cima) e aparece em pé. O mesmo giro é feito
 // antes de medir: largura, altura e espessura continuam em X, Y e Z na tela.
 // `partes` + `corDetalhes`: mostra a peça colorida (as mesmas malhas do 3MF) no
-// lugar do STL.
+// lugar do STL. Uma parte com `cor` própria (elementos das moléculas) usa a dela.
 const StlModel = ({ url, cor, onDimensionsParsed, deitado = false, emPe = false, partes = null, corDetalhes = null }) => {
   const geometriaStl = useLoader(STLLoader, url);
 
@@ -45,12 +45,12 @@ const StlModel = ({ url, cor, onDimensionsParsed, deitado = false, emPe = false,
       ({ min, max } = caixaDe(geometrias));
     }
     geometrias.forEach(g => g.translate(-(max.x + min.x) / 2, -min.y, -(max.z + min.z) / 2));
-    return geometrias.map((geometria, i) => ({ geometria, detalhe: !!partes?.[i].detalhe }));
+    return geometrias.map((geometria, i) => ({ geometria, detalhe: !!partes?.[i].detalhe, corPropria: partes?.[i].cor }));
   }, [geometriaStl, partes, onDimensionsParsed, deitado, emPe]);
 
-  return malhas.map(({ geometria, detalhe }) => (
+  return malhas.map(({ geometria, detalhe, corPropria }) => (
     <mesh key={geometria.uuid} geometry={geometria} castShadow receiveShadow>
-      <meshStandardMaterial color={(detalhe && corDetalhes) || cor || '#0e52c2'} roughness={0.4} metalness={0.1} />
+      <meshStandardMaterial color={corPropria || (detalhe && corDetalhes) || cor || '#0e52c2'} roughness={0.4} metalness={0.1} />
     </mesh>
   ));
 };
