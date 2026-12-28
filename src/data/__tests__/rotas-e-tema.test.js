@@ -5,7 +5,7 @@ vi.mock('react', async (original) => ({ ...(await original()), lazy: (fn) => fn 
 
 const { ROTAS, montarMenu, tituloDaRota, REDIRECIONAMENTOS } = await import('../rotas');
 const { diferencaPerceptual, corDoTom } = await import('../../utils/cicloRGB');
-const { getTheme, razaoContraste, CORES_LINHA_1, CORES_LINHA_2, CORES_ACESSIBILIDADE, ehTemaEscuro, corLegivelNaCaixa, getIonColorBasedOnTheme, coresBotaoIon } = await import('../theme');
+const { getTheme, razaoContraste, CORES_LINHA_1, CORES_LINHA_2, CORES_ACESSIBILIDADE, ehTemaEscuro, corLegivelNaCaixa, getIonColorBasedOnTheme, coresBotaoIon, corDetalhesIon } = await import('../theme');
 
 describe('rotas e menu', () => {
   test('não há duas páginas com o mesmo endereço', () => {
@@ -95,7 +95,8 @@ describe('contraste do menu (WCAG AA 4,5:1)', () => {
   test.each([...todas, ...livres, ...ciclo])('cátion e ânion: par bem diferente e botões legíveis no tema %s', (cor) => {
     const t = getTheme(cor);
     const [cation, anion] = ['cation', 'anion'].map(tipo => getIonColorBasedOnTheme(cor, tipo));
-    expect(diferencaPerceptual(cation, anion)).toBeGreaterThanOrEqual(cor === '#010101' ? 0.15 : 0.2);
+    // Tons suaves escolhidos para lilás, bege e marrom têm um limite menor.
+    expect(diferencaPerceptual(cation, anion)).toBeGreaterThanOrEqual(['#010101', '#a855f7', '#f5f5dc', '#8b4513'].includes(cor) ? 0.12 : 0.2);
     for (const tipo of ['cation', 'anion']) {
       const b = coresBotaoIon(t, tipo);
       expect(b.ativo.fundo).toBe(getIonColorBasedOnTheme(cor, tipo));
@@ -106,8 +107,32 @@ describe('contraste do menu (WCAG AA 4,5:1)', () => {
     }
   });
 
-  test.each(['#ca8a04', '#06b6d4', '#a855f7', '#f5f5dc', '#8b4513', '#ffffff', '#000000'])('tema %s: cátion e ânion também se separam pela claridade (2:1)', (cor) => {
-    const [cation, anion] = ['cation', 'anion'].map(tipo => getIonColorBasedOnTheme(cor, tipo));
-    expect(contraste(cation, anion)).toBeGreaterThanOrEqual(2);
+  // Pares definidos por André Gaito em 28/12/2026.
+  test.each([
+    ['Azul', '#0e52c2', '#0e52c2', '#dc2626'], ['Vermelho', '#dc2626', '#0e52c2', '#dc2626'],
+    ['Roxo', '#511576', '#1a8441', '#511576'], ['Rosa', '#db2777', '#db2777', '#a855f7'],
+    ['Laranja', '#ea580c', '#339b9b', '#ea580c'], ['Amarelo', '#ca8a04', '#5b35c9', '#ca8a04'],
+    ['Verde', '#1a8441', '#06b6d4', '#ea580c'], ['Ciano', '#06b6d4', '#06b6d4', '#ea580c'],
+    ['Lilás', '#a855f7', '#b7e0ff', '#a78be3'], ['Bege', '#f5f5dc', '#e1cdb4', '#b78a5c'],
+    ['Marrom', '#8b4513', '#3d6d8c', '#8a5a3a'], ['Branco', '#ffffff', '#ffffff', '#64748b'],
+    ['Preto', '#000000', '#ffffff', '#000000'], ['Alto contraste', '#010101', '#ffffff', '#ffd400']
+  ])('par da paleta %s', (_, tema, cation, anion) => {
+    expect(['cation', 'anion'].map(tipo => getIonColorBasedOnTheme(tema, tipo))).toEqual([cation, anion]);
+  });
+
+  test.each([['#0000ff', 'cation'], ['#123456', 'cation'], ['#00ff80', 'cation'], ['#ff8000', 'anion'], ['#ff0000', 'anion'], ['#ffff00', 'anion'], ['#7a5230', 'anion'], ['#fefefe', 'cation'], ['#0a0a0a', 'anion']])('Cor Livre %s fica com a mesma carga das paletas (%s)', (cor, tipo) => {
+    expect(getIonColorBasedOnTheme(cor, tipo)).toBe(cor);
+  });
+
+  test('Arco-Íris: o cátion segue a cor do site, mesmo quando ela passa por uma cor de paleta', () => {
+    for (const cor of [...ciclo, '#ea580c']) expect(getIonColorBasedOnTheme(cor, 'cation', true)).toBe(cor);
+  });
+
+  test('letras e Braille: bege usa a outra cor do par; alto contraste usa preto', () => {
+    expect(corDetalhesIon('#f5f5dc', '#e1cdb4', '#1e293b')).toBe('#b78a5c');
+    expect(corDetalhesIon('#f5f5dc', '#b78a5c', '#1e293b')).toBe('#e1cdb4');
+    expect(corDetalhesIon('#f5f5dc', '#0000ff', '#ffffff')).toBe('#ffffff'); // cor própria da peça
+    expect(corDetalhesIon('#010101', '#ffd400', '#1e293b')).toBe('#000000');
+    expect(corDetalhesIon('#0e52c2', '#0e52c2', '#ffffff')).toBe('#ffffff');
   });
 });

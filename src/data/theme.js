@@ -189,25 +189,27 @@ const garantirContraste = (tema) => {
 };
 
 // ============================================================================
-// BLOCOS IÔNICOS: PAR DE CORES DE CADA PALETA
+// BLOCOS IÔNICOS: PAR DE CORES DE CADA PALETA (definido por André Gaito)
 // O cátion e o ânion usam o mesmo par nos botões, na peça 3D e no arquivo 3MF.
-// Um deles leva a cor do tema e o outro, uma cor oposta. Nos temas claros ou
-// escuros demais, o par também muda na claridade, para quem não distingue os tons.
+// Uma cor não troca de carga entre as paletas: azuis e verdes são sempre
+// cátions; vermelhos, laranjas, amarelos, marrons e roxos são sempre ânions.
+// Assim, kits impressos em paletas diferentes podem ser usados juntos.
 // ============================================================================
 const MAPA_COR_ION = {
   '#0e52c2': { cation: '#0e52c2', anion: '#dc2626' },
-  '#511576': { cation: '#1a8441', anion: '#511576' },
-  '#1a8441': { cation: '#1a8441', anion: '#ea580c' },
   '#dc2626': { cation: '#0e52c2', anion: '#dc2626' },
-  '#ea580c': { cation: '#1a8441', anion: '#ea580c' },
-  '#ca8a04': { cation: '#ca8a04', anion: '#5b21b6' },
+  '#511576': { cation: '#1a8441', anion: '#511576' },
   '#db2777': { cation: '#db2777', anion: '#a855f7' },
-  '#06b6d4': { cation: '#06b6d4', anion: '#c2410c' },
-  '#a855f7': { cation: '#a855f7', anion: '#a3e635' },
-  '#f5f5dc': { cation: '#f5f5dc', anion: '#1d4ed8' },
-  '#8b4513': { cation: '#8b4513', anion: '#7dd3fc' },
+  '#ea580c': { cation: '#339b9b', anion: '#ea580c' },
+  '#ca8a04': { cation: '#5b35c9', anion: '#ca8a04' },
+  '#1a8441': { cation: '#06b6d4', anion: '#ea580c' },
+  '#06b6d4': { cation: '#06b6d4', anion: '#ea580c' },
+  '#a855f7': { cation: '#b7e0ff', anion: '#a78be3' },
+  // Bege: as letras e o Braille usam a outra cor do par (ver corDetalhesIon).
+  '#f5f5dc': { cation: '#e1cdb4', anion: '#b78a5c', detalhesDoPar: true },
+  '#8b4513': { cation: '#3d6d8c', anion: '#8a5a3a' },
   '#ffffff': { cation: '#ffffff', anion: '#64748b' },
-  '#000000': { cation: '#000000', anion: '#ffffff' },
+  '#000000': { cation: '#ffffff', anion: '#000000' },
   // Acessibilidade: pares que cada tipo de visão distingue bem.
   '#0072b2': { cation: '#0072b2', anion: '#e69f00' },
   '#005a9c': { cation: '#005a9c', anion: '#e69f00' },
@@ -235,14 +237,39 @@ const corOposta = (hex) => {
   return paraHex(alvo);
 };
 
-export const getIonColorBasedOnTheme = (themeHex, ionType) => {
-  if (MAPA_COR_ION[themeHex]) return MAPA_COR_ION[themeHex][ionType];
-  return ionType === 'cation' ? themeHex : corOposta(themeHex);
+/** Azuis e verdes são cores de cátion; nos cinzas, o tom mais claro da dupla. */
+const ehCorDeCation = (hex, oposta) => {
+  const [r, g, b] = lerCor(hex);
+  const max = Math.max(r, g, b), faixa = max - Math.min(r, g, b);
+  if (faixa < 20) return luminancia(lerCor(hex)) > luminancia(lerCor(oposta));
+  const setor = max === r ? ((g - b) / faixa + 6) % 6 : max === g ? (b - r) / faixa + 2 : (r - g) / faixa + 4;
+  return setor * 60 >= 80 && setor * 60 < 260;
+};
+
+/**
+ * Cor do cátion ou do ânion em cada paleta. Na Cor Livre, a cor escolhida fica
+ * com a carga que ela tem nas outras paletas, e a oposta com a outra carga. No
+ * Arco-Íris todas as cores passam: o cátion é a cor do site e o ânion, a oposta.
+ */
+export const getIonColorBasedOnTheme = (themeHex, ionType, modoRGB = false) => {
+  if (MAPA_COR_ION[themeHex] && !modoRGB) return MAPA_COR_ION[themeHex][ionType];
+  const oposta = corOposta(themeHex);
+  const temaNoCation = modoRGB || ehCorDeCation(themeHex, oposta);
+  return (ionType === 'cation') === temaNoCation ? themeHex : oposta;
+};
+
+/** Cor das letras e do Braille no bloco: `automatica`, menos no alto contraste e na paleta bege. */
+export const corDetalhesIon = (themeHex, corPeca, automatica) => {
+  if (ehAltoContraste(themeHex)) return automatica === '#ffffff' ? automatica : '#000000';
+  const par = MAPA_COR_ION[themeHex];
+  if (par?.detalhesDoPar && corPeca === par.cation) return par.anion;
+  if (par?.detalhesDoPar && corPeca === par.anion) return par.cation;
+  return automatica;
 };
 
 /** Cores dos botões "Cátion +1", "Ânion -1"...: cheio quando escolhido, clarinho quando não. */
-export const coresBotaoIon = (tema, ionType) => {
-  const cor = getIonColorBasedOnTheme(tema.corPrincipal, ionType);
+export const coresBotaoIon = (tema, ionType, modoRGB = false) => {
+  const cor = getIonColorBasedOnTheme(tema.corPrincipal, ionType, modoRGB);
   // O tom clarinho parte do branco: sobre uma caixa amarelada, o azul viraria verde.
   const base = ehTemaEscuro(tema) ? tema.fundoCaixa : '#ffffff';
   const fundoInativo = paraHex(misturar([...lerCor(cor).slice(0, 3), 0.15], lerCor(base)));

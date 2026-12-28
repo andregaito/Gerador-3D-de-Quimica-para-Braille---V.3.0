@@ -75,12 +75,12 @@ test('Blocos Iônicos: os botões de cátion e ânion e a peça mudam de cor com
   await escolher('Cor Ciano');
   await expect(cation).toHaveCSS('background-color', 'rgb(6, 182, 212)');
   await anion.click();
-  await expect(anion).toHaveCSS('background-color', 'rgb(194, 65, 12)');
+  await expect(anion).toHaveCSS('background-color', 'rgb(234, 88, 12)');
   await page.getByRole('button', { name: /Visualizar STL/ }).click();
-  await expect(page.getByTitle('Iniciar rotação')).toHaveCSS('border-top-color', 'rgb(194, 65, 12)', { timeout: 60_000 });
+  await expect(page.getByTitle('Iniciar rotação')).toHaveCSS('border-top-color', 'rgb(234, 88, 12)', { timeout: 60_000 });
   await escolher('Cor Marrom');
-  await expect(anion).toHaveCSS('background-color', 'rgb(125, 211, 252)');
-  await expect(page.getByTitle('Iniciar rotação')).toHaveCSS('border-top-color', 'rgb(125, 211, 252)');
+  await expect(anion).toHaveCSS('background-color', 'rgb(138, 90, 58)');
+  await expect(page.getByTitle('Iniciar rotação')).toHaveCSS('border-top-color', 'rgb(138, 90, 58)');
 });
 
 test('modo offline: depois da 1ª visita o gerador abre e gera sem internet', async ({ page, context }) => {

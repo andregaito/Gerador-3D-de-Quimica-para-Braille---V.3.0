@@ -31,7 +31,7 @@ export const useBlocoIonico = (corPrincipal, modoRGB) => {
 
   // Cada tema tem um par de cores (cátion e ânion), o mesmo dos botões; no modo RGB o par segue o ciclo.
   const [corModeloIon, setCorModeloIon] = useCorDaPeca(
-    getIonColorBasedOnTheme(corPrincipal, ionConfig.tipo),
+    getIonColorBasedOnTheme(corPrincipal, ionConfig.tipo, modoRGB),
     modoRGB
   );
 

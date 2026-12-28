@@ -1,6 +1,6 @@
 import { Box, Sliders, ChevronDown, ChevronUp, Info, Layers, Palette, Eye, EyeOff, Type } from 'lucide-react';
 import { PainelAba, CabecalhoAba, DestaqueAba, TEXTO_ABA } from '../components/common/PainelAba';
-import { coresBotaoIon, corLegivelNaCaixa, ehAltoContraste } from '../data/theme';
+import { coresBotaoIon, corDetalhesIon, corLegivelNaCaixa } from '../data/theme';
 import ConfigSlider from '../components/common/ConfigSlider';
 import Visualizador3D from '../components/common/Visualizador3D';
 import AvisoTamanhoMesa from '../components/common/AvisoTamanhoMesa';
@@ -11,6 +11,7 @@ import SwitchPecaColorida from '../components/common/SwitchPecaColorida';
 import { corDosDetalhes } from '../gerador3d/cores';
 import AvisoCargaDiferente from '../components/common/AvisoCargaDiferente';
 import { nomeArquivoSeguro } from '../utils/formulaQuimica';
+import { useModoRGB } from '../context/ModoRGBContext';
 import { useBlocoIonicoContexto } from '../context/FerramentasContext';
 import { calcularMedidasBlocoIonico } from '../blocoIonicoLayout';
 
@@ -27,6 +28,7 @@ const POSICOES_BRAILLE = [
 ];
 
 const BlocosIonicosTab = ({ theme, corPrincipal, setCorPrincipal, autoRotate, setAutoRotate }) => {
+  const { modoRGB } = useModoRGB();
   const ionico = useBlocoIonicoContexto();
   const {
     ionConfig, setIonConfig, selecionarTipoValencia, corModeloIon, setCorModeloIon,
@@ -52,9 +54,7 @@ const BlocosIonicosTab = ({ theme, corPrincipal, setCorPrincipal, autoRotate, se
     const formula = nomeArquivoSeguro(ionConfig.formula, { padrao: 'ion' });
     return `BlocoIonico_${formula}_${ionConfig.tipo === 'cation' ? 'cation' : 'anion'}${ionConfig.valencia}`;
   };
-  // No alto contraste, as letras e os pontos escuros são pretos de verdade.
-  const corAutomatica = corDosDetalhes(corModeloIon);
-  const corDetalhes = ehAltoContraste(corPrincipal) && corAutomatica !== '#ffffff' ? '#000000' : corAutomatica;
+  const corDetalhes = corDetalhesIon(corPrincipal, corModeloIon, corDosDetalhes(corModeloIon));
   const handleDownload = () => baixarModeloIon(`${nomeArquivo()}.stl`);
   const handleDownloadColorido = () => baixarModeloColoridoIon(`${nomeArquivo()}_colorido.3mf`, corModeloIon, corDetalhes);
 
@@ -85,7 +85,7 @@ const BlocosIonicosTab = ({ theme, corPrincipal, setCorPrincipal, autoRotate, se
             <legend className="block text-sm font-bold text-slate-700 mb-2 uppercase tracking-wide">1. Escolha o Tipo de Íon e a Valência (Carga)</legend>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
               {TIPOS_DE_ION.map(({ tipo, nome, sinal, encaixe }) => {
-                const cores = coresBotaoIon(theme, tipo);
+                const cores = coresBotaoIon(theme, tipo, modoRGB);
                 return [1, 2, 3, 4].map((val) => {
                   const ativo = ionConfig.tipo === tipo && ionConfig.valencia === val;
                   const c = ativo ? cores.ativo : cores.inativo;

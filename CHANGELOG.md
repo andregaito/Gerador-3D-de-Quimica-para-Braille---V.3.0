@@ -20,11 +20,13 @@ Cores de cátions e ânions que acompanham a paleta do site.
 
 ### Corrigido
 - **Blocos Iônicos**: os botões de cátion e ânion mudam de cor com a paleta, com as mesmas cores da peça 3D. Antes ficavam sempre em azul e vermelho.
-- **Blocos Iônicos**: as paletas ciano, lilás, bege, marrom, branca e preta ganharam um par de cores próprio. Antes a peça saía em azul e vermelho nesses temas.
-- **Blocos Iônicos**: na Cor Livre e no Arco-Íris (RGB), o cátion usa a cor do site e o ânion, a cor oposta.
+
+### Alterado
+- **Blocos Iônicos**: cada paleta tem um par de cores definido para cátions e ânions, e uma cor não troca de carga entre as paletas. Azuis e verdes são cátions; vermelhos, laranjas, amarelos, marrons e roxos são ânions. Assim, kits de paletas diferentes podem ser usados juntos.
+- **Blocos Iônicos**: na paleta bege, as letras e o Braille usam a outra cor do par: marrom claro no bloco bege e bege no bloco marrom claro.
+- **Blocos Iônicos**: na Cor Livre, a cor escolhida fica com a carga que tem nas outras paletas, e a outra carga recebe a cor oposta. No Arco-Íris (RGB), o cátion usa a cor do site e o ânion, a oposta.
 
 ### Acessibilidade
-- **Blocos Iônicos**: na paleta amarela, o ânion passa de laranja a violeta. O par antigo era quase igual para quem tem deuteranopia.
 - **Blocos Iônicos**: no alto contraste, os botões usam o par da peça: cátion branco e ânion amarelo, com letras pretas.
 - **Blocos Iônicos**: o botão escolhido ganha um anel em volta, para não depender só da cor.
 
