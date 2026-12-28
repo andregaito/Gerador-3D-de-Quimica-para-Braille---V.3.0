@@ -14,6 +14,26 @@ Categorias usadas em cada versão:
 - **Removido**: algo que saiu do site ou do código.
 - **Manutenção**: organização interna do código, sem efeito visível.
 
+## [4.2.0] - 2026-12-28
+
+Gerador de Moléculas: orbitais, potencial eletrostático, vibrações e simetria da molécula montada.
+
+### Adicionado
+- **Estude a molécula**, nova parte do Gerador de Moléculas, com um visualizador 3D próprio:
+  - **Orbitais**: todos os orbitais moleculares de valência, com a energia, a ocupação, o HOMO e o LUMO, e as duas fases em cores diferentes.
+  - **Potencial eletrostático**: a superfície da densidade eletrônica pintada do vermelho (negativo) ao azul (positivo), com a escala em kJ/mol, os átomos dos extremos e o momento dipolar.
+  - **Vibrações**: a frequência de cada vibração, o tipo de movimento (estiramento ou deformação) e as ligações que se mexem, com animação e setas.
+  - **Simetria**: o grupo pontual e os eixos, planos e o centro de inversão, que podem ser mostrados um a um na molécula. Funciona com todos os elementos.
+- Os cálculos usam o MOPAC 7 (métodos AM1, PM3 e MNDO) e rodam no aparelho do visitante: nada é enviado para fora. São aproximados, e a página avisa.
+
+### Alterado
+- O botão **Nova** passa a se chamar **Limpar**.
+- **Várias moléculas no mesmo desenho** deixam de ser somadas como uma só. A página mostra a massa molar de cada uma e a total, e o nome do arquivo separa as fórmulas com "_", como em `Molecula_3H2_N2.stl`.
+- Ao arrumar a geometria, as metilas ao lado de uma ligação dupla ficam com um hidrogênio na direção dela, como na propanona e no ácido acético.
+
+### Acessibilidade
+- Orbitais, vibrações e elementos de simetria são escolhidos em listas, com o teclado e o leitor de tela, e cada um tem uma descrição em texto. Quem pede menos movimento no aparelho vê a vibração parada, com setas.
+
 ## [4.1.0] - 2026-12-28
 
 Melhorias do Gerador de Moléculas: comprimento das ligações, editor com profundidade e mais modelos prontos.

@@ -3,7 +3,7 @@
   "author": "André Vinnicios S. Gaito",
   "license": "AGPL-3.0",
   "private": true,
-  "version": "4.1.0",
+  "version": "4.2.0",
   "type": "module",
   "engines": {
     "node": ">=20.19"
@@ -25,6 +25,7 @@
     "fflate": "^0.8.4",
     "lucide-react": "^0.344.0",
     "manifold-3d": "^4.0.0",
+    "mopac7-wasm": "1.2.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "react-router-dom": "^7.18.7",

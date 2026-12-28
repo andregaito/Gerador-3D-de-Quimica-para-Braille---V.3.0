@@ -100,7 +100,7 @@ export const useMolecula = (corPrincipal, modoRGB) => {
   const arrumarGeometria = () => tentar(() => comEnquadramento(geometria.arrumarGeometria(mol), 'Geometria arrumada.'));
   const arrumarTudo = () => tentar(() => comEnquadramento(geometria.arrumarGeometria(geometria.adicionarHidrogenios(mol)), 'Hidrogênios colocados e geometria arrumada.'));
   const abrirModelo = (id) => tentar(() => comEnquadramento(montarModelo(id), `${MODELOS.find(m => m.id === id).nome}: molécula aberta.`, true));
-  const novaMolecula = () => comEnquadramento(edicao.VAZIA, 'Molécula nova, vazia. Desfazer traz a anterior de volta.', true);
+  const limpar = () => comEnquadramento(edicao.VAZIA, 'Tudo apagado. Desfazer traz a molécula de volta.', true);
 
   const atualizarConfig = (campos) => setConfig(c => ({ ...c, ...campos }));
 
@@ -124,7 +124,7 @@ export const useMolecula = (corPrincipal, modoRGB) => {
     podeDesfazer: historico.passado.length > 0, podeRefazer: historico.futuro.length > 0, desfazer, refazer,
     novoAtomo, ligarNovo, definirLigacao, girarOrdem, trocarElemento, mudarCarga, apagarAtomo, moverAtomo, ajustarMedida,
     tocarAtomo, tocarLigacao, tocarVazio,
-    adicionarHidrogenios, arrumarGeometria, arrumarTudo, abrirModelo, novaMolecula,
+    adicionarHidrogenios, arrumarGeometria, arrumarTudo, abrirModelo, limpar,
     enquadrar, mostrarSimbolos, setMostrarSimbolos,
     config, atualizarConfig, mostrarMedidas, setMostrarMedidas,
     mensagem, erro, gerar, cancelar: modelo3D.cancelar, gerando: modelo3D.gerando,
