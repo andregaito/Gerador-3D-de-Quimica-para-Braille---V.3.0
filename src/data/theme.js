@@ -1,3 +1,5 @@
+import { diferencaPerceptual } from '../utils/cicloRGB';
+
 // Primeira linha: As 7 cores originais
 export const CORES_LINHA_1 = [
   { nome: 'Azul', hex: '#0e52c2' }, { nome: 'Roxo', hex: '#511576' }, { nome: 'Rosa', hex: '#db2777' },
@@ -186,14 +188,26 @@ const garantirContraste = (tema) => {
   };
 };
 
+// ============================================================================
+// BLOCOS IÔNICOS: PAR DE CORES DE CADA PALETA
+// O cátion e o ânion usam o mesmo par nos botões, na peça 3D e no arquivo 3MF.
+// Um deles leva a cor do tema e o outro, uma cor oposta. Nos temas claros ou
+// escuros demais, o par também muda na claridade, para quem não distingue os tons.
+// ============================================================================
 const MAPA_COR_ION = {
   '#0e52c2': { cation: '#0e52c2', anion: '#dc2626' },
   '#511576': { cation: '#1a8441', anion: '#511576' },
   '#1a8441': { cation: '#1a8441', anion: '#ea580c' },
   '#dc2626': { cation: '#0e52c2', anion: '#dc2626' },
   '#ea580c': { cation: '#1a8441', anion: '#ea580c' },
-  '#ca8a04': { cation: '#ca8a04', anion: '#ff4500' },
+  '#ca8a04': { cation: '#ca8a04', anion: '#5b21b6' },
   '#db2777': { cation: '#db2777', anion: '#a855f7' },
+  '#06b6d4': { cation: '#06b6d4', anion: '#c2410c' },
+  '#a855f7': { cation: '#a855f7', anion: '#a3e635' },
+  '#f5f5dc': { cation: '#f5f5dc', anion: '#1d4ed8' },
+  '#8b4513': { cation: '#8b4513', anion: '#7dd3fc' },
+  '#ffffff': { cation: '#ffffff', anion: '#64748b' },
+  '#000000': { cation: '#000000', anion: '#ffffff' },
   // Acessibilidade: pares que cada tipo de visão distingue bem.
   '#0072b2': { cation: '#0072b2', anion: '#e69f00' },
   '#005a9c': { cation: '#005a9c', anion: '#e69f00' },
@@ -202,7 +216,40 @@ const MAPA_COR_ION = {
   '#010101': { cation: '#ffffff', anion: '#ffd400' }
 };
 
+const DIFERENCA_MINIMA_PAR = 0.3;
+
+/**
+ * Cor oposta na roda de cores (mesma saturação e claridade), para a Cor Livre e
+ * o Arco-Íris. Em cinzas e tons apagados a oposta é quase igual: aí ela clareia
+ * ou escurece até ficar bem diferente.
+ */
+const corOposta = (hex) => {
+  const cor = lerCor(hex);
+  const soma = Math.max(...cor.slice(0, 3)) + Math.min(...cor.slice(0, 3));
+  const oposta = [...cor.slice(0, 3).map(v => soma - v), 1];
+  const alvo = luminancia(cor) < 0.18 ? [255, 255, 255] : [0, 0, 0];
+  for (let parte = 0; parte < 1; parte += 0.05) {
+    const candidata = paraHex(misturar([...alvo, parte], oposta));
+    if (diferencaPerceptual(hex, candidata) >= DIFERENCA_MINIMA_PAR) return candidata;
+  }
+  return paraHex(alvo);
+};
+
 export const getIonColorBasedOnTheme = (themeHex, ionType) => {
   if (MAPA_COR_ION[themeHex]) return MAPA_COR_ION[themeHex][ionType];
-  return ionType === 'cation' ? '#0e52c2' : '#dc2626';
+  return ionType === 'cation' ? themeHex : corOposta(themeHex);
+};
+
+/** Cores dos botões "Cátion +1", "Ânion -1"...: cheio quando escolhido, clarinho quando não. */
+export const coresBotaoIon = (tema, ionType) => {
+  const cor = getIonColorBasedOnTheme(tema.corPrincipal, ionType);
+  // O tom clarinho parte do branco: sobre uma caixa amarelada, o azul viraria verde.
+  const base = ehTemaEscuro(tema) ? tema.fundoCaixa : '#ffffff';
+  const fundoInativo = paraHex(misturar([...lerCor(cor).slice(0, 3), 0.15], lerCor(base)));
+  const legivel = ehAltoContraste(tema.corPrincipal) ? '#000000' : ajustarAteLer(cor, [tema.fundoCaixa, fundoInativo], CONTRASTE_MINIMO);
+  return {
+    // O anel em volta mostra o escolhido mesmo quando a cor é igual à da caixa (branco, bege, preto).
+    ativo: { fundo: cor, texto: ehAltoContraste(tema.corPrincipal) ? '#000000' : corLegivel('#ffffff', cor), borda: legivel, anel: tema.corTexto },
+    inativo: { fundo: fundoInativo, texto: legivel, borda: legivel }
+  };
 };

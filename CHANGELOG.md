@@ -14,6 +14,20 @@ Categorias usadas em cada versão:
 - **Removido**: algo que saiu do site ou do código.
 - **Manutenção**: organização interna do código, sem efeito visível.
 
+## [3.25.3] - 2026-12-28
+
+Cores de cátions e ânions que acompanham a paleta do site.
+
+### Corrigido
+- **Blocos Iônicos**: os botões de cátion e ânion mudam de cor com a paleta, com as mesmas cores da peça 3D. Antes ficavam sempre em azul e vermelho.
+- **Blocos Iônicos**: as paletas ciano, lilás, bege, marrom, branca e preta ganharam um par de cores próprio. Antes a peça saía em azul e vermelho nesses temas.
+- **Blocos Iônicos**: na Cor Livre e no Arco-Íris (RGB), o cátion usa a cor do site e o ânion, a cor oposta.
+
+### Acessibilidade
+- **Blocos Iônicos**: na paleta amarela, o ânion passa de laranja a violeta. O par antigo era quase igual para quem tem deuteranopia.
+- **Blocos Iônicos**: no alto contraste, os botões usam o par da peça: cátion branco e ânion amarelo, com letras pretas.
+- **Blocos Iônicos**: o botão escolhido ganha um anel em volta, para não depender só da cor.
+
 ## [3.25.2] - 2026-12-28
 
 Correção das partículas nucleares em Braille e das falhas menores do relatório da v3.25.1.

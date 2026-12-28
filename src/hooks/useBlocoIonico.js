@@ -29,9 +29,9 @@ export const useBlocoIonico = (corPrincipal, modoRGB) => {
   const [showOpcoesBrailleIon, setShowOpcoesBrailleIon] = useState(true);
   const [showDimensoesFisicasIonico, setShowDimensoesFisicasIonico] = useState(true);
 
-  // Cada tema tem um par de cores (cátion e ânion); no modo RGB os dois seguem o ciclo.
+  // Cada tema tem um par de cores (cátion e ânion), o mesmo dos botões; no modo RGB o par segue o ciclo.
   const [corModeloIon, setCorModeloIon] = useCorDaPeca(
-    modoRGB ? corPrincipal : getIonColorBasedOnTheme(corPrincipal, ionConfig.tipo),
+    getIonColorBasedOnTheme(corPrincipal, ionConfig.tipo),
     modoRGB
   );
 

@@ -4,7 +4,8 @@ import { describe, expect, test, vi } from 'vitest';
 vi.mock('react', async (original) => ({ ...(await original()), lazy: (fn) => fn }));
 
 const { ROTAS, montarMenu, tituloDaRota, REDIRECIONAMENTOS } = await import('../rotas');
-const { getTheme, razaoContraste, CORES_LINHA_1, CORES_LINHA_2, CORES_ACESSIBILIDADE, ehTemaEscuro, corLegivelNaCaixa, getIonColorBasedOnTheme } = await import('../theme');
+const { diferencaPerceptual, corDoTom } = await import('../../utils/cicloRGB');
+const { getTheme, razaoContraste, CORES_LINHA_1, CORES_LINHA_2, CORES_ACESSIBILIDADE, ehTemaEscuro, corLegivelNaCaixa, getIonColorBasedOnTheme, coresBotaoIon } = await import('../theme');
 
 describe('rotas e menu', () => {
   test('não há duas páginas com o mesmo endereço', () => {
@@ -81,5 +82,32 @@ describe('contraste do menu (WCAG AA 4,5:1)', () => {
   test('alto contraste: cátion de corpo branco e ânion de corpo amarelo', () => {
     expect(getIonColorBasedOnTheme('#010101', 'cation')).toBe('#ffffff');
     expect(getIonColorBasedOnTheme('#010101', 'anion')).toBe('#ffd400');
+    for (const tipo of ['cation', 'anion']) {
+      const { ativo, inativo } = coresBotaoIon(getTheme('#010101'), tipo);
+      expect([ativo.texto, ativo.borda, inativo.texto, inativo.borda]).toEqual(Array(4).fill('#000000'));
+    }
+  });
+
+  // Cores da paleta, cores livres (inclusive cinzas e tons extremos) e o ciclo do Arco-Íris.
+  const livres = ['#123456', '#808080', '#fefefe', '#0a0a0a', '#ffff00', '#0000ff', '#c0ffee'];
+  const ciclo = Array.from({ length: 72 }, (_, i) => corDoTom(i * 5));
+
+  test.each([...todas, ...livres, ...ciclo])('cátion e ânion: par bem diferente e botões legíveis no tema %s', (cor) => {
+    const t = getTheme(cor);
+    const [cation, anion] = ['cation', 'anion'].map(tipo => getIonColorBasedOnTheme(cor, tipo));
+    expect(diferencaPerceptual(cation, anion)).toBeGreaterThanOrEqual(cor === '#010101' ? 0.15 : 0.2);
+    for (const tipo of ['cation', 'anion']) {
+      const b = coresBotaoIon(t, tipo);
+      expect(b.ativo.fundo).toBe(getIonColorBasedOnTheme(cor, tipo));
+      expect(contraste(b.ativo.texto, b.ativo.fundo)).toBeGreaterThanOrEqual(4.5);
+      expect(contraste(b.inativo.texto, b.inativo.fundo)).toBeGreaterThanOrEqual(4.5);
+      expect(contraste(b.inativo.borda, t.fundoCaixa)).toBeGreaterThanOrEqual(3);
+      expect(contraste(b.ativo.anel, t.fundoCaixa)).toBeGreaterThanOrEqual(3);
+    }
+  });
+
+  test.each(['#ca8a04', '#06b6d4', '#a855f7', '#f5f5dc', '#8b4513', '#ffffff', '#000000'])('tema %s: cátion e ânion também se separam pela claridade (2:1)', (cor) => {
+    const [cation, anion] = ['cation', 'anion'].map(tipo => getIonColorBasedOnTheme(cor, tipo));
+    expect(contraste(cation, anion)).toBeGreaterThanOrEqual(2);
   });
 });
