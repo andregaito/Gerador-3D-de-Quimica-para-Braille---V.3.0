@@ -14,6 +14,11 @@ Categorias usadas em cada versão:
 - **Removido**: algo que saiu do site ou do código.
 - **Manutenção**: organização interna do código, sem efeito visível.
 
+## [3.25.1] - 2026-12-28
+
+### Corrigido
+- **Equipe** e README: o nome de Raissa Ecard da Costa Cruz é escrito sem acento, como no resto do site.
+
 ## [3.25.0] - 2026-12-28
 
 Letras gregas e novos sinais nos botões do Gerador Braille, e as correções de Braille e de código do relatório da v3.24.1.

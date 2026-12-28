@@ -29,7 +29,7 @@ O objetivo é que qualquer professor, escola ou laboratório maker possa fabrica
 
 **André Vinnicios S. Gaito** é o criador e coordenador geral do projeto, responsável pela idealização, programação, modelagem, impressão 3D e aplicação dos materiais didáticos.
 
-Também fazem parte da equipe Fernanda das Neves Costa (coordenação institucional da parceria com o IBC), Ricardo Cunha Michel, Raíssa Ecard da Costa Cruz, Hugo Costa Reis, Pedro Faria Xavier, Maria Eduarda Gonçalves Carvalho e David Raphael Loureiro Fiocchi. O papel de cada pessoa está na [página da Equipe](https://quimicaaoalcancedasmaos.com.br/equipe).
+Também fazem parte da equipe Fernanda das Neves Costa (coordenação institucional da parceria com o IBC), Ricardo Cunha Michel, Raissa Ecard da Costa Cruz, Hugo Costa Reis, Pedro Faria Xavier, Maria Eduarda Gonçalves Carvalho e David Raphael Loureiro Fiocchi. O papel de cada pessoa está na [página da Equipe](https://quimicaaoalcancedasmaos.com.br/equipe).
 
 ## O que o site faz
 
