@@ -15,6 +15,22 @@ test('cada página tem título, descrição e endereço canônico próprios', as
   await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', /réguas/i);
 });
 
+test('a página inicial tem título próprio e pode ser indexada', async ({ page }) => {
+  const conferir = async () => {
+    await expect(page).toHaveTitle('Química ao Alcance das Mãos: materiais 3D em Braille');
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'index, follow');
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://quimicaaoalcancedasmaos.com.br/');
+  };
+  await page.goto('/');
+  await expect(page.getByRole('heading', { name: 'Química que se lê com as mãos' })).toBeVisible();
+  await conferir();
+  // Voltar de uma página que não é indexada também refaz as informações.
+  await page.goto('/spinner');
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex, follow');
+  await page.getByRole('banner').getByRole('link').first().click();
+  await conferir();
+});
+
 test('paleta: bolinha de alto contraste liga o modo para baixa visão', async ({ page }) => {
   await page.goto('/sobre');
   await page.getByRole('button', { name: 'Escolher cor do site' }).click();

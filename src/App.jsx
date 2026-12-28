@@ -55,7 +55,8 @@ function AnunciarTrocaDePagina({ mainRef }) {
   const primeiraRenderizacao = useRef(true);
 
   useEffect(() => {
-    const conhecida = ROTAS.some(r => `/${r.path}` === pathname.replace(/\/+$/, ''));
+    const caminho = pathname.replace(/^\/+|\/+$/g, ''); // a página inicial ("/") tem path vazio
+    const conhecida = ROTAS.some(r => r.path === caminho);
     const p = dadosDaPagina(conhecida ? pathname : '/404-nao-encontrada');
     document.title = conhecida ? p.titulo : 'Página não encontrada | Química ao Alcance das Mãos';
     definirNoHead('meta[name="description"]', meta('name', 'description'), 'content', p.descricao);

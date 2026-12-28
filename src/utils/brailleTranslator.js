@@ -130,8 +130,15 @@ function lerFormula(cs) {
       i++;
       let valor = '';
       if (cs[i] === NUM) { i++; valor = lerNumeroCima(); }
-      if (cs[i] === MAIS) out += `${valor}+`; else if (cs[i] === MENOS) out += `${valor}-`; else return null;
+      const positiva = cs[i] === MAIS;
+      if (!positiva && cs[i] !== MENOS) return null;
       i++; temIndiceOuCarga = true;
+      const barra = cs[i] === U([6]) && cs[i + 1] === U([2]);
+      if (barra || cs[i] === CAPS || ((cs[i] === ABRE || cs[i] === ABRE_C) && cs[i + 1] === CAPS)) {
+        // Outro íon logo em seguida (Na⁺Cl⁻, Fe²⁺/Fe³⁺): em sobrescrito, para não virar uma soma.
+        out += `${emPosicao(valor, SOBRESCRITOS)}${positiva ? '⁺' : '⁻'}${barra ? '/' : ''}`;
+        if (barra) i += 2;
+      } else out += `${valor}${positiva ? '+' : '-'}`;
     } else if (c === ABRE && profundidade === 0) {
       // Estado físico: ⠣ + abreviatura + ⠜
       let j = i + 1; let ab = '';
@@ -164,6 +171,11 @@ function lerTexto(cs, contexto) {
       if (cs[i] !== NUM) { out += cs[i] === MENOS ? (acima ? '⁻' : '₋') : (acima ? '⁺' : '₊'); i++; }
       const n = lerNumero(cs, i);
       if (n && /^\d+$/.test(n.texto)) { out += emPosicao(n.texto, acima ? SOBRESCRITOS : SUBSCRITOS); i = n.fim - 1; }
+      continue;
+    }
+    if (c === CARGA && GREGAS[cs[i + 1] + cs[i + 2]] === 'δ' && (cs[i + 3] === MAIS || cs[i + 3] === MENOS)) {
+      out += `δ${cs[i + 3] === MAIS ? '⁺' : '⁻'}`; i += 3;
+      if (cs[i + 1] === CARGA && cs[i + 2] === U([2]) && cs[i + 3] === CAPS) { out += '-'; i += 2; } // ligação simples
       continue;
     }
     if (GREGAS[c + cs[i + 1]]) { out += GREGAS[c + cs[i + 1]]; i++; continue; }
