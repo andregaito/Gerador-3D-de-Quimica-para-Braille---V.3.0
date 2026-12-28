@@ -14,7 +14,23 @@ Categorias usadas em cada versão:
 - **Removido**: algo que saiu do site ou do código.
 - **Manutenção**: organização interna do código, sem efeito visível.
 
-## [3.26.0] - 2026-12-28
+## [4.1.0] - 2026-12-28
+
+Melhorias do Gerador de Moléculas: comprimento das ligações, editor com profundidade e mais modelos prontos.
+
+### Corrigido
+- **Medidas da peça**: a espessura das ligações era em milímetros fixos e não acompanhava a escala. Com a escala pequena, as varetas engoliam os átomos; com a grande, viravam fios. Agora a espessura é proporcional à molécula e nunca passa do tamanho dos átomos.
+- A **escala** não mudava nada no editor. Agora a mesa quadriculada mostra o tamanho real (quadrados de 1 cm), e a página informa as medidas da peça antes de gerar.
+- **Lascas sem volume** na malha, que o fatiador contava como peças extras em algumas moléculas, como o benzeno.
+- As duas ligações N–O do grupo nitro ficam com o mesmo comprimento.
+
+### Adicionado
+- **Comprimento das ligações**, de 80% a 250%, sem mudar os ângulos. Vale no editor e na peça.
+- **Profundidade no editor**: luz com sombra, mesa quadriculada e neblina leve, com o fundo claro mantido. A molécula abre deitada na mesa, como no visualizador do STL.
+- **16 modelos prontos**, agora 45: metilamina, dietilenoglicol, glicina, vanilina, PABA, fenolftaleína, glufosinato, DDT, TNT, adenina, guanina, citosina, timina, uracila e trechos dos polímeros PEG e PET.
+- Aviso quando as ligações ficam finas demais para imprimir.
+
+## [4.0.0] - 2026-12-28
 
 Gerador de Moléculas: monte a molécula em 3D no navegador e baixe a peça para imprimir.
 

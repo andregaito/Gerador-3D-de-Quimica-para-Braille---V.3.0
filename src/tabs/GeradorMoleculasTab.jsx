@@ -16,7 +16,7 @@ import { useMoleculaContexto } from '../context/FerramentasContext';
 import { elemento } from '../moleculas/elementos';
 import { valenciasExcedidas } from '../moleculas/quimica';
 import { MODELOS } from '../moleculas/listaModelos';
-import { PADROES_MOLECULA } from '../moleculas/tracado';
+import { PADROES_MOLECULA, medidasPrevistas } from '../moleculas/tracado';
 
 // O Three.js só é baixado por quem abre esta página.
 const EditorMolecula3D = lazy(() => import('../components/moleculas/EditorMolecula3D'));
@@ -30,6 +30,7 @@ const FERRAMENTAS = [
   { id: 'ajustar', nome: 'Ajustar', Icone: Ruler },
   { id: 'apagar', nome: 'Apagar', Icone: Eraser }
 ];
+const inteiro = (n) => String(Math.round(n));
 const mm = (n) => `${n.toFixed(1).replace('.', ',')} mm`;
 const classeBotao = 'flex items-center justify-center gap-1.5 px-3 py-2 text-sm max-md:text-base max-md:py-3 font-semibold rounded-md border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 disabled:opacity-50 disabled:cursor-not-allowed';
 
@@ -48,6 +49,7 @@ const GeradorMoleculasTab = ({ theme, corPrincipal, setCorPrincipal, autoRotate,
   const atual = elemento(zAtual);
   const excedidas = valenciasExcedidas(mol);
   const elementosDaPeca = [...new Set(mol.atomos.map(a => a.z))].sort((a, b) => b - a).map(elemento);
+  const previstas = medidasPrevistas(mol, config);
   const corDetalhes = corDosDetalhes(corModelo);
   const nomeArquivo = `Molecula_${resumo.formulaSimples || 'vazia'}`;
   const numero = (campo) => (e) => atualizarConfig({ [campo]: parseFloat(e.target.value) });
@@ -174,14 +176,23 @@ const GeradorMoleculasTab = ({ theme, corPrincipal, setCorPrincipal, autoRotate,
             </button>
             {mostrarMedidas && (
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-slate-50 p-4 rounded-lg border border-slate-200 shadow-sm animate-fadeIn">
-                <ConfigSlider label="Escala (mm para cada Å)" value={config.escala} min="6" max="40" step="0.5" unit="mm" onChange={numero('escala')} cor={theme.corTexto} />
+                {config.estilo === 'varetas' && <ConfigSlider label="Comprimento das ligações" value={config.comprimento} min="80" max="250" step="5" unit="%" unidadeFalada="por cento" onChange={numero('comprimento')} cor={theme.corTexto} />}
+                {config.estilo === 'varetas' && <ConfigSlider label="Espessura das ligações" value={config.vareta} min="50" max="180" step="5" unit="%" unidadeFalada="por cento" onChange={numero('vareta')} cor={theme.corTexto} />}
+                <ConfigSlider label="Escala da peça (mm para cada Å)" value={config.escala} min="6" max="40" step="0.5" unit="mm" onChange={numero('escala')} cor={theme.corTexto} />
                 <ConfigSlider label="Tamanho dos átomos" value={config.tamanhoAtomo} min="70" max="160" step="5" unit="%" unidadeFalada="por cento" onChange={numero('tamanhoAtomo')} cor={theme.corTexto} />
-                {config.estilo === 'varetas' && <ConfigSlider label="Diâmetro das ligações" value={config.vareta} min="2" max="10" step="0.5" unit="mm" onChange={numero('vareta')} cor={theme.corTexto} />}
                 <ConfigSlider label="Base plana (corte embaixo)" value={config.basePlana} min="0" max="3" step="0.1" unit="mm" onChange={numero('basePlana')} cor={theme.corTexto} />
                 <div className="flex items-end">
                   <button type="button" onClick={() => atualizarConfig({ ...PADROES_MOLECULA, estilo: config.estilo })} className={`${classeBotao} w-full`}><RotateCcw className="w-3.5 h-3.5" aria-hidden="true" /> Medidas padrão</button>
                 </div>
               </div>
+            )}
+            {previstas && (
+              <p className="mt-3 text-sm max-md:text-base text-slate-700" data-medidas-previstas>
+                <strong>Tamanho da peça:</strong> cerca de {inteiro(previstas.x)} × {inteiro(previstas.y)} × {inteiro(previstas.z)} mm{previstas.ligacao && <>, com ligações simples de {mm(previstas.ligacao)} de espessura</>}. No editor, cada quadrado da mesa tem 1 cm.
+              </p>
+            )}
+            {previstas?.ligacao < 2.5 && (
+              <p role="status" className="mt-2 text-sm font-semibold text-amber-900 bg-amber-50 border border-amber-300 rounded-lg p-3">Ligações com menos de 2,5 mm podem quebrar na impressão ou no uso. Aumente a escala ou a espessura.</p>
             )}
           </div>
 

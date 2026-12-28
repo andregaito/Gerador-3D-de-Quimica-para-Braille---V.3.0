@@ -29,5 +29,22 @@ export const MODELOS = [
   ['fenol', 'Fenol', 'Orgânicas', 'OC1=CC=CC=C1'],
   ['aspirina', 'Ácido acetilsalicílico (aspirina)', 'Orgânicas', 'CC(=O)OC1=CC=CC=C1C(=O)O'],
   ['paracetamol', 'Paracetamol', 'Orgânicas', 'CC(=O)NC1=CC=C(O)C=C1'],
-  ['cafeina', 'Cafeína', 'Orgânicas', 'CN1C=NC2=C1C(=O)N(C)C(=O)N2C']
+  ['cafeina', 'Cafeína', 'Orgânicas', 'CN1C=NC2=C1C(=O)N(C)C(=O)N2C'],
+  ['metilamina', 'Metilamina', 'Orgânicas', 'CN'],
+  ['dietilenoglicol', 'Dietilenoglicol', 'Orgânicas', 'OCCOCCO'],
+  ['glicina', 'Glicina (aminoácido não essencial)', 'Orgânicas', 'NCC(=O)O'],
+  ['vanilina', 'Vanilina (aroma de baunilha)', 'Orgânicas', 'COC1=C(O)C=CC(C=O)=C1'],
+  ['paba', 'Ácido 4-aminobenzoico (PABA)', 'Orgânicas', 'NC1=CC=C(C=C1)C(=O)O'],
+  ['fenolftaleina', 'Fenolftaleína', 'Orgânicas', 'O=C1OC(C2=CC=C(O)C=C2)(C2=CC=C(O)C=C2)C2=CC=CC=C12'],
+  ['glufosinato', 'Glufosinato', 'Orgânicas', 'CP(=O)(O)CCC(N)C(=O)O'],
+  ['ddt', "DDT (p,p'-DDT)", 'Orgânicas', 'ClC1=CC=C(C=C1)C(C1=CC=C(Cl)C=C1)C(Cl)(Cl)Cl'],
+  ['tnt', '2,4,6-Trinitrotolueno (TNT)', 'Orgânicas', 'CC1=C(C=C(C=C1[N+](=O)[O-])[N+](=O)[O-])[N+](=O)[O-]'],
+  ['adenina', 'Adenina', 'Bases nitrogenadas', 'NC1=NC=NC2=C1N=CN2'],
+  ['guanina', 'Guanina', 'Bases nitrogenadas', 'NC1=NC2=C(N=CN2)C(=O)N1'],
+  ['citosina', 'Citosina', 'Bases nitrogenadas', 'NC1=NC(=O)NC=C1'],
+  ['timina', 'Timina', 'Bases nitrogenadas', 'CC1=CNC(=O)NC1=O'],
+  ['uracila', 'Uracila', 'Bases nitrogenadas', 'O=C1C=CNC(=O)N1'],
+  // Polímeros não têm um tamanho só: o modelo é um trecho curto, fechado com H e OH nas pontas.
+  ['peg', 'Polietilenoglicol (PEG), trecho de 4 unidades', 'Polímeros', 'OCCOCCOCCOCCO'],
+  ['pet', 'Politereftalato de etileno (PET), 1 unidade', 'Polímeros', 'OCCOC(=O)C1=CC=C(C=C1)C(=O)O']
 ].map(([id, nome, grupo, smiles]) => ({ id, nome, grupo, smiles }));

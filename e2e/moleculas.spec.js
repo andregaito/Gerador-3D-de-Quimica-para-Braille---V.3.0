@@ -83,6 +83,24 @@ test('só com botões e listas: monta água e troca o elemento pela tabela peri�
   await expect(resumo(page)).toContainText('H₃O⁺');
 });
 
+test('medidas: o comprimento alonga a peça e a escala não engrossa as ligações', async ({ page }) => {
+  await abrir(page);
+  await page.locator('#molModelo').selectOption('trifluoreto-boro');
+  const previstas = page.locator('[data-medidas-previstas]');
+  await expect(previstas).toContainText('5,0 mm');
+  const largura = async () => Number((await previstas.innerText()).match(/cerca de (\d+)/)[1]);
+  const antes = await largura();
+  await page.getByLabel('Comprimento das ligações', { exact: true }).fill('200');
+  expect(await largura()).toBeGreaterThan(antes * 1.5);
+  await page.getByLabel('Escala da peça (mm para cada Å)', { exact: true }).fill('6');
+  await expect(previstas).toContainText('2,0 mm');
+  await expect(page.getByText('podem quebrar na impressão')).toBeVisible();
+  // Colocar e medir átomos continua em Å de verdade, mesmo com as ligações alongadas.
+  await page.locator('#molAtomo').selectOption({ index: 1 });
+  await page.getByRole('button', { name: 'Medidas padrão' }).click();
+  expect(await largura()).toBe(antes);
+});
+
 test.describe('celular', () => {
   test.use({ viewport: { width: 360, height: 740 }, hasTouch: true, isMobile: true });
   for (const cor of ['#0e52c2', '#010101']) {
