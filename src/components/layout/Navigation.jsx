@@ -73,7 +73,7 @@ function GrupoMenu({ item, activeTabId, theme }) {
 export default function Navigation({ theme }) {
   // Compara a URL atual (sem a barra inicial) com os ids do menu
   const location = useLocation();
-  const activeTabId = location.pathname.substring(1) || 'gerador';
+  const activeTabId = location.pathname.substring(1);
 
   return (
     <nav aria-label="Navegação principal" className="shadow-md sticky top-0 z-40 transition-colors duration-500" style={{ backgroundColor: theme.abaNormal }}>

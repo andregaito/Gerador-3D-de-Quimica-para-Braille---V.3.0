@@ -51,6 +51,7 @@ export function paginasEstaticas() {
     configResolved(config) { pastaSaida = config.build.outDir; },
     closeBundle() {
       const base = readFileSync(join(pastaSaida, 'index.html'), 'utf8');
+      writeFileSync(join(pastaSaida, 'index.html'), htmlDaPagina(base, ''));
       Object.keys(PAGINAS).filter(c => !c.includes('/')).forEach(caminho => {
         writeFileSync(join(pastaSaida, `${caminho}.html`), htmlDaPagina(base, caminho));
       });
@@ -60,7 +61,7 @@ export function paginasEstaticas() {
       writeFileSync(join(pastaSaida, '404.html'), htmlNaoEncontrada(base));
       const hoje = new Date().toISOString().slice(0, 10);
       const urls = paginasIndexaveis().map(c => {
-        const prioridade = PAGINAS[c].prioridade ?? 0.7;
+        const prioridade = c === '' ? 1 : PAGINAS[c].prioridade ?? 0.7;
         return `  <url>\n    <loc>${SITE_URL}/${c}</loc>\n    <lastmod>${hoje}</lastmod>\n    <priority>${prioridade.toFixed(1)}</priority>\n  </url>`;
       });
       writeFileSync(join(pastaSaida, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join('\n')}\n</urlset>\n`);

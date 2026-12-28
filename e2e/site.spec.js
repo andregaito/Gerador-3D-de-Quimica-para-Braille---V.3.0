@@ -254,3 +254,17 @@ test('Manual do Professor: cada kit leva à página do material', async ({ page 
   await page.getByRole('link', { name: 'Abrir Blocos Iônicos' }).click();
   await expect(page).toHaveURL(/\/ionicos$/);
 });
+
+test('página inicial: abre no endereço principal, mostra as fotos e leva ao gerador; a logo volta para ela', async ({ page }) => {
+  await page.goto('/');
+  await expect(page).toHaveURL(/:\d+\/$/);
+  await expect(page.getByRole('heading', { name: 'Química que se lê com as mãos' })).toBeVisible();
+  for (const img of await page.locator('#painel-inicio img').all()) {
+    await img.scrollIntoViewIfNeeded();
+    await expect.poll(() => img.evaluate(i => i.naturalWidth)).toBeGreaterThan(0);
+  }
+  await page.getByRole('link', { name: 'Abrir o gerador' }).click();
+  await expect(page).toHaveURL(/\/gerador$/);
+  await page.getByRole('link', { name: /página inicial/ }).click();
+  await expect(page.locator('#painel-inicio')).toBeVisible();
+});

@@ -14,6 +14,26 @@ Categorias usadas em cada versão:
 - **Removido**: algo que saiu do site ou do código.
 - **Manutenção**: organização interna do código, sem efeito visível.
 
+## [3.24.0] - 2026-12-28
+
+O site ganha uma página inicial própria.
+
+### Adicionado
+- **Página inicial** em `quimicaaoalcancedasmaos.com.br/`: apresenta o projeto, com botões para o gerador e para o Sobre o Projeto, atalhos para os materiais, fotos das peças impressas, a origem do projeto e as parcerias.
+- **Dados Iônicos** e **Kit Geometria Molecular** aparecem na página inicial, com o aviso de que ainda estão em desenvolvimento.
+- **Créditos**: ATOMIZANDO, pelo jogo Cara Carbono, e Raissa Ecard, na foto da visita ao IBC.
+- **Menu**: item "Início". A logo e o nome no topo também levam à página inicial.
+
+### Alterado
+- O endereço principal não redireciona mais para o Gerador Braille, que continua em `/gerador`. Os outros endereços e os QR codes seguem iguais.
+- **Página não encontrada**: atalho para a página inicial.
+
+### Acessibilidade
+- As fotos da página inicial têm descrição para leitores de tela, e o título aparece também em Braille.
+
+### Manutenção
+- `sitemap.xml` e dados para buscadores incluem a página inicial. As fotos são publicadas sem metadados, como a localização.
+
 ## [3.23.3] - 2026-12-27
 
 Autoria do projeto mais clara no site e no GitHub.
