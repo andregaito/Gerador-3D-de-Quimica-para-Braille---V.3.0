@@ -14,7 +14,7 @@ export default {
     protecao: 'Máscara com filtro resolve, e foi o que surgiu depois de 1915; no primeiro ataque os soldados só tinham panos úmidos e gaze com bicarbonato. Como o cloro é mais pesado que o ar, ele se junta em lugares baixos e fechados: subir e arejar é parte da proteção.',
     usos: 'É um dos produtos mais usados na indústria: trata a água que a gente bebe e a das piscinas, vira água sanitária e consome de 35% a 40% da produção na fabricação do PVC.',
     lei: 'Como o cloro tem muito uso legítimo, ele não está nas listas da Convenção, mas usá-lo como arma é proibido do mesmo jeito.',
-    fontes: [wiki('Chlorine')]
+    fontes: [wiki('Chlorine'), wiki('Chemical weapons in World War I')]
   },
 
   fosgenio: {
@@ -24,7 +24,7 @@ export default {
     protecao: 'Máscara com filtro químico. Na guerra, o capacete PH britânico, com hexametilenotetramina, passou a ser distribuído em janeiro de 1916 justamente por causa do fosgênio. Em vazamento industrial, quem se expõe fica em observação mesmo sem sintoma.',
     usos: 'É matéria-prima da indústria: em 2013, de 75% a 80% do fosgênio virou isocianatos, para as espumas de poliuretano, e 18% virou policarbonato, o plástico transparente de lentes e capacetes.',
     lei: 'Está na Lista 3 da Convenção: fábricas que produzem mais de 30 toneladas por ano precisam se declarar à OPAQ.',
-    fontes: [wiki('Phosgene')]
+    fontes: [wiki('Phosgene'), wiki('Chemical weapons in World War I')]
   },
 
   'gas-mostarda': {
@@ -44,7 +44,7 @@ export default {
     protecao: 'Máscara que cubra o rosto inteiro. Na agricultura, a proteção é regra de aplicação: zona de segurança em volta da área, aviso aos vizinhos e aplicador treinado.',
     usos: 'Hoje é fumigante de solo, aplicado antes do plantio, e também serve de aviso: entra em pequena quantidade em dedetizações para a pessoa sentir o cheiro e sair. Entre 1920 e 1950 cofres eram carregados com ela contra arrombamento.',
     lei: 'Nos Estados Unidos é agrotóxico de uso restrito, só para aplicador licenciado, com limite de 0,1 ppm em oito horas de trabalho. Como arma, é proibida.',
-    fontes: [wiki('Chloropicrin')]
+    fontes: [wiki('Chloropicrin'), wiki('Chemical weapons in World War I')]
   },
 
   'gas-cs': {
@@ -84,7 +84,7 @@ export default {
     protecao: 'Abafar a queimadura com água, pano molhado ou lama para tirar o oxigênio, retirar os fragmentos (eles brilham no escuro), neutralizar o ácido com bicarbonato e depois tratar como queimadura térmica.',
     usos: 'Era o fósforo dos palitos de fósforo, até os operários adoecerem com a necrose da mandíbula, a "phossy jaw". A Finlândia proibiu os palitos com fósforo branco já em 1872, e a Convenção de Berna, de 1906, levou vários países a proibir: Inglaterra em 1910, Estados Unidos em 1912.',
     lei: 'Não é arma química pela Convenção quando usado como fumaça, e usá-lo pelo efeito tóxico seria. O Protocolo III da Convenção sobre Certas Armas Convencionais restringe armas incendiárias perto de população civil.',
-    fontes: [wiki('White phosphorus munitions')]
+    fontes: [wiki('White phosphorus munitions'), wiki('Phosphorus'), wiki('Phossy jaw')]
   },
 
   'acido-24-d': {
@@ -94,7 +94,7 @@ export default {
     protecao: 'É agrotóxico: equipamento de proteção, respeito ao intervalo de reentrada na área e às faixas de segurança.',
     usos: 'Continua sendo um dos herbicidas mais usados do mundo, em mais de 1.500 produtos; só na agricultura dos Estados Unidos foram cerca de 20 mil toneladas em 2019.',
     lei: 'Não é arma química: é herbicida registrado. O que a Convenção e o Protocolo de 1925 proíbem é usar produto químico como meio de guerra, inclusive contra plantações.',
-    fontes: [wiki('2,4-Dichlorophenoxyacetic acid')]
+    fontes: [wiki('2,4-Dichlorophenoxyacetic acid'), wiki('Agent Orange')]
   },
 
   'acido-245-t': {
@@ -104,7 +104,7 @@ export default {
     protecao: 'Saiu de uso: não há mais aplicação a proteger. Onde o solo ficou contaminado, a proteção é não mexer na terra e tratar a área.',
     usos: 'Foi herbicida comum em pasto e beira de estrada até os anos 1970.',
     lei: 'O Departamento de Agricultura dos Estados Unidos barrou o uso em alimentos em 1970, e a EPA encerrou todos os usos americanos em 1985; o Canadá proibiu no mesmo ano, e o comércio internacional é restrito pela Convenção de Roterdã.',
-    fontes: [wiki('2,4,5-Trichlorophenoxyacetic acid')]
+    fontes: [wiki('2,4,5-Trichlorophenoxyacetic acid'), wiki('Agent Orange')]
   },
 
   'dioxina-tcdd': {
@@ -114,12 +114,12 @@ export default {
     protecao: 'Não há antídoto. A proteção é evitar a exposição e controlar a queima de lixo e os processos que a geram. Em 2004 o candidato ucraniano Viktor Yushchenko foi envenenado com TCDD e ficou com cloracne por anos.',
     usos: 'Nenhum, além de amostras puras para pesquisa.',
     lei: 'É poluente orgânico persistente, controlado por acordos ambientais, e não substância das listas da Convenção.',
-    fontes: [wiki('2,3,7,8-Tetrachlorodibenzodioxin')]
+    fontes: [wiki('2,3,7,8-Tetrachlorodibenzodioxin'), wiki('Agent Orange')]
   },
 
   'acido-nitrico': {
     uso: 'É a matéria-prima de quase todos os explosivos desde o século XIX: nitroglicerina, dinamite, TNT. Na Primeira Guerra Mundial, o bloqueio naval cortou o salitre do Chile da Alemanha, que só continuou lutando porque aprendeu a fazer ácido nítrico com o nitrogênio do ar.',
-    quem: 'Wilhelm Ostwald patenteou em 1902 o jeito de fazê-lo a partir da amônia, que ainda se usa. Ele ganhou o Nobel de Química de 1909, por outros trabalhos.',
+    quem: 'Wilhelm Ostwald patenteou em 1902 o jeito de fazê-lo a partir da amônia, com um catalisador de platina, que ainda se usa. Em 1909 ele ganhou o Nobel de Química, justamente pelos estudos sobre catálise.',
     efeitos: 'Queima a pele, que fica amarela, e o vapor ataca os pulmões horas depois.',
     protecao: 'Luvas próprias, óculos e capela. Em respingo, água corrente por pelo menos 15 minutos.',
     usos: 'Mais de três quartos vão para adubo. Também faz náilon e limpa aço: veja o Contexto Histórico.',
@@ -159,7 +159,7 @@ export default {
 
   'trifluoreto-cloro': {
     uso: 'A Alemanha nazista o estudou como arma incendiária, com o nome de "N-Stoff", e começou a construir uma fábrica para ele em 1938. A guerra acabou antes, e ele nunca foi usado em combate.',
-    quem: 'Otto Ruff e Herbert Krug o obtiveram em 1930.',
+    quem: 'Otto Ruff e seu colega Krug o obtiveram em 1930, na Alemanha.',
     efeitos: 'Queima a pele e os pulmões e, com a água do corpo, vira ácido fluorídrico.',
     protecao: 'Quase nada o segura: ele ataca areia, vidro e até amianto. Um vazamento de 900 quilos queimou 30 centímetros de concreto e mais 90 de cascalho. Só metais que criam uma película protetora, como o aço e o níquel, aguentam.',
     usos: 'Limpa as câmaras onde se fazem chips: veja o Contexto Industrial.',

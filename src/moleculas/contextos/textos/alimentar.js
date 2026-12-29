@@ -48,7 +48,7 @@ export default {
   'dioxido-enxofre': {
     onde: 'Em vinhos, frutas secas e sucos. No rótulo, aparece como INS 220 ou com os sais dele, os sulfitos.',
     funcao: 'Conserva. Impede que o damasco e a uva-passa escureçam e que bactérias estraguem o vinho.',
-    quem: 'Queimar enxofre dentro do barril é costume antigo. No século XV já havia tanto abuso que o imperador Frederico III restringiu o uso no vinho.',
+    quem: 'Os romanos já queimavam velas de enxofre dentro das vasilhas vazias de vinho, para que ele não virasse vinagre. O gás que sai da queima é este.',
     corpo: 'A maioria das pessoas não sente nada nas quantidades permitidas. Quem tem asma pode ter crise com os sulfitos.',
     usos: 'No ar é poluente: veja o Contexto Ambiental.',
     fontes: [wiki('Sulfur'), wiki('Sulfur dioxide')]
@@ -78,7 +78,7 @@ export default {
     quem: 'Heinrich Wackenroder o tirou da cenoura em 1831, e veio dela o nome.',
     corpo: 'Vira vitamina A, na medida do necessário. Um fio de óleo na salada ajuda, porque ele só se dissolve em gordura. Cenoura demais deixa a pele alaranjada, e passa.',
     usos: 'É o que faz a gema ficar amarela e o flamingo, rosa: os bichos não o fabricam, tiram da comida.',
-    fontes: [wiki('Beta-Carotene'), wiki('Carotenoid')]
+    fontes: [wiki('Beta-Carotene'), wiki('Carotenoid'), wiki('Carotene')]
   },
 
   limoneno: {
@@ -95,7 +95,7 @@ export default {
     funcao: 'Só aroma: uma quantidade minúscula já perfuma o doce inteiro.',
     corpo: 'Na quantidade usada em alimentos, é seguro. O líquido puro pega fogo e irrita os olhos.',
     usos: 'É o alarme das abelhas: a que ferroa solta esse cheiro e chama as outras para o ataque. Fábricas o usam também para testar se a máscara de proteção está bem ajustada ao rosto: se a pessoa sente banana, há vazamento.',
-    lei: 'A Polícia Federal só o controla em situações específicas, como a exportação.',
+    lei: 'A Polícia Federal só controla a exportação dele para a Bolívia, a Colômbia e o Peru.',
     fontes: [wiki('Isoamyl acetate'), F.policiaFederal]
   },
 

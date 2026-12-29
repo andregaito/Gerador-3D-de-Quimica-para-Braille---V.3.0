@@ -102,7 +102,7 @@ export default {
     saude: 'Na quantidade que há no ar, não faz mal. Respirado de um cilindro, sim: veja o Contexto Medicinal.',
     acoes: 'Adubar na medida, usar as bactérias que fixam nitrogênio, como na soja brasileira, e cuidar do esterco.',
     usos: 'Anestesia leve, chantilly em lata e motor de corrida.',
-    fontes: [wiki('Nitrous oxide'), F.oxidoNitrosoSolo, F.fixacaoNitrogenio]
+    fontes: [wiki('Nitrous oxide'), F.oxidoNitrosoSolo, F.fixacaoNitrogenio, F.oxidoNitrosoEpa]
   },
 
   'monoxido-carbono': {
@@ -137,7 +137,7 @@ export default {
 
   'tetracloreto-carbono': {
     origem: 'Feito em fábrica. Foi extintor, solvente de lavanderia e matéria-prima dos CFC.',
-    ambiente: 'Destrói a camada de ozônio e aquece o planeta. Fica no ar por cerca de 30 anos.',
+    ambiente: 'Destrói a camada de ozônio e aquece o planeta. Uma vez solto, fica no ar por décadas.',
     saude: 'Estraga o fígado e os rins e deprime o cérebro. É possível causa de câncer.',
     acoes: 'O Protocolo de Montreal proibiu a produção para uso comum. Hoje ele só pode ser usado como matéria-prima, dentro de fábricas.',
     usos: 'Já limpou roupas e apagou incêndios: veja o Contexto Histórico.',
@@ -154,12 +154,12 @@ export default {
   },
 
   metano: {
-    origem: 'Da digestão do gado, do arroz alagado, do lixo e do esgoto, de vazamentos de gás e petróleo e dos pântanos. Perto de 60% vem da atividade humana, e a agropecuária é a maior parte.',
-    ambiente: 'Em 20 anos, aquece 82 vezes mais que a mesma massa de CO₂. Já responde por cerca de 30% do aquecimento desde o começo das fábricas.',
+    origem: 'Da digestão do gado, do arroz alagado, do lixo e do esgoto, de vazamentos de gás e petróleo e dos pântanos. Perto de dois terços vêm da atividade humana, e a agropecuária é a maior parte.',
+    ambiente: 'Em 20 anos, aquece mais de 80 vezes mais que a mesma massa de CO₂. Já responde por cerca de 30% do aquecimento desde o começo das fábricas.',
     saude: 'Não é tóxico, mas explode em lugar fechado, como nas minas de carvão, e toma o lugar do oxigênio.',
     acoes: 'Como some do ar em cerca de 12 anos, cortar metano esfria a conta mais rápido. Em 2021, mais de 100 países prometeram emitir 30% menos até 2030, e o Brasil está entre eles.',
     usos: 'Aterro e esterco podem virar biogás: veja o Contexto Energético.',
-    fontes: [wiki('Methane'), wiki('Global Methane Pledge')]
+    fontes: [wiki('Methane'), wiki('Global Methane Pledge'), F.metanoAie, F.metanoPnuma, F.metanoBrasil]
   },
 
   'hexafluoreto-enxofre': {
@@ -241,11 +241,11 @@ export default {
   'dioxina-tcdd': {
     origem: 'Ninguém a fabrica de propósito. Sai da queima de lixo com plástico clorado, de certas indústrias e de queimadas. Foi impureza do agrotóxico 2,4,5-T.',
     ambiente: 'Quase não se desmancha: gruda no solo, passa para o capim, a vaca e o leite, e se junta na gordura.',
-    saude: 'Mais de 90% do que entra no corpo vem de carne, leite, ovo e peixe. Dura anos na gordura, mexe com hormônios e está no grupo 1 da agência de câncer da OMS.',
+    saude: 'Mais de 90% do que chega ao corpo vem da comida, principalmente carne, leite e peixe. Fica guardada na gordura por anos, mexe com hormônios e com as defesas e está no grupo 1 da agência de câncer da OMS.',
     acoes: 'A Convenção de Estocolmo, da qual o Brasil faz parte, manda reduzir as fontes. Em casa, o que ajuda é não queimar lixo.',
     usos: 'Nenhum. A história dela na guerra está no Contexto Bélico.',
     lei: 'No Brasil, queimar lixo a céu aberto é proibido pela Lei 12.305, de 2010.',
-    fontes: [wiki('2,3,7,8-Tetrachlorodibenzodioxin'), F.cetesbPops, F.leiResiduos, F.iarc]
+    fontes: [wiki('2,3,7,8-Tetrachlorodibenzodioxin'), F.cetesbPops, F.leiResiduos, F.iarc, F.dioxinasOms]
   },
 
   'acido-cromico': {

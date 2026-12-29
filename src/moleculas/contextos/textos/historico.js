@@ -422,8 +422,8 @@ export default {
   hidroxido: {
     historia: 'É ele que faz de uma base uma base: na conta de Arrhenius, a soda, a cal e a potassa são básicas porque soltam OH⁻ na água. A água pura também tem hidróxido, só que pouquíssimo, e na mesma quantidade que H₃O⁺. Por isso é neutra.',
     usos: 'Está em tudo o que é básico: sabão, água de cal, desentupidor, leite de magnésia. Forma o tijolo branco do hidróxido de alumínio, que ajuda a clarear a água que bebemos.',
-    curiosidade: 'Um íon OH⁻ não caminha pela água empurrando as moléculas. O hidrogênio pula de uma molécula para a vizinha, e o "buraco" anda, como em uma corrente de baldes.',
-    fontes: [wiki('Hydroxide'), wiki('Sodium hydroxide')]
+    curiosidade: 'Ele atravessa a água muito mais depressa que os outros íons, porque não precisa nadar: os hidrogênios pulam de uma molécula para outra, e o lugar do OH⁻ muda. Por um século se achou que era o salto do H₃O⁺ ao contrário. Em 2002, simulações em computador mostraram que o caminho é outro.',
+    fontes: [wiki('Hydroxide'), wiki('Sodium hydroxide'), F.hidroxidoNaAgua]
   },
 
   hidronio: {
@@ -443,10 +443,10 @@ export default {
   'carbonato-sodio': {
     quem: 'Antes das fábricas, a soda vinha da cinza de plantas da beira do mar e, no Egito, do natrão, um sal colhido em lagos secos. No fim do século XVIII, Nicolas Leblanc achou como fazê-la do sal de cozinha.',
     historia: 'O processo Leblanc sujava o ar com ácido clorídrico. Na década de 1860, o belga Ernest Solvay criou outro, com sal, calcário e amônia, que em 1900 já respondia por 90% da produção. Em 1938 acharam uma grande jazida natural no estado de Wyoming, nos Estados Unidos.',
-    usos: 'Mais ou menos metade vai para o vidro, porque ele faz a areia derreter com menos calor. Também tira a dureza da água, entra no sabão em pó e corrige o pH da piscina.',
+    usos: 'O maior destino é o vidro, que nos Estados Unidos leva quase metade, porque ele faz a areia derreter com menos calor. Também tira a dureza da água, entra no sabão em pó e corrige o pH da piscina.',
     cuidados: 'Irrita os olhos e a pele. Não é o mesmo que bicarbonato: é bem mais básico e não serve para a cozinha do dia a dia.',
     curiosidade: 'Os egípcios secavam as múmias com natrão, que tem carbonato e bicarbonato de sódio.',
-    fontes: [wiki('Sodium carbonate'), wiki('Natron'), wiki('Leblanc process'), wiki('Solvay process')]
+    fontes: [wiki('Sodium carbonate'), wiki('Natron'), wiki('Leblanc process'), wiki('Solvay process'), fonte('Serviço Geológico dos Estados Unidos: carbonato de sódio (2026)', 'https://pubs.usgs.gov/periodicals/mcs2026/mcs2026-soda-ash.pdf')]
   },
 
   'carbonato-calcio': {
@@ -467,7 +467,7 @@ export default {
   },
 
   'cloreto-sodio': {
-    historia: 'Antes da geladeira, o sal era o que guardava a comida, e por isso valia impostos e guerras. A gabela, imposto francês criado em 1286, foi tão odiada que virou um dos motivos de revolta do povo. Em 1930, Mahatma Gandhi caminhou até o mar para fazer sal e desafiar o imposto inglês na Índia.',
+    historia: 'Antes da geladeira, o sal era o que guardava a comida, e por isso valia impostos e guerras. A gabela, o odiado imposto francês do sal, foi criada em 1286 e só acabou em 1790, com a Revolução. Em 1930, Mahatma Gandhi caminhou até o mar para fazer sal e desafiar o imposto inglês na Índia.',
     usos: 'A cozinha gasta pouco: a maior parte vira cloro, soda cáustica e barrilha ou derrete gelo de estrada. No Brasil, o sal vem sobretudo do litoral do Rio Grande do Norte, da região de Areia Branca, Macau e Mossoró.',
     cuidados: 'Sal demais na comida sobe a pressão: veja o Contexto Alimentar.',
     curiosidade: 'Em Maceió, a retirada de sal-gema do subsolo fez bairros inteiros afundarem. Depois de um tremor em 2018, dezenas de milhares de pessoas tiveram de sair de casa.',
@@ -535,7 +535,7 @@ export default {
 
   'oxido-magnesio': {
     quem: 'O nome vem da Magnésia, região da Grécia. Os alquimistas chamavam este pó de "magnésia branca", para não confundir com a "magnésia negra", um minério de manganês.',
-    historia: 'Seu dom é aguentar calor. Mais da metade da magnésia do mundo vira tijolo que forra por dentro os fornos de aço, cimento e vidro.',
+    historia: 'Seu dom é aguentar calor. O maior consumo dele no mundo é em tijolos que forram por dentro os fornos de aço, cimento e vidro.',
     usos: 'Isola a resistência do chuveiro e do forno elétrico: conduz calor, mas não eletricidade. Também é antiácido, laxante leve e suplemento de magnésio, e protege livros antigos da acidez do papel.',
     cuidados: 'É pouco tóxico. A fumaça branca de magnésio queimado, que é este óxido, pode dar febre em quem a respira no trabalho.',
     curiosidade: 'A luz branca e forte dos antigos flashes de fotografia era magnésio virando óxido de magnésio.',
@@ -623,7 +623,7 @@ export default {
     historia: 'É o cheiro de ovo podre. Ele escurece a prata, porque forma sulfeto de prata, e estragou pinturas antigas em que o branco era de chumbo.',
     usos: 'O gás tirado do petróleo e do gás natural vira enxofre puro, pelo processo Claus. É dali que sai quase todo o enxofre de hoje. Também serve para separar metais em laboratório.',
     cuidados: 'Muito tóxico: em quantidade grande ele desliga o olfato, e a pessoa acha que o gás foi embora. Fossas, bueiros e tanques só com equipe treinada.',
-    curiosidade: 'No fundo do mar, perto de fontes quentes, há bichos que vivem dele, sem luz do sol: bactérias tiram energia do gás e alimentam vermes de até dois metros.',
+    curiosidade: 'No fundo do mar, perto de fontes quentes, há bichos que vivem dele, sem luz do sol: bactérias tiram energia do gás e alimentam vermes gigantes, que não têm boca.',
     fontes: [wiki('Hydrogen sulfide'), wiki('Claus process'), wiki('Hydrothermal vent')]
   },
 
@@ -638,7 +638,7 @@ export default {
   'dicromato-potassio': {
     quem: 'Em 1839, o escocês Mungo Ponton descobriu que papel com dicromato escurecia no sol e ficava insolúvel onde a luz batia.',
     historia: 'Era um jeito barato de copiar imagens, sem prata. A ideia abriu caminho para a impressão de fotografias em livros e jornais.',
-    usos: 'Vira sais de cromo para curtir couro e já serviu para fixar corante em tecido. Foi reagente dos primeiros bafômetros: o álcool do sopro o fazia passar de laranja a verde.',
+    usos: 'Vira sais de cromo para curtir couro e já serviu para fixar corante em tecido. Foi o reagente dos bafômetros antigos: o álcool do sopro o fazia passar de laranja a verde.',
     cuidados: 'Tem cromo VI: causa câncer, alergia forte na pele e faz mal à vida na água. Por isso as escolas o abandonaram.',
     curiosidade: 'O nome cromo vem de "cor", em grego. O mesmo elemento dá o vermelho do rubi e o verde da esmeralda.',
     fontes: [wiki('Potassium dichromate'), wiki('Chromium'), wiki('Breathalyzer')]
@@ -734,7 +734,7 @@ export default {
 
   cianeto: {
     quem: 'O nome vem de "azul", em grego, porque ele foi conhecido pelo azul da Prússia, feito por acaso por volta de 1706.',
-    historia: 'No fim do século XIX descobriu-se que ele dissolve o ouro que está espalhado na rocha em grãos que nem se veem, e minas abandonadas voltaram a dar lucro. O custo aparece quando o tanque vaza: rios inteiros já perderam os peixes.',
+    historia: 'Scheele já sabia, em 1783, que ele dissolve ouro. Em 1887, na Escócia, John Stewart MacArthur transformou isso em processo de mina, que tira ouro até de rocha pobre, com grãos que nem se veem. O custo aparece quando o tanque vaza: o rio pode perder todos os peixes por quilômetros.',
     usos: 'A maior parte vai para as minas de ouro e prata. O resto faz plásticos, banha metais e vira pigmento.',
     cuidados: 'Veneno forte: prende-se ao ferro de uma enzima da respiração, e a célula para de usar o oxigênio. Existe antídoto, dado no hospital.',
     curiosidade: 'Preso firme a um metal, ele fica quase inofensivo: há um cianeto no centro da vitamina B12 vendida em farmácia, a cianocobalamina.',
@@ -989,7 +989,7 @@ export default {
 
   'acido-tartarico': {
     quem: 'Os vinhateiros conheciam seus cristais nos barris havia séculos. Carl Wilhelm Scheele achou como separar o ácido em 1769.',
-    historia: 'Em 1848, Louis Pasteur, com 25 anos, olhou cristais de um sal dele ao microscópio e viu dois tipos, um imagem do outro no espelho. Separou-os com uma pinça. Assim nasceu a ideia de que moléculas podem ser direita e esquerda.',
+    historia: 'Em 1848, Louis Pasteur, com 25 anos, olhou cristais de um sal dele ao microscópio e viu dois tipos, um imagem do outro no espelho. Separou-os à mão, um por um. Assim nasceu a ideia de que moléculas podem ser direita e esquerda.',
     usos: 'Vinho, fermento, refrigerante e cimento, em que atrasa o endurecimento.',
     cuidados: 'É seguro na comida. Para cachorros, uvas e passas são tóxicas, e a suspeita recai sobre ele.',
     curiosidade: 'Compare os dois lados aqui no site: as duas moléculas têm as mesmas ligações e não se encaixam uma na outra, como a mão direita e a esquerda.',
@@ -1001,14 +1001,14 @@ export default {
     historia: 'Fora do México, a flor abria e não dava fruto, porque faltava o inseto certo. Em 1841, na ilha da Reunião, Edmond Albius, um menino escravizado de 12 anos, descobriu como fecundar a flor à mão. O mundo planta baunilha assim até hoje, e ele morreu pobre.',
     usos: 'Sorvete, chocolate, bolo e perfume. Quase toda a vanilina vendida é feita em fábrica, do guaiacol, tirado do petróleo, ou da lignina da madeira.',
     cuidados: 'É segura nas quantidades da comida. Em pó, irrita os olhos.',
-    curiosidade: 'Livro velho cheira a baunilha porque a lignina do papel se quebra com os anos e solta moléculas parecidas com ela.',
-    fontes: [wiki('Vanillin'), wiki('Vanilla'), wiki('Edmond Albius')]
+    curiosidade: 'Livro velho tem um leve cheiro de baunilha: a lignina do papel, parente da vanilina, se quebra com os anos.',
+    fontes: [wiki('Vanillin'), wiki('Vanilla'), wiki('Edmond Albius'), F.livroVelho]
   },
 
   sacarose: {
     quem: 'A cana saiu da Ásia, passou pela Índia, onde se aprendeu a fazer cristais de açúcar, e chegou ao Mediterrâneo com os árabes. No Brasil, foi plantada em Itamaracá, em Pernambuco, em 1516.',
     historia: 'O açúcar foi a primeira grande riqueza do Brasil colônia e foi feito por gente escravizada, indígena e africana. Cerca de 12,5 milhões de africanos foram embarcados à força para as Américas, e boa parte veio para cá. A doçura da Europa custou isso.',
-    usos: 'Adoça, conserva geleias e, fermentada, vira cachaça e etanol. O Brasil segue como o maior produtor do mundo.',
+    usos: 'Adoça, conserva geleias e, fermentada, vira cachaça e etanol. O Brasil colhe cerca de 40% da cana do mundo.',
     cuidados: 'Em excesso, ajuda a causar cárie, obesidade e diabetes: veja o Contexto Medicinal.',
     curiosidade: 'Ela é glicose e frutose de mãos dadas. O caramelo é o que acontece quando o calor solta essas mãos.',
     fontes: [wiki('Sucrose'), wikiPt('Ciclo do açúcar'), wikiPt('Escravidão no Brasil'), wiki('Sugarcane')]
@@ -1044,7 +1044,7 @@ export default {
   'acido-oxalico': {
     quem: 'O nome vem da Oxalis, a azedinha. François Savary o tirou da planta em 1773. Em 1776, Carl Wilhelm Scheele e Torbern Bergman o fizeram a partir do açúcar.',
     historia: 'Em 1824, quatro anos antes da ureia, Friedrich Wöhler já o tinha obtido sem planta nenhuma, de uma substância mineral. Foi uma das primeiras moléculas da vida feitas por mãos humanas, e quase ninguém notou.',
-    usos: 'Tira ferrugem de tecido, pedra e metal, clareia madeira e limpa cascos de barco. Apicultores o usam contra o ácaro das abelhas.',
+    usos: 'Tira ferrugem, clareia madeira e papel e limpa pedra. Apicultores o usam contra um ácaro das abelhas.',
     cuidados: 'Tóxico: prende o cálcio do sangue e forma cristais nos rins. Use luva ao limpar com ele.',
     curiosidade: 'A maioria das pedras nos rins é de oxalato de cálcio. E a carambola, rica nele e em outra toxina, é perigosa para quem tem doença renal.',
     fontes: [wiki('Oxalic acid'), wiki('Kidney stone disease')]
@@ -1053,7 +1053,7 @@ export default {
   canfora: {
     quem: 'Sai da madeira da canforeira, árvore do leste da Ásia. O vapor da madeira aquecida, ao esfriar, deixa cristais brancos.',
     historia: 'No século XIX, Taiwan tinha as últimas grandes florestas de canforeira, e a cânfora valia tanto que a marinha britânica foi até lá em 1868 exigir o fim do monopólio chinês. O motivo do apetite cresceria: em 1870, John Wesley Hyatt misturou cânfora com nitrocelulose e fez o celuloide, o plástico dos pentes, dos filmes de cinema e das bolas de bilhar.',
-    usos: 'Pomadas, incenso de templos na Índia e proteção de roupas contra traças.',
+    usos: 'Pomadas, incenso em cerimônias hindus e proteção de roupas contra traças.',
     cuidados: 'Engolida, pode causar convulsão, sobretudo em crianças: veja o Contexto Medicinal.',
     curiosidade: 'Hoje quase toda a cânfora é feita do pineno, que vem da resina do pinheiro.',
     fontes: [wiki('Camphor'), wiki('Celluloid'), wiki('John Wesley Hyatt')]
@@ -1070,7 +1070,7 @@ export default {
 
   fluoresceina: {
     quem: 'Adolf von Baeyer a fez em 1871, na mesma família de reações da fenolftaleína.',
-    historia: 'Ela já contou segredos de rios. Pouca quantidade pinta de verde uma água que some no chão, e quem espera na outra ponta descobre por onde ela saiu. Em 1962, Chicago passou a tingir o rio de verde no dia de São Patrício. O corante foi trocado em 1966, a pedido de ambientalistas.',
+    historia: 'Ela já contou segredos de rios: pouca quantidade pinta de verde uma água que some no chão, e quem espera na outra ponta descobre por onde ela saiu. Em Chicago, encanadores a usavam para achar esgoto clandestino. Daí veio a festa de tingir o rio de verde no dia de São Patrício. Depois a agência ambiental proibiu a fluoresceína ali, por fazer mal ao rio, e o corante passou a ser vegetal.',
     usos: 'Acha vazamentos em tubos e barragens, dá a cor do líquido da bolha do nível de pedreiro e marca células no microscópio.',
     cuidados: 'Tem baixa toxicidade, mas mancha tudo e pode causar alergia.',
     curiosidade: 'Ela engole luz azul e devolve luz verde. Por isso parece acesa: é a fluorescência, que lhe deu o nome.',

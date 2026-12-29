@@ -14,7 +14,7 @@ export default {
   metano: {
     uso: 'É quase 90% do gás natural, que aquece casas, move usinas e abastece carros com GNV. Também é o principal gás do biogás, que sai de aterros, esterco e esgoto.',
     energia: 'De todos os combustíveis com carbono, é o que tem mais hidrogênio para cada carbono. Por isso, para a mesma energia, solta menos CO₂ que o carvão e o petróleo.',
-    impactos: 'Queima limpo, quase sem fuligem. Mas, se escapar sem queimar, aquece o planeta 82 vezes mais que o CO₂ em 20 anos: veja o Contexto Ambiental.',
+    impactos: 'Queima limpo, quase sem fuligem. Mas, se escapar sem queimar, aquece o planeta mais de 80 vezes mais que o CO₂ em 20 anos: veja o Contexto Ambiental.',
     alternativas: 'A favor: no lugar do carvão ou da lenha, melhora muito o ar. Contra: ainda é fóssil, e os vazamentos comem parte da vantagem. Vale a pena de verdade quando é biometano, feito de lixo e esterco que soltariam metano do mesmo jeito.',
     usos: 'Dele se fazem hidrogênio, amônia e metanol. Líquido, move foguetes novos, como o Starship.',
     fontes: [wiki('Methane'), wiki('Natural gas')]
@@ -58,7 +58,7 @@ export default {
   },
 
   isoctano: {
-    uso: 'É a régua da gasolina. Em 1927, nos Estados Unidos, Russell Marker e Graham Edgar escolheram o isoctano como a nota 100 da escala de octanagem, e o heptano, que bate pino, como o zero.',
+    uso: 'É a régua da gasolina. Em 1926, nos Estados Unidos, Graham Edgar viu que o motor parava de bater pino quando recebia isoctano. Dali nasceu a escala de octanagem, em que o isoctano vale 100 e o heptano, que bate muito pino, vale zero.',
     energia: 'A cadeia cheia de ramos aguenta ser espremida no motor sem explodir antes da faísca. Combustível que explode na hora errada faz o motor "bater pino" e perde força.',
     impactos: 'Queima como a gasolina: CO₂, um pouco de monóxido de carbono e óxidos de nitrogênio.',
     alternativas: 'Aumentar a octanagem já custou caro à saúde: por décadas se usou chumbo. No Brasil, quem faz isso é o etanol misturado à gasolina, e vale a pena.',
@@ -122,12 +122,12 @@ export default {
   },
 
   amonia: {
-    uso: 'Em 1943, com a falta de diesel da guerra, ônibus da Bélgica rodaram com amônia. Nos anos 1960, ela moveu o avião-foguete X-15. Hoje estaleiros testam os primeiros navios a amônia.',
+    uso: 'Na Segunda Guerra Mundial, moveu ônibus na Bélgica. Nos anos 1960, moveu o avião-foguete X-15. Hoje há estaleiros projetando navios a amônia.',
     energia: 'Não tem carbono: queimada direito, vira nitrogênio e água. É também um jeito de carregar hidrogênio, porque fica líquida com muito menos frio e pressão que ele.',
     impactos: 'O escapamento não tem CO₂, mas pode ter óxidos de nitrogênio, que precisam de filtro. Um vazamento é perigoso para pessoas e peixes.',
     alternativas: 'A favor: já existem navios, tanques e portos que sabem lidar com ela. Contra: é tóxica, queima mal, e a amônia de hoje sai do gás natural. Só vale como combustível limpo se for amônia verde, feita com eletricidade renovável.',
     usos: 'Quase toda vira adubo: veja o Contexto Agrícola.',
-    fontes: [wiki('Ammonia'), F.haber]
+    fontes: [wiki('Ammonia'), F.haber, wiki('North American X-15')]
   },
 
   hidrazina: {
@@ -164,7 +164,7 @@ export default {
     alternativas: 'A favor: carro elétrico em país de eletricidade limpa, como o Brasil, polui bem menos. Contra: a mineração tem custo para quem mora perto. Vale a pena com reciclagem, e já há baterias de sódio, que é barato e está em toda parte.',
     usos: 'Limpa o ar das naves: veja o Contexto Histórico.',
     lei: 'Pela Lei 12.305, de 2010, quem fabrica e vende pilhas e baterias tem de recebê-las de volta. Leve as usadas a um ponto de coleta.',
-    fontes: [wiki('Lithium hydroxide'), wiki('Lithium-ion battery'), F.leiResiduos]
+    fontes: [wiki('Lithium hydroxide'), wiki('Lithium-ion battery'), F.leiResiduos, wiki('Lithium')]
   },
 
   grafite: {

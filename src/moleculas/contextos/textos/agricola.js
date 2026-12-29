@@ -1,5 +1,5 @@
 /** Contexto Agrícola: agrotóxicos, adubos e corretivos. Tópicos e parágrafo final em ../categorias.js. */
-import { F, fonte, wiki } from '../fontes';
+import { F, artigo, fonte, wiki } from '../fontes';
 
 export default {
   // Agrotóxicos
@@ -51,7 +51,7 @@ export default {
     alternativas: 'Não vale a pena: o risco para quem aplica, para as aves e para a água era grande demais. Na cana, a vespinha Cotesia flavipes controla a broca desde os anos 1970, e contra os vermes de raiz os produtos biológicos já são a maior parte do mercado na soja.',
     usos: 'Nenhum uso permitido no Brasil hoje.',
     lei: 'Proibido pela Anvisa em outubro de 2017 (RDC 185), porque os resíduos em alimentos e na água podiam afetar os nervos e o desenvolvimento humano. Canadá, Estados Unidos e União Europeia também o baniram.',
-    fontes: [wiki('Carbofuran'), fonte('Canal Rural: Anvisa proíbe o carbofurano', 'https://www.canalrural.com.br/agricultura/anvisa-proibe-uso-mais-agroquimico-69372/'), F.anvisaExcluidos, F.biocontrole]
+    fontes: [wiki('Carbofuran'), fonte('Canal Rural: Anvisa proíbe o carbofurano', 'https://www.canalrural.com.br/agricultura/anvisa-proibe-uso-mais-agroquimico-69372/'), F.anvisaExcluidos, F.biocontrole, fonte('Anvisa: chumbinho', 'https://www.gov.br/anvisa/pt-br/acessoainformacao/perguntasfrequentes/agrotoxicos/chumbinho')]
   },
 
   cloropicrina: {
@@ -387,10 +387,10 @@ export default {
     uso: 'Quase todo o potássio dos adubos vem dele, tirado de minas de sal deixadas por mares que secaram. O Canadá é o maior produtor. No Brasil a única mina fica em Sergipe, no complexo Taquari-Vassouras, e mais de 95% do que se usa é importado.',
     funcao: 'É o K do NPK. O potássio controla a água da planta, abre e fecha os poros das folhas e leva o açúcar para os frutos e as raízes.',
     impactos: 'Em excesso, salga o solo e queima a raiz das mudas. Na mina, a sobra de sal precisa de cuidado para não chegar aos rios.',
-    alternativas: 'Vale a pena: não há planta sem potássio. Para depender menos de fora, dá para devolver ao solo a palha do café, as cinzas e a vinhaça, o caldo que sobra da fabricação do álcool e é rico em potássio.',
+    alternativas: 'Vale a pena: não há planta sem potássio. Para depender menos de fora, dá para devolver ao solo a vinhaça, o caldo que sobra da fabricação do álcool. Ela é rica em potássio e já aduba os canaviais, mas em excesso pode contaminar o solo e a água do subsolo.',
     usos: 'Sal de cozinha com menos sódio e remédio para falta de potássio: veja o Contexto Medicinal.',
     fecho: 'fertilizante',
-    fontes: [wiki('Potassium chloride'), F.potassioAnm]
+    fontes: [wiki('Potassium chloride'), F.potassioAnm, artigo('vinhaça da cana (2017)', '10.1080/07388551.2017.1304356'), fonte('Agência FAPESP: potássio da vinhaça', 'https://agencia.fapesp.br/cientistas-usam-cinzas-geradas-pela-queima-do-bagaco-da-cana-para-recuperar-nutrientes-da-vinhaca/52577')]
   },
 
   'carbonato-calcio': {

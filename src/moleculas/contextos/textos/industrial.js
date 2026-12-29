@@ -1,4 +1,4 @@
-import { F, wiki } from '../fontes';
+import { F, artigo, wiki } from '../fontes';
 
 /** Os dois pedaços de nanotubo da lista têm o mesmo contexto. */
 const nanotubo = {
@@ -26,7 +26,7 @@ export default {
     porque: 'Cada unidade tem um CH₃ pendurado. Com todos do mesmo lado, as correntes se enrolam e encaixam, e o plástico só derrete perto dos 160 graus. Por isso ele aguenta água fervente e esterilização.',
     impactos: 'É o segundo plástico mais fabricado, atrás do polietileno. É reciclável, com o símbolo 5, mas quase nada volta para a fábrica.',
     cuidados: 'O sol e o frio forte o deixam quebradiço. Cadeira de plástico velha, largada no quintal, pode quebrar de repente.',
-    fontes: [wiki('Polypropylene')]
+    fontes: [wiki('Polypropylene'), F.nobel1963]
   },
 
   pvc: {
@@ -70,9 +70,9 @@ export default {
     quem: 'Foi criado na DuPont, nos Estados Unidos, em 1930, pela equipe de Wallace Carothers, a partir de pesquisas do padre e químico Julius Nieuwland. Foi uma das primeiras borrachas sintéticas de sucesso.',
     usos: 'Roupa de mergulho, joelheira, mangueira, correia, cola de contato e apoio de ponte.',
     porque: 'É parecido com a borracha natural, mas com um cloro no lugar do CH₃. O cloro protege a ligação dupla, e a borracha aguenta óleo, sol e fogo. Na roupa de mergulho, são as bolhas de gás presas nela que esquentam.',
-    impactos: 'Como toda borracha vulcanizada, não derrete, e é difícil de reciclar. O cloropreno, de que é feito, é suspeito de causar câncer, e a fumaça da fábrica de LaPlace, nos Estados Unidos, foi parar na Justiça.',
+    impactos: 'Como toda borracha vulcanizada, não derrete, e é difícil de reciclar. O cloropreno, de que é feito, é suspeito de causar câncer. Em 2023 o governo dos Estados Unidos processou a fábrica de LaPlace por soltá-lo no ar e, em 2025, desistiu do processo.',
     cuidados: 'Pode dar alergia na pele, por causa dos produtos usados para vulcanizar.',
-    fontes: [wiki('Neoprene')]
+    fontes: [wiki('Neoprene'), F.neoprenoJustica, F.neoprenoDesistencia]
   },
 
   poliacrilonitrila: {
@@ -112,7 +112,7 @@ export default {
   },
 
   teflon: {
-    quem: 'Em 6 de abril de 1938, nos Estados Unidos, Roy Plunkett abriu um cilindro de gás de geladeira que parecia vazio, mas pesava como cheio. Serrou o cilindro e achou um pó branco e escorregadio.',
+    quem: 'Em 1938, nos Estados Unidos, Roy Plunkett abriu um cilindro de gás de geladeira que parecia vazio, mas pesava como cheio. Serrou o cilindro e achou um pó branco e escorregadio.',
     usos: 'Panelas, fita de encanador, fios, tecidos que respiram, próteses de vasos sanguíneos e peças que não podem emperrar.',
     porque: 'Os átomos de flúor cobrem a corrente de carbono como uma armadura e quase não se atraem por nada. É tão escorregadio que nem a lagartixa consegue subir nele.',
     impactos: 'Dura quase para sempre, e o lixo também. O problema maior é um ajudante da fabricação, o PFOA: veja o Contexto Ambiental.',
@@ -126,7 +126,7 @@ export default {
     porque: 'O esqueleto não é de carbono: é silício e oxigênio, alternados, uma ligação forte e muito flexível. Os CH₃ em volta repelem a água. Por isso aguenta o forno e o congelador.',
     impactos: 'Dura muito e quase não polui, mas a reciclagem é rara.',
     cuidados: 'Silicone de vedação não é o mesmo da medicina e nunca pode ser posto no corpo: veja o Contexto Medicinal.',
-    fontes: [wiki('Silicone')]
+    fontes: [wiki('Silicone'), wiki('Frederic Kipping')]
   },
 
   baquelite: {
@@ -166,12 +166,12 @@ export default {
   },
 
   pla: {
-    quem: 'Wallace Carothers, o mesmo do náilon, estudou o PLA em 1932. Só ficou barato no fim do século XX, feito com milho.',
+    quem: 'Wallace Carothers, o mesmo do náilon, o descobriu na DuPont há cerca de cem anos, mas saía tão caro que só servia para pontos de cirurgia. Nos anos 1990, a empresa americana Cargill aprendeu a fazê-lo barato, com milho.',
     usos: 'É o fio mais comum das impressoras 3D, inclusive para peças como as deste site. Também faz copos, bandejas e fios de sutura.',
     porque: 'Vem do ácido láctico, o mesmo do iogurte, que as bactérias fazem a partir do açúcar. Amolece perto dos 60 graus, e isso facilita imprimir.',
     impactos: 'Vem de planta, mas não some na natureza em pouco tempo: precisa de composteira industrial, quente e úmida. No mar, dura como os outros plásticos.',
     cuidados: 'Peça de PLA esquecida no carro ao sol entorta. Imprima em lugar ventilado.',
-    fontes: [wiki('Polylactic acid')]
+    fontes: [wiki('Polylactic acid'), F.plaHistoria]
   },
 
   peg: {
@@ -189,7 +189,7 @@ export default {
     porque: 'As ligações simples e duplas se alternam por toda a corrente. O iodo tira alguns elétrons, e os que ficam conseguem andar por ela, como em um fio.',
     impactos: 'Não chegou a ser produzido em massa.',
     cuidados: 'Reage com o oxigênio do ar e perde a condução.',
-    fontes: [wiki('Polyacetylene')]
+    fontes: [wiki('Polyacetylene'), wiki('Conductive polymer')]
   },
 
   eteno: {
@@ -202,7 +202,7 @@ export default {
   },
 
   propeno: {
-    quem: 'Foi descoberto em 1850 por John Williams Reynolds, na Inglaterra, em uma aula prática com gases.',
+    quem: 'John Williams Reynolds, aluno do químico August Wilhelm von Hofmann, o descobriu em 1850, entre os gases de um álcool aquecido até se desmanchar.',
     usos: 'Vira o polipropileno dos potes e das máscaras, o acrílico das tintas, a acetona e a espuma dos colchões.',
     porque: 'Tem a mesma ligação dupla do eteno, com um CH₃ a mais. Esse braço extra permite fazer um plástico que aguenta mais calor.',
     impactos: 'É o segundo produto mais importante da indústria petroquímica, atrás do eteno, e quase todo vem do petróleo.',
@@ -212,7 +212,7 @@ export default {
 
   butadieno: {
     quem: 'O francês Eugène Caventou o obteve em 1863. Em 1910, o russo Sergei Lebedev o transformou em borracha. Durante a Segunda Guerra, sem acesso à borracha da Ásia, os Estados Unidos fizeram fábricas inteiras dele.',
-    usos: 'Mais da metade da borracha dos pneus de carro é sintética, e ele é a base dela. Também está no ABS dos blocos de montar.',
+    usos: 'A maior parte dele vira borracha sintética, que está nos pneus, em anéis de vedação e em elásticos. Também está no ABS dos blocos de montar.',
     porque: 'Tem duas ligações duplas vizinhas. Ao formar a corrente, sobra uma ligação dupla em cada pedaço, e é nela que o enxofre prende uma corrente à outra.',
     impactos: 'Vem do petróleo, junto com o eteno. Também sai de escapamentos e do cigarro.',
     cuidados: 'Causa câncer em quem o respira por anos e está no grupo 1 da agência de câncer da OMS. O pneu pronto não o solta.',
@@ -246,10 +246,10 @@ export default {
 
   neopentano: {
     quem: 'O russo Mikhail Lvov o fez em 1870.',
-    usos: 'Incha espumas, como as de isolamento térmico.',
+    usos: 'Tem poucos usos: entra em gasolina de alta octanagem e em pesquisas sobre como as moléculas se atraem.',
     porque: 'É o irmão redondo do pentano: os mesmos 5 carbonos e 12 hidrogênios, em forma de bola. Bolas se tocam pouco, e por isso ele ferve a 9,5 graus, enquanto o pentano, comprido, ferve a 36.',
     cuidados: 'É um gás que pega fogo com facilidade.',
-    fontes: [wiki('Neopentane')]
+    fontes: [wiki('Neopentane'), F.neopentanoUsos]
   },
 
   pentano: {
@@ -298,7 +298,7 @@ export default {
   },
 
   tolueno: {
-    quem: 'Foi separado da resina de pinheiro em 1837, por Pierre-Joseph Pelletier e Philippe Walter. O nome vem do bálsamo de Tolu, uma resina da Colômbia.',
+    quem: 'Foi separado do óleo de pinheiro em 1837, por Pierre-Joseph Pelletier e Filip Walter. O nome vem do bálsamo de Tolu, uma resina da Colômbia.',
     usos: 'Está na gasolina, em tintas, vernizes e colas, e vira espuma de colchão.',
     porque: 'É um anel de benzeno com um CH₃. Dissolve borracha, tinta e gordura e evapora depressa.',
     impactos: 'Tomou o lugar do benzeno em muitos usos, porque o corpo consegue quebrá-lo e eliminá-lo pela urina.',
@@ -405,7 +405,7 @@ export default {
     porque: 'Os três OH puxam água do ar e a seguram. Por isso hidrata a pele e não deixa a pasta secar.',
     impactos: 'Cada 100 quilos de biodiesel deixam cerca de 10 de glicerol. Sobra tanto que pesquisadores procuram usos novos para ele.',
     cuidados: 'É dos produtos mais seguros da indústria. O perigo é a falsificação: já houve xarope feito com dietilenoglicol no lugar dele, e muita gente morreu.',
-    fontes: [wiki('Glycerol'), wiki('Diethylene glycol')]
+    fontes: [wiki('Glycerol'), wiki('Diethylene glycol'), F.glicerolHistoria]
   },
 
   etilenoglicol: {
@@ -436,7 +436,7 @@ export default {
   },
 
   formaldeido: {
-    quem: 'O russo Aleksandr Butlerov o notou em 1859, e o alemão August Wilhelm von Hofmann o identificou em 1868.',
+    quem: 'O russo Aleksandr Butlerov o notou em 1859. Depois, o alemão August Wilhelm von Hofmann o fez passando vapor de metanol e ar por platina quente, e as fábricas de hoje ainda seguem essa ideia.',
     usos: 'Cola do MDF e do compensado, fórmica, espuma isolante e tecidos que não amassam.',
     porque: 'É o menor dos aldeídos e reage com quase tudo: une fenol, ureia ou melamina em uma rede dura.',
     impactos: 'Móvel novo solta um pouco dele por meses. Por isso existem chapas de baixa emissão, com a marca E1.',
@@ -468,16 +468,16 @@ export default {
     porque: 'É um eteno com um cloro no lugar de um hidrogênio. A ligação dupla se abre, e as moléculas se enfileiram.',
     impactos: 'Em fevereiro de 2023, um trem com cinco vagões dele descarrilou em East Palestine, nos Estados Unidos. A carga foi queimada de propósito para não explodir, e a cidade teve de ser esvaziada.',
     cuidados: 'Causa um câncer raro do fígado e está no grupo 1 da agência de câncer da OMS. As fábricas o usam em circuito fechado desde que isso foi descoberto, nos anos 1970.',
-    fontes: [wiki('Vinyl chloride'), F.iarc]
+    fontes: [wiki('Vinyl chloride'), F.iarc, wiki('2023 Ohio train derailment')]
   },
 
   'acido-estearico': {
-    quem: 'O francês Michel-Eugène Chevreul o separou do sebo no começo do século XIX. Com ele nasceu a vela que não fede nem escorre.',
+    quem: 'O francês Michel-Eugène Chevreul o separou do sebo no começo do século XIX. Com ele vieram velas melhores que as de sebo.',
     usos: 'Velas, sabão, cremes, giz de cera e pneus.',
     porque: 'São 18 carbonos em linha reta, sem nenhuma dobra. As moléculas se encostam bem, e por isso ele é sólido até 69 graus, enquanto o ácido oleico, que tem uma dobra, é líquido.',
     impactos: 'Vem do sebo do boi ou do óleo de palma. Quando a palma toma o lugar da floresta, o custo ambiental é alto.',
     cuidados: 'Não é tóxico: há ácido esteárico no chocolate e na carne.',
-    fontes: [wiki('Stearic acid')]
+    fontes: [wiki('Stearic acid'), wiki('Michel Eugène Chevreul'), wiki('Candle')]
   },
 
   'acido-maleico': {
@@ -489,12 +489,12 @@ export default {
   },
 
   sds: {
-    quem: 'É da família dos primeiros detergentes sintéticos, criados na Alemanha por volta de 1930.',
+    quem: 'É da família dos primeiros detergentes sintéticos, feitos de álcool tirado de gordura. Eles chegaram às lojas da Alemanha em 1932.',
     usos: 'Pasta de dente, xampu, sabonete líquido e detergente. No rótulo aparece como sodium lauryl sulfate.',
     porque: 'Uma ponta gosta de água, e a cauda de 12 carbonos gosta de gordura. As moléculas cercam a gordura com as caudas para dentro, e a água leva tudo.',
     impactos: 'É feito com óleo de coco ou de palma e é bem comido por bactérias. Antes de ser tratado, faz mal aos peixes.',
     cuidados: 'Pode irritar pele sensível. A corrente que diz que ele causa câncer é falsa.',
-    fontes: [wiki('Sodium dodecyl sulfate')]
+    fontes: [wiki('Sodium dodecyl sulfate'), wiki('Detergent'), artigo('segurança do lauril sulfato de sódio (2015)', '10.4137/EHI.S31765')]
   },
 
   edta: {
@@ -522,7 +522,7 @@ export default {
     porque: 'O grupo NO₂ é fácil de trocar por NH₂, e é assim que nasce a anilina.',
     impactos: 'Em 2005, a explosão de uma fábrica em Jilin, na China, jogou cerca de 100 toneladas de benzeno e nitrobenzeno no rio Songhua. A cidade de Harbin ficou dias sem água.',
     cuidados: 'Entra pela pele e pelo ar, impede o sangue de levar oxigênio e é possível causa de câncer.',
-    fontes: [wiki('Nitrobenzene'), F.iarc]
+    fontes: [wiki('Nitrobenzene'), F.iarc, F.nitrobenzenoHistoria, wiki('2005 Jilin chemical plant explosions')]
   },
 
   'dioxido-silicio': {
@@ -558,7 +558,7 @@ export default {
     usos: 'Dissolve a celulose da madeira para fazer viscose, o tecido, e celofane.',
     porque: 'É pequeno, apolar e reage com a celulose, que assim se solta e pode ser puxada em fios. Depois ele sai, e sobra a celulose.',
     impactos: 'Boa parte se recupera, mas o que escapa cheira mal e intoxica quem trabalha perto.',
-    cuidados: 'Pega fogo só de encostar em um cano quente. Respirado por anos, ataca os nervos e o cérebro: no século XIX, operários da borracha enlouqueciam por causa dele.',
+    cuidados: 'Pega fogo só de encostar em um cano quente. Respirado por anos, ataca os nervos e o cérebro: por volta de 1900, operários da borracha enlouqueciam por causa dele.',
     fontes: [wiki('Carbon disulfide')]
   },
 
@@ -581,16 +581,16 @@ export default {
   },
 
   'trifluoreto-nitrogenio': {
-    quem: 'Otto Ruff o fez em 1928, na Alemanha.',
+    quem: 'O alemão Otto Ruff tentou fazê-lo em 1903 e só conseguiu em 1928.',
     usos: 'Limpa as câmaras onde se fazem chips, telas de TV e painéis solares.',
     porque: 'É calmo na temperatura ambiente. Dentro da máquina, a eletricidade o quebra e solta flúor, que arranca a sujeira de silício.',
     impactos: 'Foi adotado porque quase todo se destrói no uso, ao contrário dos gases antigos. O que escapa aquece muito o planeta: veja o Contexto Ambiental.',
     cuidados: 'Respirado, impede o sangue de levar oxigênio.',
-    fontes: [wiki('Nitrogen trifluoride')]
+    fontes: [wiki('Nitrogen trifluoride'), wiki('Nitrogen')]
   },
 
   diamante: {
-    quem: 'A Índia já os procurava em rios há mais de 2 mil anos. No fim do século XVIII, Lavoisier e Smithson Tennant provaram que ele é carbono puro, queimando-o. Em 1954, a General Electric fez os primeiros em laboratório que puderam ser repetidos.',
+    quem: 'A Índia já os procurava em rios há mais de 2 mil anos. No fim do século XVIII, Lavoisier e Smithson Tennant provaram que ele é carbono puro, queimando-o. Em 1953, uma empresa sueca fez os primeiros em laboratório, mas guardou segredo. A americana General Electric conseguiu depois e, em 1955, foi quem contou ao mundo.',
     usos: 'Só uma parte vira joia. Quase todo o diamante de fábrica está em brocas, serras de cortar pedra e discos de polir.',
     porque: 'Cada carbono segura outros quatro, nas pontas de um tetraedro, e a rede vai até o fim da pedra. Para riscá-lo, é preciso quebrar muitas ligações fortes: por isso é o mineral mais duro.',
     impactos: 'A mina remove montanhas de rocha por poucos gramas. Diamantes também já pagaram guerras na África, e em 2003 o Processo de Kimberley passou a exigir certificado de origem.',
