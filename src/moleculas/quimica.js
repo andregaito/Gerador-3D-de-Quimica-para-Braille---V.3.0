@@ -8,7 +8,7 @@ import { elemento, zDoSimbolo } from './elementos';
 // a e b = ids dos átomos.
 // ============================================================================
 
-export const MAX_ATOMOS = 120;
+export const MAX_ATOMOS = 150;
 
 /** Vizinhos de cada átomo: Map id -> [{ id, o }]. */
 export function vizinhos(mol) {
@@ -234,13 +234,18 @@ export function rotulos(mol) {
   }));
 }
 
-/** Lê um SMILES simples (sem átomos aromáticos em minúsculas; as marcas de isomeria são puladas). "[N.]" é um radical. Usado nos modelos prontos. */
+/**
+ * Lê um SMILES simples (sem átomos aromáticos em minúsculas; as marcas de isomeria são
+ * puladas). "[N.]" é um radical, e o ponto separa partes que não estão ligadas, como as
+ * camadas do grafite. Usado nos modelos prontos.
+ */
 export function lerSmiles(texto) {
   const atomos = []; const ligacoes = [];
   const pilha = []; const aneis = new Map();
   let anterior = null; let ordem = 1;
-  for (const [t] of texto.matchAll(/\[[A-Z][a-z]?@*H?(?:[+-]\d?)?\.?\]|Cl|Br|[A-Z]|[()=#]|%\d\d|\d/g)) {
-    if (t === '(') pilha.push(anterior);
+  for (const [t] of texto.matchAll(/\[[A-Z][a-z]?@*H?(?:[+-]\d?)?\.?\]|Cl|Br|[A-Z]|[()=#.]|%\d\d|\d/g)) {
+    if (t === '.') anterior = null;
+    else if (t === '(') pilha.push(anterior);
     else if (t === ')') anterior = pilha.pop();
     else if (t === '=') ordem = 2;
     else if (t === '#') ordem = 3;

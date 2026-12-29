@@ -84,6 +84,7 @@ export function montarTermos(mol, posicoes) {
   const aromaticas = new Set();
   aneis.filter(r => r.length === 6 && r.every(x => viz.get(x).some(l => l.o === 2 && emAnel.has(`${x} ${l.id}`))))
     .forEach(r => r.forEach((x, i) => { const y = r[(i + 1) % 6]; aromaticas.add(`${x} ${y}`).add(`${y} ${x}`); }));
+  const triplaEm = (id) => porId.get(id).z === 6 && viz.get(id).some(l => l.o === 3);
   const planoEm = (id) => { const d = dom.get(id); return d.n + d.pares === 3; };
 
   const ehO = (id) => porId.get(id).z === 8;
@@ -98,6 +99,7 @@ export function montarTermos(mol, posicoes) {
     if (aromaticas.has(`${a} ${b}`)) d0 = za === 6 && zb === 6 ? 1.395 : (comprimentoIdeal(za, zb, 1) + comprimentoIdeal(za, zb, 2)) / 2;
     else if (nitro(a, b) || nitro(b, a)) d0 = 1.24; // as duas ligações N–O do grupo nitro são iguais
     else if (ozonio(a, b) || ozonio(b, a)) d0 = 1.28; // iguais no ozônio
+    else if (o === 1 && triplaEm(a) && triplaEm(b)) d0 = 1.37; // entre duas triplas (ciclocarbono, poli-inos)
     else if (o === 1 && planoEm(a) && planoEm(b) && za > 1 && zb > 1) d0 -= 0.06; // conjugação encurta a ligação simples
     comprimento.set(`${a} ${b}`, d0); comprimento.set(`${b} ${a}`, d0);
     distancias.push([indice.get(a), indice.get(b), d0, 700]);

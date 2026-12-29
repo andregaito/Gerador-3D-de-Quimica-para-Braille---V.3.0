@@ -112,6 +112,12 @@ test('busca: acha pelo nome sem acento e pela fórmula, e abre com o teclado ou 
   await busca.fill('cobalto');
   await page.getByRole('listbox', { name: 'Moléculas encontradas' }).getByRole('option', { name: /Hexa-aquacobalto/ }).click();
   await expect(resumo(page)).toContainText('CoH₁₂O₆²⁺ · 19 átomos');
+  // Uma molécula pode estar em dois grupos, e os alótropos grandes abrem pela lista.
+  await busca.fill('mostarda');
+  await expect(page.getByRole('listbox', { name: 'Moléculas encontradas' }).getByRole('option', { name: /Armas Químicas/ })).toBeVisible();
+  await page.locator('#molModelo').selectOption('grafite');
+  await expect(resumo(page)).toContainText('Total: 108 átomos');
+  await expect(page.locator('#molModelo optgroup[label="Armas Químicas"] option')).toHaveCount(11);
   await busca.fill('xyzw');
   await expect(page.getByText('Nenhuma molécula pronta com esse nome.')).toBeVisible();
   await busca.press('Escape');

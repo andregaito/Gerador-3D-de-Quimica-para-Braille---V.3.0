@@ -24,10 +24,13 @@ describe('busca de moléculas prontas', () => {
 
 test('lista: ids sem repetição e nomes em ordem alfabética em cada grupo', () => {
   expect(new Set(MODELOS.map(m => m.id)).size).toBe(MODELOS.length);
-  const nomes = (grupo) => MODELOS.filter(m => m.grupo === grupo).map(m => m.nome);
+  const nomes = (grupo) => MODELOS.filter(m => m.grupos.includes(grupo)).map(m => m.nome);
   expect(nomes('Hidrocarbonetos').slice(0, 2)).toEqual(['Antraceno', 'Azuleno']);
   const organicas = nomes('Outras orgânicas');
   expect(organicas.indexOf('2,3-Dimetilquinoxalina')).toBe(organicas.indexOf('Dietilenoglicol') + 1);
-  expect(GRUPOS).toHaveLength(15);
-  expect(MODELOS).toHaveLength(300);
+  expect(GRUPOS).toHaveLength(16);
+  expect(MODELOS).toHaveLength(314);
+  // Uma molécula pode aparecer em mais de um grupo: o gás cloro é também uma arma química.
+  expect(nomes('Armas Químicas')).toContain('Gás cloro');
+  expect(MODELOS.find(m => m.id === 'cloro').grupos).toEqual(['Outras inorgânicas', 'Armas Químicas']);
 });
