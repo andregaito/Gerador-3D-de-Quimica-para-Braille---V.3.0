@@ -14,6 +14,26 @@ Categorias usadas em cada versão:
 - **Removido**: algo que saiu do site ou do código.
 - **Manutenção**: organização interna do código, sem efeito visível.
 
+## [4.7.0] - 2026-12-29
+
+Gerador de Moléculas: uma só barra para buscar e escolher, e o contexto que não some mais.
+
+### Corrigido
+- **O contexto da molécula não some mais** ao clicar em "Arrumar tudo" nem ao desfazer uma mudança. A página guardava o último clique na lista e o esquecia a cada ação; agora ela reconhece a molécula pelo próprio desenho: átomos, ligações e isomeria (`src/moleculas/reconhecer.js`). Vale também ao refazer, ao recarregar a página e para uma molécula da lista montada à mão.
+- **Contexto trocado**: ao abrir duas moléculas seguidas e clicar em Desfazer, a primeira voltava com o contexto da segunda.
+
+### Alterado
+- **Uma só barra para digitar e para escolher na lista**, com Limpar, Desfazer, Refazer e Símbolos logo à direita. Fechada, ela mostra o nome da molécula que está na tela. Clicar abre a lista inteira, já na molécula atual; digitar filtra por nome, fórmula ou seção ("agrotóxicos").
+- **Seções em ordem alfabética**, como as moléculas dentro delas. Os prefixos o-, m-, p-, cis- e trans- deixam de contar na ordem, como já era com os números: os três xilenos ficam juntos.
+
+### Acessibilidade
+- **A barra funciona só com o teclado**: as setas percorrem a lista, Page Down pula de seção, Enter abre e Esc fecha. O leitor de tela diz a molécula, a seção e quantas foram encontradas.
+- **No celular**, a seta da barra abre a lista sem o teclado do aparelho, e tocar no campo leva a barra para o alto da tela, para o teclado não cobrir a lista.
+- **Tocar no editor com a lista aberta só fecha a lista**, sem colocar um átomo por engano.
+
+### Manutenção
+- `reconhecer.test.js`: cada uma das 315 moléculas é reconhecida como ela mesma ao abrir, e as que têm isomeria também depois de Arrumar tudo; isômeros cis e trans, imagens no espelho e moléculas parecidas não se confundem.
+
 ## [4.6.1] - 2026-12-29
 
 Gerador de Moléculas: δ⁺ e δ⁻ nos lugares certos.

@@ -328,8 +328,9 @@ const LISTA = [
   ['poliacetileno', 'Poliacetileno (trans), trecho de 4 unidades', 'Polímeros', 'C=C/C=C/C=C/C=C', 'polímero condutor']
 ];
 
-// Os números e letras de posição (2,3-, p-) não contam na ordem alfabética.
-const chaveDeOrdem = (nome) => nome.replace(/^[\d,]+-/, '');
+// Os números e as letras de posição (2,3-, p-, cis-) não contam na ordem alfabética.
+const chaveDeOrdem = (nome) => nome.replace(/^([\d,]+|[omp]|cis|trans)-/, '');
 export const MODELOS = LISTA.map(([id, nome, grupo, smiles, outros = '']) => ({ id, nome, grupo: grupo.split('|')[0], grupos: grupo.split('|'), smiles, outros }))
   .sort((a, b) => chaveDeOrdem(a.nome).localeCompare(chaveDeOrdem(b.nome), 'pt-BR'));
-export const GRUPOS = [...new Set(LISTA.flatMap(([, , grupo]) => grupo.split('|')))];
+/** As seções da lista, também em ordem alfabética. */
+export const GRUPOS = [...new Set(MODELOS.flatMap(m => m.grupos))].sort((a, b) => a.localeCompare(b, 'pt-BR'));

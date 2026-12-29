@@ -36,7 +36,6 @@ export const useMolecula = (corPrincipal, modoRGB) => {
   const [mostrarMedidas, setMostrarMedidas] = useState(true);
   const [mensagem, setMensagem] = useState('');
   const [erro, setErro] = useState('');
-  const [modeloAberto, setModeloAberto] = useState(null); // id do modelo pronto que está na tela
   const [dimensoes, setDimensoes] = useState(null);
   const [mostrarDimensoes, setMostrarDimensoes] = useState(true);
   const [pecaColorida, setPecaColorida] = useState(true);
@@ -52,7 +51,6 @@ export const useMolecula = (corPrincipal, modoRGB) => {
 
   /** Aplica uma mudança e a guarda no desfazer. */
   const aplicar = (nova, texto, novaSelecao) => {
-    setModeloAberto(null);
     setErro('');
     if (texto) setMensagem(texto);
     if (nova !== mol) setHistorico(h => ({ passado: [...h.passado.slice(1 - MAX_DESFAZER), h.mol], mol: nova, futuro: [] }));
@@ -101,10 +99,7 @@ export const useMolecula = (corPrincipal, modoRGB) => {
   });
   const arrumarGeometria = () => tentar(() => comEnquadramento(geometria.arrumarGeometria(mol), 'Geometria arrumada.'));
   const arrumarTudo = () => tentar(() => comEnquadramento(geometria.arrumarGeometria(geometria.adicionarHidrogenios(mol)), 'Hidrogênios colocados e geometria arrumada.'));
-  const abrirModelo = (id) => tentar(() => {
-    comEnquadramento(montarModelo(id), `${MODELOS.find(m => m.id === id).nome}: molécula aberta.`, true);
-    setModeloAberto(id);
-  });
+  const abrirModelo = (id) => tentar(() => comEnquadramento(montarModelo(id), `${MODELOS.find(m => m.id === id).nome}: molécula aberta.`, true));
   const limpar = () => comEnquadramento(edicao.VAZIA, 'Tudo apagado. Desfazer traz a molécula de volta.', true);
 
   const atualizarConfig = (campos) => setConfig(c => ({ ...c, ...campos }));
@@ -129,7 +124,7 @@ export const useMolecula = (corPrincipal, modoRGB) => {
     podeDesfazer: historico.passado.length > 0, podeRefazer: historico.futuro.length > 0, desfazer, refazer,
     novoAtomo, ligarNovo, definirLigacao, girarOrdem, trocarElemento, mudarCarga, apagarAtomo, moverAtomo, ajustarMedida,
     tocarAtomo, tocarLigacao, tocarVazio,
-    adicionarHidrogenios, arrumarGeometria, arrumarTudo, abrirModelo, limpar, modeloAberto,
+    adicionarHidrogenios, arrumarGeometria, arrumarTudo, abrirModelo, limpar,
     enquadrar, mostrarSimbolos, setMostrarSimbolos,
     config, atualizarConfig, mostrarMedidas, setMostrarMedidas,
     mensagem, erro, gerar, cancelar: modelo3D.cancelar, gerando: modelo3D.gerando,

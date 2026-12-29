@@ -1,4 +1,4 @@
-import { Fragment, Suspense, lazy, useState } from 'react';
+import { Fragment, Suspense, lazy, useMemo, useState } from 'react';
 import { Atom, Box, ChevronDown, ChevronUp, Eraser, Eye, EyeOff, Hammer, Info, Palette, Redo2, RotateCcw, Ruler, Sliders, Trash2, Undo2, Wand2 } from 'lucide-react';
 import { PainelAba, CabecalhoAba, DestaqueAba, TEXTO_ABA } from '../components/common/PainelAba';
 import ConfigSlider from '../components/common/ConfigSlider';
@@ -18,7 +18,8 @@ import { corDosDetalhes } from '../gerador3d/cores';
 import { useMoleculaContexto } from '../context/FerramentasContext';
 import { elemento } from '../moleculas/elementos';
 import { valenciasExcedidas } from '../moleculas/quimica';
-import { GRUPOS, MODELOS } from '../moleculas/listaModelos';
+import { MODELOS } from '../moleculas/listaModelos';
+import { reconhecerModelo } from '../moleculas/reconhecer';
 import { PADROES_MOLECULA, medidasPrevistas } from '../moleculas/tracado';
 
 // O Three.js só é baixado por quem abre esta página.
@@ -37,16 +38,22 @@ const gramas = (n) => `${n.toFixed(2).replace('.', ',')} g/mol`;
 const mm = (n) => `${n.toFixed(1).replace('.', ',')} mm`;
 const classeBotao = 'flex items-center justify-center gap-1.5 px-3 py-2 text-sm max-md:text-base max-md:py-3 font-semibold rounded-md border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 disabled:opacity-50 disabled:cursor-not-allowed';
 
+// No celular (página de 750 px, reduzida) e no tablet o ícone fica em cima do texto, para os quatro caberem ao lado da barra.
+const classeBotaoDaBarra = `${classeBotao} whitespace-nowrap sm:max-lg:flex-col sm:max-lg:gap-0.5 sm:max-lg:px-2 sm:max-lg:py-1.5`;
+const classeIconeDaBarra = 'w-4 h-4 max-md:w-5 max-md:h-5';
+
 const GeradorMoleculasTab = ({ theme, corPrincipal, setCorPrincipal, autoRotate, setAutoRotate }) => {
   const molecula = useMoleculaContexto();
   const {
     mol, nomes, resumo, modo, setModo, zAtual, setZAtual, selecao, setSelecao, podeDesfazer, podeRefazer, desfazer, refazer,
-    adicionarHidrogenios, arrumarGeometria, arrumarTudo, abrirModelo, limpar, modeloAberto, enquadrar, mostrarSimbolos, setMostrarSimbolos,
+    adicionarHidrogenios, arrumarGeometria, arrumarTudo, abrirModelo, limpar, enquadrar, mostrarSimbolos, setMostrarSimbolos,
     config, atualizarConfig, mostrarMedidas, setMostrarMedidas, mensagem, erro, gerar, cancelar, gerando,
     stlUrl, partes, medidasModelo, desatualizado, baixar, baixarColorido,
     dimensoes, setDimensoes, mostrarDimensoes, setMostrarDimensoes, pecaColorida, setPecaColorida, corModelo, setCorModelo
   } = molecula;
   const [tabelaAberta, setTabelaAberta] = useState(false);
+  // Id da molécula pronta igual à do desenho, ou null. Sai do próprio desenho, e não do último clique na lista.
+  const modeloAberto = useMemo(() => reconhecerModelo(mol), [mol]);
 
   const vazia = mol.atomos.length === 0;
   const atual = elemento(zAtual);
@@ -106,25 +113,16 @@ const GeradorMoleculasTab = ({ theme, corPrincipal, setCorPrincipal, autoRotate,
         <section aria-labelledby="molTitulo2" className="pt-4 border-t border-slate-200 space-y-3">
           <h2 id="molTitulo2" className={rotuloSecao}>2. Monte a molécula</h2>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <BuscaMolecula onEscolher={abrirModelo} theme={theme} />
-            <div className="min-w-0">
-              <label htmlFor="molModelo" className="block text-sm max-md:text-base font-semibold text-slate-700 mb-1">Ou escolha na lista</label>
-              <select id="molModelo" value="" onChange={(e) => abrirModelo(e.target.value)} className="w-full px-3 py-2 max-md:py-3 text-base rounded-md border border-slate-400 bg-white text-slate-800 cursor-pointer">
-                <option value="" disabled>Moléculas prontas ({MODELOS.length})…</option>
-                {GRUPOS.map(g => <optgroup key={g} label={g}>{MODELOS.filter(m => m.grupos.includes(g)).map(m => <option key={m.id} value={m.id}>{m.nome}</option>)}</optgroup>)}
-              </select>
+          <BuscaMolecula atual={modeloAberto} onEscolher={abrirModelo} theme={theme}>
+            <div className="w-full sm:w-auto grid grid-cols-2 sm:flex gap-2">
+              <button type="button" className={classeBotaoDaBarra} onClick={limpar} disabled={vazia} title="Apaga a molécula inteira"><Trash2 className={classeIconeDaBarra} aria-hidden="true" /> Limpar</button>
+              <button type="button" className={classeBotaoDaBarra} onClick={desfazer} disabled={!podeDesfazer}><Undo2 className={classeIconeDaBarra} aria-hidden="true" /> Desfazer</button>
+              <button type="button" className={classeBotaoDaBarra} onClick={refazer} disabled={!podeRefazer}><Redo2 className={classeIconeDaBarra} aria-hidden="true" /> Refazer</button>
+              <button type="button" className={classeBotaoDaBarra} onClick={() => setMostrarSimbolos(!mostrarSimbolos)} aria-pressed={mostrarSimbolos} title="Mostra ou esconde as letras dos átomos">
+                {mostrarSimbolos ? <Eye className={classeIconeDaBarra} aria-hidden="true" /> : <EyeOff className={classeIconeDaBarra} aria-hidden="true" />} Símbolos
+              </button>
             </div>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2">
-            <button type="button" className={classeBotao} onClick={limpar} disabled={vazia}><Trash2 className="w-4 h-4" aria-hidden="true" /> Limpar</button>
-            <button type="button" className={classeBotao} onClick={desfazer} disabled={!podeDesfazer}><Undo2 className="w-4 h-4" aria-hidden="true" /> Desfazer</button>
-            <button type="button" className={classeBotao} onClick={refazer} disabled={!podeRefazer}><Redo2 className="w-4 h-4" aria-hidden="true" /> Refazer</button>
-            <button type="button" className={classeBotao} onClick={() => setMostrarSimbolos(!mostrarSimbolos)} aria-pressed={mostrarSimbolos}>
-              {mostrarSimbolos ? <Eye className="w-4 h-4" aria-hidden="true" /> : <EyeOff className="w-4 h-4" aria-hidden="true" />} Símbolos
-            </button>
-          </div>
+          </BuscaMolecula>
 
           <div className="grid grid-cols-3 gap-2" role="group" aria-label="Ferramenta">
             {FERRAMENTAS.map(({ id, nome, Icone }) => (
