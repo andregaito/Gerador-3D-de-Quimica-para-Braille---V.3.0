@@ -119,7 +119,7 @@ export default {
     energia: 'Queima com oxigênio e só deixa água. Na célula a combustível, os dois se juntam sem chama, e a energia sai direto como eletricidade.',
     impactos: 'No escapamento, nenhum CO₂. O problema é de onde ele vem: quase todo o hidrogênio de hoje sai do gás natural e do carvão, e cada tonelada feita com gás solta de 6 a 9 toneladas de CO₂. Em 2025, menos de 1% era de baixa emissão.',
     alternativas: 'A favor: guarda energia do sol e do vento e serve para aço, adubo e navios, onde bateria não dá conta. Contra: feito de forma limpa ainda é caro, e ele vaza fácil e ocupa muito espaço. Vale a pena quando vem da água com eletricidade renovável, e menos para carros comuns, em que a bateria aproveita melhor a energia.',
-    usos: 'O maior destino é a amônia, para adubo. Também vai para refinarias, margarina e metais.',
+    usos: 'Os dois maiores destinos são as refinarias de petróleo e a amônia, para adubo. Também vai para margarina e metais.',
     lei: 'A Lei 14.948, de 2024, criou no Brasil as regras do hidrogênio de baixa emissão de carbono.',
     fontes: [wiki('Hydrogen'), F.leiHidrogenio]
   },

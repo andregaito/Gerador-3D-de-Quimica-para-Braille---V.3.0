@@ -167,17 +167,17 @@ export default {
   pentano: {
     quem: 'É um dos componentes leves do petróleo e da gasolina.',
     usos: 'É ele que incha as bolinhas do isopor. Também move turbinas em usinas que aproveitam o calor da terra.',
-    porque: 'Ferve a 36 graus, a temperatura da mão. Preso na bolinha de plástico, vira gás com o vapor quente e a faz crescer dezenas de vezes.',
+    porque: 'Ferve a 36 graus, quase a temperatura do corpo. Preso na bolinha de plástico, vira gás com o vapor quente e a faz crescer dezenas de vezes.',
     impactos: 'Tomou o lugar dos CFC em muitas espumas: não ataca a camada de ozônio.',
     cuidados: 'Evapora depressa, e o vapor pega fogo com qualquer faísca.',
     fontes: [wiki('Pentane'), wiki('Polystyrene')]
   },
   perileno: {
-    quem: 'É um hidrocarboneto de cinco anéis, achado no alcatrão. Os corantes feitos dele são da primeira metade do século XX.',
+    quem: 'É um hidrocarboneto de cinco anéis. A partir de 1912 surgiram corantes vermelhos e violeta feitos dele, e desde 1957 eles são também pigmento de tinta de artista.',
     usos: 'Dá origem a pigmentos vermelhos muito firmes, usados em pintura de carro, e à luz azul de algumas telas OLED.',
-    porque: 'Os elétrons se espalham por todos os anéis. Ele absorve luz violeta e devolve luz azul com enorme eficiência.',
+    porque: 'Os elétrons se espalham por todos os anéis. Ele absorve luz violeta e devolve luz azul: é fluorescente.',
     cuidados: 'Como outros hidrocarbonetos de muitos anéis, pede luvas e capela no laboratório.',
-    fontes: [wiki('Perylene')]
+    fontes: [wiki('Perylene'), fonte('Museu de Belas Artes de Boston (CAMEO): corantes de perileno', 'https://cameo.mfa.org/wiki/Perylene_dye')]
   },
   propeno: {
     quem: 'John Williams Reynolds, aluno do químico August Wilhelm von Hofmann, o descobriu em 1850, entre os gases de um álcool aquecido até se desmanchar.',
@@ -262,9 +262,9 @@ export default {
     quem: 'Justus von Liebig e o aluno Henri Victor Regnault o fizeram em 1835, na Alemanha.',
     usos: 'Praticamente só serve para uma coisa: fazer PVC, o plástico dos canos.',
     porque: 'É um eteno com um cloro no lugar de um hidrogênio. A ligação dupla se abre, e as moléculas se enfileiram.',
-    impactos: 'Em fevereiro de 2023, um trem com cinco vagões dele descarrilou em East Palestine, nos Estados Unidos. A carga foi queimada de propósito para não explodir, e a cidade teve de ser esvaziada.',
+    impactos: 'Em fevereiro de 2023, um trem com cinco vagões dele descarrilou em East Palestine, nos Estados Unidos. A carga foi queimada de propósito, por medo de explosão, e cerca de 2 mil moradores tiveram de sair de casa. A investigação concluiu depois que a queima não era necessária.',
     cuidados: 'Causa um câncer raro do fígado e está no grupo 1 da agência de câncer da OMS. As fábricas o usam em circuito fechado desde que isso foi descoberto, nos anos 1970.',
-    fontes: [wiki('Vinyl chloride'), F.iarc, wiki('2023 Ohio train derailment')]
+    fontes: [wiki('Vinyl chloride'), F.iarc, wiki('2023 Ohio train derailment'), fonte('Agência de segurança dos transportes dos Estados Unidos (NTSB): a investigação do acidente (2024)', 'https://www.ntsb.gov/investigations/Pages/RRD23MR005.aspx')]
   },
   dietilenoglicol: {
     quem: 'É um subproduto da fábrica de etilenoglicol: duas moléculas dele, emendadas por um oxigênio.',
@@ -353,7 +353,7 @@ export default {
     porque: 'Dissolve gordura, mistura-se com água e evapora sem deixar resto, e por isso não estraga o circuito.',
     impactos: 'Desmancha-se depressa no ar e na água.',
     cuidados: 'Pega fogo com chama fraca. É mais tóxico que o álcool comum: nunca se bebe.',
-    fontes: [wiki('Isopropyl alcohol')]
+    fontes: [wiki('Isopropyl alcohol'), fonte('AFPM (refinarias dos Estados Unidos): 170 anos de história', 'https://afpm.org/newsroom/blog/refining-and-petrochemical-industries-170-years-innovation')]
   },
   propanona: {
     quem: 'Os alquimistas já a tiravam do acetato de chumbo aquecido. Hoje sai da mesma fábrica que faz o fenol.',
@@ -431,7 +431,7 @@ export default {
     quem: 'O francês Anselme Payen a separou das plantas em 1838. Mas a humanidade a usa há milhares de anos, no algodão, no linho e no papel.',
     usos: 'Papel, papelão, algodão, celofane, viscose, fraldas e a película de comprimidos.',
     porque: 'São glicoses em fila, uma virada em relação à outra. A corrente sai reta e se prende às vizinhas por ligações de hidrogênio, o que faz fibras fortes. No amido, a mesma glicose se liga de outro jeito, e a corrente enrola.',
-    impactos: 'É a molécula orgânica mais abundante do planeta. Apodrece e se recicla: o papel aguenta voltar à fábrica várias vezes. O custo está na água e na área de eucalipto e pinus.',
+    impactos: 'É o polímero orgânico mais abundante do planeta. Apodrece e se recicla: o papel aguenta voltar à fábrica várias vezes. O custo está na água e na área de eucalipto e pinus.',
     cuidados: 'Papel engordurado, como o da pizza, atrapalha a reciclagem.',
     fontes: [wiki('Cellulose')]
   },
@@ -473,7 +473,7 @@ export default {
     porque: 'As ligações simples e duplas se alternam por toda a corrente. O iodo tira alguns elétrons, e os que ficam conseguem andar por ela, como em um fio.',
     impactos: 'Não chegou a ser produzido em massa.',
     cuidados: 'Reage com o oxigênio do ar e perde a condução.',
-    fontes: [wiki('Polyacetylene'), wiki('Conductive polymer')]
+    fontes: [wiki('Polyacetylene'), wiki('Conductive polymer'), fonte('Prêmio Nobel: Química, 2000', 'https://www.nobelprize.org/prizes/chemistry/2000/popular-information/')]
   },
   poliacrilonitrila: {
     quem: 'Foi feita pela primeira vez em 1930, na Alemanha, por Hans Fikentscher e Claus Heuck. Ficou de lado, porque não derretia nem se dissolvia, até acharem um solvente. A DuPont lançou a fibra com o nome Orlon.',
@@ -484,7 +484,7 @@ export default {
     fontes: [wiki('Polyacrylonitrile'), wiki('Carbon fibers')]
   },
   policarbonato: {
-    quem: 'Alfred Einhorn o viu pela primeira vez em 1898, na Alemanha, e ninguém deu importância. Em 1953, Hermann Schnell, na Bayer, e Daniel Fox, na General Electric, chegaram a ele quase na mesma semana, sem saber um do outro.',
+    quem: 'Alfred Einhorn o viu pela primeira vez em 1898, na Alemanha, mas, depois de 30 anos de pesquisa, o material foi deixado de lado. Em 1953, Hermann Schnell, na Bayer, e Daniel Fox, na General Electric, chegaram a ele com uma semana de diferença, cada um por conta própria.',
     usos: 'Lentes de óculos, faróis, CDs e DVDs, capacetes, escudos da polícia, coberturas transparentes e galões de água.',
     porque: 'É transparente como vidro e difícil de quebrar: a corrente dobra e absorve a pancada em vez de rachar.',
     impactos: 'Leva o símbolo 7, o dos "outros". É feito com bisfenol A, o BPA, que imita um pouco o hormônio feminino e pode passar para a comida quando o plástico envelhece ou esquenta.',
@@ -493,7 +493,7 @@ export default {
     fontes: [wiki('Polycarbonate'), wiki('Bisphenol A'), F.bisfenol, fonte('Lei 15.566/2026 (bisfenol A em mamadeiras e chupetas)', 'https://www.lex.com.br/lei-no-15-566-de-3-de-dezembro-de-2026/')]
   },
   pvc: {
-    quem: 'Em 1872, o alemão Eugen Baumann esqueceu um frasco de cloreto de vinila por quatro semanas e achou nele um sólido branco. Era duro e quebradiço, e ninguém sabia o que fazer com ele. Em 1926, o americano Waldo Semon misturou aditivos e o deixou flexível.',
+    quem: 'Em 1872, o alemão Eugen Baumann deixou um frasco de cloreto de vinila guardado por quatro semanas e achou nele um sólido branco. Era duro e quebradiço, e as primeiras tentativas de fazer produtos com ele falharam. Em 1926, o americano Waldo Semon misturou aditivos e o deixou flexível.',
     usos: 'Canos de água e esgoto, que levam metade da produção mundial, forros, janelas, fios elétricos, pisos, discos de vinil e bolsas de sangue.',
     porque: 'Cerca de 57% da massa dele é cloro. Sem aditivo, é duro como cano. Com plastificante, que entra entre as correntes e as deixa deslizar, vira cortina e mangueira.',
     impactos: 'Recicla-se, com o símbolo 3, mas longe dos outros plásticos, porque o cloro estraga a mistura. Queimado, solta cloreto de hidrogênio, que irrita os pulmões.',
@@ -509,7 +509,7 @@ export default {
     fontes: [wiki('Polystyrene')]
   },
   polietileno: {
-    quem: 'Nasceu por acaso duas vezes. Em 1898, Hans von Pechmann o achou no fundo de um frasco, sem querer. Em 1933, na empresa inglesa ICI, Eric Fawcett e Reginald Gibson espremeram eteno sob pressão enorme e encontraram uma cera branca.',
+    quem: 'Nasceu por acaso duas vezes. Em 1898, Hans von Pechmann o fez sem querer, ao estudar outra substância. Em 1933, na empresa inglesa ICI, Eric Fawcett e Reginald Gibson espremeram eteno sob pressão enorme e encontraram uma cera branca.',
     usos: 'É o plástico mais comum: sacolas, filmes, garrafas de leite, baldes, canos e até próteses de quadril. Na Segunda Guerra, isolou os cabos dos radares.',
     porque: 'É uma fila enorme de CH₂. Quando as correntes são retas, encaixam-se bem, e o plástico fica rígido (PEAD, símbolo 2). Quando têm ramos, ficam frouxas, e o plástico fica macio (PEBD, símbolo 4).',
     impactos: 'São mais de 100 milhões de toneladas por ano, perto de um terço de todos os plásticos. Quase não se desmancha na natureza. Em Triunfo, no Rio Grande do Sul, a Braskem faz polietileno com etanol de cana: o carbono dele veio do ar, mas a sacola é igual às outras e também precisa ser reciclada.',
@@ -562,6 +562,6 @@ export default {
     porque: 'O esqueleto não é de carbono: é silício e oxigênio, alternados, uma ligação forte e muito flexível. Os CH₃ em volta repelem a água. Por isso aguenta o forno e o congelador.',
     impactos: 'Dura muito e quase não polui, mas a reciclagem é rara.',
     cuidados: 'Silicone de vedação não é o mesmo da medicina e nunca pode ser posto no corpo: veja o Contexto Medicinal.',
-    fontes: [wiki('Silicone'), wiki('Frederic Kipping')]
+    fontes: [wiki('Silicone'), wiki('Frederic Kipping'), fonte('Plastics Technology: história dos silicones', 'https://ptonline.com/articles/tracing-the-history-of-polymeric-materials-part-25----silicone')]
   }
 };

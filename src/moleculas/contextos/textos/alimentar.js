@@ -61,7 +61,7 @@ export default {
     fontes: [wiki('Lactose'), F.lactose]
   },
   sacarose: {
-    onde: 'É o açúcar da cana e da beterraba: no saleiro doce de casa, em refrigerantes, doces, pães e até em molhos.',
+    onde: 'É o açúcar da cana e da beterraba: no açucareiro de casa, em refrigerantes, doces, pães e até em molhos.',
     funcao: 'Adoça, dá cor ao caramelo e conserva: na geleia, prende a água de que o mofo precisaria.',
     corpo: 'Vira glicose e frutose no intestino. Em excesso, favorece cárie, obesidade e diabetes tipo 2.',
     usos: 'Fermentada, vira cachaça e etanol. A história dela, ligada à escravidão no Brasil, está no Contexto Histórico.',
@@ -84,8 +84,8 @@ export default {
     funcao: 'Dá cor, do amarelo ao laranja. A cadeia comprida de ligações duplas alternadas absorve a luz azul, e o que volta para os olhos é laranja.',
     quem: 'Heinrich Wackenroder o tirou da cenoura em 1831, e veio dela o nome.',
     corpo: 'Vira vitamina A, na medida do necessário. Um fio de óleo na salada ajuda, porque ele só se dissolve em gordura. Cenoura demais deixa a pele alaranjada, e passa.',
-    usos: 'É o que faz a gema ficar amarela e o flamingo, rosa: os bichos não o fabricam, tiram da comida.',
-    fontes: [wiki('Beta-Carotene'), wiki('Carotenoid'), wiki('Carotene'), artigo('o betacaroteno como fonte de vitamina A (2010)', '10.3945/jn.109.119024')]
+    usos: 'É da família dos carotenoides, que pintam a gema de amarelo e o flamingo de rosa. Os bichos quase não os fabricam: tiram da comida.',
+    fontes: [wiki('Beta-Carotene'), wiki('Carotenoid'), wiki('Carotene'), artigo('o betacaroteno como fonte de vitamina A (2010)', '10.3945/jn.109.119024'), fonte('Scientific American: a cor da gema', 'https://www.scientificamerican.com/article/are-darker-egg-yolks-really-healthier/')]
   },
   limoneno: {
     onde: 'Na casca da laranja, do limão e da tangerina: é o óleo que espirra quando se descasca a fruta. Também aromatiza sucos, balas e chicletes.',

@@ -24,11 +24,11 @@ export default {
   'sulfeto-hidrogenio': {
     origem: 'De esgoto, pântanos, vulcões, poços de petróleo e de tudo o que apodrece sem ar.',
     ambiente: 'Corrói canos e monumentos e é tóxico para peixes. No fundo do mar, porém, bactérias vivem dele, sem precisar de sol.',
-    saude: 'Tem cheiro de ovo podre, mas o cheiro engana: em quantidade perigosa, ele paralisa o olfato, e a pessoa acha que o gás foi embora. Todo ano morrem trabalhadores que descem em fossas e tanques, e muitas vezes quem desce atrás para ajudar.',
+    saude: 'Tem cheiro de ovo podre, mas o cheiro engana: em quantidade perigosa, ele paralisa o olfato, e a pessoa acha que o gás foi embora. Só nos Estados Unidos, matou 46 trabalhadores entre 2011 e 2017. Em fossas e tanques, muitas vezes morre também quem desce atrás para ajudar.',
     acoes: 'Só entra em fossa, silo ou tanque quem mediu o gás, ventilou e está preso a um cabo, com gente do lado de fora.',
     usos: 'No refino do petróleo, ele é separado e vira enxofre: veja o Contexto Histórico.',
     lei: 'No Brasil, a Norma Regulamentadora 33 manda medir os gases e treinar quem trabalha em espaço confinado.',
-    fontes: [wiki('Hydrogen sulfide'), F.nr33]
+    fontes: [wiki('Hydrogen sulfide'), F.nr33, fonte('Segurança do trabalho dos Estados Unidos (OSHA): sulfeto de hidrogênio', 'https://www.osha.gov/SLTC/hydrogensulfide/hazards.html'), fonte('NIOSH, Estados Unidos: mortes em espaços confinados', 'https://www.cdc.gov/niosh/docs/86-110')]
   },
 
   // Armas Químicas
@@ -54,7 +54,7 @@ export default {
     fontes: [wiki('Sulfur hexafluoride'), fonte('Agência ambiental dos Estados Unidos: hexafluoreto de enxofre', 'https://www.epa.gov/eps-partnership/sulfur-hexafluoride-sf6-basics')]
   },
   metano: {
-    origem: 'Da digestão do gado, do arroz alagado, do lixo e do esgoto, de vazamentos de gás e petróleo e dos pântanos. Perto de dois terços vêm da atividade humana, e a agropecuária é a maior parte.',
+    origem: 'Da digestão do gado, do arroz alagado, do lixo e do esgoto, de vazamentos de gás e petróleo e dos pântanos. Perto de dois terços vêm da atividade humana, e a agropecuária responde por uns 40% dessa parte.',
     ambiente: 'Em 20 anos, aquece mais de 80 vezes mais que a mesma massa de CO₂. Já responde por cerca de 30% do aquecimento desde o começo das fábricas.',
     saude: 'Não é tóxico, mas explode em lugar fechado, como nas minas de carvão, e toma o lugar do oxigênio.',
     acoes: 'Como some do ar em cerca de 12 anos, cortar metano esfria a conta mais rápido. Em 2021, mais de 100 países prometeram emitir 30% menos até 2030, e o Brasil está entre eles.',
@@ -84,14 +84,14 @@ export default {
   benzopireno: {
     origem: 'De qualquer coisa orgânica que queima mal: cigarro, diesel, carvão, queimada e a gordura que pinga na brasa do churrasco.',
     ambiente: 'Gruda na fuligem e na lama dos rios e demora a se desmanchar.',
-    saude: 'Foi a primeira substância pura do alcatrão ligada ao câncer, nos anos 1930. No corpo, é transformado em algo que se encaixa no DNA e o estraga. Está no grupo 1 da agência de câncer da OMS e é um dos culpados pelo câncer de pulmão dos fumantes.',
+    saude: 'Em 1933 foi apontado como a causa do câncer de pele de trabalhadores da indústria de combustíveis. No corpo, é transformado em algo que se encaixa no DNA e o estraga. Está no grupo 1 da agência de câncer da OMS e é um dos culpados pelo câncer de pulmão dos fumantes.',
     acoes: 'Não fumar é o que mais protege. No churrasco, evite que a chama lamba a carne e tire a parte queimada.',
     usos: 'Nenhum, fora da pesquisa. Em 1775 o médico Percivall Pott já tinha visto câncer em limpadores de chaminé: era a fuligem.',
     lei: 'No Brasil, a água de beber pode ter até 0,4 micrograma por litro.',
     fontes: [wiki('Benzo(a)pyrene'), F.agua, F.iarc]
   },
   isopreno: {
-    origem: 'As árvores o soltam no ar, sobretudo nas horas quentes. São centenas de milhões de toneladas por ano, e a Amazônia é uma das maiores fontes.',
+    origem: 'As árvores o soltam no ar, sobretudo nas horas quentes. São centenas de milhões de toneladas por ano, metade delas de árvores tropicais, como as da Amazônia.',
     ambiente: 'Ajuda a folha a aguentar o calor. No ar, forma parte da névoa azulada das florestas. Em cidade, com a fumaça dos carros, ajuda a fazer ozônio. A culpa é da fumaça, e não da árvore.',
     saude: 'Nós também o soltamos na respiração. Em quantidade industrial, é possível causa de câncer.',
     acoes: 'Não se combate o isopreno das árvores: combate-se a fumaça que reage com ele.',
@@ -101,10 +101,10 @@ export default {
   metilpropano: {
     origem: 'Está no petróleo e no gás natural. Hoje é o gás das geladeiras novas, com o nome R-600a.',
     ambiente: 'Tomou o lugar dos CFC e dos parentes deles. Não ataca a camada de ozônio e quase não aquece o planeta.',
-    saude: 'Não é tóxico nas quantidades do aparelho, mas pega fogo. Uma geladeira tem menos gás que alguns isqueiros juntos, e fica bem fechada.',
+    saude: 'Não é tóxico nas quantidades do aparelho, mas pega fogo. Uma geladeira leva só algumas dezenas de gramas dele, bem fechadas nos tubos.',
     acoes: 'É a solução, e não o problema. Falta trocar os aparelhos antigos e recolher o gás deles.',
     usos: 'Fogareiro e gás de cozinha: veja o Contexto Energético.',
-    fontes: [wiki('Isobutane'), F.ozonioBrasil]
+    fontes: [wiki('Isobutane'), F.ozonioBrasil, fonte('Governo dos Estados Unidos: limite de isobutano por geladeira (2011)', 'https://www.govinfo.gov/content/pkg/FR-2011-12-20/html/2011-32175.htm')]
   },
   pireno: {
     origem: 'Forma-se na queima incompleta de carvão, diesel e madeira. Também está no alcatrão.',
@@ -278,7 +278,7 @@ export default {
   'dicromato-potassio': {
     origem: 'De curtumes, de tingimento e de laboratórios. Também havia dicromato no antigo bafômetro.',
     ambiente: 'É cromo VI, a forma que se espalha com a água e envenena peixes e solo.',
-    saude: 'Causa alergia e feridas na pele e câncer em quem o respira por anos. A cidade de Hinkley, nos Estados Unidos, teve a água contaminada por cromo VI, e o processo, vencido em 1996 com a ajuda de Erin Brockovich, virou filme.',
+    saude: 'Causa alergia e feridas na pele e câncer em quem o respira por anos. A cidade de Hinkley, nos Estados Unidos, teve a água contaminada por cromo VI. O processo dos moradores, em que Erin Brockovich trabalhou, acabou em 1996 com um acordo de 333 milhões de dólares e virou filme.',
     acoes: 'Laboratórios de escola já o trocam por reagentes mais seguros. O que sobra se guarda como resíduo perigoso, e nunca se joga na pia.',
     usos: 'Oxidante e corante: veja o Contexto Histórico.',
     lei: 'No Brasil, a água de beber pode ter até 0,05 miligrama de cromo por litro.',

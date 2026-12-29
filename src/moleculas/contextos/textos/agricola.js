@@ -24,7 +24,7 @@ export default {
   },
   acefato: {
     uso: 'Inseticida organofosforado usado em soja, algodão, batata e outras culturas contra pulgões, lagartas e tripes. Em 2022 foi o quinto agrotóxico mais vendido no Brasil.',
-    funcao: 'É sistêmico: a planta o absorve, e o inseto que suga a seiva se envenena por 10 a 15 dias. Ele bloqueia a acetilcolinesterase, a enzima que desliga o sinal dos nervos, e o inseto morre em convulsão.',
+    funcao: 'É sistêmico: a planta o absorve e, por 10 a 15 dias, envenena o inseto que suga a seiva. Ele bloqueia a acetilcolinesterase, a enzima que desliga o sinal dos nervos, e o inseto morre em convulsão.',
     impactos: 'Parte dele vira metamidofós, bem mais tóxico. Na reavaliação, a Anvisa apontou suspeita de câncer, risco para a reprodução e efeito nos nervos de quem se expõe.',
     alternativas: 'A favor: é barato e dura bastante contra insetos sugadores. Contra: deixa resíduo e põe em risco quem aplica. No Paraná, lavouras de soja com manejo integrado de pragas, que só pulverizam quando a contagem de insetos passa do limite, cortaram as aplicações de inseticida pela metade. Vale como último recurso, não como rotina.',
     usos: 'Já foi usado contra formigas em casas e jardins, uso que hoje é proibido no Brasil.',
@@ -86,7 +86,7 @@ export default {
     fontes: [wiki('Chlorpyrifos'), fonte('Atlas Público: Portaria SDA/Mapa 1.727/2026', 'https://atlaspublico.com.br/noticias/secretaria-de-defesa-agropecuaria-restringe-usos-do-114218'), fonte('AgriBrasilis: retirada gradual do clorpirifós (2026)', 'https://agribrasilis.com/2026/12/23/retirada-gradual-do-clorpirifos-no-brasil-e-novos-prazos-do-sispa-para-registro-de-agrotoxicos/'), F.maisVendidos, F.agua]
   },
   ddt: {
-    uso: 'Foi sintetizado em 1874 por Othmar Zeidler, mas só em 1939 Paul Müller descobriu que matava insetos. Depois de combater o tifo e a malária na Segunda Guerra, foi para as lavouras em 1945 e virou o inseticida mais famoso do mundo.',
+    uso: 'Foi sintetizado em 1874 por Othmar Zeidler, mas só em 1939 Paul Müller descobriu que matava insetos. Depois de combater o tifo e a malária na Segunda Guerra, foi para as lavouras em 1945 e se espalhou pelo mundo.',
     funcao: 'Mantém abertos os canais de sódio dos nervos do inseto, que disparam sem parar até a morte. Mata por contato e continua ativo por meses.',
     impactos: 'Quase não se dissolve em água e se acumula na gordura, subindo pela cadeia alimentar. O DDE, em que ele se transforma, afina a casca dos ovos e quase acabou com águias e falcões. No solo, metade leva de 22 dias a 30 anos para sumir. A IARC o classifica como provavelmente cancerígeno (grupo 2A).',
     alternativas: 'Na lavoura não vale a pena: controle biológico, manejo integrado e produtos que se desfazem cumprem o papel. Contra a malária a conta é outra: a OMS ainda aceita aplicá-lo nas paredes das casas, onde salva vidas e contamina menos do que no campo.',
@@ -123,17 +123,17 @@ export default {
     fontes: [wiki('Sulfur'), F.anvisaAutorizados]
   },
   eteno: {
-    uso: 'Fruta madura solta eteno, e por isso fruta verde amadurece mais depressa fechada em um saco com uma banana madura. Em 1901 Dimitry Neljubov viu que era o eteno do gás de iluminação que entortava as ervilhas, e em 1934 Richard Gane mostrou que a própria banana o produz.',
+    uso: 'Fruta madura solta eteno, e por isso fruta verde amadurece mais depressa fechada em um saco com uma banana madura. Em 1901 Dimitry Neljubov viu que era o eteno do gás de iluminação que entortava as ervilhas, e em 1934 Richard Gane provou, com o gás solto por 28 quilos de maçãs, que a própria fruta o produz.',
     funcao: 'É um hormônio vegetal em forma de gás. Em câmaras fechadas, bananas colhidas verdes recebem o gás por um ou dois dias e amadurecem todas juntas. O etefom, que solta eteno dentro da planta, acelera a maturação da cana e aumenta o açúcar.',
     impactos: 'Não deixa resíduo diferente do que a fruta já produz. O cuidado é com o fogo, porque o gás é inflamável, e com a mistura no transporte: perto de fruta madura, verdura amarela e flor murcha.',
     alternativas: 'Vale a pena: colher verde e amadurecer perto da venda perde menos fruta na estrada. Para o efeito contrário existe o 1-MCP, que ocupa o receptor do eteno e segura o amadurecimento.',
     usos: 'É a matéria-prima do polietileno, o plástico das sacolas: veja o Contexto Industrial.',
     lei: 'O etefom e o 1-MCP (1-metilciclopropeno) são autorizados pela Anvisa (monografias E05 e M35).',
     fecho: 'agrotoxico',
-    fontes: [wiki('Ethylene as a plant hormone'), fonte('Agência Fapesp: etileno e o açúcar da cana', 'https://agencia.fapesp.br/estudo-desvenda-como-hormonio-aumenta-o-acumulo-de-acucar-na-cana/25072/'), F.anvisaAutorizados]
+    fontes: [wiki('Ethylene as a plant hormone'), fonte('Agência Fapesp: etileno e o açúcar da cana', 'https://agencia.fapesp.br/estudo-desvenda-como-hormonio-aumenta-o-acumulo-de-acucar-na-cana/25072/'), F.anvisaAutorizados, fonte('Plants in Action: um século de pesquisa sobre o etileno', 'https://rseco.org/node/86.html')]
   },
   fipronil: {
-    uso: 'Desenvolvido na França pela Rhône-Poulenc entre 1985 e 1987 e vendido desde 1993. No Brasil é usado no solo, em sementes e em iscas para formigas e cupins, em culturas como cana, soja e milho.',
+    uso: 'Desenvolvido pela empresa francesa Rhône-Poulenc entre 1985 e 1987 e vendido desde 1993. No Brasil é usado no solo, em sementes e em iscas para formigas e cupins, em culturas como cana, soja e milho.',
     funcao: 'Bloqueia os receptores que freiam os nervos do inseto (os do GABA e os canais de cloro do glutamato). Sem freio, ele morre de tanta excitação.',
     impactos: 'É altamente tóxico para abelhas. Entre dezembro de 2018 e fevereiro de 2019, apicultores de quatro estados acharam mais de 500 milhões de abelhas mortas, e o fipronil foi o agrotóxico mais encontrado nas colmeias analisadas no Rio Grande do Sul.',
     alternativas: 'Abelhas polinizam boa parte do que a gente come: matar abelha dá prejuízo ao próprio agricultor. Em isca, longe das flores, o risco é bem menor; pulverizado sobre a lavoura, não vale a pena. Vespas, fungos e manejo integrado cobrem parte do serviço.',
@@ -142,18 +142,18 @@ export default {
     fontes: [wiki('Fipronil'), fonte('Ibama: comunicado de janeiro de 2026 sobre o fipronil', 'https://adepara.pa.gov.br/sites/default/files/CADASTRO%20AGROTOXICO/COMUNICADO%20N%C2%BA%2025886596_2026-GABIN.pdf'), fonte('AgriBrasilis: a Justiça e os agrotóxicos que atingem abelhas (2026)', 'https://agribrasilis.com/2026/09/15/trf3-determina-implementacao-integral-de-restricoes-a-imidacloprido-clotianidina-e-tiametoxam-e-fixa-prazo-para-reavaliacao-do-fipronil/'), fonte('Agência Pública: meio bilhão de abelhas mortas', 'https://apublica.org/2019/03/apicultores-brasileiros-encontram-meio-bilhao-de-abelhas-mortas-em-tres-meses/'), F.anvisaAutorizados, F.agua]
   },
   fosfina: {
-    uso: 'É o gás que protege os grãos guardados. Pastilhas de fosfeto de alumínio vão para dentro do silo ou do porão do navio e soltam a fosfina ao encontrar umidade.',
+    uso: 'É o gás que protege os grãos guardados. Pastilhas próprias soltam o gás dentro do silo fechado ou do porão do navio, sempre com gente treinada.',
     funcao: 'O gás entra em todo canto e mata carunchos, gorgulhos e ovos dentro do grão, porque trava a respiração das células deles.',
-    impactos: 'Vira fosfato e não deixa resíduo importante no alimento. Para gente é muito perigosa: o limite no trabalho é de 0,3 parte por milhão em oito horas, e silo em tratamento só se abre depois de arejado e medido.',
+    impactos: 'Vira fosfato e não deixa resíduo importante no alimento. Para gente é muito perigosa: no Brasil, o limite no trabalho é de 0,23 parte por milhão, e silo em tratamento só se abre depois de arejado e medido.',
     alternativas: 'A favor: não estraga o grão nem ataca a camada de ozônio. Contra: já há insetos resistentes no Brasil. Grão bem seco, silo limpo e frio e atmosfera com pouco oxigênio ajudam a usar menos. Com vedação e gente treinada, vale a pena.',
     usos: 'Na indústria de chips, leva fósforo para dentro do silício e faz parte de semicondutores.',
     lei: 'Autorizada no Brasil (monografia F20 da Anvisa), só para aplicador preparado, com equipamento e aviso no local.',
     fecho: 'agrotoxico',
-    fontes: [wiki('Phosphine'), F.anvisaAutorizados]
+    fontes: [wiki('Phosphine'), F.anvisaAutorizados, fonte('Norma Regulamentadora 15, anexo 11 (limites no trabalho)', 'https://www.legisweb.com.br/legislacao/?id=248616')]
   },
   glifosato: {
     uso: 'Sintetizado em 1950 pelo químico suíço Henry Martin, só virou herbicida quando John E. Franz, da Monsanto, descobriu o efeito, por volta de 1970. É vendido desde 1974, com o nome Roundup, e é o agrotóxico mais vendido no Brasil.',
-    funcao: 'Mata quase toda planta: entra pelas folhas e bloqueia a enzima EPSPS, que fabrica três aminoácidos (fenilalanina, tirosina e triptofano). Sem eles a planta não faz proteína e seca. Animais não têm essa enzima. As lavouras transgênicas tolerantes a ele recebem o produto sem morrer.',
+    funcao: 'Mata quase toda planta: entra pelas folhas e bloqueia a EPSPS, uma das enzimas do caminho que fabrica três aminoácidos (fenilalanina, tirosina e triptofano). Sem eles a planta não faz proteína e seca. Animais não têm essa enzima. As lavouras transgênicas tolerantes a ele recebem o produto sem morrer.',
     impactos: 'No solo, metade leva de 2 a 197 dias para sumir. O surfactante POEA, usado em algumas fórmulas, é mais tóxico para peixes e anfíbios do que o próprio glifosato. Em 2015 a IARC o classificou como provavelmente cancerígeno (grupo 2A); no mesmo ano, a agência europeia EFSA achou o câncer pouco provável. A discussão continua.',
     alternativas: 'A favor: é barato, pega muitas ervas e ajuda a plantar sem revolver o solo. Contra: 12 espécies de erva já resistem a ele no Brasil, o que puxa mais aplicações. Palhada de braquiária, rotação de culturas e capina localizada não o substituem em tudo, mas diminuem a dependência. Vale como uma ferramenta entre outras, não como única saída.',
     usos: 'Também limpa beira de estrada, linha de trem e jardim.',
@@ -170,7 +170,7 @@ export default {
     fontes: [wiki('Glufosinate'), F.anvisaAutorizados, F.maisVendidos, F.daninhas]
   },
   imidacloprido: {
-    uso: 'Inspirado na nicotina, foi patenteado em 1986 por uma empresa de Tóquio, a Nihon Tokushu Noyaku Seizo. Chegou aos Estados Unidos em 1994 e virou um dos inseticidas mais usados do mundo, na semente, no solo e na folha.',
+    uso: 'Inspirado na nicotina, teve a patente pedida em 1986 por uma empresa de Tóquio, a Nihon Tokushu Noyaku Seizo. Chegou aos Estados Unidos em 1994 e virou um dos inseticidas mais usados do mundo, na semente, no solo e na folha.',
     funcao: 'É um neonicotinoide: prende-se aos receptores nicotínicos dos nervos do inseto, que travam e o paralisam. É sistêmico, e a planta inteira fica com ele, até o néctar e o pólen.',
     impactos: 'Doses de 5 a 70 bilionésimos de grama já matam metade das abelhas testadas, e quantidades menores atrapalham a busca de alimento das mamangavas. No solo pode durar de semanas a mais de um ano.',
     alternativas: 'A favor: protege a muda com pouca quantidade e é menos tóxico para gente do que os fosforados antigos. Contra: atinge os polinizadores. Tratar só onde há praga, nunca na florada, e usar controle biológico é o meio-termo.',
@@ -275,11 +275,11 @@ export default {
   amonia: {
     uso: 'O processo Haber-Bosch, que tira nitrogênio do ar, saiu do laboratório em 1909 e começou a produzir em Oppau, na Alemanha, em 1913. Hoje os adubos feitos com essa amônia ajudam a alimentar pelo menos 2 bilhões de pessoas.',
     funcao: 'Leva à planta o nitrogênio das proteínas, do DNA e da clorofila. O ar tem 78% de N₂, mas a planta não consegue usá-lo assim: precisa dele como amônio ou nitrato.',
-    impactos: 'A fabricação gasta de 1% a 2% da energia do mundo e solta cerca de 3% do CO₂. O que a planta não aproveita vai para a água e para o ar. O gás é tóxico e irrita forte os olhos e os pulmões.',
+    impactos: 'A fabricação gasta cerca de 2% da energia do mundo e solta 450 milhões de toneladas de CO₂ por ano. O que a planta não aproveita vai para a água e para o ar. O gás é tóxico e irrita forte os olhos e os pulmões.',
     alternativas: 'Vale a pena: sem ela faltaria comida. O que dá para mudar é o jeito de fazer, com hidrogênio tirado da água por energia renovável (a amônia verde), e, na soja e no feijão, usar as bactérias que tiram o nitrogênio do ar de graça.',
     usos: 'Refrigeração, produtos de limpeza, plásticos e explosivos: veja o Contexto Histórico.',
     fecho: 'fertilizante',
-    fontes: [F.haber, F.fixacaoNitrogenio, wiki('Ammonia')]
+    fontes: [F.haber, F.fixacaoNitrogenio, wiki('Ammonia'), fonte('Agência Internacional de Energia: o futuro da amônia (2021)', 'https://www.iea.org/reports/ammonia-technology-roadmap/executive-summary')]
   },
   amonio: {
     uso: 'Está em adubos como o sulfato de amônio e o nitrato de amônio, e é também em amônio que a ureia se transforma no solo.',
@@ -322,11 +322,11 @@ export default {
     uso: 'As leguminosas adubam a terra desde a Antiguidade, mas o motivo só foi entendido nos anos 1880, quando Hermann Hellriegel e Hermann Wilfarth mostraram que bactérias das raízes tiram o nitrogênio do ar.',
     funcao: 'A ligação tripla do N₂ é tão forte que a planta não consegue quebrá-la. As bactérias rizóbio, em nódulos na raiz, fazem isso com a enzima nitrogenase e entregam amônia à planta em troca de açúcar.',
     impactos: 'Fixar nitrogênio com bactéria não gasta gás natural, não solta CO₂ e deixa o solo mais rico para a próxima lavoura.',
-    alternativas: 'É a melhor alternativa ao adubo químico que existe. Em 1963 a agrônoma Johanna Döbereiner convenceu o Brasil a plantar soja com bactérias em vez de adubo nitrogenado, e a economia passa de 1,5 bilhão de dólares por ano.',
+    alternativas: 'Aqui a alternativa ao adubo químico é ele mesmo, e vale a pena. Em 1963 a agrônoma Johanna Döbereiner convenceu o Brasil a plantar soja com bactérias em vez de adubo nitrogenado. Em 2024, a economia foi estimada em 25 bilhões de dólares. Em 2025, a pesquisadora Mariangela Hungria, da Embrapa, ganhou o Prêmio Mundial da Alimentação pelo trabalho com insumos biológicos como esse.',
     usos: 'Embalagem de salgadinho, congelamento e solda: veja o Contexto Histórico.',
     lei: 'O inoculante, o produto com as bactérias que se mistura à semente, precisa de registro no Ministério da Agricultura.',
     fecho: 'fertilizante',
-    fontes: [wiki('Nitrogen fixation'), F.fixacaoNitrogenio, F.leiFertilizantes]
+    fontes: [wiki('Nitrogen fixation'), F.fixacaoNitrogenio, F.leiFertilizantes, F.fixacaoEconomia]
   },
   'hidroxido-calcio': {
     uso: 'É a cal hidratada. Em 1885 entrou na calda bordalesa, com sulfato de cobre, que salvou os vinhedos franceses do míldio. A água de cal também era borrifada nos pomares no inverno contra fungos.',
@@ -338,7 +338,7 @@ export default {
     fontes: [wiki('Calcium hydroxide'), F.bordalesa, F.calagem]
   },
   nitrato: {
-    uso: 'É o nitrogênio que a raiz absorve com mais facilidade. Está nos salitres de sódio e de potássio e no nitrato de amônio, e o solo também o produz a partir de esterco e ureia.',
+    uso: 'É a principal forma de nitrogênio para muitas plantas. Está nos salitres de sódio e de potássio e no nitrato de amônio, e o solo também o produz a partir de esterco e ureia.',
     funcao: 'Dentro da planta o nitrato vira amônio e depois aminoácidos, proteínas e clorofila. Folhas como o espinafre e a rúcula guardam bastante dele.',
     impactos: 'Tem carga negativa e a terra não o segura: a chuva o leva para poços e rios. Na água de bebê pode causar a metemoglobinemia, a "síndrome do bebê azul", em que o sangue leva menos oxigênio. No mar, alimenta algas que deixam zonas mortas, como a do Golfo do México.',
     alternativas: 'Vale a pena na dose certa e parcelada, junto com a planta que está crescendo. Cobrir o solo entre uma safra e outra e manter mata na beira do rio seguram o que sobra.',
@@ -357,7 +357,7 @@ export default {
     fontes: [wiki('Potassium nitrate'), F.fertirrigacao, F.nitratoPocos, fonte('Agrolink: nitrato de potássio', 'https://www.agrolink.com.br/fertilizantes/adubacao-mineral/nitrato-de-potassio---caracteristicas-e-manejo-do-adubo_495495.html')]
   },
   'nitrato-sodio': {
-    uso: 'É o salitre do Chile, tirado do deserto do Atacama. A exploração para exportar começou em 1831, e as jazidas foram um dos motivos da Guerra do Pacífico (1879 a 1884), em que o Chile tomou terras da Bolívia e do Peru.',
+    uso: 'É o salitre do Chile, tirado do deserto do Atacama. A exploração comercial começou em 1831, e as jazidas foram um dos motivos da Guerra do Pacífico (1879 a 1884), em que o Chile tomou terras da Bolívia e do Peru.',
     funcao: 'Fornece nitrogênio que se dissolve na hora, pronto para a raiz absorver, sem acidificar o solo.',
     impactos: 'O nitrato que sobra desce para a água dos poços, e beber água com nitrato demais faz mal, sobretudo a bebês. O sódio, em excesso, endurece a terra e salga o solo.',
     alternativas: 'Os adubos feitos com amônia do processo Haber-Bosch tomaram o lugar dele nos anos 1940, porque são mais baratos. Hoje vale em poucos casos, como o de culturas que pedem nitrogênio rápido.',
@@ -378,9 +378,9 @@ export default {
     uso: 'É fabricada com amônia e CO₂ pelo processo Bosch-Meiser, patenteado em 1922. Mais de 90% da ureia do mundo vai para a adubação.',
     funcao: 'É o adubo sólido comum com mais nitrogênio, 46%. No solo a enzima urease a transforma em amônio, que a planta usa para fazer proteína e clorofila.',
     impactos: 'Espalhada na superfície, perde parte do nitrogênio como amônia: 20% em um estudo brasileiro. O resto pode virar nitrato, que desce para a água, e óxido nitroso, gás de efeito estufa.',
-    alternativas: 'Vale a pena com cuidado: enterrar, aplicar antes da chuva ou usar um inibidor de urease reduz a perda (de 20% para 14% no mesmo estudo). Na soja ela é dispensável: as bactérias que fixam nitrogênio economizam mais de 1,5 bilhão de dólares por ano ao Brasil.',
+    alternativas: 'Vale a pena com cuidado: enterrar, aplicar antes da chuva ou usar um inibidor de urease reduz a perda (de 20% para 14% no mesmo estudo). Na soja ela é dispensável: as bactérias que fixam nitrogênio pouparam ao Brasil cerca de 25 bilhões de dólares em 2024.',
     usos: 'Creme para pele seca, cola de madeira aglomerada e o Arla 32, líquido que limpa a fumaça dos motores a diesel: veja o Contexto Histórico.',
     fecho: 'fertilizante',
-    fontes: [wiki('Urea'), F.ureiaPerdas, F.fixacaoNitrogenio, F.oxidoNitrosoSolo]
+    fontes: [wiki('Urea'), F.ureiaPerdas, F.fixacaoNitrogenio, F.oxidoNitrosoSolo, F.fixacaoEconomia]
   }
 };

@@ -5,7 +5,7 @@ export default {
   // Ácidos inorgânicos
 
   'acido-borico': {
-    quem: 'Wilhelm Homberg o preparou a partir do bórax por volta de 1700. Mas o bórax já servia aos gregos antigos para limpar e guardar alimentos.',
+    quem: 'Wilhelm Homberg o preparou a partir do bórax por volta de 1700. Mas os sais dele, os boratos, já serviam aos gregos antigos para limpar e guardar alimentos.',
     historia: 'Em 1948 foi registrado como inseticida nos Estados Unidos. A barata pisa no pó, limpa as patas com a boca e leva o veneno para o ninho.',
     usos: 'A maior parte vai para o vidro: fibra de vidro, tela de TV e o vidro borossilicato, que aguenta o forno. Nas usinas nucleares, dissolvido na água, ele engole nêutrons e freia o reator.',
     cuidados: 'É tóxico se engolido e pode prejudicar a fertilidade e o bebê na gravidez. Isca de barata fica longe de crianças e animais.',
@@ -79,7 +79,7 @@ export default {
   },
   'acido-nitrico': {
     quem: 'Alquimistas europeus já o descreviam por volta de 1300, com o nome de água-forte. No século XVII, Johann Glauber o destilava do salitre. Em 1785, Henry Cavendish o obteve com faíscas elétricas no ar úmido.',
-    historia: 'Misturado com ácido clorídrico vira água régia, que dissolve até ouro. Quando os nazistas ocuparam a Dinamarca, na Segunda Guerra, George de Hevesy dissolveu nela duas medalhas do Nobel, para que não fossem levadas. O líquido ficou esquecido em uma prateleira, e depois da guerra as medalhas foram refeitas com o mesmo ouro.',
+    historia: 'Misturado com ácido clorídrico vira água régia, que dissolve até ouro. Quando os nazistas ocuparam a Dinamarca, na Segunda Guerra, George de Hevesy dissolveu nela duas medalhas do Nobel, para que não fossem levadas. O líquido passou a guerra em uma prateleira, sem que ninguém desconfiasse, e depois as medalhas foram refeitas com o mesmo ouro.',
     usos: 'A maior parte vira adubo. Também faz náilon, limpa aço inoxidável e grava placas de metal, a técnica artística chamada água-forte.',
     cuidados: 'Queima a pele e a deixa amarela, porque reage com a queratina. Se respingar, lave com muita água por pelo menos 15 minutos.',
     curiosidade: 'Ourives pingam uma gota dele para saber se uma joia tem pouco ouro na liga.',
@@ -186,11 +186,11 @@ export default {
   },
   'fosforo-branco': {
     quem: 'Hennig Brand, alquimista de Hamburgo, o descobriu em 1669. Procurava a pedra filosofal, que transformaria metais em ouro, e destilou urina até sobrar uma cera que brilhava no escuro.',
-    historia: 'Foi o primeiro elemento descoberto desde a Antiguidade. No século XIX virou a cabeça dos palitos de fósforo, e quem trabalhava nas fábricas adoecia: o osso da mandíbula apodrecia. As operárias de Londres fizeram greve em 1888, e em 1906 um tratado assinado em Berna baniu esses palitos.',
+    historia: 'Foi o primeiro elemento com descobridor conhecido pelo nome. No século XIX virou a cabeça dos palitos de fósforo, e quem trabalhava nas fábricas adoecia: o osso da mandíbula apodrecia. As operárias de Londres fizeram greve em 1888, e em 1906 um tratado assinado em Berna baniu esses palitos.',
     usos: 'Hoje é matéria-prima da indústria: dele sai o ácido fosfórico puro usado em alimentos.',
     cuidados: 'Pega fogo sozinho no ar, às vezes já perto dos 30 graus, e é muito tóxico. Por isso é guardado debaixo de água.',
     curiosidade: 'Fósforo quer dizer "portador da luz". O brilho vem da reação lenta com o oxigênio do ar.',
-    fontes: [wiki('Phosphorus'), wiki('Phosphoric acid')]
+    fontes: [wiki('Phosphorus'), wiki('Phosphoric acid'), fonte('Sociedade Americana de Química (ACS): quem achou os elementos', 'https://www.acs.org/content/dam/acsorg/education/outreach/ncw/plan-an-event/educational-resources/who-found-the-elements-am.pdf')]
   },
   'fosforo-preto': {
     quem: 'O físico Percy Bridgman o descobriu em 1914, ao espremer fósforo branco com uma pressão enorme. Em 1946 ganhou o Nobel de Física pelo que descobriu sobre altas pressões.',
@@ -234,7 +234,7 @@ export default {
   // Bases inorgânicas
 
   amonia: {
-    quem: 'O nome vem do templo do deus Amon, no oásis de Siwa, no Egito, perto do qual se colhia um sal dela. Joseph Priestley separou o gás em 1773 e o chamou de "ar alcalino".',
+    quem: 'O nome vem do templo do deus Amon, no oásis de Siwa, no Egito, perto do qual se colhia um sal dela. Joseph Black separou o gás em 1756, e Joseph Priestley, que o obteve em 1773, o chamou de "ar alcalino".',
     historia: 'Na Roma antiga, lavava-se roupa com urina fermentada, que solta amônia. No começo do século XX, Fritz Haber conseguiu fazê-la com o nitrogênio do ar, e Carl Bosch levou a reação para a fábrica, em 1913. Estima-se que quase metade da comida do mundo dependa disso.',
     usos: 'A maior parte vira adubo. Também gela frigoríficos e pistas de patinação, limpa vidros e faz plásticos e náilon.',
     cuidados: 'O gás queima os olhos e os pulmões. Nunca misture limpador com amoníaco e água sanitária.',
@@ -243,7 +243,7 @@ export default {
   },
   'hidroxido-bario': {
     historia: 'É uma das poucas bases fortes que não esconde carbonato: se pegar gás carbônico do ar, o carbonato de bário cai no fundo e a água fica limpa. Por isso virou base de confiança nas análises de laboratório.',
-    usos: 'Mede a força de ácidos fracos e tira o sulfato de produtos químicos, porque o sulfato de bário não se dissolve.',
+    usos: 'Nas análises, mostra quanto ácido fraco há em uma amostra. Também tira o sulfato de produtos químicos, porque o sulfato de bário não se dissolve.',
     cuidados: 'É corrosivo e venenoso, como todo sal de bário que se dissolve na água. O sulfato de bário, usado como contraste em exames, só é seguro porque não se dissolve.',
     curiosidade: 'Misturado a um sal de amônio, os dois sólidos roubam tanto calor em volta que a mistura congela a água debaixo do frasco.',
     fontes: [wiki('Barium hydroxide'), wiki('Barium')]
@@ -256,7 +256,7 @@ export default {
     fontes: [wiki('Calcium hydroxide'), wiki('Lime (material)'), wiki('Nixtamalization')]
   },
   'hidroxido-ferro': {
-    historia: 'É parente próximo do ocre amarelo, um dos primeiros pigmentos da humanidade: uma das cores das pinturas nas cavernas. O minério da mesma família, a limonita, é explorado para tirar ferro desde pelo menos 2500 a.C.',
+    historia: 'É parente próximo do ocre amarelo, um dos primeiros pigmentos da humanidade: uma das cores das pinturas nas cavernas. O minério da mesma família, a limonita, é explorado para tirar ferro desde pelo menos 400 a.C.',
     usos: 'Dá cor amarela a tintas, cosméticos e tatuagens, com o nome de Pigment Yellow 42. Na água, seus flocos agarram a sujeira, e filtros feitos com ele prendem o fosfato dos aquários.',
     cuidados: 'Tem pouca toxicidade. O pó fino, como qualquer poeira, não deve ser respirado.',
     curiosidade: 'A fórmula Fe(OH)₃ é uma simplificação da escola. O sólido de verdade é uma mistura de óxido e hidróxido com água, e a ferrugem também tem isso.',
@@ -271,18 +271,18 @@ export default {
   },
   'hidroxido-potassio': {
     quem: 'Por muito tempo se fez assim: cinza de madeira dava a potassa, a potassa com cal dava o hidróxido. Só no fim do século XIX a eletrólise do cloreto de potássio tomou o lugar da receita.',
-    historia: 'O nome do elemento potássio nasceu dessa cinza: "potassa" vem do inglês "pot ash", cinza de panela, porque a água da cinza era fervida em panelas até secar.',
+    historia: 'O nome do elemento potássio, dado por Humphry Davy em 1807, nasceu dessa cinza. Potassa quer dizer "cinza de panela" (em inglês, "pot ash"): a água da cinza era fervida em panelas até secar.',
     usos: 'É a base dos sabões moles e líquidos, enquanto a soda faz o sabão em barra. Também está nas pilhas alcalinas e na fabricação de biodiesel.',
     cuidados: 'É tão corrosivo quanto a soda cáustica. A sensação escorregadia ao encostar nele é a gordura da pele virando sabão: lave na hora com muita água.',
     curiosidade: 'As pastilhas de KOH ficam meladas em poucos minutos, porque puxam a umidade do ar.',
-    fontes: [wiki('Potassium hydroxide'), wiki('Potash')]
+    fontes: [wiki('Potassium hydroxide'), wiki('Potash'), fonte('Wordorigins: a origem de potassa e potássio', 'https://wordorigins.org/big-list-entries/potassium-potash')]
   },
   'hidroxido-sodio': {
-    quem: 'Um livro árabe do fim do século XIII, escrito por um rei do Iêmen, já traz a receita: passar água por uma mistura de soda, tirada da cinza de plantas, com cal, e concentrar o líquido até virar pasta. Os fabricantes de sabão a usavam.',
+    quem: 'Um livro árabe do fim do século XIII, escrito por um rei do Iêmen, já traz a receita: passar água por uma mistura de soda, tirada da cinza de plantas, com cal. Os fabricantes de sabão a usavam.',
     historia: 'Durante séculos a soda dependeu de cinza e de cal. Hoje ela sai da água com sal: a corrente elétrica separa a salmoura em soda cáustica, cloro e hidrogênio.',
     usos: 'Faz sabão, papel e tecido, separa o alumínio da bauxita, trata a água e desentope pia. No desentupidor, transforma a gordura do cano em sabão, que a água leva. É ela também que dá a casca escura e brilhante ao pretzel.',
     cuidados: 'Queima a pele e pode cegar, e muitas vezes a queimadura começa sem dor. Ao dissolver, ponha a soda na água, aos poucos, porque a mistura esquenta muito. Use luvas e óculos e guarde longe de crianças.',
-    curiosidade: 'Ela come alumínio e solta hidrogênio. Em 1986, no Reino Unido, um caminhão com tanque de alumínio foi carregado por engano com soda e inchou com a pressão do gás.',
+    curiosidade: 'Ela come alumínio e solta hidrogênio. Em 1986, no Reino Unido, um caminhão com tanque de alumínio foi carregado por engano com soda, e a pressão do gás estragou o tanque.',
     fontes: [wiki('Sodium hydroxide'), wiki('Soap')]
   },
 
@@ -299,8 +299,8 @@ export default {
     quem: 'Albrecht Kossel e Albert Neumann a descobriram e lhe deram o nome em 1894, trabalhando com o timo de bezerros.',
     historia: 'A estrutura foi proposta em 1903, e no mesmo ano a molécula foi feita em laboratório.',
     usos: 'Está no DNA e no RNA de todos os seres vivos. É a mais instável das letras: às vezes perde a amina e vira uracila, e a célula precisa consertar o erro para não sofrer mutação.',
-    curiosidade: 'Em 1998, pesquisadores de Oxford usaram a citosina em um computador quântico de dois qubits, uma das primeiras demonstrações desse tipo. Em 2021, ela foi anunciada em meteoritos.',
-    fontes: [wiki('Cytosine')]
+    curiosidade: 'Em 1998, pesquisadores de Oxford usaram a citosina em um computador quântico de dois qubits, uma das primeiras demonstrações desse tipo. Em 2022, cientistas mostraram que ela também existe em meteoritos.',
+    fontes: [wiki('Cytosine'), artigo('as letras do DNA e do RNA em meteoritos (2022)', '10.1038/s41467-022-29612-x')]
   },
   guanina: {
     quem: 'Julius Bodo Unger a isolou em 1844 do guano, o excremento de aves marinhas vendido como adubo. O nome, de 1846, vem daí.',
@@ -369,19 +369,19 @@ export default {
   },
   hexaamincobalto: {
     quem: 'O suíço Alfred Werner explicou este complexo em 1893, com 26 anos: seis amônias em volta do cobalto, nos cantos de um octaedro.',
-    historia: 'Antes dele, ninguém entendia por que o cobalto, de carga +3, segurava mais seis moléculas inteiras. A ideia deu a Werner o Nobel de 1913, o primeiro da química inorgânica.',
+    historia: 'Antes dele, ninguém entendia por que o cobalto, de carga +3, segurava mais seis moléculas inteiras. A ideia deu a Werner o Nobel de Química de 1913.',
     usos: 'Quase só pesquisa: ajuda a estudar a estrutura do DNA e do RNA, porque se encaixa neles.',
     cuidados: 'Como outros compostos de cobalto, é nocivo e pode dar alergia.',
     curiosidade: 'Na época os complexos tinham nome de cor. Este era "luteo", amarelo em latim. O parente com um cloro era "purpureo", roxo.',
     fontes: [wiki('Hexamminecobalt(III) chloride'), wiki('Alfred Werner')]
   },
   ferrocianeto: {
-    quem: 'Tudo começou com um erro. Por volta de 1706, em Berlim, o tintureiro Johann Diesbach queria fazer vermelho, usou uma potassa contaminada e obteve um azul: o azul da Prússia. Em 1752, Pierre Macquer partiu esse azul e chegou ao ferrocianeto.',
+    quem: 'Tudo começou com um erro. Por volta de 1706, em Berlim, o fabricante de tintas Johann Diesbach queria fazer vermelho, usou uma potassa contaminada e obteve um azul: o azul da Prússia. Em 1752, Pierre Macquer partiu esse azul e chegou ao ferrocianeto.',
     historia: 'O novo azul era barato e forte. No Japão, Hokusai pintou com ele "A Grande Onda", por volta de 1831. Em 1842, John Herschel o usou para copiar desenhos com a luz do sol, e a cópia azul virou a planta de engenheiros e arquitetos.',
-    usos: 'Ainda faz pigmento azul. Em quantidade mínima, com os códigos E535 a E538, impede o sal de cozinha de empedrar. Na escola, denuncia ferro na água: aparece o azul.',
+    usos: 'Ainda faz pigmento azul. Em quantidade mínima, com os códigos E535, E536 e E538, impede o sal de cozinha de empedrar. Na escola, denuncia ferro na água: aparece o azul.',
     cuidados: 'Apesar do nome, tem baixa toxicidade, porque os seis cianetos estão bem presos ao ferro. Só não se deve aquecê-lo nem misturá-lo com ácidos, porque aí solta gases tóxicos.',
     curiosidade: 'A botânica inglesa Anna Atkins fez com essa técnica, a partir de 1843, um livro de algas ilustrado com fotografias azuis, tido como o primeiro livro do mundo com fotos.',
-    fontes: [wiki('Potassium ferrocyanide'), wiki('Prussian blue'), wiki('The Great Wave off Kanagawa'), wiki('Cyanotype'), wiki('Anna Atkins')]
+    fontes: [wiki('Potassium ferrocyanide'), wiki('Prussian blue'), wiki('The Great Wave off Kanagawa'), wiki('Cyanotype'), wiki('Anna Atkins'), fonte('Museu Nacional Suíço: o inventor de um novo azul (2026)', 'https://blog.nationalmuseum.ch/en/2026/03/the-swiss-alchemist-who-invented-a-new-shade-of-blue/'), artigo('ferrocianetos como aditivos, parecer da agência europeia EFSA (2018)', '10.2903/j.efsa.2018.5374')]
   },
   tetraamincobre: {
     quem: 'O suíço Matthias Eduard Schweizer descobriu que uma solução de cobre com amônia, azul bem escura, dissolve a celulose, coisa que a água não faz.',
@@ -425,7 +425,7 @@ export default {
     fontes: [wiki('Beryllium chloride'), wiki('Beryllium')]
   },
   'difluoreto-xenonio': {
-    quem: 'Surgiu em 1962, meses depois de Neil Bartlett mostrar que o xenônio reage. O químico alemão Rudolf Hoppe foi um dos primeiros a obtê-lo.',
+    quem: 'Surgiu em 1962, o mesmo ano em que Neil Bartlett mostrou que o xenônio reage. O químico alemão Rudolf Hoppe foi um dos primeiros a obtê-lo.',
     historia: 'Derrubou uma certeza dos livros, a de que gás nobre não forma composto. A molécula é reta: o xenônio fica no meio e tem três pares de elétrons sobrando em volta.',
     usos: 'É um dos poucos compostos de gás nobre à venda. Serve para pôr flúor em outras moléculas e para corroer silício com precisão na fabricação de peças microscópicas.',
     cuidados: 'Com a umidade, solta ácido fluorídrico, que é muito perigoso. O cheiro é forte e irritante.',
@@ -481,9 +481,9 @@ export default {
   antraceno: {
     historia: 'São três anéis de benzeno em fila, tirados do alcatrão de carvão. Dele se faz a alizarina, o vermelho que antes se tirava da raiz de uma planta, a ruiva.',
     usos: 'Corantes, sobretudo, e proteção de madeira. Um cristal dele pisca quando atravessado por radiação, e por isso já foi usado em detectores.',
-    cuidados: 'Irrita a pele, mais ainda ao sol. Faz parte da família de moléculas da fumaça e do alcatrão, e várias delas causam câncer.',
+    cuidados: 'Irrita a pele, mais ainda ao sol. Faz parte da família de moléculas da fumaça e do alcatrão, e várias delas causam câncer. Em 2023, a agência de câncer da OMS pôs o antraceno entre as causas possíveis (grupo 2B), com base em estudos com animais.',
     curiosidade: 'Sob luz ultravioleta, o cristal sem cor brilha azul. E, com essa luz, duas moléculas se grudam uma na outra e depois se soltam com calor.',
-    fontes: [wiki('Anthracene')]
+    fontes: [wiki('Anthracene'), fonte('IARC: antraceno e outras três substâncias (2023)', 'https://www.iarc.who.int/faq/iarc-monographs-evaluate-the-carcinogenicity-of-anthracene-2-bromopropane-butyl-methacrylate-and-dimethyl-hydrogen-phosphite')]
   },
   azuleno: {
     quem: 'O azul já era visto no século XV, no óleo destilado da camomila. O nome é de 1863, de Septimus Piesse. A estrutura veio com Lavoslav Ružička, e em 1937 Placidus Plattner fez a molécula em laboratório.',
@@ -510,7 +510,7 @@ export default {
   naftaleno: {
     quem: 'No começo da década de 1820, dois químicos acharam no alcatrão de carvão um sólido branco de cheiro forte. O nome é de John Kidd, de 1821, e a fórmula, de Michael Faraday, de 1826.',
     historia: 'São dois anéis de benzeno colados por um lado. É a molécula da naftalina, a bolinha que por gerações ficou no armário contra traças.',
-    usos: 'A maior parte vira anidrido ftálico, usado em plásticos e tintas. Também dá corantes e aditivos de concreto.',
+    usos: 'O maior uso é fazer anidrido ftálico, que vai para plásticos e tintas. Também dá corantes e aditivos de concreto.',
     cuidados: 'Não é inofensiva: respirada ou engolida, pode destruir glóbulos vermelhos, sobretudo em bebês e em quem tem deficiência da enzima G6PD. A União Europeia proibiu as bolinhas em 2008.',
     curiosidade: 'A bolinha some sem molhar nada: o naftaleno passa direto de sólido a vapor.',
     fontes: [wiki('Naphthalene'), wiki('Mothball')]
@@ -522,20 +522,20 @@ export default {
     quem: 'Por mais de 2 mil anos ela foi tida como um elemento, ao lado da terra, do fogo e do ar. Em 1781, Henry Cavendish queimou hidrogênio e obteve água, e Lavoisier concluiu que ela era um composto.',
     historia: 'A água deu a régua da ciência. Em 1795, a França definiu o grama como o peso de um centímetro cúbico de água, e a escala Celsius nasceu do gelo que derrete e da água que ferve.',
     usos: 'Dissolve, lava, esfria, gera energia e é o meio em que acontece quase toda a química da vida.',
-    cuidados: 'Água limpa não se vê pelo aspecto: micróbio e veneno podem não ter cor nem cheiro. Beba água tratada, filtrada ou fervida.',
+    cuidados: 'Não dá para saber se a água é limpa só de olhar: micróbio e veneno podem não ter cor nem cheiro. Beba água tratada, filtrada ou fervida.',
     curiosidade: 'O ângulo de 104,5 graus entre os hidrogênios deixa a molécula com um lado positivo e outro negativo. Sem isso, ela ferveria muito abaixo de zero, e não haveria rio nem gente.',
     fontes: [wiki('Water'), wiki('Properties of water'), wiki('Kilogram'), wiki('Celsius')]
   },
   argonio: {
-    quem: 'Lord Rayleigh notou que o nitrogênio tirado do ar era um pouco mais denso que o feito em laboratório: havia outro gás escondido ali. Com William Ramsay, isolou o argônio em 1895. Os dois ganharam o Nobel de 1904, Rayleigh o de Física e Ramsay o de Química.',
-    historia: 'Cem anos antes, em 1784, Henry Cavendish já tinha percebido que sobrava no ar um gás que não reagia com nada, mas não soube dizer o que era.',
-    usos: 'Protege a solda do oxigênio do ar e enche lâmpadas, para o filamento não queimar. Está em cada respiração sua: é 0,94% do ar.',
+    quem: 'Lord Rayleigh notou que o nitrogênio tirado do ar era um pouco mais denso que o feito em laboratório: havia outro gás escondido ali. Com William Ramsay, isolou o argônio em 1894. Os dois ganharam o Nobel de 1904, Rayleigh o de Física e Ramsay o de Química.',
+    historia: 'Mais de cem anos antes, em 1785, Henry Cavendish já tinha percebido que sobrava no ar um gás que não reagia com nada, mas não soube dizer o que era.',
+    usos: 'Protege a solda do oxigênio do ar e enche lâmpadas, para o filamento não queimar. Está em cada respiração sua: é 0,93% do ar.',
     curiosidade: 'O nome vem do grego para "preguiçoso". Quase todo o argônio do ar nasceu do potássio-40, um átomo radioativo que existe nas rochas.',
-    fontes: [wiki('Noble gas')]
+    fontes: [wiki('Noble gas'), fonte('Royal Society of Chemistry: argônio', 'https://periodic-table.rsc.org/element/18'), fonte('Agência de oceanos dos Estados Unidos (NOAA): a atmosfera', 'https://www.noaa.gov/jetstream/atmosphere')]
   },
   bromo: {
     quem: 'Dois químicos o acharam quase juntos: Carl Löwig, em 1825, na água de uma fonte da Alemanha, e Antoine Balard, em 1826, na cinza de algas da França. Balard publicou primeiro.',
-    historia: 'O nome quer dizer "fedor", em grego. No século XIX seus sais foram o calmante mais receitado, e o brometo de prata entrou nos filmes de fotografia. Em meados do século XX, a maior parte ia para a gasolina com chumbo, que foi proibida.',
+    historia: 'O nome quer dizer "fedor", em grego. No século XIX seus sais eram muito usados como calmante, e o brometo de prata entrou nos filmes de fotografia. Em meados do século XX, a maior parte ia para a gasolina com chumbo, que foi proibida.',
     usos: 'Retarda o fogo em plásticos e tecidos, entra em líquidos de perfurar poços e em remédios, e desinfeta banheiras e piscinas.',
     cuidados: 'O líquido queima a pele fundo, e o vapor é tóxico.',
     curiosidade: 'Só dois elementos são líquidos na temperatura da sala: ele e o mercúrio. O Mar Morto é um dos lugares mais ricos em bromo do mundo.',
@@ -559,8 +559,8 @@ export default {
     quem: 'William Ramsay e Morris Travers o descobriram em 1898, no que sobrava do ar líquido depois de evaporar quase tudo. O nome vem do grego para "escondido".',
     historia: 'De 1960 a 1983, o metro foi definido por ele: valia 1.650.763,73 comprimentos de onda de uma luz alaranjada do criptônio-86. Depois a medida passou a usar a velocidade da luz.',
     usos: 'Enche lâmpadas, porque o filamento se gasta mais devagar, e o vão entre os vidros duplos de janelas que isolam o frio.',
-    curiosidade: 'Os satélites de internet Starlink usam criptônio nos motores elétricos que os mantêm em órbita.',
-    fontes: [wiki('Noble gas'), wiki('Krypton')]
+    curiosidade: 'Os primeiros satélites de internet Starlink usavam criptônio nos motores elétricos. Desde 2023, os novos usam argônio, que é mais barato e mais comum.',
+    fontes: [wiki('Noble gas'), wiki('Krypton'), fonte('TechCrunch: os motores novos da Starlink (2023)', 'https://techcrunch.com/2023/03/03/spacexs-acquisition-of-swarm-is-paying-off-with-new-starlink-thrusters')]
   },
   fosfina: {
     quem: 'Philippe Gengembre, aluno de Lavoisier, obteve o gás em 1783.',
@@ -589,7 +589,7 @@ export default {
   hidrogenio: {
     quem: 'Robert Boyle já o tinha soltado em 1671, ao pôr ferro em ácido. Em 1766, Henry Cavendish viu que era um gás diferente dos outros e, em 1781, que ele vira água ao queimar. Lavoisier deu o nome em 1783: "gerador de água".',
     historia: 'É 14 vezes mais leve que o ar, e no mesmo ano de 1783 Jacques Charles subiu com ele em um balão, em Paris. A era dos dirigíveis acabou em 6 de maio de 1937, quando o Hindenburg pegou fogo ao pousar nos Estados Unidos.',
-    usos: 'Metade ou mais vira amônia, para adubo, ou limpa combustíveis nas refinarias. Também endurece óleos vegetais e leva foguetes.',
+    usos: 'A maior parte vira amônia, para adubo, ou limpa combustíveis nas refinarias. Também endurece óleos vegetais e leva foguetes.',
     cuidados: 'Pega fogo com uma faísca, e a chama quase não se vê de dia. Vaza por frestas em que outros gases não passam.',
     curiosidade: 'É cerca de 75% da matéria comum do Universo. O Sol brilha porque junta núcleos de hidrogênio e forma hélio.',
     fontes: [wiki('Hydrogen'), wiki('Hindenburg disaster')]
@@ -611,18 +611,18 @@ export default {
     fontes: [wiki('Oxygen')]
   },
   helio: {
-    quem: 'Foi descoberto no Sol antes de ser achado na Terra. Em 18 de agosto de 1868, Pierre Janssen e Norman Lockyer viram na luz solar uma linha de cor que nenhum elemento conhecido tinha. Anos depois, William Ramsay o obteve de um mineral de urânio.',
+    quem: 'Foi descoberto no Sol antes de ser achado na Terra. Em 18 de agosto de 1868, em um eclipse visto da Índia, Pierre Janssen notou na luz do Sol uma linha amarela. Dois meses depois, Norman Lockyer a viu da Inglaterra, sem eclipse, e concluiu que era de um elemento desconhecido. Em 1895, William Ramsay obteve o gás de um mineral de urânio.',
     historia: 'Tomou o lugar do hidrogênio nos dirigíveis depois do incêndio do Hindenburg, em 1937, porque não pega fogo.',
     usos: 'Enche balões, entra na mistura que os mergulhadores de grande profundidade respiram e, líquido, a 269 graus abaixo de zero, esfria os ímãs das máquinas de ressonância magnética.',
     cuidados: 'Respirar hélio para afinar a voz é perigoso: ele toma o lugar do oxigênio do ar e, direto do cilindro, a pressão pode romper o pulmão. Balão é para encher, e não para respirar.',
     curiosidade: 'O nome vem de Hélios, o Sol para os gregos.',
-    fontes: [wiki('Noble gas'), wiki('Helium')]
+    fontes: [wiki('Noble gas'), wiki('Helium'), fonte('Smithsonian: como o hélio foi descoberto', 'https://www.smithsonianmag.com/history/how-scientists-discovered-helium-first-alien-element-1868-180970057/')]
   },
   'hidreto-litio': {
     historia: 'Nele o hidrogênio troca de lado: em vez de dar o elétron, como nos ácidos, ele recebe um e fica negativo, H⁻. É o composto iônico mais leve que existe.',
     usos: 'Serve para fazer outros reagentes, como o hidreto de lítio e alumínio, muito usado em laboratório para reduzir moléculas. Também foi estudado como escudo contra nêutrons em reatores.',
     cuidados: 'Reage com água e com a umidade do ar, solta hidrogênio e pode pegar fogo. O pó queima a pele e os pulmões.',
-    curiosidade: 'Para o próprio peso, guarda mais hidrogênio que qualquer outro hidreto. O problema é que ele não quer devolver: só solta com muito calor.',
+    curiosidade: 'Para o próprio peso, guarda mais hidrogênio que qualquer outro hidreto iônico. O problema é que ele não quer devolver: só solta com muito calor.',
     fontes: [wiki('Lithium hydride')]
   },
   hidronio: {
@@ -633,7 +633,7 @@ export default {
   },
   hidroxido: {
     historia: 'É ele que faz de uma base uma base: na conta de Arrhenius, a soda, a cal e a potassa são básicas porque soltam OH⁻ na água. A água pura também tem hidróxido, só que pouquíssimo, e na mesma quantidade que H₃O⁺. Por isso é neutra.',
-    usos: 'Está em tudo o que é básico: sabão, água de cal, desentupidor, leite de magnésia. Forma o tijolo branco do hidróxido de alumínio, que ajuda a clarear a água que bebemos.',
+    usos: 'Está em tudo o que é básico: sabão, água de cal, desentupidor, leite de magnésia. Forma os flocos brancos do hidróxido de alumínio, que ajudam a limpar a água que bebemos.',
     curiosidade: 'Ele atravessa a água muito mais depressa que os outros íons, porque não precisa nadar: os hidrogênios pulam de uma molécula para outra, e o lugar do OH⁻ muda. Por um século se achou que era o salto do H₃O⁺ ao contrário. Em 2002, simulações em computador mostraram que o caminho é outro.',
     fontes: [wiki('Hydroxide'), wiki('Sodium hydroxide'), F.hidroxidoNaAgua]
   },
@@ -671,8 +671,8 @@ export default {
   dimetilquinoxalina: {
     historia: 'É a quinoxalina com dois grupos metila, em lugares vizinhos. Os químicos a fazem juntando a diacetila, que dá cheiro de manteiga, com uma diamina.',
     usos: 'Serve em pesquisa e em aulas de laboratório, como ponto de partida para outras moléculas.',
-    curiosidade: 'Compare com a quinoxalina: os dois metilas não mudam o anel, mas mudam o cheiro, a solubilidade e o ponto de fusão.',
-    fontes: [wiki('Quinoxaline')]
+    curiosidade: 'Compare com a quinoxalina: os anéis são os mesmos, mas com os dois metilas o ponto de fusão sobe de cerca de 30 para 107 graus.',
+    fontes: [wiki('Quinoxaline'), fonte('TCI: ponto de fusão da 2,3-dimetilquinoxalina', 'https://www.tcichemicals.com/US/en/p/D0795')]
   },
   'acido-acetico': {
     quem: 'O vinagre é quase tão velho quanto o vinho: há registro na Babilônia por volta de 3000 a.C. Em 1845, Hermann Kolbe fez o ácido em laboratório a partir de matéria mineral.',
@@ -692,7 +692,7 @@ export default {
   },
   'acido-oxalico': {
     quem: 'O nome vem da Oxalis, a azedinha. François Savary o tirou da planta em 1773. Em 1776, Carl Wilhelm Scheele e Torbern Bergman o fizeram a partir do açúcar.',
-    historia: 'Em 1824, quatro anos antes da ureia, Friedrich Wöhler já o tinha obtido sem planta nenhuma, de uma substância mineral. Foi uma das primeiras moléculas da vida feitas por mãos humanas, e quase ninguém notou.',
+    historia: 'Em 1824, quatro anos antes da ureia, Friedrich Wöhler já o tinha obtido sem planta nenhuma, só com substâncias de laboratório. Talvez tenha sido a primeira vez que alguém fabricou um produto da natureza.',
     usos: 'Tira ferrugem, clareia madeira e papel e limpa pedra. Apicultores o usam contra um ácaro das abelhas.',
     cuidados: 'Tóxico: prende o cálcio do sangue e forma cristais nos rins. Use luva ao limpar com ele.',
     curiosidade: 'A maioria das pedras nos rins é de oxalato de cálcio. E a carambola, rica nele e em outra toxina, é perigosa para quem tem doença renal.',
@@ -718,7 +718,7 @@ export default {
     historia: 'É a amida mais simples do ácido benzoico, com um anel de benzeno ligado a um grupo CONH₂. Esse grupo é o mesmo tipo de ligação que prende um aminoácido ao outro nas proteínas.',
     usos: 'Ela mesma tem pouco uso. Os derivados são uma família grande de remédios.',
     cuidados: 'Faz mal se engolida, como a maioria dos reagentes.',
-    curiosidade: 'Forma cristais sem cor que quase não se dissolvem em água, embora a molécula tenha uma ponta que gosta dela: o anel, que não gosta, ganha a disputa.',
+    curiosidade: 'Forma cristais sem cor que se dissolvem pouco em água, embora a molécula tenha uma ponta que gosta dela: o anel, que não gosta, ganha a disputa.',
     fontes: [wiki('Benzamide')]
   },
   canfora: {
@@ -733,9 +733,9 @@ export default {
     quem: 'Restos em potes de 9 mil anos, achados na China, mostram que já se bebia álcool na Idade da Pedra. Destilar o vinho aparece em textos árabes do século IX. Em 1807, Nicolas-Théodore de Saussure achou a fórmula.',
     historia: 'No Brasil, a cachaça nasceu nos engenhos entre 1516 e 1532, dos restos da cana, e foi o primeiro destilado da América Latina. Antes do querosene, o álcool também iluminou casas nos Estados Unidos.',
     usos: 'Solvente de perfumes, tintas e remédios, desinfetante, bebida e combustível.',
-    cuidados: 'Pega fogo com chama quase invisível: nunca acenda churrasqueira com álcool líquido. Bebida com menos de 18 anos é proibida.',
+    cuidados: 'Pega fogo com chama quase invisível: nunca acenda churrasqueira com álcool líquido. É proibido vender ou dar bebida alcoólica a menores de 18 anos.',
     curiosidade: 'Existe álcool no espaço, congelado em grãos de poeira das nuvens onde nascem estrelas.',
-    fontes: [wiki('Ethanol'), wiki('Distillation'), wikiPt('Cachaça')]
+    fontes: [wiki('Ethanol'), wiki('Distillation'), wikiPt('Cachaça'), F.leiAlcoolMenores]
   },
   fenolftaleina: {
     quem: 'O químico alemão Adolf von Baeyer a fez em 1871, quando juntava anidrido ftálico com fenóis à procura de corantes.',
@@ -948,11 +948,11 @@ export default {
     fontes: [wiki('Silver chloride'), wiki('Photochromic lens')]
   },
   'cloreto-sodio': {
-    historia: 'Antes da geladeira, o sal era o que guardava a comida, e por isso valia impostos e guerras. A gabela, o odiado imposto francês do sal, foi criada em 1286 e só acabou em 1790, com a Revolução. Em 1930, Mahatma Gandhi caminhou até o mar para fazer sal e desafiar o imposto inglês na Índia.',
+    historia: 'Antes da geladeira, o sal era o que guardava a comida, e por isso valia impostos e guerras. A gabela, o odiado imposto francês do sal, foi criada em 1286, caiu em 1790, com a Revolução, voltou em 1806 e só acabou de vez em 1945. Em 1930, Mahatma Gandhi caminhou até o mar para fazer sal e desafiar o imposto inglês na Índia.',
     usos: 'A cozinha gasta pouco: a maior parte vira cloro, soda cáustica e barrilha ou derrete gelo de estrada. No Brasil, o sal vem sobretudo do litoral do Rio Grande do Norte, da região de Areia Branca, Macau e Mossoró.',
     cuidados: 'Sal demais na comida aumenta a pressão: veja o Contexto Alimentar.',
     curiosidade: 'Em Maceió, a retirada de sal-gema do subsolo fez bairros inteiros afundarem a partir de 2018. Cerca de 60 mil pessoas tiveram de sair de casa.',
-    fontes: [wiki('Sodium chloride'), wiki('History of salt'), wiki('Salt March'), wikiPt('Sal de cozinha'), wikiPt('Mossoró'), wikiPt('Macau (Rio Grande do Norte)'), wikiPt('Braskem'), wiki('Sinking of Maceió')]
+    fontes: [wiki('Sodium chloride'), wiki('History of salt'), wiki('Salt March'), wikiPt('Sal de cozinha'), wikiPt('Mossoró'), wikiPt('Macau (Rio Grande do Norte)'), wikiPt('Braskem'), wiki('Sinking of Maceió'), fonte('Ministério da Economia da França: a gabela (2023)', 'https://www.economie.gouv.fr/saef/le-document-du-mois-de-novembre-2023')]
   },
   'dicromato-potassio': {
     quem: 'Em 1839, o escocês Mungo Ponton descobriu que papel com dicromato escurecia no sol e ficava insolúvel onde a luz batia.',
