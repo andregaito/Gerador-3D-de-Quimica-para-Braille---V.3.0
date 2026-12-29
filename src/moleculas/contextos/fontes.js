@@ -53,6 +53,9 @@ export const F = {
 
   // Saúde, energia, guerra
   iarc: fonte('IARC: lista de agentes classificados', 'https://monographs.iarc.who.int/list-of-classifications'),
+  mip: fonte('Anvisa: medicamentos isentos de prescrição (IN 285/2024)', 'https://www.fitoterapiabrasil.com.br/sites/default/files/legislacao/in_285_2024_.pdf'),
+  controlados: fonte('Anvisa: listas da Portaria 344/1998 (RDC 999/2025)', `${anvisa}/assuntos/medicamentos/controlados/RDC9992025.pdf`),
+  antibioticos: fonte('Anvisa: antibióticos com retenção de receita (RDC 973/2025)', 'https://www.gov.br/anvisa/en/rules-and-regulations/arquivos/rdc-973-2025-e.pdf'),
   disqueIntoxicacao: fonte('Disque-Intoxicação (Anvisa)', 'https://portal.cfm.org.br/noticias/anvisa-cria-disque-intoxicacao/'),
   ben2026: fonte('Balanço Energético Nacional 2026 (EPE)', 'https://www.novacana.com/noticias/participacao-cana-matriz-energetica-cai-segundo-ano-consecutivo-280726'),
   opaq: fonte('OPAQ: Convenção sobre Armas Químicas', 'https://www.opcw.org/chemical-weapons-convention')
