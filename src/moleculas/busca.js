@@ -1,4 +1,4 @@
-import { MODELOS } from './listaModelos';
+import { GRUPOS, MODELOS } from './listaModelos';
 import { grafoCompleto } from './modelos';
 import { resumo } from './quimica';
 
@@ -9,14 +9,27 @@ let indice = null;
 const montarIndice = () => MODELOS.map(m => {
   const { formula } = resumo(grafoCompleto(m.smiles));
   const nome = normalizar(m.nome);
-  return { ...m, formula, busca: { nome, formula: normalizar(formula).replace(/ /g, ''), tudo: ` ${nome} ${normalizar(m.outros)} ` } };
+  return { ...m, formula, busca: { nome, formula: normalizar(formula).replace(/ /g, ''), tudo: ` ${nome} ${normalizar(m.outros)} `, secoes: ` ${m.grupos.map(normalizar).join(' | ')}` } };
 });
+/** MODELOS com a fórmula de cada um. Calculado uma vez só, no primeiro uso. */
+export const modelosComFormula = () => (indice ??= montarIndice());
 
-/** Modelos prontos que combinam com o texto (nome, outro nome ou fórmula), do mais parecido para o menos. */
+let secoes = null;
+const montarSecoes = () => {
+  let inicio = 0;
+  return GRUPOS.map(nome => {
+    const secao = { nome, inicio, modelos: modelosComFormula().filter(m => m.grupos.includes(nome)) };
+    inicio += secao.modelos.length;
+    return secao;
+  });
+};
+/** A lista inteira, por seção: [{ nome, inicio, modelos }]. `inicio` é a posição da primeira molécula dela na lista corrida. */
+export const modelosPorSecao = () => (secoes ??= montarSecoes());
+
+/** Modelos prontos que combinam com o texto (nome, outro nome, fórmula ou seção), do mais parecido para o menos. */
 export function buscarModelos(texto) {
   const alvo = normalizar(texto);
   if (!alvo) return [];
-  indice ??= montarIndice();
   const junto = alvo.replace(/ /g, '');
   const pontos = ({ busca }) => {
     if (busca.formula === junto) return 0;
@@ -24,8 +37,9 @@ export function buscarModelos(texto) {
     if (busca.tudo.includes(` ${alvo}`)) return 2;
     if (alvo.split(' ').every(p => busca.tudo.includes(p))) return 3;
     if (busca.tudo.replace(/ /g, '').includes(junto)) return 4;
-    return /\d/.test(junto) && busca.formula.startsWith(junto) ? 5 : null;
+    if (/\d/.test(junto) && busca.formula.startsWith(junto)) return 5;
+    return busca.secoes.includes(` ${alvo}`) ? 6 : null;
   };
   // MODELOS já está em ordem alfabética, e a ordenação mantém os empates.
-  return indice.map(m => [m, pontos(m)]).filter(([, p]) => p !== null).sort((a, b) => a[1] - b[1]).map(([m]) => m);
+  return modelosComFormula().map(m => [m, pontos(m)]).filter(([, p]) => p !== null).sort((a, b) => a[1] - b[1]).map(([m]) => m);
 }
