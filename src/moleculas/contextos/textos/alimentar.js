@@ -221,7 +221,7 @@ export default {
   vanilina: {
     onde: 'É o aroma principal da baunilha. Quase toda a "baunilha" de sorvetes, bolos e biscoitos é vanilina de fábrica, e não da fava.',
     funcao: 'Dá aroma doce e disfarça amargos, como no chocolate.',
-    quem: 'Vem da fava de uma orquídea do México, que os totonacas já cultivavam. Em 1841, na ilha de Reunião, Edmond Albius, um menino escravizado de 12 anos, descobriu como polinizar a flor à mão. Sem isso, não haveria baunilha fora do México.',
+    quem: 'Vem da fava de uma orquídea do México, que os totonacas já cultivavam. Em 1841, na ilha da Reunião, Edmond Albius, um menino escravizado de 12 anos, descobriu como polinizar a flor à mão. Sem isso, não haveria baunilha fora do México.',
     corpo: 'Na quantidade da comida, é segura.',
     usos: 'Já foi feita de eugenol do cravo e de sobras da fabricação de papel: veja o Contexto Histórico.',
     fontes: [wiki('Vanillin'), wiki('Vanilla')]

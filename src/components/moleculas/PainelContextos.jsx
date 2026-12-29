@@ -28,7 +28,7 @@ const Texto = ({ categoria, texto, theme }) => {
       {categoria.campos.filter(([campo]) => texto[campo]).map(([campo, titulo]) => (
         <div key={campo}>
           <h4 className="text-sm font-bold uppercase tracking-wide text-slate-700">{titulo}</h4>
-          <p className="text-sm sm:text-base text-slate-800">{texto[campo]}</p>
+          <p className="text-base text-slate-800">{texto[campo]}</p>
         </div>
       ))}
       <p className="text-sm text-slate-800 border-t border-slate-300 pt-3">{fecho.texto}</p>

@@ -14,7 +14,7 @@ export default {
     fontes: [wiki('2,4,5-Trichlorophenoxyacetic acid'), F.anvisaAutorizados]
   },
   'acido-24-d': {
-    uso: 'Um dos primeiros herbicidas seletivos: foi descrito em 1941 por Robert Pokorny e chegou às lavouras em 1945, com o nome Weedone. É usado em trigo, milho, arroz e pastagens, e foi o segundo agrotóxico mais vendido no Brasil em 2022.',
+    uso: 'Um dos primeiros herbicidas seletivos. Robert Pokorny publicou a molécula em 1941, o efeito nas ervas foi descrito em 1944, e em 1945 ela chegou às lavouras com o nome Weedone. É usado em trigo, milho, arroz e pastagens, e foi o segundo agrotóxico mais vendido no Brasil em 2022.',
     funcao: 'É uma auxina sintética: imita o hormônio de crescimento da planta. A erva de folha larga cresce sem controle, entorta e morre, enquanto as gramíneas, como o milho, o trigo e o arroz, quase não sofrem.',
     impactos: 'O vento leva parte dele para os vizinhos: é a deriva, que no Rio Grande do Sul atinge as videiras. Alguns tipos são muito tóxicos para peixes. A IARC o classifica como possivelmente cancerígeno (grupo 2B).',
     alternativas: 'A favor: é barato, seletivo e útil contra ervas que já resistem ao glifosato. Contra: a deriva dá prejuízo a quem planta uva e outras frutas. Palhada no solo e rotação de culturas diminuem a necessidade, e distância e vento fraco diminuem o dano. Perto de cultura sensível, não vale a pena.',

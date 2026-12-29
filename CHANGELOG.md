@@ -30,6 +30,7 @@ Gerador de Moléculas: contexto em todas as 315 moléculas prontas, em oito cate
 
 ### Acessibilidade
 - Cada botão tem ícone e nome e diz ao leitor de tela se está aberto; o texto vem logo depois dele na leitura, com um título por tópico.
+- No modo alto contraste do celular, o texto do contexto ficava menor que os títulos e agora tem a mesma letra grande.
 
 ### Desempenho
 - Os textos ficam em um arquivo por categoria, baixado só quando alguém abre um contexto dela. Depois da primeira visita, abrem também sem internet.
