@@ -1,16 +1,16 @@
 /** Contexto Ambiental: poluentes, gases do efeito estufa e da camada de ozônio. Tópicos e parágrafo final em ../categorias.js. */
-import { F, wiki } from '../fontes';
+import { F, artigo, fonte, wiki } from '../fontes';
 
 export default {
   // Ácidos inorgânicos
 
   'acido-carbonico': {
     origem: 'Forma-se quando o CO₂ se dissolve na água: na chuva, no mar, no refrigerante e no sangue.',
-    ambiente: 'Deixa até a chuva limpa um pouco ácida. No mar, o CO₂ a mais já baixou o pH da superfície de 8,15 para 8,05 entre 1950 e 2020. Parece pouco, mas falta carbonato para corais e mariscos fazerem o esqueleto e a concha.',
+    ambiente: 'Deixa até a chuva limpa um pouco ácida. No mar, o CO₂ a mais já baixou o pH da superfície em 0,1 desde o começo da indústria. Parece pouco, mas é cerca de 30% mais acidez, e falta carbonato para corais e mariscos fazerem o esqueleto e a concha.',
     saude: 'No corpo é aliado: com o bicarbonato, segura o pH do sangue perto de 7,4. O pulmão ajusta a conta, soltando mais ou menos CO₂.',
     acoes: 'Só há um jeito de parar a acidificação do mar: soltar menos CO₂.',
     usos: 'Cava cavernas: a água um pouco ácida dissolve o calcário e, ao pingar, deixa estalactites.',
-    fontes: [wiki('Carbonic acid'), wiki('Ocean acidification')]
+    fontes: [wiki('Carbonic acid'), wiki('Ocean acidification'), F.noaaAcidez]
   },
   'acido-cromico': {
     origem: 'De oficinas de cromagem, que o usam para cobrir metal com cromo brilhante, e de curtumes e pigmentos.',
@@ -51,7 +51,7 @@ export default {
     saude: 'Não é tóxico, mas toma o lugar do oxigênio.',
     acoes: 'Recolher o gás na manutenção dos disjuntores e trocar por outros isolantes. A União Europeia proibiu quase todos os outros usos, como em tênis e pneus.',
     usos: 'Isolante elétrico: veja o Contexto Industrial.',
-    fontes: [wiki('Sulfur hexafluoride')]
+    fontes: [wiki('Sulfur hexafluoride'), fonte('Agência ambiental dos Estados Unidos: hexafluoreto de enxofre', 'https://www.epa.gov/eps-partnership/sulfur-hexafluoride-sf6-basics')]
   },
   metano: {
     origem: 'Da digestão do gado, do arroz alagado, do lixo e do esgoto, de vazamentos de gás e petróleo e dos pântanos. Perto de dois terços vêm da atividade humana, e a agropecuária é a maior parte.',
@@ -63,11 +63,11 @@ export default {
   },
   'trifluoreto-nitrogenio': {
     origem: 'Das fábricas de chips, telas e painéis solares, que o usam para limpar os equipamentos.',
-    ambiente: 'Aquece o planeta cerca de 17 mil vezes mais que a mesma massa de CO₂ e dura centenas de anos no ar.',
+    ambiente: 'Aquece o planeta de 16 mil a 17 mil vezes mais que a mesma massa de CO₂ e dura centenas de anos no ar.',
     saude: 'Respirado em quantidade, tira do sangue a capacidade de levar oxigênio.',
     acoes: 'As fábricas o destroem depois do uso, e o que importa é não deixar escapar. Entrou na lista do Protocolo de Kyoto em 2012.',
     usos: 'Limpeza de câmaras de chips: veja o Contexto Industrial.',
-    fontes: [wiki('Nitrogen trifluoride')]
+    fontes: [wiki('Nitrogen trifluoride'), fonte('Agência ambiental dos Estados Unidos: gases com flúor', 'https://www.epa.gov/ghgemissions/fluorinated-gas-emissions'), fonte('GHG Protocol: trifluoreto de nitrogênio', 'https://ghgprotocol.org/blog/nitrogen-trifluoride-now-required-ghg-protocol-greenhouse-gas-emissions-inventories')]
   },
 
   // Hidrocarbonetos
@@ -112,7 +112,7 @@ export default {
     saude: 'É bem menos perigoso que o benzopireno, que tem só um anel a mais. No corpo, ele sai na urina como 1-hidroxipireno, e medir isso mostra se um trabalhador respirou fumaça demais.',
     acoes: 'Filtro nos motores a diesel, menos queimada e tratamento do alcatrão.',
     usos: 'Corantes e sondas que brilham no ultravioleta, usadas para estudar proteínas e membranas.',
-    fontes: [wiki('Pyrene')]
+    fontes: [wiki('Pyrene'), fonte('PubMed: 1-hidroxipireno na urina de trabalhadores (2001)', 'https://pubmed.ncbi.nlm.nih.gov/11137694/')]
   },
 
   // Outras inorgânicas
@@ -132,7 +132,7 @@ export default {
     saude: 'Não é tóxico. Na água, junto com cálcio e magnésio, faz a chamada água dura, que gasta mais sabão e deixa crosta no chuveiro.',
     acoes: 'O mar mais ácido gasta o carbonato que corais e mariscos usariam. Proteger os recifes é, antes de tudo, soltar menos CO₂.',
     usos: 'Vidro, cimento e sabão em pó.',
-    fontes: [wiki('Carbonate'), wiki('Ocean acidification')]
+    fontes: [wiki('Carbonate'), wiki('Ocean acidification'), F.noaaAcidez]
   },
   fosfato: {
     origem: 'De adubo, esterco, esgoto e, por muito tempo, do sabão em pó.',
@@ -164,19 +164,19 @@ export default {
   radonio: {
     origem: 'Do urânio que existe em pouca quantidade em quase toda rocha. O gás sobe pelo solo e entra nas casas por rachaduras e ralos.',
     ambiente: 'É natural e está em toda parte. Ao ar livre se espalha. Em porões e casas fechadas, junta-se.',
-    saude: 'É a segunda maior causa de câncer de pulmão, depois do cigarro: cerca de 21 mil mortes por ano só nos Estados Unidos. Quem fuma corre risco muito maior.',
-    acoes: 'Medir é barato. Ventilar a casa, tapar rachaduras e puxar o ar de baixo do piso resolve quase sempre.',
+    saude: 'É a segunda maior causa de câncer de pulmão, depois do cigarro: cerca de 21 mil mortes por ano só nos Estados Unidos. Para quem fuma, o risco é cerca de 25 vezes maior.',
+    acoes: 'Medir é barato. Ventilar a casa, tapar rachaduras e puxar o ar de baixo do piso costuma resolver.',
     usos: 'Quase nenhum: veja o Contexto Histórico.',
-    lei: 'A Organização Mundial da Saúde recomenda até 100 becqueréis por metro cúbico dentro de casa.',
-    fontes: [wiki('Radon')]
+    lei: 'A Organização Mundial da Saúde recomenda até 100 becqueréis por metro cúbico dentro de casa e, onde isso não for possível, no máximo 300.',
+    fontes: [wiki('Radon'), fonte('Organização Mundial da Saúde: radônio (2023)', 'https://www.who.int/news-room/fact-sheets/detail/radon-and-health'), fonte('Agência ambiental dos Estados Unidos: riscos do radônio', 'https://www.epa.gov/radon/health-risk-radon'), fonte('Cetesb: radônio (2020)', 'https://cetesb.sp.gov.br/wp-content/uploads/sites/24/2019/01/Radonio.pdf')]
   },
   sulfato: {
     origem: 'Do mar, dos vulcões, da queima de carvão e petróleo e de minas abandonadas.',
     ambiente: 'No ar, forma um pó finíssimo que embaça a paisagem e devolve luz do sol ao espaço, o que esfria um pouco o planeta. Em minas, a pirita exposta à chuva vira sulfato e ácido, e o rio fica alaranjado e sem peixe: é a drenagem ácida.',
-    saude: 'O pó fino entra fundo no pulmão. Na água, muito sulfato deixa gosto amargo e solta o intestino.',
-    acoes: 'Menos enxofre no combustível, e, nas minas, cobrir o rejeito e corrigir a acidez com calcário.',
+    saude: 'O pó fino entra fundo no pulmão e está ligado a doenças respiratórias e a mortes antes da hora. Na água, muito sulfato deixa gosto amargo e solta o intestino.',
+    acoes: 'Menos enxofre no combustível, e, nas minas, cobrir o rejeito com argila e tampar as entradas abandonadas, como se faz na região do carvão, em Santa Catarina, e corrigir a acidez com calcário.',
     usos: 'Gesso, sabão em pó e adubo.',
-    fontes: [wiki('Sulfate'), wiki('Acid mine drainage')]
+    fontes: [wiki('Sulfate'), wiki('Acid mine drainage'), fonte('Fepam (Rio Grande do Sul): poluição do ar', 'https://www.fepam.rs.gov.br/poluicao-atmosferica'), fonte('Serviço Geológico do Brasil: recuperação da bacia carbonífera de Santa Catarina (2020)', 'https://rigeo.sgb.gov.br/bitstream/doc/22006/1/rel_sintetico_bacia_carbonifera_2020.pdf'), artigo('como tratar a drenagem ácida de minas (2006)', '10.1016/j.scitotenv.2005.11.015')]
   },
 
   // Outras orgânicas
@@ -243,7 +243,7 @@ export default {
     saude: 'Irrita os pulmões. O curioso é que o corpo fabrica um pouquinho dele, de propósito: veja o Contexto Medicinal.',
     acoes: 'O catalisador do escapamento separa de novo o nitrogênio e o oxigênio. Funciona só com o motor em ordem.',
     usos: 'É uma etapa da fabricação do ácido nítrico e, daí, do adubo.',
-    fontes: [wiki('Nitric oxide')]
+    fontes: [wiki('Nitric oxide'), F.arPernambuco]
   },
   'oxido-nitroso': {
     origem: 'Bactérias do solo o fazem a partir do nitrogênio do adubo e do esterco. Os solos respondem por cerca de 70% do que o mundo emite.',
@@ -259,7 +259,7 @@ export default {
     saude: 'A névoa ácida que ele forma arde nos olhos e na garganta e machuca os pulmões.',
     acoes: 'Como ele vem do SO₂, a solução é a mesma: tirar o enxofre do combustível e filtrar a fumaça.',
     usos: 'É a etapa do meio na fabricação do ácido sulfúrico: veja o Contexto Histórico.',
-    fontes: [wiki('Sulfur trioxide'), wiki('Acid rain')]
+    fontes: [wiki('Sulfur trioxide'), wiki('Acid rain'), F.arPernambuco]
   },
 
   // Polímeros

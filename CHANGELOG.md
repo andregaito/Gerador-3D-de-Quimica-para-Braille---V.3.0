@@ -22,7 +22,7 @@ Gerador de Moléculas: contexto em todas as 315 moléculas prontas, em oito cate
 - **Toda molécula pronta tem contexto.** São 438 textos curtos, com os tópicos de cada categoria e um parágrafo final: Agrícola, Bélico, Energético, Histórico e Medicinal, mais Alimentar, Ambiental e Industrial.
 - **Mais de um contexto por molécula**: 119 delas têm dois ou três, com um botão para cada um. O 2,4-D tem o Agrícola e o Bélico; o etanol, o Energético, o Histórico e o Medicinal.
 - **Contexto Agrícola** para agrotóxicos e adubos: onde e quando foi usado, função na agricultura, impactos no ambiente e na saúde, alternativas com um balanço dos dois lados, outros usos e o que diz a lei.
-- **Fontes com link no fim de cada texto.** Tópico sem fonte confiável ficou de fora. Os textos de remédios não trazem dose nem recomendação de uso, e os de armas e explosivos continuam sem preparo, precursores ou modo de emprego.
+- **Fontes com link no fim de cada texto.** Tópico sem fonte confiável ficou de fora. Todos os textos de medicina, ambiente e agricultura citam ao menos uma fonte médica, científica ou oficial, além da Wikipédia. Os textos de remédios não trazem dose nem recomendação de uso, e os de armas e explosivos continuam sem preparo, precursores ou modo de emprego.
 
 ### Alterado
 - **"Contexto histórico" dos 11 compostos de Armas Químicas agora se chama "Contexto Bélico"**, com as mesmas palavras da versão 4.6.0 e com as fontes. TNT, Kevlar, nitrato de potássio (o da pólvora) e mais seis explosivos e materiais de guerra também ganharam o deles.

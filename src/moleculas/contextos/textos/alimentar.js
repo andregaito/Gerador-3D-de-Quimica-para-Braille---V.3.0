@@ -1,5 +1,5 @@
 /** Contexto Alimentar: nutrientes, aromas e aditivos. Tópicos e parágrafo final em ../categorias.js. */
-import { F, wiki } from '../fontes';
+import { F, artigo, fonte, wiki } from '../fontes';
 
 export default {
   // Biomoléculas
@@ -10,31 +10,31 @@ export default {
     quem: 'O alemão Karl Heinrich Ritthausen o achou em 1866, no glúten do trigo. Em 1908 o japonês Kikunae Ikeda o tirou da alga kombu, percebeu que era ele o sabor do caldo e deu ao gosto o nome de umami. No ano seguinte o tempero já estava à venda.',
     corpo: 'A fama de dar dor de cabeça, a "síndrome do restaurante chinês", tem pouca prova. A revisão de 1995 feita para a agência americana concluiu que ele é seguro nas quantidades comuns, embora algumas pessoas possam reagir a 3 gramas ou mais de estômago vazio.',
     usos: 'Tem cerca de um terço do sódio do sal de cozinha, em peso. Hoje é feito por bactérias que fermentam melaço de cana ou de beterraba.',
-    fontes: [wiki('Monosodium glutamate')]
+    fontes: [wiki('Monosodium glutamate'), artigo('o que se sabe do glutamato monossódico (2019)', '10.1111/1541-4337.12448')]
   },
   cafeina: {
     onde: 'No café, no chá, no mate, no guaraná, no cacau, nos refrigerantes de cola e nos energéticos.',
     funcao: 'Dá um toque amargo e tira o sono. Na semente do guaraná, planta da Amazônia, há mais cafeína que no grão de café.',
     quem: 'O povo Sateré-Mawé cultiva o guaraná há séculos. A molécula foi isolada em 1819, por Friedlieb Runge, a pedido do escritor Goethe, que lhe deu grãos de café para estudar.',
-    corpo: 'A agência europeia EFSA considera segura para adultos saudáveis uma quantidade de até 400 miligramas por dia, o que dá uns quatro cafés coados. Crianças, grávidas e quem tem problema de coração precisam de bem menos.',
+    corpo: 'A agência europeia EFSA considera segura para adultos saudáveis uma quantidade de até 400 miligramas por dia, o que dá uns quatro cafés coados. Grávidas e crianças devem ficar abaixo disso, e quem tem problema de coração deve perguntar ao médico.',
     usos: 'Remédios para dor e para bebês prematuros: veja o Contexto Medicinal.',
-    fontes: [wiki('Caffeine'), wiki('Guarana'), wiki('Friedlieb Ferdinand Runge')]
+    fontes: [wiki('Caffeine'), wiki('Guarana'), wiki('Friedlieb Ferdinand Runge'), artigo('cafeína em adultos, grávidas e crianças (2017)', '10.1016/j.fct.2017.04.002')]
   },
   capsaicina: {
     onde: 'Nas pimentas do gênero Capsicum, como malagueta, dedo-de-moça e habanero. O pimentão é da mesma família, e quase não tem.',
     funcao: 'Não é gosto, é sensação: ela liga na boca o sensor que avisa quando algo queima. Por isso a pimenta "esquenta" até um prato frio.',
     quem: 'Christian Bucholz a extraiu em 1816, e John Clough Thresh a purificou em 1876. A ardência é medida pela escala de Scoville.',
-    corpo: 'Se ardeu demais, água não resolve: a capsaicina não se dissolve bem nela. Leite funciona melhor, porque a caseína ajuda a levar a capsaicina embora.',
+    corpo: 'Se ardeu demais, água ajuda pouco, porque a capsaicina não se dissolve bem nela. Leite funciona melhor, até o desnatado, talvez porque a proteína dele leve a capsaicina embora.',
     usos: 'Vira creme e adesivo contra dor de nervo e o spray de pimenta. Para a planta, é defesa: os mamíferos evitam a pimenta, e as aves, que não sentem o ardor, a comem.',
-    fontes: [wiki('Capsaicin')]
+    fontes: [wiki('Capsaicin'), artigo('que bebida apaga o ardor da pimenta (2019)', '10.1016/j.physbeh.2019.05.018')]
   },
   fenilalanina: {
     onde: 'Em carne, ovo, leite, feijão e soja, como parte das proteínas, e no adoçante aspartame.',
     funcao: 'No aspartame, ela se junta a outro aminoácido, o ácido aspártico, e o par engana a língua: é cerca de 200 vezes mais doce que o açúcar.',
     quem: 'James Schlatter descobriu o aspartame por acaso, em 1965. Trabalhava em um remédio para úlcera, lambeu o dedo para virar uma página e sentiu doce.',
-    corpo: 'Para a maioria das pessoas é um aminoácido comum e necessário. Quem tem fenilcetonúria não consegue usá-la e precisa evitá-la.',
-    lei: 'O rótulo de produto com aspartame tem de avisar: "contém fenilalanina".',
-    fontes: [wiki('Aspartame'), wiki('Phenylketonuria')]
+    corpo: 'Para a maioria das pessoas é um aminoácido comum e necessário. Quem tem fenilcetonúria não consegue usá-la direito e precisa controlar, a vida toda, quanto come dela.',
+    lei: 'O rótulo de produto com aspartame tem de avisar, em negrito: "Contém fenilalanina".',
+    fontes: [wiki('Aspartame'), wiki('Phenylketonuria'), fonte('Anvisa: fenilalanina em alimentos', 'https://www.gov.br/anvisa/pt-br/assuntos/alimentos/fenilalanina'), fonte('Anvisa: RDC 727/2022, art. 26 (rótulos)', 'https://antigo.anvisa.gov.br/documents/10181/6503668/(1)RDC_727_2022_COMP.pdf/8167fbac-395a-4189-ab43-024e4d3aa667')]
   },
   frutose: {
     onde: 'Nas frutas, no mel e, ligada à glicose, no açúcar de mesa. Nos Estados Unidos, adoça refrigerantes como xarope de milho.',
@@ -85,7 +85,7 @@ export default {
     quem: 'Heinrich Wackenroder o tirou da cenoura em 1831, e veio dela o nome.',
     corpo: 'Vira vitamina A, na medida do necessário. Um fio de óleo na salada ajuda, porque ele só se dissolve em gordura. Cenoura demais deixa a pele alaranjada, e passa.',
     usos: 'É o que faz a gema ficar amarela e o flamingo, rosa: os bichos não o fabricam, tiram da comida.',
-    fontes: [wiki('Beta-Carotene'), wiki('Carotenoid'), wiki('Carotene')]
+    fontes: [wiki('Beta-Carotene'), wiki('Carotenoid'), wiki('Carotene'), artigo('o betacaroteno como fonte de vitamina A (2010)', '10.3945/jn.109.119024')]
   },
   limoneno: {
     onde: 'Na casca da laranja, do limão e da tangerina: é o óleo que espirra quando se descasca a fruta. Também aromatiza sucos, balas e chicletes.',
@@ -93,7 +93,7 @@ export default {
     quem: 'O nome vem de limão. Quase tudo o que se vende é subproduto das fábricas de suco de laranja, tirado das cascas.',
     corpo: 'É considerado seguro como aroma de alimento. Na pele, o óleo velho, já oxidado pelo ar, pode dar alergia.',
     usos: 'Tira graxa e cola: veja o Contexto Industrial.',
-    fontes: [wiki('Limonene')]
+    fontes: [wiki('Limonene'), artigo('alergia a limoneno oxidado (2022)', '10.1111/cod.13980')]
   },
 
   // Outras inorgânicas
@@ -102,9 +102,9 @@ export default {
     onde: 'Na mandioca-brava, nas sementes de maçã, no caroço do pêssego e na amêndoa amarga, preso dentro de uma molécula de açúcar.',
     funcao: 'Não é tempero, é defesa da planta: quando um bicho morde, a célula se rompe e solta ácido cianídrico.',
     quem: 'Povos indígenas da América do Sul descobriram há milhares de anos como tirar o veneno da mandioca: ralar, espremer, deixar de molho e torrar. Assim nasceram a farinha, o beiju e o tucupi bem cozido.',
-    corpo: 'Mandioca-brava só se come depois desse preparo, e o caldo cru não se bebe. A mandioca de mesa, ou aipim, tem muito menos cianeto, e o cozimento dá conta. Uma semente de maçã engolida inteira não faz mal.',
+    corpo: 'Mandioca-brava só se come depois desse preparo, e o caldo cru não se bebe. A mandioca de mesa, ou aipim, tem muito menos cianeto e se come cozida. Uma semente de maçã engolida inteira não faz mal.',
     usos: 'Extrair ouro e fazer plásticos: veja o Contexto Histórico.',
-    fontes: [wiki('Cassava'), wiki('Cyanide')]
+    fontes: [wiki('Cassava'), wiki('Cyanide'), fonte('Embrapa: cianeto na mandioca, na farinha e no tucupi', 'https://www.infoteca.cnptia.embrapa.br/infoteca/bitstream/doc/409608/1/Doc290.pdf'), fonte('Embrapa: do preparo da farinha ao cianeto', 'https://www.alice.cnptia.embrapa.br/alice/bitstream/doc/1056664/1/LVMandiocacap13.pdf')]
   },
 
   // Outras orgânicas
@@ -123,7 +123,7 @@ export default {
     quem: 'O vinagre aparece sozinho quando vinho ou cerveja ficam abertos: bactérias do ar transformam o álcool em ácido acético. A humanidade o faz de propósito há pelo menos 5 mil anos.',
     corpo: 'O corpo o usa como combustível. Vinagre puro, todo dia, gasta o esmalte dos dentes.',
     usos: 'Matéria-prima de cola, tecido e filme fotográfico: veja o Contexto Histórico.',
-    fontes: [wiki('Acetic acid'), wiki('Vinegar')]
+    fontes: [wiki('Acetic acid'), wiki('Vinegar'), artigo('vinagre e esmalte dos dentes, em laboratório (2014)', '10.7754/clin.lab.2013.130528')]
   },
   'acido-benzoico': {
     onde: 'Em refrigerantes, sucos, molhos e picles. No rótulo, aparece como INS 210 ou como benzoato de sódio, INS 211.',
@@ -139,7 +139,7 @@ export default {
     quem: 'O químico francês Michel Eugène Chevreul o achou na manteiga, no começo do século XIX. O nome vem de "butyrum", manteiga em latim.',
     corpo: 'As bactérias do intestino o fabricam quando comemos fibras, e ele é o principal alimento das células da parede do intestino grosso.',
     usos: 'Combinado com álcoois, o fedor vira perfume: os ésteres dele cheiram a abacaxi e a outras frutas.',
-    fontes: [wiki('Butyric acid')]
+    fontes: [wiki('Butyric acid'), artigo('fibras, bactérias do intestino e butirato (2016)', '10.1038/nrgastro.2016.165')]
   },
   'acido-citrico': {
     onde: 'No limão, na laranja e em quase todo refrigerante, suco em pó, bala e gelatina. No rótulo, é o INS 330.',
@@ -163,7 +163,7 @@ export default {
     quem: 'Carl Wilhelm Scheele o separou do leite azedo em 1780. Em 1856, Louis Pasteur mostrou que quem azeda o leite são micróbios vivos.',
     corpo: 'É digerido e vira energia. Na boca, porém, é ele, feito pelas bactérias da placa, que abre a cárie.',
     usos: 'Milhares deles em fila formam o PLA, o plástico da impressora 3D, que também está na lista.',
-    fontes: [wiki('Lactic acid')]
+    fontes: [wiki('Lactic acid'), artigo('açúcar, bactérias e cárie (2022)', '10.1016/j.jdsr.2022.10.003')]
   },
   'acido-oleico': {
     onde: 'É a principal gordura do azeite. Também está no abacate, nas castanhas, no amendoim e na gordura do porco.',
@@ -171,22 +171,22 @@ export default {
     quem: 'O nome vem de "oleum", azeite em latim.',
     corpo: 'É gordura monoinsaturada. No lugar da gordura saturada, ajuda a baixar o colesterol LDL.',
     usos: 'Faz sabão e cosméticos. As formigas o usam como aviso de morte: a que cheira a ácido oleico é carregada para o lixo do formigueiro, mesmo que esteja viva.',
-    fontes: [wiki('Oleic acid')]
+    fontes: [wiki('Oleic acid'), artigo('baixar o colesterol LDL pela comida (2014)', '10.1097/HCO.0000000000000078')]
   },
   'acido-tartarico': {
     onde: 'Na uva, no vinho e no tamarindo. No rótulo, é o INS 334.',
     funcao: 'Dá o azedo do vinho e o protege de bactérias. O sal dele, o cremor tártaro, firma a clara em neve e entra no fermento em pó.',
-    corpo: 'Quase todo sai pela urina sem ser usado.',
+    corpo: 'Pouco passa para o sangue: só cerca de 12% aparecem na urina. O resto é desmanchado pelas bactérias do intestino grosso.',
     usos: 'Os cristais que às vezes aparecem na rolha ou no fundo da garrafa são dele, e não são defeito nem vidro. Ele também mudou a química: veja o Contexto Histórico.',
-    fontes: [wiki('Tartaric acid')]
+    fontes: [wiki('Tartaric acid'), artigo('ácido tartárico na comida, parecer da agência europeia EFSA (2020)', '10.2903/j.efsa.2020.6030')]
   },
   benzaldeido: {
     onde: 'É o cheiro da amêndoa amarga, da cereja e do marzipã. Aparece em bolos, licores e balas.',
     funcao: 'Só dá aroma, e em quantidade muito pequena: o nariz o percebe com facilidade.',
     quem: 'Foi separado da amêndoa amarga em 1803 pelo farmacêutico francês Martrès. Em 1832, Friedrich Wöhler e Justus von Liebig o fizeram no laboratório.',
-    corpo: 'Na quantidade usada em alimentos, é seguro. A amêndoa amarga crua, não: junto com o cheiro, ela solta cianeto.',
+    corpo: 'Na quantidade usada em alimentos, é seguro. A amêndoa amarga crua, não: junto com o cheiro, ela solta cianeto. Respirar é outra história: em cigarros eletrônicos, este aroma machucou células em testes de laboratório.',
     usos: 'Perfumes, corantes e remédios. O cheiro também espanta abelhas.',
-    fontes: [wiki('Benzaldehyde')]
+    fontes: [wiki('Benzaldehyde'), artigo('segurança do benzaldeído (2006)', '10.1080/10915810600716612'), artigo('aromas em cigarros eletrônicos (2021)', '10.1016/j.pharmthera.2021.107838')]
   },
   'butanoato-etila': {
     onde: 'É parte do cheiro do abacaxi, da manga e do suco de laranja.',
@@ -199,32 +199,32 @@ export default {
     onde: 'É o cheiro e o ardor da canela: mais da metade do óleo da casca é cinamaldeído. Aparece em chicletes, doces e bebidas.',
     funcao: 'Aroma e uma ardência leve, que aquece a boca.',
     quem: 'Jean-Baptiste Dumas e Eugène Péligot o separaram do óleo de canela em 1834. Vinte anos depois, Luigi Chiozza o fez no laboratório.',
-    corpo: 'Na quantidade da comida, é seguro. O óleo puro queima a pele e a boca. O "desafio da canela" é perigoso por outro motivo: o pó seco entra no pulmão.',
+    corpo: 'Na quantidade da comida, é seguro. O óleo puro queima a pele e a boca. O "desafio da canela" é perigoso por outro motivo: o pó seco entra no pulmão. E respirar o aroma também não é bom: em cigarros eletrônicos, ele foi o que mais machucou células em testes de laboratório.',
     usos: 'Protege plantas de fungos e metais da corrosão.',
-    fontes: [wiki('Cinnamaldehyde')]
+    fontes: [wiki('Cinnamaldehyde'), artigo('aromas em cigarros eletrônicos (2021)', '10.1016/j.pharmthera.2021.107838')]
   },
   eugenol: {
     onde: 'É o cheiro do cravo-da-índia. Também está na canela, na noz-moscada, no manjericão e no louro.',
     funcao: 'Dá aroma e uma leve dormência na língua. Ajuda a conservar, porque atrapalha bactérias.',
     corpo: 'Na quantidade do tempero, é seguro. O óleo puro irrita e, engolido, pode atacar o fígado.',
     usos: 'Dor de dente: veja o Contexto Medicinal. Também já foi matéria-prima da vanilina.',
-    fontes: [wiki('Eugenol')]
+    fontes: [wiki('Eugenol'), artigo('óleo de cravo e o fígado de uma criança (1992)', '10.1097/00001721-199210000-00025')]
   },
   mentol: {
     onde: 'Na hortelã-pimenta e, por causa dela, em balas, chicletes, pasta de dente e chá.',
     funcao: 'Dá a sensação de gelado sem esfriar nada: ele aciona os sensores de frio da boca.',
     quem: 'O Japão já o tirava da hortelã antes da ciência europeia. Hoje boa parte é feita em fábrica: o jeito de produzir só a forma que refresca rendeu a Ryoji Noyori parte do Nobel de Química de 2001.',
-    corpo: 'Em bala e chá, é seguro. Puro, irrita.',
+    corpo: 'Em bala e chá, é seguro. Puro, irrita. Respirar é outra história: em cigarros eletrônicos, este aroma machucou células em testes de laboratório.',
     usos: 'Pomadas e pastilhas: veja o Contexto Medicinal. Em cigarros, disfarça a irritação da fumaça e facilita começar a fumar.',
-    fontes: [wiki('Menthol')]
+    fontes: [wiki('Menthol'), artigo('hortelã-pimenta e mentol: usos e segurança (2024)', '10.1080/10408398.2023.2296991'), artigo('aromas em cigarros eletrônicos (2021)', '10.1016/j.pharmthera.2021.107838')]
   },
   vanilina: {
     onde: 'É o aroma principal da baunilha. Quase toda a "baunilha" de sorvetes, bolos e biscoitos é vanilina de fábrica, e não da fava.',
     funcao: 'Dá aroma doce e disfarça amargos, como no chocolate.',
     quem: 'Vem da fava de uma orquídea do México, que os totonacas já cultivavam. Em 1841, na ilha da Reunião, Edmond Albius, um menino escravizado de 12 anos, descobriu como polinizar a flor à mão. Sem isso, não haveria baunilha fora do México.',
-    corpo: 'Na quantidade da comida, é segura.',
+    corpo: 'Na quantidade da comida, é segura. Respirar é outra história: em cigarros eletrônicos, este aroma machucou células em testes de laboratório.',
     usos: 'Já foi feita de eugenol do cravo e de sobras da fabricação de papel: veja o Contexto Histórico.',
-    fontes: [wiki('Vanillin'), wiki('Vanilla')]
+    fontes: [wiki('Vanillin'), wiki('Vanilla'), artigo('aromas em cigarros eletrônicos (2021)', '10.1016/j.pharmthera.2021.107838')]
   },
 
   // Óxidos
@@ -233,17 +233,17 @@ export default {
     onde: 'Em vinhos, frutas secas e sucos. No rótulo, aparece como INS 220 ou com os sais dele, os sulfitos.',
     funcao: 'Conserva. Impede que o damasco e a uva-passa escureçam e que bactérias estraguem o vinho.',
     quem: 'Os romanos já queimavam velas de enxofre dentro das vasilhas vazias de vinho, para que ele não virasse vinagre. O gás que sai da queima é este.',
-    corpo: 'A maioria das pessoas não sente nada nas quantidades permitidas. Quem tem asma pode ter crise com os sulfitos.',
+    corpo: 'A maioria das pessoas não sente nada nas quantidades permitidas. Entre quem tem asma, de 3 a 10% reagem aos sulfitos, às vezes com crise forte.',
     usos: 'No ar é poluente: veja o Contexto Ambiental.',
-    fontes: [wiki('Sulfur'), wiki('Sulfur dioxide')]
+    fontes: [wiki('Sulfur'), wiki('Sulfur dioxide'), artigo('reações a sulfitos (2009)', '10.1111/j.1365-2222.2009.03362.x')]
   },
   'dioxido-titanio': {
-    onde: 'Já deu o branco de balas, chicletes, coberturas e cápsulas. No rótulo, é o INS 171.',
+    onde: 'Dá o branco de balas, chicletes, coberturas e cápsulas. No rótulo, é o INS 171.',
     funcao: 'Só pinta: não alimenta, não conserva e não tem gosto.',
-    corpo: 'Os especialistas discordam. Em 2021 a agência europeia EFSA concluiu que não dava mais para garantir que é seguro na comida, porque não podia descartar dano ao DNA. O Reino Unido e o Canadá olharam os mesmos estudos e não o proibiram.',
+    corpo: 'Os especialistas discordam. Em 2021 a agência europeia EFSA concluiu que não dava mais para garantir que é seguro na comida, porque não podia descartar dano ao DNA. O Reino Unido, o Canadá e o comitê de aditivos da FAO e da OMS também reviram os estudos e não viram motivo para proibir.',
     usos: 'É o branco das tintas e do protetor solar: veja o Contexto Industrial.',
-    lei: 'A França o proibiu nos alimentos em 2020, e a União Europeia, em 2022.',
-    fontes: [wiki('Titanium dioxide')]
+    lei: 'A França o proibiu nos alimentos em 2020, e a União Europeia, em 2022. No Brasil ele continua permitido: em 2024 a Anvisa revisou os estudos e concluiu que eles não apontam risco no uso em alimentos.',
+    fontes: [wiki('Titanium dioxide'), artigo('dióxido de titânio na comida, parecer da agência europeia EFSA (2021)', '10.2903/j.efsa.2021.6585'), fonte('Anvisa: nota técnica 18/2024 (dióxido de titânio em alimentos)', 'https://www.gov.br/anvisa/pt-br/assuntos/noticias-anvisa/2024/NOTATCNICAN18_2024_SEI_GEARE_GGALI_DIRE2_ANVISA.pdf')]
   },
 
   // Polímeros
@@ -269,9 +269,9 @@ export default {
   'cloreto-calcio': {
     onde: 'Em queijos, picles, legumes em conserva, isotônicos e água mineral com sais acrescentados. No rótulo, é o INS 509.',
     funcao: 'Ajuda o leite pasteurizado a coalhar e deixa o picles crocante, porque o cálcio amarra as paredes das células do vegetal.',
-    corpo: 'O cálcio é bem aproveitado. O sal puro, seco, queima a boca: puxa água e esquenta ao se dissolver.',
+    corpo: 'Nas quantidades usadas em alimentos, é seguro, e o cálcio é bem aproveitado. O sal puro, seco, queima a boca: puxa água e esquenta ao se dissolver.',
     usos: 'Cozinheiros o usam para fazer bolinhas que estouram na boca, as "esferas" da cozinha molecular. Fora da cozinha, seca o ar e derrete neve: veja o Contexto Histórico.',
-    fontes: [wiki('Calcium chloride')]
+    fontes: [wiki('Calcium chloride'), artigo('cloretos na comida, parecer da agência europeia EFSA (2019)', '10.2903/j.efsa.2019.5751')]
   },
   'cloreto-sodio': {
     onde: 'Em quase tudo: pão, queijo, embutidos, molhos e salgadinhos. Muito do sal que comemos já vem na comida pronta, e não do saleiro.',

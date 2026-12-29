@@ -295,7 +295,7 @@ export default {
     usos: 'É o aditivo do radiador do carro e metade da receita do PET, das garrafas e do poliéster.',
     porque: 'Os dois OH se agarram à água e atrapalham a formação do gelo. A mistura também demora mais a ferver.',
     impactos: 'Desmancha-se em poucas semanas na água e no solo, mas gasta o oxigênio do rio.',
-    cuidados: 'É muito venenoso e tem gosto doce, o que atrai crianças, cães e gatos. Guarde fechado, no alto, e limpe na hora o que pingar do carro.',
+    cuidados: 'É muito venenoso e tem gosto doce, o que atrai crianças e cachorros. Guarde fechado, no alto, e limpe na hora o que pingar do carro.',
     fontes: [wiki('Ethylene glycol')]
   },
   fenol: {

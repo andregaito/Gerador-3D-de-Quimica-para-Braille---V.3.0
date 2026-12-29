@@ -23,7 +23,7 @@ export default {
     quem: 'A história começa em uma tinta. O azul da Prússia, de 1706, virou o ponto de partida: Pierre Macquer mostrou em 1752 que ele se partia em ferro e em um ácido, e Carl Wilhelm Scheele o preparou em 1782. Daí o nome antigo, ácido prússico.',
     historia: 'Ele derrubou uma ideia de Lavoisier, a de que todo ácido tem oxigênio. Em 1787, Claude Louis Berthollet mostrou que este não tinha.',
     usos: 'É matéria-prima de náilon e de acrílico, e dele se faz o cianeto que separa o ouro nas minas.',
-    cuidados: 'É dos venenos mais rápidos que se conhecem: impede a célula de usar o oxigênio. Só existe em fábricas com sensores e treinamento.',
+    cuidados: 'É muito venenoso: impede a célula de usar o oxigênio. Só existe em fábricas com sensores e treinamento.',
     curiosidade: 'Muitas plantas o fazem para se defender. É por isso que a mandioca-brava precisa ser ralada, prensada e cozida antes de virar farinha. E algumas pessoas não sentem o cheiro de amêndoa amarga que ele tem, por causa dos genes.',
     fontes: [wiki('Hydrogen cyanide'), wiki('Cyanide'), wikiPt('Mandioca')]
   },

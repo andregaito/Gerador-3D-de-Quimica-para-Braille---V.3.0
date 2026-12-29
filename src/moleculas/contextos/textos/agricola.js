@@ -350,20 +350,20 @@ export default {
   'nitrato-potassio': {
     uso: 'Antes de ser adubo foi pólvora: o salitre era raspado de cavernas e juntado em montes de esterco. Hoje é vendido como NPK 13-0-44 para estufas, frutas e hortaliças.',
     funcao: 'Dá dois nutrientes de uma vez, nitrogênio e potássio, e se dissolve bem, o que é ideal para a água do gotejamento.',
-    impactos: 'Como todo nitrato, o que sobra desce para a água. É também produto que alimenta o fogo: não se guarda perto de combustível.',
-    alternativas: 'É mais caro do que juntar ureia e cloreto de potássio, mas vale a pena em frutas, flores e hortaliças que não toleram cloro.',
+    impactos: 'Como todo nitrato, o que sobra desce para a água dos poços. Beber água com nitrato demais faz mal, sobretudo a bebês. É também produto que alimenta o fogo: não se guarda perto de combustível.',
+    alternativas: 'Juntar ureia e cloreto de potássio sai mais barato, mas o cloreto leva cloro. O nitrato custa mais e vale a pena em frutas, flores e hortaliças que não toleram cloro.',
     usos: 'Conserva de carnes (aditivo E252), creme dental para dentes sensíveis e sal derretido em usinas solares. Foi a base da pólvora: veja o Contexto Bélico.',
     fecho: 'fertilizante',
-    fontes: [wiki('Potassium nitrate')]
+    fontes: [wiki('Potassium nitrate'), F.fertirrigacao, F.nitratoPocos, fonte('Agrolink: nitrato de potássio', 'https://www.agrolink.com.br/fertilizantes/adubacao-mineral/nitrato-de-potassio---caracteristicas-e-manejo-do-adubo_495495.html')]
   },
   'nitrato-sodio': {
     uso: 'É o salitre do Chile, tirado do deserto do Atacama. A exploração para exportar começou em 1831, e as jazidas foram um dos motivos da Guerra do Pacífico (1879 a 1884), em que o Chile tomou terras da Bolívia e do Peru.',
     funcao: 'Fornece nitrogênio que se dissolve na hora, pronto para a raiz absorver, sem acidificar o solo.',
-    impactos: 'O nitrato que sobra desce para a água, e o sódio, em excesso, endurece a terra e salga o solo.',
+    impactos: 'O nitrato que sobra desce para a água dos poços, e beber água com nitrato demais faz mal, sobretudo a bebês. O sódio, em excesso, endurece a terra e salga o solo.',
     alternativas: 'Os adubos feitos com amônia do processo Haber-Bosch tomaram o lugar dele nos anos 1940, porque são mais baratos. Hoje vale em poucos casos, como o de culturas que pedem nitrogênio rápido.',
     usos: 'Conserva carnes curadas (é o aditivo E251) e, derretido, guarda o calor do sol em usinas solares. Também fez pólvora e explosivos: veja o Contexto Bélico.',
     fecho: 'fertilizante',
-    fontes: [wiki('Sodium nitrate'), F.haber]
+    fontes: [wiki('Sodium nitrate'), F.haber, fonte('Embrapa: fertirrigação, tabela de adubos', 'https://www.infoteca.cnptia.embrapa.br/infoteca/bitstream/doc/144914/1/Fertirrigacao.pdf'), F.nitratoPocos, artigo('nitrato na água de beber e saúde (2018)', '10.3390/ijerph15071557')]
   },
   'sulfato-calcio': {
     uso: 'No século XVIII o pastor alemão Johann Friedrich Mayer espalhou a ideia de adubar o campo com gesso. No Brasil o gesso agrícola é usado no Cerrado, onde a terra mais funda tem alumínio demais.',

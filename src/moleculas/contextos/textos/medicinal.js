@@ -21,7 +21,7 @@ export default {
     quem: 'O corpo chegou antes da indústria: um tipo de glóbulo branco, o neutrófilo, produz ácido hipocloroso com a enzima mieloperoxidase para matar o que engoliu.',
     riscos: 'A solução dura pouco: com luz e calor, volta a ser água salgada. Água sanitária é produto de limpeza, e não remédio: não se passa em ferida.',
     usos: 'É o que desinfeta a água clorada: veja o Contexto Histórico.',
-    fontes: [wiki('Hypochlorous acid')]
+    fontes: [wiki('Hypochlorous acid'), artigo('a enzima do neutrófilo que faz ácido hipocloroso (2005)', '10.1189/jlb.1204697'), artigo('ácido hipocloroso em feridas (2020)', '10.12968/jowc.2020.29.Sup10a.S4')]
   },
 
   // Bases inorgânicas
@@ -41,7 +41,7 @@ export default {
     quem: 'Em 1829, o médico James Murray usou uma magnésia líquida para tratar a dor de estômago do governador da Irlanda. Em 1872, Charles Henry Phillips criou o nome leite de magnésia para a sua suspensão.',
     riscos: 'Em excesso, dá diarreia, tira potássio do corpo e causa cãibras. Quem tem doença nos rins pode acumular magnésio no sangue.',
     usos: 'Neutraliza esgoto ácido de indústria e segura o fogo em fios e telhas: aquecido, solta água e esfria a chama. Na natureza, é o mineral brucita.',
-    fontes: [wiki('Magnesium hydroxide')]
+    fontes: [wiki('Magnesium hydroxide'), artigo('magnésio contra o intestino preso (2021)', '10.3390/nu13020421')]
   },
 
   // Bases nitrogenadas
@@ -51,7 +51,7 @@ export default {
     age: 'No DNA ela se prende à timina por duas ligações de hidrogênio, e no RNA, à uracila. Remédios a imitam para enganar vírus: o remdesivir, usado contra coronavírus, é parente da adenosina, a unidade que leva a adenina, e trava a enzima que copia o vírus.',
     quem: 'Albrecht Kossel lhe deu o nome em 1885. Vem do grego "aden", glândula, porque a amostra saiu do pâncreas.',
     usos: 'Livros antigos a chamam de vitamina B4, mas ela não é vitamina: o nosso corpo a fabrica.',
-    fontes: [wiki('Adenine'), wiki('Nucleoside analogue')]
+    fontes: [wiki('Adenine'), wiki('Nucleoside analogue'), artigo('como o remdesivir trava a cópia do coronavírus (2020)', '10.1126/science.abc1560')]
   },
   citosina: {
     serve: 'É uma das quatro letras do DNA e do RNA, e forma par com a guanina.',
@@ -59,7 +59,7 @@ export default {
     quem: 'Albrecht Kossel e Albert Neumann a encontraram em 1894 no timo de bezerros. A citarabina nasceu de substâncias achadas em uma esponja do mar do Caribe, foi sintetizada em 1959 e liberada nos Estados Unidos em 1969.',
     riscos: 'A citarabina também atinge células sadias que se dividem depressa: derruba a medula óssea, onde o sangue é feito, e dá vômito e diarreia.',
     usos: 'A célula põe um grupo metila em algumas citosinas. Essas marcas ajudam a ligar e desligar genes sem mudar as letras do DNA.',
-    fontes: [wiki('Cytosine'), wiki('Cytarabine')]
+    fontes: [wiki('Cytosine'), wiki('Cytarabine'), artigo('remédios do mar contra o câncer (2020)', '10.3390/md18120619')]
   },
   guanina: {
     serve: 'É uma das quatro letras do DNA e do RNA, e no DNA forma par com a citosina.',
@@ -67,33 +67,33 @@ export default {
     quem: 'Julius Bodo Unger a isolou em 1844 do guano, o excremento de aves marinhas usado como adubo. O aciclovir é dos anos 1970, de Howard Schaeffer. Gertrude Elion, que trabalhou nele, ganhou o Nobel de Medicina de 1988.',
     riscos: 'O aciclovir pode dar enjoo e diarreia e, na veia, prejudicar os rins. Em quem tem as defesas baixas, o vírus pode ficar resistente.',
     usos: 'Cristais de guanina dão o brilho perolado de xampus, sombras e esmaltes.',
-    fontes: [wiki('Guanine'), wiki('Aciclovir')]
+    fontes: [wiki('Guanine'), wiki('Aciclovir'), artigo('como o aciclovir age, por Gertrude Elion (1982)', '10.1016/0002-9343(82)90055-9')]
   },
   timina: {
     serve: 'É uma das quatro letras do DNA, e forma par com a adenina. No RNA, quem fica no lugar dela é a uracila.',
     age: 'O AZT (zidovudina), o primeiro remédio contra o HIV, imita a timidina, a unidade que leva a timina. A enzima do vírus o usa por engano ao copiar o material genético, e a cópia para no meio.',
     quem: 'Albrecht Kossel e Albert Neumann a isolaram em 1893 do timo de bezerros, e daí vem o nome. Jerome Horwitz fez o AZT em 1964, e os Estados Unidos o aprovaram contra a aids em 20 de março de 1987.',
     riscos: 'A luz ultravioleta do sol pode grudar duas timinas vizinhas, o que entorta o DNA e atrapalha a célula. O AZT pode causar anemia e fraqueza nos músculos.',
-    usos: 'Entre 1994 e 1999, o AZT foi o principal jeito de evitar que a mãe passasse o HIV para o bebê.',
-    fontes: [wiki('Thymine'), wiki('Zidovudine')]
+    usos: 'Em 1994, um estudo mostrou que o AZT cortava em dois terços a passagem do HIV da mãe para o bebê, e até 1999 ele foi o principal jeito de evitar isso.',
+    fontes: [wiki('Thymine'), wiki('Zidovudine'), artigo('AZT para a mãe e o bebê (1994)', '10.1056/NEJM199411033311801'), artigo('os primeiros remédios contra o HIV (2010)', '10.1126/scitranslmed.3000749')]
   },
   uracila: {
     serve: 'É uma das quatro letras do RNA, a molécula que leva as instruções do DNA para a célula fabricar proteínas. No DNA, quem ocupa o lugar dela é a timina.',
-    age: 'O remédio fluoruracila, usado contra o câncer, é uma uracila com um átomo de flúor. A célula do tumor a confunde com a verdadeira, e a fabricação do RNA trava.',
+    age: 'O remédio fluoruracila, usado contra o câncer, é uma uracila com um átomo de flúor. Dentro da célula, ele trava a enzima que fabrica a timina, e sem timina o tumor não copia o DNA. Ele também entra no RNA e o estraga.',
     quem: 'O químico alemão Robert Behrend criou o nome em 1885, ao tentar fazer derivados do ácido úrico. Alberto Ascoli a encontrou em 1900, em leveduras.',
     usos: 'Derivados da uracila também são herbicidas, usados em lavouras como algodão, beterraba e soja.',
-    fontes: [wiki('Uracil')]
+    fontes: [wiki('Uracil'), artigo('como a fluoruracila age (1988)', '10.1200/JCO.1988.6.10.1653')]
   },
 
   // Biomoléculas
 
   'acido-glutamico': {
-    serve: 'É a peça mais comum das proteínas e o principal mensageiro que acorda os neurônios.',
-    age: 'O neurônio solta glutamato, o vizinho recebe e fica mais ativo. A memória e o aprendizado dependem disso. Outra enzima tira dele um pedaço e faz o GABA, que acalma o cérebro.',
+    serve: 'É uma das peças mais comuns das proteínas e o principal mensageiro que acorda os neurônios.',
+    age: 'O neurônio solta glutamato, o vizinho recebe e fica mais ativo. A memória e o aprendizado dependem disso. Uma enzima tira dele um pedaço e faz o GABA, que acalma o cérebro.',
     quem: 'O químico alemão Karl Heinrich Ritthausen o separou do glúten do trigo em 1866. Daí vem o nome.',
     riscos: 'Depois de um AVC, o glutamato sobra em volta dos neurônios e pode matá-los por excesso de estímulo.',
     usos: 'Dá o gosto umami da comida: veja o Contexto Alimentar.',
-    fontes: [wiki('Glutamic acid'), wiki('Glutamate (neurotransmitter)')]
+    fontes: [wiki('Glutamic acid'), wiki('Glutamate (neurotransmitter)'), artigo('o glutamato no AVC (1999)', '10.1016/s0033-0620(99)70002-2')]
   },
   adrenalina: {
     serve: 'É o hormônio do susto: prepara o corpo para lutar ou fugir. Como remédio, salva vidas na reação alérgica grave (anafilaxia) e na parada cardíaca.',
@@ -110,7 +110,7 @@ export default {
     quem: 'O alemão Adolph Strecker a fez no laboratório em 1850. Hoje se sabe que ela é um dos aminoácidos mais comuns das proteínas.',
     riscos: 'Um exame de sangue comum, o ALT ou TGP, mede a enzima que mexe com a alanina. Se ela sobe, pode ser sinal de que o fígado está machucado.',
     usos: 'É ótima para ver a quiralidade: a L-alanina e a D-alanina têm os mesmos átomos, mas uma é o espelho da outra, e o corpo só usa a L nas proteínas.',
-    fontes: [wiki('Alanine')]
+    fontes: [wiki('Alanine'), artigo('a alanina entre o músculo e o fígado (2019)', '10.1172/JCI131931')]
   },
   cafeina: {
     serve: 'Tira o sono e aumenta a atenção. Na medicina, ajuda bebês prematuros a respirar e entra em comprimidos para dor de cabeça.',
@@ -134,7 +134,7 @@ export default {
     age: 'Duas cisteínas se ligam pelos átomos de enxofre e formam uma ponte, a ligação dissulfeto, que segura a proteína no formato certo. É o que dá firmeza à queratina do cabelo.',
     quem: 'O químico alemão Eugen Baumann a obteve em 1884, a partir da cistina, que é feita de duas cisteínas. O nome vem do grego para bexiga, porque a cistina foi achada na urina.',
     usos: 'Entra na massa de pão como aditivo, o E920, e ajuda a dar cheiro de carne a alimentos. A maior parte vem de penas de aves e pelos de porco; uma parte já é feita por bactérias.',
-    fontes: [wiki('Cysteine')]
+    fontes: [wiki('Cysteine'), artigo('usos da acetilcisteína (2021)', '10.2174/1570159X19666201230144109')]
   },
   colesterol: {
     serve: 'Dá firmeza às membranas das células e é matéria-prima da vitamina D, da bile e de hormônios como o cortisol, a testosterona e o estradiol. O corpo fabrica quase tudo de que precisa.',
@@ -142,14 +142,14 @@ export default {
     quem: 'François Poulletier de la Salle o achou em pedras da vesícula em 1769, e Michel Eugène Chevreul lhe deu nome em 1815. O estudo dele rendeu o Nobel a Konrad Bloch e Feodor Lynen (1964) e a Michael Brown e Joseph Goldstein (1985).',
     riscos: 'LDL alta por muito tempo aumenta o risco de infarto e AVC. Alimentação, exercício e, quando o médico indica, as estatinas baixam esse número.',
     usos: 'Derivados dele foram os primeiros cristais líquidos conhecidos, em 1888.',
-    fontes: [wiki('Cholesterol'), wiki('Liquid crystal')]
+    fontes: [wiki('Cholesterol'), wiki('Liquid crystal'), artigo('a LDL causa aterosclerose (2017)', '10.1093/eurheartj/ehx144')]
   },
   desoxirribose: {
     serve: 'É o açúcar do DNA: com o fosfato, forma os dois corrimões da escada em que a informação da vida está escrita.',
     age: 'O nome diz tudo: é a ribose sem um oxigênio. Sem ele, o DNA fica muito mais estável que o RNA e aguenta guardar a informação por anos, e até por milhares de anos em fósseis.',
     quem: 'Phoebus Levene a identificou em 1929, nos Estados Unidos.',
     usos: 'Remédios contra vírus imitam a desoxirribose com um defeito: falta o ponto de encaixe do próximo pedaço. O vírus usa a peça errada, e a cópia do DNA para.',
-    fontes: [wiki('Deoxyribose'), wiki('Nucleoside analogue')]
+    fontes: [wiki('Deoxyribose'), wiki('Nucleoside analogue'), artigo('remédios contra o HIV que imitam peças do DNA (2016)', '10.2174/1389200217666151210141903')]
   },
   dopamina: {
     serve: 'É mensageira do cérebro: participa do movimento, da atenção, da motivação e do aprendizado. Na UTI, aplicada na veia, ajuda a tratar pressão muito baixa.',
@@ -158,7 +158,7 @@ export default {
     riscos: 'No Parkinson morrem as células que a produzem, e o movimento fica lento e trêmulo. Ela não passa do sangue para o cérebro; quem passa é a L-DOPA, que lá dentro vira dopamina. Drogas como a cocaína a acumulam entre as células e causam dependência.',
     usos: 'Oxidada, vira polidopamina, uma cola parecida com a dos mexilhões, que reveste quase qualquer superfície. A casca da banana escurece por reação parecida.',
     lei: 'A injeção é de uso hospitalar.',
-    fontes: [wiki('Dopamine')]
+    fontes: [wiki('Dopamine'), artigo('a L-DOPA no Parkinson (2015)', '10.1002/mds.26120')]
   },
   estradiol: {
     serve: 'É o principal hormônio feminino: comanda o ciclo menstrual, a ovulação e as mudanças da puberdade, e protege os ossos. Homens também o produzem, em menor quantidade. Como remédio, é usado na menopausa.',
@@ -167,15 +167,15 @@ export default {
     riscos: 'Como remédio, aumenta o risco de trombose e, conforme o caso, de câncer de mama e do endométrio. Por isso precisa de acompanhamento.',
     usos: 'O corpo o fabrica a partir da testosterona: a diferença entre as duas moléculas é pequena, e o efeito é enorme.',
     lei: 'No Brasil, os remédios com estradiol são vendidos com receita médica.',
-    fontes: [wiki('Estradiol')]
+    fontes: [wiki('Estradiol'), artigo('hormônios na menopausa, posição da sociedade norte-americana (2022)', '10.1097/GME.0000000000002028')]
   },
   fenilalanina: {
     serve: 'É um aminoácido essencial: o corpo não o fabrica e precisa dele para montar proteínas. Uma enzima o transforma em tirosina, de onde saem a dopamina e a adrenalina.',
     age: 'Quem nasce com fenilcetonúria não tem essa enzima funcionando. A fenilalanina se acumula no sangue e prejudica o cérebro que está se formando.',
     quem: 'O médico norueguês Ivar Asbjørn Følling descobriu a fenilcetonúria em 1934. A dieta que a controla foi descrita em 1954, e no começo dos anos 1960 Robert Guthrie criou o teste com o sangue do recém-nascido.',
-    riscos: 'Sem tratamento, a fenilcetonúria causa deficiência intelectual e convulsões. Com dieta pobre em fenilalanina desde os primeiros dias, e para a vida toda, a criança se desenvolve bem. Ela atinge cerca de 1 em cada 12 mil bebês.',
+    riscos: 'Sem tratamento, a fenilcetonúria causa deficiência intelectual e convulsões. Com dieta pobre em fenilalanina desde os primeiros dias, e para a vida toda, a criança se desenvolve bem. No mundo, a doença atinge cerca de 1 em cada 24 mil bebês, e o número muda muito de um país para outro: 1 em 4.500 na Itália e 1 em 125 mil no Japão.',
     usos: 'Faz parte do adoçante aspartame, e por isso quem tem fenilcetonúria não pode usá-lo.',
-    fontes: [wiki('Phenylketonuria')]
+    fontes: [wiki('Phenylketonuria'), artigo('a fenilcetonúria no mundo (2020)', '10.1016/j.ajhg.2020.06.006')]
   },
   frutose: {
     serve: 'É o açúcar das frutas e do mel e serve de energia. Está também no açúcar de mesa, ligada à glicose.',
@@ -183,14 +183,14 @@ export default {
     quem: 'O químico francês Augustin-Pierre Dubrunfaut a descobriu em 1847, e o inglês William Allen Miller lhe deu o nome em 1857.',
     riscos: 'Em excesso, a frutose está ligada a obesidade e a gordura alta no sangue, como apontou a agência europeia EFSA em 2022. E há quem a absorva mal: ela fermenta no intestino e dá gases e diarreia.',
     usos: 'É o mais doce dos açúcares naturais e adoça refrigerantes na forma de xarope de milho. Quente, parece menos doce.',
-    fontes: [wiki('Fructose')]
+    fontes: [wiki('Fructose'), artigo('açúcares na comida, parecer da agência europeia EFSA (2022)', '10.2903/j.efsa.2022.7074')]
   },
   glicina: {
     serve: 'É o menor dos aminoácidos e forma cerca de um terço do colágeno, a proteína da pele, dos ossos e dos tendões. No sistema nervoso, funciona como freio.',
     age: 'Na medula espinhal e na base do cérebro, ela avisa o neurônio vizinho para não disparar: é um neurotransmissor inibitório.',
     quem: 'Henri Braconnot a obteve em 1820, tratando gelatina com ácido sulfúrico, e a chamou de "açúcar de gelatina". O nome de hoje foi sugerido por Berzelius, do grego para doce.',
     usos: 'Realça o sabor dos alimentos, como aditivo E640, e entra na fabricação do herbicida glifosato.',
-    fontes: [wiki('Glycine')]
+    fontes: [wiki('Glycine'), artigo('o papel da glicina no corpo (2013)', '10.1007/s00726-013-1493-1')]
   },
   glicose: {
     serve: 'É o combustível principal das células, e o cérebro depende dela. No hospital, o soro glicosado repõe água e energia pela veia, e o soro de reidratação, com glicose e sais, salva quem perde água com diarreia.',
@@ -233,7 +233,7 @@ export default {
     quem: 'William Miller criou o nome inglês "sucrose" em 1857, e Marcellin Berthelot, o francês "saccharose", em 1860. Fazer a molécula no laboratório demorou: Raymond Lemieux e George Huber conseguiram em 1953.',
     riscos: 'Em excesso, está ligada a obesidade e diabetes tipo 2. Na boca, a bactéria Streptococcus mutans a transforma em ácido, que ataca o dente, e em uma cola que prende a placa. É o único açúcar da comida que vira essa cola.',
     usos: 'Conserva geleias, porque tira a água de que os micróbios precisam, e é a base de balas e doces.',
-    fontes: [wiki('Sucrose')]
+    fontes: [wiki('Sucrose'), artigo('açúcares na comida, parecer da agência europeia EFSA (2022)', '10.2903/j.efsa.2022.7074'), artigo('como o açúcar vira a cola da placa do dente (2022)', '10.1016/j.jdsr.2022.10.003')]
   },
   serotonina: {
     serve: 'Regula humor, sono, apetite e dor. Cerca de 90% dela é feita no intestino, onde controla os movimentos da digestão.',
@@ -241,7 +241,7 @@ export default {
     quem: 'O italiano Vittorio Erspamer estudou em 1935 uma substância do intestino, que chamou de enteramina. Em 1948 Maurice Rapport, Arda Green e Irvine Page acharam no sangue a serotonina. Em 1952 se viu que eram a mesma.',
     riscos: 'Em excesso, em geral pela mistura de remédios, causa a síndrome serotoninérgica, com agitação, febre e tremor, que pode matar. Por isso não se misturam antidepressivos por conta própria.',
     usos: 'Está no veneno de vespas e nos pelos da urtiga: é parte do motivo de arder.',
-    fontes: [wiki('Serotonin')]
+    fontes: [wiki('Serotonin'), artigo('a serotonina no corpo inteiro (2009)', '10.1146/annurev.med.60.042307.110802')]
   },
   testosterona: {
     serve: 'Hormônio que engrossa a voz e faz crescer pelos, músculos e ossos. Mulheres também a produzem, em quantidade bem menor. Como remédio, repõe a falta do hormônio (hipogonadismo).',
@@ -258,7 +258,7 @@ export default {
     quem: 'Frederick Hopkins o isolou em 1901 da caseína, a proteína do leite. O nome vem da tripsina, a enzima que ele usou.',
     riscos: 'Suplemento também pode fazer mal. Em 1989, lotes de um fabricante japonês foram ligados a uma doença que atingiu mais de 1.500 pessoas nos Estados Unidos e matou pelo menos 37.',
     usos: 'Está no chocolate, na aveia, no leite, nos ovos, no peixe e na soja. Que o peru da ceia dá sono por causa dele é mito: o peru tem tanto quanto as outras carnes, e o sono combina mais com a refeição farta.',
-    fontes: [wiki('Tryptophan')]
+    fontes: [wiki('Tryptophan'), artigo('a doença ligada ao triptofano em 1989 (1991)', '10.1177/106002809102501116')]
   },
   'vitamina-a': {
     serve: 'Faz a visão funcionar, sobretudo no escuro, e ajuda no crescimento e nas defesas do corpo.',
@@ -273,9 +273,9 @@ export default {
     serve: 'Ajuda a montar o colágeno da pele, das gengivas e dos vasos, a absorver ferro e a defender o corpo. Quem fica meses sem ela tem escorbuto: cansaço, gengiva que sangra e feridas que não fecham.',
     age: 'Entrega elétrons às enzimas que amarram as fibras do colágeno e neutraliza radicais livres. Quase todo animal fabrica a sua; nós não, porque o gene da enzima GULO se estragou na evolução.',
     quem: 'Em 1747 o médico James Lind comparou tratamentos em marinheiros doentes e viu que laranja e limão curavam o escorbuto. Albert Szent-Györgyi isolou a substância entre 1928 e 1932 e ganhou o Nobel de Medicina de 1937; Norman Haworth, que descobriu a estrutura, dividiu o de Química no mesmo ano.',
-    riscos: 'Não evita resfriado, só encurta um pouco. Em excesso dá dor de barriga e aumenta o risco de pedra nos rins em quem tem tendência.',
+    riscos: 'Não evita resfriado na maioria das pessoas. Tomada todo dia, encurta um pouco a doença; começar só depois dos sintomas não mostrou efeito certo. Em excesso dá dor de barriga e aumenta o risco de pedra nos rins em quem tem tendência.',
     usos: 'É o antioxidante E300 dos alimentos: veja o Contexto Alimentar.',
-    fontes: [wiki('Vitamin C')]
+    fontes: [wiki('Vitamin C'), artigo('vitamina C e resfriado, revisão Cochrane (2013)', '10.1002/14651858.CD000980.pub4')]
   },
 
   // Complexos de coordenação
@@ -287,7 +287,7 @@ export default {
     riscos: 'Pode prejudicar os rins e a audição, derrubar as células do sangue e dar enjoo e vômito fortes.',
     usos: 'O isômero trans tem os mesmos átomos, mas com os dois cloros em lados opostos, e não serve contra o câncer. É o exemplo mais famoso de como a geometria muda o que a molécula faz.',
     lei: 'A agência americana FDA a aprovou em 19 de dezembro de 1978, para câncer de testículo e de ovário.',
-    fontes: [wiki('Cisplatin')]
+    fontes: [wiki('Cisplatin'), artigo('como a cisplatina age contra o câncer (2014)', '10.1016/j.ejphar.2014.07.025')]
   },
   ferrocianeto: {
     serve: 'Com ferro, forma o azul da Prússia, que é remédio contra intoxicação por césio radioativo e por tálio.',
@@ -310,10 +310,10 @@ export default {
   ciclopropano: {
     serve: 'Foi anestésico geral em cirurgias, dos anos 1930 aos anos 1980. Hoje não se usa mais.',
     age: 'Respirado com oxigênio, chega rápido ao cérebro, e a pessoa dorme em pouco tempo. Também acorda rápido, porque sai do corpo pela respiração.',
-    quem: 'O químico August Freund o descobriu em 1881. O médico americano Ralph Waters o levou para a sala de cirurgia, com um aparelho fechado que reaproveitava o gás, porque era caro.',
+    quem: 'O químico August Freund o descobriu em 1881. No fim dos anos 1920, a equipe de V. E. Henderson, em Toronto, no Canadá, viu que ele fazia dormir. O médico americano Ralph Waters o levou para a sala de cirurgia, com um aparelho fechado que reaproveitava o gás, porque era caro.',
     riscos: 'Pega fogo e explode com facilidade, o que não combina com sala de cirurgia. Em operações longas, também podia derrubar a pressão de repente.',
     usos: 'Na química, é o exemplo do anel apertado: três carbonos em triângulo, com ângulos de 60 graus, quando o carbono "gostaria" de 109,5. Por isso o anel se abre com facilidade.',
-    fontes: [wiki('Cyclopropane')]
+    fontes: [wiki('Cyclopropane'), artigo('o ciclopropano, de Toronto à sala de cirurgia (2010)', '10.7202/1000843ar')]
   },
 
   // Medicamentos
@@ -404,7 +404,7 @@ export default {
     riscos: 'O mais comum é diarreia e enjoo no começo. No uso longo, pode baixar a vitamina B12. A acidose láctica, rara e grave, ameaça principalmente quem tem doença nos rins.',
     usos: 'Quase não se desmonta no corpo: sai na urina e é um dos remédios mais encontrados na água dos rios.',
     lei: 'Precisa de receita. No Brasil é distribuída de graça pelo programa Farmácia Popular.',
-    fontes: [wiki('Metformin')]
+    fontes: [wiki('Metformin'), artigo('a história da metformina (2017)', '10.1007/s00125-017-4318-z'), F.farmaciaPopular]
   },
   morfina: {
     serve: 'Alivia dor muito forte: de câncer, de infarto, de queimadura, de cirurgia. Também diminui a falta de ar no fim da vida, nos cuidados paliativos.',
@@ -462,12 +462,12 @@ export default {
   // Outras inorgânicas
 
   oxigenio: {
-    serve: 'Trata quem não consegue oxigênio suficiente do ar: pneumonia, enfisema, ataque cardíaco. Em câmara hiperbárica, com pressão alta, trata intoxicação por monóxido de carbono, gangrena e doença de mergulhador.',
+    serve: 'Trata quem não consegue oxigênio suficiente do ar: pneumonia, enfisema e alguns problemas do coração. Em câmara hiperbárica, com pressão alta, trata intoxicação por monóxido de carbono, gangrena e doença de mergulhador.',
     age: 'Passa do pulmão para a hemoglobina do sangue, que o leva até as células. Lá, elas o usam para tirar energia da comida.',
     quem: 'Quem percebeu que respirar é gastar oxigênio foi Antoine Lavoisier, no século XVIII.',
     riscos: 'Também é remédio que exige medida: por muito tempo e em excesso, machuca os pulmões, e por isso o hospital mede a saturação. Perto de oxigênio não se fuma nem se acende fogo.',
     usos: 'Aço, solda e foguetes: veja o Contexto Histórico.',
-    fontes: [wiki('Oxygen')]
+    fontes: [wiki('Oxygen'), artigo('oxigênio demais no hospital (2018)', '10.1016/S0140-6736(18)30479-3')]
   },
   iodo: {
     serve: 'Limpa a pele antes de cirurgias e curativos, na forma de iodopovidona. No corpo é indispensável: sem ele a tireoide não fabrica os hormônios que marcam o ritmo do organismo.',
@@ -489,11 +489,11 @@ export default {
   },
   xenonio: {
     serve: 'É anestésico geral: a pessoa dorme e acorda rápido, com o coração estável. É pouco usado, porque o gás é raro e caro.',
-    age: 'Mesmo quase sem reagir, dissolve-se na gordura das células e atrapalha a passagem dos sinais entre os neurônios.',
+    age: 'Encaixa-se em um receptor dos neurônios, o NMDA, no lugar em que a glicina entraria. Com o receptor travado, os sinais que mantêm o cérebro acordado passam menos.',
     quem: 'O efeito foi notado por volta de 1940 em mergulhadores, e a primeira cirurgia com xenônio foi em 1951, nos Estados Unidos.',
     riscos: 'Como todo gás que não é oxigênio, sufoca se for respirado puro.',
     usos: 'Também mostra o pulmão por dentro: o paciente respira o gás, e a máquina de imagem acompanha por onde ele passa.',
-    fontes: [wiki('Noble gas'), wiki('Xenon')]
+    fontes: [wiki('Noble gas'), wiki('Xenon'), artigo('onde o xenônio age no neurônio (2007)', '10.1097/01.anes.0000287061.77674.71'), fonte('PubMed: anestesia com xenônio, Acta Médica Portuguesa (2014)', 'https://pubmed.ncbi.nlm.nih.gov/24813496/')]
   },
 
   // Outras orgânicas
@@ -511,7 +511,7 @@ export default {
     quem: 'Saiu pela primeira vez no século XVI da resina de benjoim. Um dos que descreveram o processo foi Nostradamus, em 1556. A tintura de benjoim ainda é usada como antisséptico.',
     riscos: 'Pode irritar a pele e provocar coceira ou urticária em quem é sensível.',
     usos: 'É conservante de refrigerantes e molhos: veja o Contexto Alimentar.',
-    fontes: [wiki('Benzoic acid'), wiki("Whitfield's ointment")]
+    fontes: [wiki('Benzoic acid'), wiki("Whitfield's ointment"), artigo('a pomada de Whitfield contra micose (2013)', '10.4103/0253-7613.121378')]
   },
   'acido-citrico': {
     serve: 'O citrato, o sal dele, ajuda a evitar certas pedras nos rins e impede que o sangue doado coagule na bolsa.',
@@ -519,30 +519,30 @@ export default {
     quem: 'Hans Krebs descobriu o ciclo em 1937 e ganhou o Nobel de Medicina em 1953. A bolsa de sangue com citrato é da época da Primeira Guerra Mundial e permitiu guardar sangue pela primeira vez.',
     riscos: 'Muito limão ou refrigerante, todo dia, gasta o esmalte dos dentes.',
     usos: 'Dá azedo a sucos e balas: veja o Contexto Alimentar.',
-    fontes: [wiki('Citric acid'), wiki('Citric acid cycle'), wiki('Blood transfusion')]
+    fontes: [wiki('Citric acid'), wiki('Citric acid cycle'), wiki('Blood transfusion'), artigo('a transfusão de sangue na Primeira Guerra Mundial (2005)', '10.1016/j.tmrv.2004.09.003'), artigo('citrato contra pedras nos rins (2016)', '10.1093/ndt/gfv303')]
   },
   'acido-fumarico': {
     serve: 'Um derivado dele, o fumarato de dimetila, trata esclerose múltipla e psoríase. O fumarato de ferro repõe ferro na anemia.',
     age: 'O derivado acorda as defesas da célula contra a oxidação e acalma a inflamação. O próprio ácido fumárico já faz parte do corpo: é uma etapa do ciclo de Krebs.',
     quem: 'Em 1959, o químico alemão Walter Schweckendiek, que tinha psoríase, começou a testar os fumaratos em si mesmo.',
-    riscos: 'O fumarato de dimetila pode baixar as células de defesa do sangue e só se usa com acompanhamento. Pessoas já se queimaram com sofás que tinham saquinhos dele contra mofo, e a Europa proibiu esse uso.',
+    riscos: 'O fumarato de dimetila pode baixar as células de defesa do sangue e só se usa com acompanhamento. Pessoas já tiveram alergia forte na pele por causa de sofás e sapatos que tinham saquinhos dele contra mofo, e a Europa proibiu esse uso.',
     usos: 'Acidulante de balas e gelatinas: veja o Contexto Alimentar.',
-    fontes: [wiki('Fumaric acid'), wiki('Dimethyl fumarate')]
+    fontes: [wiki('Fumaric acid'), wiki('Dimethyl fumarate'), artigo('alergia a sofás e sapatos com fumarato (2013)', '10.1111/j.1365-4632.2012.05512.x'), artigo('60 anos do fumarato de dimetila (2022)', '10.3390/pharmaceutics14122732')]
   },
   'acido-latico': {
     serve: 'O soro Ringer com lactato repõe líquidos em cirurgias, queimaduras e hemorragias. Em creme, o ácido láctico amacia pele grossa.',
     age: 'No fígado, o lactato vira bicarbonato e ajuda a corrigir o sangue ácido demais. Nos músculos, ele é combustível: o corpo o produz no esforço forte e o queima depois.',
     quem: 'O soro leva o nome do fisiologista inglês Sydney Ringer. O lactato foi acrescentado nos anos 1930, pelo pediatra Alexis Hartmann.',
-    riscos: 'Lactato muito alto no sangue é sinal de alerta: mostra que falta oxigênio nos tecidos, como em uma infecção grave.',
+    riscos: 'Lactato muito alto no sangue é sinal de alerta em doença grave, como uma infecção generalizada. Nem sempre quer dizer falta de oxigênio, como se pensava.',
     usos: 'A dor do dia seguinte ao exercício não é culpa dele: o ácido láctico volta ao normal em cerca de uma hora. A explicação mais aceita são lesões minúsculas nas fibras do músculo. Ele também azeda o iogurte: veja o Contexto Alimentar.',
-    fontes: [wiki('Lactic acid'), wiki("Ringer's lactate solution"), wiki('Delayed onset muscle soreness')]
+    fontes: [wiki('Lactic acid'), wiki("Ringer's lactate solution"), wiki('Delayed onset muscle soreness'), artigo('o que se sabe do lactato (2018)', '10.1007/s00421-017-3795-6')]
   },
   'acido-oxalico': {
     serve: 'Não é remédio. Interessa à medicina porque, com o cálcio, forma os cristais da maioria das pedras nos rins.',
     age: 'O oxalato vem da comida e do próprio corpo. Na urina concentrada, junta-se ao cálcio, e o cristal cresce até machucar.',
-    riscos: 'Beber água é a melhor prevenção. Quem tem doença nos rins não deve comer carambola, que tem muito oxalato e uma toxina que afeta o cérebro. As folhas do ruibarbo e plantas de vaso, como a comigo-ninguém-pode, machucam a boca por causa dos cristais dele.',
+    riscos: 'Beber água é a melhor prevenção. Quem tem doença nos rins não deve comer carambola, que tem muito oxalato e uma toxina que afeta o cérebro. Em quantidade, ela já fez mal até a quem tinha rins saudáveis. As folhas do ruibarbo e plantas de vaso, como a comigo-ninguém-pode, machucam a boca por causa dos cristais dele.',
     usos: 'Tira ferrugem e clareia madeira: veja o Contexto Histórico.',
-    fontes: [wiki('Oxalic acid'), wiki('Kidney stone disease')]
+    fontes: [wiki('Oxalic acid'), wiki('Kidney stone disease'), artigo('carambola, rins e cérebro (2021)', '10.1093/trstmh/trab026'), artigo('beber água e pedra nos rins (2016)', '10.1007/s40620-015-0210-4')]
   },
   paba: {
     serve: 'Foi o filtro solar mais usado do mundo entre os anos 1940 e 1980. Hoje quase não aparece, porque causava alergia e manchava a roupa.',
@@ -550,7 +550,7 @@ export default {
     quem: 'Em 1940, Donald Woods descobriu que as sulfas matam bactérias porque imitam o PABA e entram no lugar dele. A bactéria fica sem ácido fólico, e a gente não sofre, porque recebe o dela pronto na comida.',
     riscos: 'Pode causar alergia na pele. Não é vitamina para as pessoas, apesar de já ter sido vendido como "vitamina B10".',
     usos: 'Compare o desenho dele com o da sulfanilamida, que está na lista: é fácil ver por que a bactéria se confunde.',
-    fontes: [wiki('4-Aminobenzoic acid'), wiki('Donald Devereux Woods')]
+    fontes: [wiki('4-Aminobenzoic acid'), wiki('Donald Devereux Woods'), artigo('como as sulfas competem com o PABA (2025)', '10.1080/17568919.2025.2515819')]
   },
   'acido-salicilico': {
     serve: 'Trata acne, caspa, calos e verrugas.',
@@ -583,9 +583,9 @@ export default {
     serve: 'Trata intoxicação por chumbo, na veia, dentro do hospital. Também está no tubo de tampa roxa em que se colhe sangue para o hemograma.',
     age: 'Abraça o metal por seis pontos, como uma garra, e o leva embora pela urina. No tubo de sangue, prende o cálcio, e o sangue não coagula.',
     quem: 'O químico Ferdinand Münz o descreveu em 1935, na Alemanha. Nos anos 1950 passou a ser usado contra o envenenamento por chumbo.',
-    riscos: 'Junto com o chumbo, leva cálcio e zinco de que o corpo precisa, e pode machucar os rins. Vender soro de EDTA para "limpar as artérias" é uso sem comprovação.',
+    riscos: 'Junto com o chumbo, leva cálcio e zinco de que o corpo precisa, e pode machucar os rins. Vender soro de EDTA para "limpar as artérias" é uso sem comprovação: um estudo de 2024, com 959 pessoas com diabetes que já tinham tido infarto, viu que o soro baixa o chumbo do sangue, mas não evita novos problemas do coração.',
     usos: 'Conserva a cor de alimentos enlatados e ajuda sabões e cosméticos: veja o Contexto Industrial.',
-    fontes: [wiki('Ethylenediaminetetraacetic acid'), wiki('Chelation therapy')]
+    fontes: [wiki('Ethylenediaminetetraacetic acid'), wiki('Chelation therapy'), artigo('EDTA depois do infarto (2024)', '10.1001/jama.2024.11463')]
   },
   etanol: {
     serve: 'O álcool a 70% mata bactérias e vírus nas mãos e em superfícies. No hospital, já foi usado contra a intoxicação por metanol.',
@@ -611,7 +611,7 @@ export default {
     quem: 'O cravo-da-índia, rico em eugenol, é usado contra dor de dente há séculos. A mistura com óxido de zinco chegou aos dentistas nos anos 1890.',
     riscos: 'O óleo de cravo puro irrita a gengiva e, engolido, pode atacar o fígado, sobretudo de crianças.',
     usos: 'Tempero e perfume: veja o Contexto Alimentar. Também acalma peixes em pesquisas e transportes.',
-    fontes: [wiki('Eugenol'), wiki('Zinc oxide eugenol')]
+    fontes: [wiki('Eugenol'), wiki('Zinc oxide eugenol'), artigo('usos do eugenol (2021)', '10.1155/2021/3165159'), artigo('óleo de cravo e o fígado de uma criança (1992)', '10.1097/00001721-199210000-00025')]
   },
   fenol: {
     serve: 'Foi o primeiro grande antisséptico das cirurgias. Hoje aparece bem diluído em alguns produtos para garganta e pele.',
@@ -678,7 +678,7 @@ export default {
     quem: 'A OMS o inclui na lista de medicamentos essenciais, como desinfetante das mãos.',
     riscos: 'Não é bebida: é mais tóxico que o etanol e deprime o cérebro. No corpo, vira acetona. O vapor pega fogo.',
     usos: 'Limpa placas eletrônicas e lentes: veja o Contexto Industrial.',
-    fontes: [wiki('Isopropyl alcohol')]
+    fontes: [wiki('Isopropyl alcohol'), artigo('intoxicação por isopropanol (2014)', '10.3109/15563650.2014.914527')]
   },
   'salicilato-metila': {
     serve: 'Está em géis e pomadas para dor muscular, com aquele cheiro forte de vestiário.',
@@ -694,7 +694,7 @@ export default {
     age: 'As bactérias do intestino fazem trimetilamina com substâncias do ovo, da carne e do peixe. O fígado normalmente a transforma em outra sem cheiro, com a enzima FMO3. Quem tem a enzima com defeito solta o odor no suor, na urina e no hálito.',
     riscos: 'A síndrome não machuca o corpo, mas causa vergonha e isolamento. Dieta orientada e sabonete ácido ajudam.',
     usos: 'É ela que dá o cheiro de peixe velho. O limão ajuda porque o ácido a transforma em um sal que não evapora.',
-    fontes: [wiki('Trimethylamine'), wiki('Trimethylaminuria')]
+    fontes: [wiki('Trimethylamine'), wiki('Trimethylaminuria'), artigo('a síndrome do odor de peixe (2005)', '10.1111/j.1601-0825.2005.01081.x')]
   },
 
   // Óxidos
@@ -721,7 +721,7 @@ export default {
     quem: 'O químico francês Louis Jacques Thénard a descobriu em 1818.',
     riscos: 'Já foi o curativo de toda casa, mas ataca também a célula nova, e hoje se recomenda água e sabão. Concentrada, queima a pele. Nunca deve ser bebida.',
     usos: 'Mais da metade da produção vai para clarear papel. Também descolore cabelo e já moveu foguetes: veja o Contexto Energético.',
-    fontes: [wiki('Hydrogen peroxide')]
+    fontes: [wiki('Hydrogen peroxide'), artigo('água oxigenada em feridas (2017)', '10.1159/000475501'), fonte('MedlinePlus: como cuidar de cortes', 'https://medlineplus.gov/ency/article/000043.htm')]
   },
 
   // Polímeros
@@ -739,7 +739,7 @@ export default {
     age: 'Segura água dentro do intestino e amolece as fezes. Preso a um remédio, funciona como uma capa: o corpo demora mais para eliminá-lo, e as injeções podem ser mais espaçadas.',
     riscos: 'A maioria das pessoas o tolera bem, mas algumas têm alergia a ele.',
     usos: 'Também conserva madeira velha tirada da água. O navio sueco Vasa, que afundou em 1628, recebeu banho de PEG por 17 anos para não rachar.',
-    fontes: [wiki('Polyethylene glycol'), wiki('Vasa (ship)')]
+    fontes: [wiki('Polyethylene glycol'), wiki('Vasa (ship)'), artigo('alergia a PEG (2016)', '10.1111/cea.12760')]
   },
   acrilico: {
     serve: 'Faz lente para dentro do olho na cirurgia de catarata, dentadura e cimento que prende prótese de quadril.',
@@ -764,9 +764,9 @@ export default {
     serve: 'É antiácido: alivia a azia por pouco tempo. No hospital, corrige o sangue ácido demais.',
     age: 'Reage com o ácido do estômago e vira água, sal e gás carbônico. É daí que vem o arroto.',
     quem: 'O farmacêutico Valentin Rose o descobriu em Berlim, em 1801.',
-    riscos: 'Tem bastante sódio, o que atrapalha quem tem pressão alta ou problema nos rins. Azia que volta sempre pede consulta, e não mais bicarbonato.',
+    riscos: 'Tem bastante sódio, o que atrapalha quem tem pressão alta ou problema nos rins. Usado demais como remédio caseiro, já levou gente ao hospital. Azia que volta sempre pede consulta, e não mais bicarbonato.',
     usos: 'Fermento, limpeza e extintor de incêndio: veja o Contexto Alimentar.',
-    fontes: [wiki('Sodium bicarbonate')]
+    fontes: [wiki('Sodium bicarbonate'), artigo('bicarbonato como remédio caseiro (2014)', '10.1111/jcpt.12113'), artigo('bicarbonato na UTI (2026)', '10.1097/CCM.0000000000007179')]
   },
   'cloreto-magnesio': {
     serve: 'Repõe magnésio em quem tem falta dele, sempre por indicação médica.',
@@ -778,10 +778,10 @@ export default {
   'cloreto-potassio': {
     serve: 'Repõe o potássio de quem o perdeu com diarreia, vômito ou diurético. Faz parte do envelope de sais para reidratação oral.',
     age: 'O potássio fica dentro das células, e o sódio, fora. Essa diferença funciona como uma pilha: é ela que faz o nervo mandar o sinal e o coração bater.',
-    quem: 'O soro de reidratação mostrou seu valor em 1971, em campos de refugiados da guerra de Bangladesh. Com o soro pela boca, distribuído pela equipe de Dilip Mahalanabis, a mortalidade foi de 3,6%, contra 30% sem ele.',
+    quem: 'O soro de reidratação mostrou seu valor em 1971, em campos de refugiados da guerra de Bangladesh. Com o soro pela boca, distribuído pela equipe de Dilip Mahalanabis, a mortalidade ficou perto de 3%, contra 20 a 30% nos campos que só tinham soro na veia.',
     riscos: 'Potássio em excesso no sangue desregula o coração. Quem tem doença nos rins precisa de cuidado redobrado, porque não consegue eliminá-lo bem.',
     usos: 'Adubo: veja o Contexto Agrícola. Também entra no sal light, que troca parte do sódio por potássio.',
-    fontes: [wiki('Oral rehydration therapy'), wiki('Potassium chloride')]
+    fontes: [wiki('Oral rehydration therapy'), wiki('Potassium chloride'), fonte('Boletim da Organização Mundial da Saúde: a história do soro pela boca (2001)', 'https://scielosp.org/article/bwho/2001.v79n5/471-472')]
   },
   'cloreto-sodio': {
     serve: 'Com água, a 0,9%, é o soro fisiológico: repõe líquido na veia, dilui remédios, lava feridas e o nariz. Com água e açúcar, é o soro caseiro contra a desidratação.',
@@ -813,7 +813,7 @@ export default {
     quem: 'O grande teste foi em 1986. Depois do acidente de Chernobyl, a Polônia deu iodeto a 10,5 milhões de crianças e 7 milhões de adultos.',
     riscos: 'Só protege a tireoide, e só do iodo radioativo: não serve contra outras radiações. Tomado sem orientação, pode desregular a glândula.',
     usos: 'Ajuda a pôr iodo no sal de cozinha em vários países e serve para fazer o iodeto de prata, usado em filmes fotográficos e para semear nuvens.',
-    fontes: [wiki('Iodine'), wiki('Potassium iodide')]
+    fontes: [wiki('Iodine'), wiki('Potassium iodide'), fonte('Organização Mundial da Saúde: iodeto de potássio em emergência nuclear', 'https://www.who.int/news-room/questions-and-answers/item/use-of-potassium-iodine-for-thyroid-protection-during-nuclear-or-radiological-emergencies')]
   },
   'nitrato-prata': {
     serve: 'Em um bastão, na mão do profissional, cauteriza verrugas, aftas e vasinhos do nariz que sangram.',
@@ -836,8 +836,8 @@ export default {
     serve: 'É contraste de raio X. A pessoa bebe um líquido branco, e o caminho pelo esôfago, estômago e intestino aparece na imagem.',
     age: 'O bário é um átomo pesado, que barra os raios X. E, como o sal quase não se dissolve, atravessa o corpo sem ser absorvido e sai inteiro.',
     quem: 'É usado em exames desde o começo do século XX.',
-    riscos: 'O perigo está no bário que se dissolve, que é veneno. Em 2003, no Brasil, um contraste chamado Celobar saiu da fábrica contaminado com carbonato de bário, e pessoas morreram. O caso mudou o controle da Anvisa sobre os contrastes.',
+    riscos: 'O perigo está no bário que se dissolve, que é veneno. Em 2003, no Brasil, um contraste chamado Celobar saiu da fábrica contaminado com carbonato de bário, e pessoas morreram: só em Goiás foram 44 casos suspeitos e nove mortes. O caso mudou o controle da Anvisa sobre os contrastes.',
     usos: 'Fora do hospital, é pigmento branco de tintas e papel e dá peso à lama usada para perfurar poços de petróleo.',
-    fontes: [wiki('Barium sulfate'), wiki('Celobar incident')]
+    fontes: [wiki('Barium sulfate'), wiki('Celobar incident'), fonte('PubMed: os casos em Goiás, boletim do CDC (2003)', 'https://pubmed.ncbi.nlm.nih.gov/14586298/')]
   }
 };
