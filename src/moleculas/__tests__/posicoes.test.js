@@ -60,13 +60,18 @@ function ferroceno() {
   return { ...mol, atomos: mol.atomos.map(a => ({ ...a, p: girar(p.get(a.id), [0, 0, 0], [1, 0, 0], 20) })) };
 }
 
-// Isômeros e duas cadeias em que a partida do site prende um hidrogênio entre dois anéis.
-const partidaDeFora = (id) => ['baquelite', 'poliestireno'].includes(id) || /[@/\\]/.test(MODELOS.find(m => m.id === id).smiles);
+// Modelos que partem de um script: isômeros (gerar-estereo.py), duas cadeias em que a
+// partida do site prende um hidrogênio entre dois anéis, e os pedaços de sólido (gerar-alotropos.py).
+const DO_CRISTAL = ['nanotubo-c60', 'nanotubo-c120', 'ciclocarbono-18', 'grafite', 'fosforo-preto', 'enxofre-s6'];
+const partidaDeFora = (id) => ['baquelite', 'poliestireno', 'fosforo-vermelho', ...DO_CRISTAL].includes(id) || /[@/\\]/.test(MODELOS.find(m => m.id === id).smiles);
 const deFora = process.env.ESTEREO ? JSON.parse(readFileSync(process.env.ESTEREO, 'utf8')) : {};
-/** Isômero montado pelo RDKit (ou o já guardado), com a geometria do site. */
+/** Modelo montado por um script (ou o já guardado), na geometria do site. */
 function isomero(id) {
   const mol = deFora[id] ? (({ atomos, ligacoes }) => ({ ligacoes, atomos: atomos.map((a, i) => ({ ...a, p: deFora[id][i] })) }))(grafoCompleto(MODELOS.find(m => m.id === id).smiles)) : montarModelo(id);
-  return deitar(arrumarGeometria(mol, { tentativas: 1 }));
+  // Nos pedaços de cristal as medidas são as da estrutura real: ficam como vieram.
+  // No grafite as camadas ficam empilhadas na vertical da tela (eixo y), como no desenho dos livros.
+  if (id === 'grafite') return { ...mol, atomos: mol.atomos.map(a => ({ ...a, p: [a.p[0], a.p[2], a.p[1]] })) };
+  return deitar(DO_CRISTAL.includes(id) ? mol : arrumarGeometria(mol, { tentativas: 1 }));
 }
 const MONTADOS = { ferroceno, 'cobalto-aqua': aquacomplexo, diamante: piramide };
 

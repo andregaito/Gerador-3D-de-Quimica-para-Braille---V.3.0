@@ -111,7 +111,7 @@ const GeradorMoleculasTab = ({ theme, corPrincipal, setCorPrincipal, autoRotate,
               <label htmlFor="molModelo" className="block text-sm max-md:text-base font-semibold text-slate-700 mb-1">Ou escolha na lista</label>
               <select id="molModelo" value="" onChange={(e) => abrirModelo(e.target.value)} className="w-full px-3 py-2 max-md:py-3 text-base rounded-md border border-slate-400 bg-white text-slate-800 cursor-pointer">
                 <option value="" disabled>Moléculas prontas ({MODELOS.length})…</option>
-                {GRUPOS.map(g => <optgroup key={g} label={g}>{MODELOS.filter(m => m.grupo === g).map(m => <option key={m.id} value={m.id}>{m.nome}</option>)}</optgroup>)}
+                {GRUPOS.map(g => <optgroup key={g} label={g}>{MODELOS.filter(m => m.grupos.includes(g)).map(m => <option key={m.id} value={m.id}>{m.nome}</option>)}</optgroup>)}
               </select>
             </div>
           </div>

@@ -1,4 +1,4 @@
-// Modelos prontos: id, nome, grupo, fórmula em SMILES (com as duplas marcadas, sem
+// Modelos prontos: id, nome, grupo (ou grupos, separados por "|"), fórmula em SMILES (com as duplas marcadas, sem
 // letras minúsculas) e outros nomes para a busca. "[N.]" é um radical: não recebe hidrogênios.
 // As marcas @, / e \ (isômeros) são lidas por scripts/gerar-estereo.py. Os hidrogênios e a
 // geometria são calculados na hora, menos os de posicoesModelos.js. Para incluir outro,
@@ -13,7 +13,7 @@ const LISTA = [
   ['acido-fluoridrico', 'Fluoreto de hidrogênio (HF, ácido fluorídrico)', 'Ácidos inorgânicos', 'F'],
   ['acido-bromidrico', 'Brometo de hidrogênio (HBr, ácido bromídrico)', 'Ácidos inorgânicos', 'Br'],
   ['acido-iodidrico', 'Iodeto de hidrogênio (HI, ácido iodídrico)', 'Ácidos inorgânicos', 'I'],
-  ['acido-cianidrico', 'Ácido cianídrico (HCN)', 'Ácidos inorgânicos', 'C#N', 'cianeto de hidrogênio'],
+  ['acido-cianidrico', 'Ácido cianídrico (HCN)', 'Ácidos inorgânicos|Armas Químicas', 'C#N', 'cianeto de hidrogênio'],
   ['acido-hipocloroso', 'Ácido hipocloroso (HClO)', 'Ácidos inorgânicos', 'OCl'],
   ['acido-cloroso', 'Ácido cloroso (HClO₂)', 'Ácidos inorgânicos', 'OCl=O'],
   ['acido-clorico', 'Ácido clórico (HClO₃)', 'Ácidos inorgânicos', 'OCl(=O)=O'],
@@ -81,7 +81,7 @@ const LISTA = [
   ['amonio', 'Amônio (íon)', 'Outras inorgânicas', '[N+]', 'NH4'],
   ['oxigenio', 'Gás oxigênio', 'Outras inorgânicas', 'O=O', 'dioxigênio'],
   ['nitrogenio', 'Gás nitrogênio', 'Outras inorgânicas', 'N#N', 'dinitrogênio'],
-  ['cloro', 'Gás cloro', 'Outras inorgânicas', 'ClCl', 'dicloro'],
+  ['cloro', 'Gás cloro', 'Outras inorgânicas|Armas Químicas', 'ClCl', 'dicloro'],
   ['helio', 'Hélio', 'Outras inorgânicas', '[He]', 'gás nobre'],
   ['hidrogenio', 'Gás hidrogênio', 'Outras inorgânicas', '[H][H]', 'di-hidrogênio'],
   ['ozonio', 'Ozônio', 'Outras inorgânicas', 'O=[O+][O-]'],
@@ -119,8 +119,23 @@ const LISTA = [
   ['diamante', 'Diamante (pirâmide de 14 carbonos)', 'Alótropos', 'CC12CC3(C)CC(C)(C1)CC(C)(C2)C3', 'tetrametiladamantano'],
   ['fulereno', 'Fulereno C60', 'Alótropos', 'C12=C3C4=C5C6=C1C1=C7C8=C6C6=C9C%10=C8C8=C%11C%12=C%13C(=C78)C7=C1C2=C1C2=C3C3=C8C%14=C2C2=C%15C(=C%13C7=C12)C1=C%12C2=C7C%12=C(C9=C9C(=C56)C(=C43)C3=C8C4=C(C%12=C39)C7=C1C%15=C%144)C%10=C%112', 'buckminsterfulereno futeboleno'],
   ['grafeno', 'Grafeno (fragmento)', 'Alótropos', 'C1=CC2=CC3=CC=C4C=C5C=CC6=CC=C7C=C8C=CC9=CC%10=CC=C1C1=C2C2=C3C4=C3C5=C6C7=C4C8=C9C(=C%101)C2=C43', 'circumpireno grafite'],
-  ['fosforo-branco', 'Fósforo branco (P₄)', 'Alótropos', 'P12P3P1P23', 'tetrafósforo'],
-  ['enxofre', 'Enxofre (S₈)', 'Alótropos', 'S1SSSSSSS1', 'enxofre rômbico octaenxofre'],
+  ['fosforo-branco', 'Fósforo branco (P₄)', 'Alótropos|Armas Químicas', 'P12P3P1P23', 'tetrafósforo'],
+  ['enxofre', 'Enxofre S₈ (rômbico e monoclínico)', 'Alótropos', 'S1SSSSSSS1', 'octaenxofre coroa enxofre rômbico monoclínico'],
+  ['nanotubo-c60', 'Nanotubo de carbono (60 carbonos, pontas abertas)', 'Alótropos', 'C1=C2C3=C4C5=C6C7=C8C9=C%10C(=C3C3=C%11C%12=C%13C%14=C%15C%16=C%17C%18=C%19C(=C%12C%12=C%20C%21=CC%22=CC%23=CC%24=CC(=C%21)C(=C%19%20)C%17=C%24C%15=C%23C%13=C%22%12)C(=C%10%11)C8=C%18C6=C%16C4=C%143)C(=C2)C=C9C=C7C=C15', 'nanotubo C60 tubo armchair (5,5) fibra de carbono'],
+  ['nanotubo-c120', 'Nanotubo de carbono (120 carbonos, pontas abertas)', 'Alótropos', 'C1=C2C3=C4C5=C6C7=C8C9=C%10C(=C3C3=C%11C%12=C%13C%14=C%15C%16=C%17C%18=C%19C(=C%12C%12=C%20C%21=C%22C%23=C%24C%25=C%26C%27=C%28C(=C%21C%21=C%29C%30=C%31C%32=C%33C%34=C%35C%36=C%37C(=C%30C%30=C%38C%37=C%37C%39=C%40C%38=C%38C%41=C%42C%43=C%44C(=C%39C%39=C%45C%46=CC%47=CC%48=CC%49=CC(=C%46)C(=C%44%45)C%42=C%49C%38=C%48C%40=C%47%39)C(=C%35%37)C%33=C%43C%31=C%41%30)C(=C%28%29)C%26=C%36C%24=C%34C%22=C%32%21)C(=C%19%20)C%17=C%27C%15=C%25C%13=C%23%12)C(=C%10%11)C8=C%18C6=C%16C4=C%143)C(=C2)C=C9C=C7C=C15', 'nanotubo C120 tubo armchair (5,5) fibra de carbono'],
+  ['ciclocarbono-18', 'Ciclocarbono C₁₈ (anel)', 'Alótropos', 'C1#CC#CC#CC#CC#CC#CC#CC#CC#C1', 'ciclo[18]carbono ciclocarbono anel de carbono'],
+  ['grafite', 'Grafite (3 camadas empilhadas)', 'Alótropos', 'C12=C3C4=C5C6=C1C1=CC=C2C=CC3=CC=C4C=CC5=CC=C6C=C1.C12=C3C4=C5C6=C1C1=CC=C2C=CC3=CC=C4C=CC5=CC=C6C=C1.C12=C3C4=C5C6=C1C1=CC=C2C=CC3=CC=C4C=CC5=CC=C6C=C1', 'grafite camadas empilhamento ABA lápis grafita'],
+  ['fosforo-preto', 'Fósforo preto (trecho de uma camada)', 'Alótropos', 'PP1P2PPP3P(P)PP4P5P3P2P2P(P1)PPPP2P5PPP4', 'fosforeno fósforo roxo violeta camada'],
+  ['fosforo-vermelho', 'Fósforo vermelho (trecho de cadeia)', 'Alótropos', 'P12P(P1P1P3P1P3P1P3P1P3P1P3P1P3P1P3P1P3)P2', 'Pn fósforo polimérico caixa de fósforos'],
+  ['enxofre-s6', 'Enxofre S₆ (romboédrico)', 'Alótropos', 'S1SSSSS1', 'ciclo-hexaenxofre enxofre de Engel'],
+  // Armas químicas: só a estrutura e o contexto histórico, para as aulas de química e de história.
+  ['fosgenio', 'Fosgênio (COCl₂, Primeira Guerra)', 'Armas Químicas', 'O=C(Cl)Cl', 'cloreto de carbonila gás sufocante'],
+  ['gas-mostarda', 'Gás mostarda (iperita, Primeira Guerra)', 'Armas Químicas', 'ClCCSCCCl', 'mostarda sulfurada iperita vesicante Ypres'],
+  ['cloropicrina', 'Cloropicrina (Primeira Guerra; hoje agrotóxico)', 'Armas Químicas|Agrotóxicos', 'O=[N+]([O-])C(Cl)(Cl)Cl', 'nitroclorofórmio fumigante'],
+  ['gas-cs', 'Gás lacrimogêneo CS', 'Armas Químicas', 'ClC1=CC=CC=C1C=C(C#N)C#N', 'lacrimogêneo clorobenzilidenomalononitrila controle de distúrbios'],
+  ['lewisita', 'Lewisita (com arsênio, Primeira Guerra)', 'Armas Químicas', 'ClC=C[As](Cl)Cl', 'vesicante arsenical'],
+  ['acido-245-t', '2,4,5-T (parte do agente laranja)', 'Armas Químicas|Agrotóxicos', 'OC(=O)COC1=CC(Cl)=C(Cl)C=C1Cl', 'ácido triclorofenoxiacético desfolhante Vietnã'],
+  ['dioxina-tcdd', 'Dioxina TCDD (contaminante do agente laranja)', 'Armas Químicas', 'ClC1=CC2=C(C=C1Cl)OC1=CC(Cl)=C(Cl)C=C1O2', 'tetraclorodibenzodioxina Seveso Vietnã'],
   // As ligações com o metal são coordenadas: o par de elétrons vem da água, do cloreto ou do oxalato.
   ['cobalto-aqua', 'Hexa-aquacobalto(II) (rosa)', 'Complexos de coordenação', '[Co+2]([O]([H])[H])([O]([H])[H])([O]([H])[H])([O]([H])[H])([O]([H])[H])[O]([H])[H]', 'hexaaquacobalto hexaaquocobalto aquacomplexo aqua complexo de cobalto [Co(H2O)6]2+'],
   ['cobalto-cloro', 'Tetraclorocobaltato(II) (azul)', 'Complexos de coordenação', '[Co+2]([Cl-])([Cl-])([Cl-])[Cl-]', 'complexo de cobalto [CoCl4]2-'],
@@ -274,7 +289,7 @@ const LISTA = [
   ['glufosinato', 'Glufosinato', 'Agrotóxicos', 'CP(=O)(O)CCC(N)C(=O)O'],
   ['ddt', "DDT (p,p'-DDT)", 'Agrotóxicos', 'ClC1=CC=C(C=C1)C(C1=CC=C(Cl)C=C1)C(Cl)(Cl)Cl', 'diclorodifeniltricloroetano'],
   ['glifosato', 'Glifosato', 'Agrotóxicos', 'O=C(O)CNCP(=O)(O)O', 'herbicida'],
-  ['acido-24-d', '2,4-D (ácido 2,4-diclorofenoxiacético)', 'Agrotóxicos', 'O=C(O)COC1=C(Cl)C=C(Cl)C=C1', 'herbicida'],
+  ['acido-24-d', '2,4-D (ácido 2,4-diclorofenoxiacético)', 'Agrotóxicos|Armas Químicas', 'O=C(O)COC1=C(Cl)C=C(Cl)C=C1', 'herbicida'],
   ['atrazina', 'Atrazina', 'Agrotóxicos', 'CCNC1=NC(NC(C)C)=NC(Cl)=N1', 'herbicida'],
   ['paraquat', 'Paraquat (íon)', 'Agrotóxicos', 'C[N+]1=CC=C(C2=CC=[N+](C)C=C2)C=C1', 'herbicida'],
   ['diuron', 'Diuron', 'Agrotóxicos', 'CN(C)C(=O)NC1=CC(Cl)=C(Cl)C=C1', 'herbicida'],
@@ -314,6 +329,6 @@ const LISTA = [
 
 // Os números e letras de posição (2,3-, p-) não contam na ordem alfabética.
 const chaveDeOrdem = (nome) => nome.replace(/^[\d,]+-/, '');
-export const MODELOS = LISTA.map(([id, nome, grupo, smiles, outros = '']) => ({ id, nome, grupo, smiles, outros }))
+export const MODELOS = LISTA.map(([id, nome, grupo, smiles, outros = '']) => ({ id, nome, grupo: grupo.split('|')[0], grupos: grupo.split('|'), smiles, outros }))
   .sort((a, b) => chaveDeOrdem(a.nome).localeCompare(chaveDeOrdem(b.nome), 'pt-BR'));
-export const GRUPOS = [...new Set(LISTA.map(([, , grupo]) => grupo))];
+export const GRUPOS = [...new Set(LISTA.flatMap(([, , grupo]) => grupo.split('|')))];

@@ -3,7 +3,7 @@ import { montarModelo } from '../modelos';
 import { deitar } from '../tracado';
 import { MODELOS } from '../listaModelos';
 import { adicionarHidrogenios, arrumarGeometria, energia, montarTermos } from '../geometria';
-import { aneisPequenos, comprimentoIdeal, dominios, hidrogeniosFaltando, lerSmiles, nomeDaGeometria, resumo, valenciasExcedidas } from '../quimica';
+import { aneisPequenos, comprimentoIdeal, dominios, hidrogeniosFaltando, lerSmiles, nomeDaGeometria, resumo, valenciasExcedidas, vizinhos } from '../quimica';
 import { elemento, lugarNaTabela, zDoSimbolo } from '../elementos';
 import { angulo, diedro, distancia } from '../vetores';
 
@@ -61,13 +61,17 @@ describe('geometria das moléculas (VSEPR)', () => {
 
   test.each(MODELOS.map(m => m.id))('modelo pronto %s: comprimentos corretos e nenhum átomo em cima do outro', (id) => {
     const mol = montarModelo(id);
+    const viz = vizinhos(mol);
+    const entreTriplas = (x) => viz.get(x).some(l => l.o === 3);
     mol.ligacoes.forEach(({ a, b, o }) => {
       const [p, q] = [a, b].map(i => mol.atomos.find(x => x.id === i));
-      expect(Math.abs(distancia(p.p, q.p) - comprimentoIdeal(p.z, q.z, o))).toBeLessThan(0.17);
+      // A ligação simples entre dois carbonos de tripla é bem mais curta (1,37 Å no ciclocarbono).
+      const ideal = o === 1 && p.z === 6 && q.z === 6 && entreTriplas(a) && entreTriplas(b) ? 1.37 : comprimentoIdeal(p.z, q.z, o);
+      expect(Math.abs(distancia(p.p, q.p) - ideal)).toBeLessThan(0.17);
     });
     const ligados = new Set(mol.ligacoes.flatMap(l => [`${l.a} ${l.b}`, `${l.b} ${l.a}`]));
     mol.atomos.forEach((a, i) => mol.atomos.slice(i + 1).forEach(b => { if (!ligados.has(`${a.id} ${b.id}`)) expect(distancia(a.p, b.p)).toBeGreaterThan(1.4); }));
-    expect(resumo(mol).pedacos).toBe(1);
+    expect(resumo(mol).pedacos).toBe(id === 'grafite' ? 3 : 1); // o grafite são três camadas soltas, uma sobre a outra
   });
 
   // Fórmulas conferidas com o RDKit, a partir dos mesmos SMILES.
