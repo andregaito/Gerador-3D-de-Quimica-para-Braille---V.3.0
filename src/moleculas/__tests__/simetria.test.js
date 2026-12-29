@@ -48,6 +48,10 @@ describe('simetria', () => {
   });
 });
 
+// Pedaços de cristal: os ângulos são os medidos na estrutura real (fósforo roxo: Thurn e
+// Krebs, 1969), e nas gaiolas eles vão de 85° a 116°, mais longe da média do que a regra geral.
+const DO_CRISTAL = ['fosforo-roxo'];
+
 test('modelos: nenhum ângulo dos centros planos e tetraédricos fica muito fora do usual', () => {
   MODELOS.forEach(({ id }) => {
     const mol = montarModelo(id);
@@ -60,12 +64,13 @@ test('modelos: nenhum ângulo dos centros planos e tetraédricos fica muito fora
       const z = mol.atomos.find(a => a.id === centro).z;
       const lugares = dom.get(centro).n + dom.get(centro).pares;
       if (lugares !== 3 && lugares !== 4) return;
-      // Enxofre com pares isolados: perto de 90° (H₂S, tiazol).
-      const ideal = lugares === 3 ? 120 : z === 16 && dom.get(centro).pares ? 96 : 109.5;
+      // Enxofre e fósforo com pares isolados: perto de 90° (H₂S, tiazol, PH₃, gaiolas de P).
+      const ideal = lugares === 3 ? 120 : (z === 16 || z === 15) && dom.get(centro).pares ? 96 : 109.5;
       ligados.forEach((l, i) => ligados.slice(i + 1).forEach(m => {
         if (viz.get(l.id).some(x => x.id === m.id)) return; // anel de 3: 60°
         const graus = angulo(posicao.get(l.id), posicao.get(centro), posicao.get(m.id));
-        expect(Math.abs(graus - ideal), `${id}, átomo ${centro}`).toBeLessThan(noAnelDeQuatro(centro) ? 35 : 18);
+        const limite = DO_CRISTAL.includes(id) ? 22 : noAnelDeQuatro(centro) ? 35 : 18;
+        expect(Math.abs(graus - ideal), `${id}, átomo ${centro}`).toBeLessThan(limite);
       }));
     });
   });

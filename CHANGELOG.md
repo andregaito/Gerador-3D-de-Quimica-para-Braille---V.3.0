@@ -14,6 +14,21 @@ Categorias usadas em cada versão:
 - **Removido**: algo que saiu do site ou do código.
 - **Manutenção**: organização interna do código, sem efeito visível.
 
+## [4.6.0] - 2026-12-29
+
+Gerador de Moléculas: fósforo roxo e o contexto histórico das Armas Químicas.
+
+### Adicionado
+- **Fósforo roxo (violeta de Hittorf)**: trecho de um tubo do cristal, com as gaiolas de 8 e de 9 átomos emendadas por pares P₂, nas posições medidas por Thurn e Krebs (Acta Cryst. B 25, 125, 1969; arquivo 2107377 do Crystallography Open Database). São 315 moléculas prontas.
+- **Contexto histórico em cada composto da seção "Armas Químicas"**: onde e quando foi usado e por quais países, quem descobriu ou desenvolveu, o que faz no corpo, como se proteger, usos fora da guerra e o que diz a lei, com o tratado de 1993 ao final. O painel abre abaixo do editor quando a molécula vem da lista pronta (`src/moleculas/contextos.js`). Só estrutura e história: nada de preparo, de precursores ou de modo de emprego.
+
+### Corrigido
+- **Hidrogênio das pontas de fósforo e de enxofre** nos pedaços de cristal: ficava no plano das outras duas ligações, com ângulos de 130°, e agora sai do plano, perto de 97°, como manda o par isolado.
+- **Texto da versão 4.5.0 sobre o fósforo preto**: dizia que o fósforo violeta tem o mesmo arranjo, e não tem. O preto é feito de camadas onduladas; o roxo, de tubos de gaiolas. Os dois modelos estão no site.
+
+### Alterado
+- **Teste de ângulos** (`simetria.test.js`): fósforo com par isolado passa a ser medido contra 96°, como o enxofre, e não contra 109,5°.
+
 ## [4.5.1] - 2026-12-29
 
 Gerador de Moléculas: correções no potencial eletrostático.
@@ -30,7 +45,7 @@ Gerador de Moléculas: alótropos do carbono, do fósforo e do enxofre, e a seç
 
 ### Adicionado
 - **Alótropos do carbono**: nanotubo de carbono com 60 e com 120 carbonos (pontas abertas), ciclocarbono C₁₈ e grafite com três camadas empilhadas, uma sobre a outra.
-- **Alótropos do fósforo**: fósforo preto (trecho de uma camada, o mesmo arranjo do fósforo violeta) e fósforo vermelho (trecho de cadeia), ao lado do fósforo branco que já existia.
+- **Alótropos do fósforo**: fósforo preto (trecho de uma camada) e fósforo vermelho (trecho de cadeia), ao lado do fósforo branco que já existia.
 - **Alótropos do enxofre**: S₆ romboédrico, ao lado do S₈.
 - **Armas Químicas**: seção nova, com a estrutura e o contexto histórico. Fosgênio, gás mostarda, cloropicrina, gás lacrimogêneo CS, lewisita, 2,4,5-T e a dioxina TCDD entram nela, junto com o gás cloro, o ácido cianídrico, o fósforo branco e o 2,4-D, que já estavam na lista.
 - **Uma molécula pode aparecer em mais de uma seção**: o gás cloro está em "Outras inorgânicas" e em "Armas Químicas", a cloropicrina está também em "Agrotóxicos", e assim por diante.

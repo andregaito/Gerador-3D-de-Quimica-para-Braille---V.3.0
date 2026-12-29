@@ -62,7 +62,7 @@ function ferroceno() {
 
 // Modelos que partem de um script: isômeros (gerar-estereo.py), duas cadeias em que a
 // partida do site prende um hidrogênio entre dois anéis, e os pedaços de sólido (gerar-alotropos.py).
-const DO_CRISTAL = ['nanotubo-c60', 'nanotubo-c120', 'ciclocarbono-18', 'grafite', 'fosforo-preto', 'enxofre-s6'];
+const DO_CRISTAL = ['nanotubo-c60', 'nanotubo-c120', 'ciclocarbono-18', 'grafite', 'fosforo-preto', 'fosforo-roxo', 'enxofre-s6'];
 const partidaDeFora = (id) => ['baquelite', 'poliestireno', 'fosforo-vermelho', ...DO_CRISTAL].includes(id) || /[@/\\]/.test(MODELOS.find(m => m.id === id).smiles);
 const deFora = process.env.ESTEREO ? JSON.parse(readFileSync(process.env.ESTEREO, 'utf8')) : {};
 /** Modelo montado por um script (ou o já guardado), na geometria do site. */

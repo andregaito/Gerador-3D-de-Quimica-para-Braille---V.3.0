@@ -125,7 +125,8 @@ const LISTA = [
   ['nanotubo-c120', 'Nanotubo de carbono (120 carbonos, pontas abertas)', 'Alótropos', 'C1=C2C3=C4C5=C6C7=C8C9=C%10C(=C3C3=C%11C%12=C%13C%14=C%15C%16=C%17C%18=C%19C(=C%12C%12=C%20C%21=C%22C%23=C%24C%25=C%26C%27=C%28C(=C%21C%21=C%29C%30=C%31C%32=C%33C%34=C%35C%36=C%37C(=C%30C%30=C%38C%37=C%37C%39=C%40C%38=C%38C%41=C%42C%43=C%44C(=C%39C%39=C%45C%46=CC%47=CC%48=CC%49=CC(=C%46)C(=C%44%45)C%42=C%49C%38=C%48C%40=C%47%39)C(=C%35%37)C%33=C%43C%31=C%41%30)C(=C%28%29)C%26=C%36C%24=C%34C%22=C%32%21)C(=C%19%20)C%17=C%27C%15=C%25C%13=C%23%12)C(=C%10%11)C8=C%18C6=C%16C4=C%143)C(=C2)C=C9C=C7C=C15', 'nanotubo C120 tubo armchair (5,5) fibra de carbono'],
   ['ciclocarbono-18', 'Ciclocarbono C₁₈ (anel)', 'Alótropos', 'C1#CC#CC#CC#CC#CC#CC#CC#CC#C1', 'ciclo[18]carbono ciclocarbono anel de carbono'],
   ['grafite', 'Grafite (3 camadas empilhadas)', 'Alótropos', 'C12=C3C4=C5C6=C1C1=CC=C2C=CC3=CC=C4C=CC5=CC=C6C=C1.C12=C3C4=C5C6=C1C1=CC=C2C=CC3=CC=C4C=CC5=CC=C6C=C1.C12=C3C4=C5C6=C1C1=CC=C2C=CC3=CC=C4C=CC5=CC=C6C=C1', 'grafite camadas empilhamento ABA lápis grafita'],
-  ['fosforo-preto', 'Fósforo preto (trecho de uma camada)', 'Alótropos', 'PP1P2PPP3P(P)PP4P5P3P2P2P(P1)PPPP2P5PPP4', 'fosforeno fósforo roxo violeta camada'],
+  ['fosforo-preto', 'Fósforo preto (trecho de uma camada)', 'Alótropos', 'PP1P2PPP3P(P)PP4P5P3P2P2P(P1)PPPP2P5PPP4', 'fosforeno camada ondulada amassada'],
+  ['fosforo-roxo', 'Fósforo roxo (violeta de Hittorf)', 'Alótropos', 'P1PP2PP1P1P2P2P3P1P1P2P2P(P3)P1P1P2P2P3P1P1P2P2P3P1P1P2P2P3P1P1P2P2P(P3)P1P1P2PPP1', 'violeta Hittorf tubo gaiolas P8 P9'],
   ['fosforo-vermelho', 'Fósforo vermelho (trecho de cadeia)', 'Alótropos', 'P12P(P1P1P3P1P3P1P3P1P3P1P3P1P3P1P3P1P3)P2', 'Pn fósforo polimérico caixa de fósforos'],
   ['enxofre-s6', 'Enxofre S₆ (romboédrico)', 'Alótropos', 'S1SSSSS1', 'ciclo-hexaenxofre enxofre de Engel'],
   // Armas químicas: só a estrutura e o contexto histórico, para as aulas de química e de história.

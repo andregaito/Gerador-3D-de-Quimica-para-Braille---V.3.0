@@ -13,6 +13,7 @@ import PainelAtomos from '../components/moleculas/PainelAtomos';
 import EstudoMolecula from '../components/moleculas/EstudoMolecula';
 import BuscaMolecula from '../components/moleculas/BuscaMolecula';
 import PainelMedida from '../components/moleculas/PainelMedida';
+import ContextoHistorico from '../components/moleculas/ContextoHistorico';
 import { corDosDetalhes } from '../gerador3d/cores';
 import { useMoleculaContexto } from '../context/FerramentasContext';
 import { elemento } from '../moleculas/elementos';
@@ -40,7 +41,7 @@ const GeradorMoleculasTab = ({ theme, corPrincipal, setCorPrincipal, autoRotate,
   const molecula = useMoleculaContexto();
   const {
     mol, nomes, resumo, modo, setModo, zAtual, setZAtual, selecao, setSelecao, podeDesfazer, podeRefazer, desfazer, refazer,
-    adicionarHidrogenios, arrumarGeometria, arrumarTudo, abrirModelo, limpar, enquadrar, mostrarSimbolos, setMostrarSimbolos,
+    adicionarHidrogenios, arrumarGeometria, arrumarTudo, abrirModelo, limpar, modeloAberto, enquadrar, mostrarSimbolos, setMostrarSimbolos,
     config, atualizarConfig, mostrarMedidas, setMostrarMedidas, mensagem, erro, gerar, cancelar, gerando,
     stlUrl, partes, medidasModelo, desatualizado, baixar, baixarColorido,
     dimensoes, setDimensoes, mostrarDimensoes, setMostrarDimensoes, pecaColorida, setPecaColorida, corModelo, setCorModelo
@@ -150,6 +151,10 @@ const GeradorMoleculasTab = ({ theme, corPrincipal, setCorPrincipal, autoRotate,
               <>Total: {mol.atomos.length} átomos {resumo.moleculas.map(m => <Fragment key={m.formula}>• <strong>{m.formula}</strong>: Massa Molar {gramas(m.massa)} </Fragment>)}• <strong>Massa Molar Total</strong> {gramas(resumo.massa)}</>
             ) : <><strong className="text-lg">{resumo.formula}</strong> · {mol.atomos.length} {mol.atomos.length === 1 ? 'átomo' : 'átomos'} · massa molar {gramas(resumo.massa)}</>}
           </p>
+
+          {modeloAberto && (
+            <ContextoHistorico id={modeloAberto} nome={MODELOS.find(m => m.id === modeloAberto)?.nome} theme={theme} />
+          )}
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-2" role="group" aria-label="Arrumar a molécula">
             <button type="button" className={`${classeBotao} py-3 border-2`} style={vazia ? undefined : cheio} onClick={arrumarTudo} disabled={vazia}><Wand2 className="w-5 h-5" aria-hidden="true" /> Arrumar tudo</button>
