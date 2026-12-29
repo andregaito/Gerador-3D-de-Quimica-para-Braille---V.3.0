@@ -224,7 +224,7 @@ export default {
     usos: 'Vira gasolina de alta octanagem, butadieno para borracha e propeno para plástico.',
     porque: 'Os dois CH₃ estão do mesmo lado da ligação dupla, que não gira. A molécula fica um pouco polar e ferve a 3,7 graus, um pouco acima da irmã trans.',
     cuidados: 'É um gás que pega fogo com facilidade.',
-    fontes: [wiki('2-Butene')]
+    fontes: [wiki('But-2-ene')]
   },
 
   'trans-but-2-eno': {
@@ -232,7 +232,7 @@ export default {
     usos: 'Tem os mesmos destinos do cis: gasolina de alta octanagem, borracha e propeno.',
     porque: 'Os dois CH₃ estão em lados opostos da ligação dupla e se atrapalham menos. Por isso a trans é a forma mais estável, e ferve perto de 0,9 grau.',
     cuidados: 'É um gás que pega fogo com facilidade.',
-    fontes: [wiki('2-Butene')]
+    fontes: [wiki('But-2-ene')]
   },
 
   isopreno: {

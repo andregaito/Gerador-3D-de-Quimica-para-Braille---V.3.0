@@ -265,7 +265,7 @@ export default {
     usos: 'É a matéria-prima do polietileno, o plástico das sacolas: veja o Contexto Industrial.',
     lei: 'O etefom e o 1-MCP (1-metilciclopropeno) são autorizados pela Anvisa (monografias E05 e M35).',
     fecho: 'agrotoxico',
-    fontes: [wiki('Ethylene (plant hormone)'), fonte('Agência Fapesp: etileno e o açúcar da cana', 'https://agencia.fapesp.br/estudo-desvenda-como-hormonio-aumenta-o-acumulo-de-acucar-na-cana/25072/'), F.anvisaAutorizados]
+    fontes: [wiki('Ethylene as a plant hormone'), fonte('Agência Fapesp: etileno e o açúcar da cana', 'https://agencia.fapesp.br/estudo-desvenda-como-hormonio-aumenta-o-acumulo-de-acucar-na-cana/25072/'), F.anvisaAutorizados]
   },
 
   'acido-fosforoso': {

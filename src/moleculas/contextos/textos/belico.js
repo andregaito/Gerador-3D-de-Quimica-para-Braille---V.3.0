@@ -84,7 +84,7 @@ export default {
     protecao: 'Abafar a queimadura com água, pano molhado ou lama para tirar o oxigênio, retirar os fragmentos (eles brilham no escuro), neutralizar o ácido com bicarbonato e depois tratar como queimadura térmica.',
     usos: 'Era o fósforo dos palitos de fósforo, até os operários adoecerem com a necrose da mandíbula, a "phossy jaw". A Finlândia proibiu os palitos com fósforo branco já em 1872, e a Convenção de Berna, de 1906, levou vários países a proibir: Inglaterra em 1910, Estados Unidos em 1912.',
     lei: 'Não é arma química pela Convenção quando usado como fumaça, e usá-lo pelo efeito tóxico seria. O Protocolo III da Convenção sobre Certas Armas Convencionais restringe armas incendiárias perto de população civil.',
-    fontes: [wiki('White phosphorus munition')]
+    fontes: [wiki('White phosphorus munitions')]
   },
 
   'acido-24-d': {
@@ -186,7 +186,7 @@ export default {
     usos: 'Mineração e demolição. A energia de qualquer explosão, até a de um meteoro, é medida em "toneladas de TNT".',
     lei: 'No Brasil, é produto controlado pelo Exército.',
     fecho: 'material',
-    fontes: [wiki('TNT'), wiki('Canary girl'), F.decretoExercito]
+    fontes: [wiki('TNT'), wiki('Canary Girls'), F.decretoExercito]
   },
 
   kevlar: {
