@@ -419,7 +419,7 @@ export default {
     age: 'Desliga a bomba de prótons, a enzima que joga H⁺ no estômago na última etapa da fabricação do ácido. O bloqueio dura até a célula fazer bombas novas.',
     quem: 'Foi criado em 1979 pela empresa sueca Hässle, do grupo Astra, e aprovado em 1988. A forma só com o isômero S, o esomeprazol, veio depois.',
     riscos: 'Usado por anos sem necessidade, está ligado a fraturas, falta de magnésio e infecção intestinal, e pode esconder os sinais de um câncer de estômago.',
-    lei: 'Desde novembro de 2025, a cápsula de 20 mg pode ser vendida sem receita no Brasil, para azia frequente. Está na lista de medicamentos essenciais da OMS.',
+    lei: 'Desde novembro de 2025, há versões vendidas sem receita no Brasil, para azia frequente. Está na lista de medicamentos essenciais da OMS.',
     fontes: [wiki('Omeprazole'), fonte('Anvisa: omeprazol sem receita (IN 404/2025)', 'https://www.normasbrasil.com.br/norma/instrucao-normativa-404-2025_486310.html')]
   },
   paracetamol: {
@@ -475,7 +475,7 @@ export default {
     quem: 'Em 1908, Antonio Grossich começou a passar tintura de iodo na pele antes de operar, e o costume se espalhou.',
     riscos: 'A falta de iodo dá bócio, o inchaço da tireoide, e, na gravidez, prejudica o cérebro do bebê: é a principal causa evitável de deficiência intelectual no mundo. Excesso também desregula a tireoide.',
     usos: 'Marcado com átomos radioativos, faz exames e trata câncer da tireoide.',
-    lei: 'No Brasil, o sal de cozinha tem de levar de 15 a 45 miligramas de iodo por quilo (RDC 23/2013 da Anvisa).',
+    lei: 'No Brasil, o sal de cozinha tem de levar de 15 a 45 miligramas de iodo por quilo (RDC 604, de 2022, da Anvisa).',
     fontes: [wiki('Iodine'), F.salIodado]
   },
   ozonio: {
@@ -737,7 +737,7 @@ export default {
   peg: {
     serve: 'É laxante, usado também para limpar o intestino antes da colonoscopia. Faz parte de pomadas, comprimidos e das gotinhas de gordura que carregam o RNA em vacinas contra a covid-19.',
     age: 'Segura água dentro do intestino e amolece as fezes. Preso a um remédio, funciona como uma capa: o corpo demora mais para eliminá-lo, e as injeções podem ser mais espaçadas.',
-    riscos: 'É dos ingredientes mais seguros que existem, mas algumas pessoas têm alergia a ele.',
+    riscos: 'A maioria das pessoas o tolera bem, mas algumas têm alergia a ele.',
     usos: 'Também conserva madeira velha tirada da água. O navio sueco Vasa, que afundou em 1628, recebeu banho de PEG por 17 anos para não rachar.',
     fontes: [wiki('Polyethylene glycol'), wiki('Vasa (ship)')]
   },

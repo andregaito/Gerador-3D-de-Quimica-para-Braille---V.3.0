@@ -379,7 +379,7 @@ export default {
     quem: 'Tudo começou com um erro. Por volta de 1706, em Berlim, o tintureiro Johann Diesbach queria fazer vermelho, usou uma potassa contaminada e obteve um azul: o azul da Prússia. Em 1752, Pierre Macquer partiu esse azul e chegou ao ferrocianeto.',
     historia: 'O novo azul era barato e forte. No Japão, Hokusai pintou com ele "A Grande Onda", por volta de 1831. Em 1842, John Herschel o usou para copiar desenhos com a luz do sol, e a cópia azul virou a planta de engenheiros e arquitetos.',
     usos: 'Ainda faz pigmento azul. Em quantidade mínima, com os códigos E535 a E538, impede o sal de cozinha de empedrar. Na escola, denuncia ferro na água: aparece o azul.',
-    cuidados: 'Apesar do nome, tem baixa toxicidade, porque os seis cianetos estão bem presos ao ferro. Só não se deve aquecê-lo nem misturá-lo com ácido forte, que soltam cianeto.',
+    cuidados: 'Apesar do nome, tem baixa toxicidade, porque os seis cianetos estão bem presos ao ferro. Só não se deve aquecê-lo nem misturá-lo com ácidos, porque aí solta gases tóxicos.',
     curiosidade: 'A botânica inglesa Anna Atkins fez com essa técnica, a partir de 1843, um livro de algas ilustrado com fotografias azuis, tido como o primeiro livro do mundo com fotos.',
     fontes: [wiki('Potassium ferrocyanide'), wiki('Prussian blue'), wiki('The Great Wave off Kanagawa'), wiki('Cyanotype'), wiki('Anna Atkins')]
   },
@@ -436,7 +436,7 @@ export default {
     historia: 'É raro ver um átomo com sete vizinhos. Nos livros, ele é o exemplo da bipirâmide pentagonal: cinco flúores em volta, um em cima e um embaixo.',
     usos: 'Fica no laboratório, como fonte de flúor e exemplo de geometria.',
     cuidados: 'Irrita os pulmões, os olhos e a pele, e é oxidante forte: pode pôr fogo em material orgânico.',
-    curiosidade: 'Entre os halogênios, só o iodo consegue segurar sete flúores: é o maior deles que forma esses compostos.',
+    curiosidade: 'Entre os halogênios, só o iodo segura sete flúores: ele é grande o bastante para caberem todos em volta.',
     fontes: [wiki('Fluorine'), wiki('Iodine heptafluoride')]
   },
   'pentacloreto-fosforo': {
@@ -598,7 +598,7 @@ export default {
     quem: 'O médico escocês Daniel Rutherford o separou em 1772 e o chamou de "ar nocivo", porque nada respirava nem queimava nele. Lavoisier preferiu azoto, "sem vida". O nome nitrogênio é de Jean-Antoine Chaptal, de 1790.',
     historia: 'No começo do século XX, aprendeu-se a prendê-lo na amônia para fazer adubo, e isso mudou a quantidade de comida do mundo. Veja o Contexto Agrícola da amônia.',
     usos: 'É 78% do ar. Enche pacotes de salgadinho, para a comida não ficar rançosa, e pneus de avião e de carro de corrida. Líquido, guarda congelados sangue, óvulos e espermatozoides.',
-    cuidados: 'Não é veneno, mas toma o lugar do oxigênio: em lugar fechado, a pessoa desmaia sem aviso. Em 1981 dois técnicos morreram assim na preparação do ônibus espacial. O líquido queima de tão frio e nunca deve ser bebido.',
+    cuidados: 'Não é veneno, mas toma o lugar do oxigênio do ar: onde há muito dele, só se entra com medidor e equipe treinada. Em 1981, um acidente assim matou dois técnicos na preparação do ônibus espacial. O líquido queima de tão frio e nunca deve ser bebido.',
     curiosidade: 'Quem sobe rápido demais de um mergulho fundo fica com bolhas de nitrogênio no sangue: é a doença da descompressão.',
     fontes: [wiki('Nitrogen')]
   },
@@ -614,7 +614,7 @@ export default {
     quem: 'Foi descoberto no Sol antes de ser achado na Terra. Em 18 de agosto de 1868, Pierre Janssen e Norman Lockyer viram na luz solar uma linha de cor que nenhum elemento conhecido tinha. Anos depois, William Ramsay o obteve de um mineral de urânio.',
     historia: 'Tomou o lugar do hidrogênio nos dirigíveis depois do incêndio do Hindenburg, em 1937, porque não pega fogo.',
     usos: 'Enche balões, entra na mistura que os mergulhadores de grande profundidade respiram e, líquido, a 269 graus abaixo de zero, esfria os ímãs das máquinas de ressonância magnética.',
-    cuidados: 'Respirar hélio para afinar a voz é perigoso: ele toma o lugar do oxigênio, e a pessoa pode desmaiar sem perceber. Direto do cilindro, a pressão pode romper o pulmão.',
+    cuidados: 'Respirar hélio para afinar a voz é perigoso: ele toma o lugar do oxigênio do ar e, direto do cilindro, a pressão pode romper o pulmão. Balão é para encher, e não para respirar.',
     curiosidade: 'O nome vem de Hélios, o Sol para os gregos.',
     fontes: [wiki('Noble gas'), wiki('Helium')]
   },
@@ -648,7 +648,7 @@ export default {
   neonio: {
     quem: 'William Ramsay o descobriu em 1898, ao separar os gases do ar líquido. O nome vem do grego para "novo".',
     usos: 'Dá a luz vermelha alaranjada dos letreiros. As outras cores de "neon" quase sempre vêm de outros gases ou de um pó que brilha por dentro do vidro. Líquido, também serve para resfriar.',
-    curiosidade: 'Neônio líquido tem mais de 40 vezes a capacidade de resfriar do hélio líquido. Mesmo assim, o hélio é mais usado, porque chega a temperaturas mais baixas.',
+    curiosidade: 'Litro por litro, o neônio líquido resfria mais de 40 vezes mais que o hélio líquido. Mesmo assim, o hélio é mais usado, porque chega a temperaturas mais baixas.',
     fontes: [wiki('Noble gas')]
   },
   radonio: {
@@ -806,7 +806,7 @@ export default {
   },
   vanilina: {
     quem: 'O povo totonaca, do México, cultiva a baunilha há mais de 800 anos. A vanilina foi separada em 1858 por Nicolas Gobley, e em 1874 Ferdinand Tiemann e Wilhelm Haarmann a fizeram a partir da casca do pinheiro.',
-    historia: 'Fora do México, a flor abria e não dava fruto, porque faltava o inseto certo. Em 1841, na ilha da Reunião, Edmond Albius, um menino escravizado de 12 anos, descobriu como fecundar a flor à mão. O mundo planta baunilha assim até hoje, e ele morreu pobre.',
+    historia: 'Fora do México, a flor abria e não dava fruto, porque faltava o inseto certo. Em 1841, na ilha da Reunião, Edmond Albius, um menino escravizado de 12 anos, descobriu como polinizar a flor à mão. O mundo planta baunilha assim até hoje, e ele morreu pobre.',
     usos: 'Sorvete, chocolate, bolo e perfume. Quase toda a vanilina vendida é feita em fábrica, do guaiacol, tirado do petróleo, ou da lignina da madeira.',
     cuidados: 'É segura nas quantidades da comida. Em pó, irrita os olhos.',
     curiosidade: 'Livro velho tem um leve cheiro de baunilha: a lignina do papel, parente da vanilina, se quebra com os anos.',
@@ -950,7 +950,7 @@ export default {
   'cloreto-sodio': {
     historia: 'Antes da geladeira, o sal era o que guardava a comida, e por isso valia impostos e guerras. A gabela, o odiado imposto francês do sal, foi criada em 1286 e só acabou em 1790, com a Revolução. Em 1930, Mahatma Gandhi caminhou até o mar para fazer sal e desafiar o imposto inglês na Índia.',
     usos: 'A cozinha gasta pouco: a maior parte vira cloro, soda cáustica e barrilha ou derrete gelo de estrada. No Brasil, o sal vem sobretudo do litoral do Rio Grande do Norte, da região de Areia Branca, Macau e Mossoró.',
-    cuidados: 'Sal demais na comida sobe a pressão: veja o Contexto Alimentar.',
+    cuidados: 'Sal demais na comida aumenta a pressão: veja o Contexto Alimentar.',
     curiosidade: 'Em Maceió, a retirada de sal-gema do subsolo fez bairros inteiros afundarem a partir de 2018. Cerca de 60 mil pessoas tiveram de sair de casa.',
     fontes: [wiki('Sodium chloride'), wiki('History of salt'), wiki('Salt March'), wikiPt('Sal de cozinha'), wikiPt('Mossoró'), wikiPt('Macau (Rio Grande do Norte)'), wikiPt('Braskem'), wiki('Sinking of Maceió')]
   },
@@ -999,7 +999,7 @@ export default {
     historia: 'A mágica é a água: aquecido, o mineral gipsita perde água e vira pó; molhado, o pó pega a água de volta e endurece em minutos.',
     usos: 'Forro, parede de drywall, molde de dentista, giz de quadro e tofu. No Brasil, a maior parte sai do polo do Araripe, no sertão de Pernambuco.',
     cuidados: 'Ao endurecer, o gesso esquenta. Nunca envolva a mão em uma massa grossa de gesso: ela pode queimar.',
-    curiosidade: 'Ele existe em Marte: há dunas de gipsita perto do polo norte de lá, vistas por satélite e confirmadas no chão pelo robô Opportunity.',
+    curiosidade: 'Ele existe em Marte: satélites viram dunas de gipsita perto do polo norte de lá, e o robô Opportunity achou o mineral no chão.',
     fontes: [wiki('Gypsum'), wiki('Plaster'), wikiPt('Gipsita')]
   },
   'sulfato-cobre': {

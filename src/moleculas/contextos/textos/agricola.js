@@ -80,7 +80,7 @@ export default {
     uso: 'Organofosforado lançado pela Dow em 1965. Foi um dos inseticidas mais usados do mundo, em algodão, milho e frutas, e ficou em nono lugar entre os mais vendidos no Brasil em 2022.',
     funcao: 'Dentro do inseto ele vira clorpirifós-oxon, que bloqueia a acetilcolinesterase: o nervo não desliga mais e o inseto morre em convulsão.',
     impactos: 'Viaja longe e dura o bastante para entrar na lista dos poluentes persistentes. Estudos com grávidas ligaram a exposição a bebês com menos peso, atraso motor, falta de atenção e QI mais baixo na infância.',
-    alternativas: 'A favor: é barato e pega muitas pragas. Contra: o risco é para o cérebro das crianças, e esse dano não tem conserto. A União Europeia produz sem ele desde 2020, com manejo integrado, controle biológico e produtos mais seletivos. O balanço pesa contra.',
+    alternativas: 'A favor: é barato e pega muitas pragas. Contra: o risco é para o cérebro das crianças, que ainda está se formando. A União Europeia produz sem ele desde 2020, com manejo integrado, controle biológico e produtos mais seletivos. O balanço pesa contra.',
     usos: 'Foi usado contra cupins, baratas, formigas e mosquitos.',
     lei: 'Em maio de 2025 os países da Convenção de Estocolmo o incluíram na lista de poluentes a eliminar. No Brasil ainda é autorizado, mas está em reavaliação na Anvisa. Na água de beber, o limite é de 30 microgramas por litro.',
     fontes: [wiki('Chlorpyrifos'), F.anvisaReavaliacao, F.anvisaAutorizados, F.maisVendidos, F.agua]
@@ -192,7 +192,7 @@ export default {
     funcao: 'O inseto a transforma em malaoxon, 61 vezes mais tóxico, que bloqueia a acetilcolinesterase e trava os nervos.',
     impactos: 'É dos organofosforados menos tóxicos para mamíferos, mas mata insetos úteis junto com a praga. A IARC a classifica como provavelmente cancerígena (grupo 2A).',
     alternativas: 'A favor: é menos perigosa para gente do que as parentes. Contra: atinge abelhas e outros insetos. Contra a mosca-das-frutas há saída sem veneno: em Juazeiro (BA), a biofábrica Moscamed cria milhões de machos estéreis, que cruzam sem deixar filhotes.',
-    usos: 'Foi usada em campanhas contra mosquitos e, em loção a 0,5%, contra piolhos.',
+    usos: 'Foi usada em campanhas contra mosquitos e, em loção, contra piolhos.',
     lei: 'Autorizada no Brasil (monografia M01 da Anvisa). Na água de beber, o limite é de 60 microgramas por litro.',
     fontes: [wiki('Malathion'), fonte('Pesquisa Fapesp: a biofábrica Moscamed', 'https://revistapesquisa.fapesp.br/biofabrica-no-sertao/'), F.iarc, F.anvisaAutorizados, F.agua]
   },
@@ -208,7 +208,7 @@ export default {
   paraquat: {
     uso: 'Foi obtido em 1882 por Hugo Weidel e M. Russo, mas só em 1955 a empresa inglesa ICI viu que matava plantas. Vendido desde 1962 como Gramoxone, servia no Brasil para limpar a área antes do plantio e secar a soja antes da colheita.',
     funcao: 'Rouba elétrons da fotossíntese e os entrega ao oxigênio, formando radicais que destroem as células. A planta atingida seca em poucos dias.',
-    impactos: 'É extremamente tóxico para gente: ataca pulmões, rins e fígado e não tem antídoto. Estudos ligam o uso no trabalho à doença de Parkinson; uma revisão de 2021 diz que a causa ainda não está provada.',
+    impactos: 'É extremamente tóxico para gente: ataca os pulmões, os rins e o fígado. Estudos ligam o uso no trabalho à doença de Parkinson; uma revisão de 2021 diz que a causa ainda não está provada.',
     alternativas: 'Não vale a pena: o ganho era rapidez e preço, e o risco era a vida de quem aplica. O plantio direto continua sem ele, com palhada, rotação de culturas e outros herbicidas.',
     usos: 'Com o nome de metil viologênio, é indicador de reações de oxirredução desde 1932, porque muda de cor quando ganha um elétron.',
     lei: 'Banido no Brasil desde 22 de setembro de 2020, por decisão da Anvisa (RDC 177, de 2017), ligada à doença de Parkinson. A União Europeia o proíbe desde 2007 e a China desde 2017.',

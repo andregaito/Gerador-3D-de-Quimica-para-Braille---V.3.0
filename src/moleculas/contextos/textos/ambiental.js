@@ -247,7 +247,7 @@ export default {
   },
   'oxido-nitroso': {
     origem: 'Bactérias do solo o fazem a partir do nitrogênio do adubo e do esterco. Os solos respondem por cerca de 70% do que o mundo emite.',
-    ambiente: 'Aquece o planeta 265 vezes mais que a mesma massa de CO₂ e dura mais de cem anos no ar. Lá no alto, ainda ataca a camada de ozônio.',
+    ambiente: 'Aquece o planeta cerca de 265 vezes mais que a mesma massa de CO₂ e dura mais de cem anos no ar. Lá no alto, ainda ataca a camada de ozônio.',
     saude: 'Na quantidade que há no ar, não faz mal. Respirado de um cilindro, sim: veja o Contexto Medicinal.',
     acoes: 'Adubar na medida, usar as bactérias que fixam nitrogênio, como na soja brasileira, e cuidar do esterco.',
     usos: 'Anestesia leve, chantilly em lata e motor de corrida.',

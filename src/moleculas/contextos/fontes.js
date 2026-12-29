@@ -75,7 +75,7 @@ export const F = {
   antibioticos: fonte('Anvisa: antibióticos com retenção de receita (RDC 973/2025)', 'https://www.gov.br/anvisa/en/rules-and-regulations/arquivos/rdc-973-2025-e.pdf'),
   farmaciaPopular: fonte('Ministério da Saúde: Farmácia Popular', `${saude}/composicao/sectics/farmacia-popular`),
   diabetes: fonte('Ministério da Saúde: diabetes', `${saude}/assuntos/saude-de-a-a-z/d/diabetes`),
-  salIodado: fonte('Anvisa: monitoramento de alimentos (sal iodado)', `${anvisa}/centraisdeconteudo/publicacoes/monitoramento/programas-nacionais-de-monitoramento-de-alimentos/manual-programas-nacionais-de-monitoramento-de-alimentos.pdf`),
+  salIodado: fonte('Anvisa: RDC 604/2022 (iodo no sal)', 'https://antigo.anvisa.gov.br/documents/10181/6394607/RDC_604_2022_COMP.pdf/4af228e9-d771-4e53-95f6-a003a86ac020'),
   fluoretos: fonte('Ministério da Saúde: guia do uso de fluoretos', `${saude}/composicao/saps/brasil-sorridente/publicacoes/guia-de-recomendacoes-para-o-uso-de-fluoretos-no-brasil.pdf`),
   formol: fonte('Anvisa: formol e alisantes', `${anvisa}/acessoainformacao/perguntasfrequentes/cosmeticos/alisantes`),
   metanol2025: fonte('Ministério da Saúde: intoxicação por metanol em 2025', `${saude}/assuntos/noticias/2025/dezembro/com-a-reducao-de-novos-casos-governo-do-brasil-encerra-sala-de-situacao-sobre-intoxicacao-por-metanol`),

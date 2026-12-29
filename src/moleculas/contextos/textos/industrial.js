@@ -1,5 +1,5 @@
 /** Contexto Industrial: polímeros, solventes e matérias-primas. Tópicos e parágrafo final em ../categorias.js. */
-import { F, artigo, wiki } from '../fontes';
+import { F, artigo, fonte, wiki } from '../fontes';
 
 /** Os dois pedaços de nanotubo da lista têm o mesmo contexto. */
 const nanotubo = {
@@ -47,7 +47,7 @@ export default {
     quem: 'Otto Ruff e H. Krug o fizeram em 1930, na Alemanha.',
     usos: 'Limpa por dentro as máquinas que fazem chips. Também serviu para preparar combustível nuclear.',
     porque: 'Dá flúor a quase tudo o que toca. A crosta de silício que gruda na máquina vira gás e sai sozinha, sem precisar desmontar.',
-    impactos: 'Com água, vira ácidos fortes. O gás que sai da máquina passa por filtros antes de ir para o ar.',
+    impactos: 'Com água, vira ácidos muito corrosivos. O gás que sai da máquina passa por filtros antes de ir para o ar.',
     cuidados: 'Põe fogo em madeira, tecido, vidro e até amianto. Só entra em fábrica com tubulação própria e gente treinada.',
     fontes: [wiki('Chlorine trifluoride')]
   },
@@ -73,7 +73,7 @@ export default {
   'ciclo-hexano': {
     quem: 'Os químicos levaram décadas para fazê-lo. Só em 1894 Adolf von Baeyer e, por outro caminho, Haworth e Perkin Jr. conseguiram.',
     usos: 'Quase todo vira matéria-prima do náilon.',
-    porque: 'O anel não é plano. Ele dobra na forma de uma cadeira, e cada carbono fica com o ângulo de que gosta. Norueguês, Odd Hassel mostrou isso e dividiu o Nobel de Química de 1969 com Derek Barton.',
+    porque: 'O anel não é plano. Ele dobra na forma de uma cadeira, e cada carbono fica com o ângulo de que gosta. O norueguês Odd Hassel mostrou isso e dividiu o Nobel de Química de 1969 com Derek Barton.',
     impactos: 'Vem do benzeno, que vem do petróleo.',
     cuidados: 'Pega fogo com muita facilidade. Em 1974, um vazamento em uma fábrica em Flixborough, na Inglaterra, explodiu e matou 28 pessoas.',
     fontes: [wiki('Cyclohexane'), wiki('Cyclohexane conformation'), wiki('Flixborough disaster')]
@@ -219,7 +219,7 @@ export default {
 
   acetaldeido: {
     quem: 'Carl Wilhelm Scheele o notou em 1774, e Justus von Liebig lhe deu o nome em 1835: aldeído vem de álcool sem hidrogênio.',
-    usos: 'Já foi a principal matéria-prima do vinagre industrial. Hoje faz perfumes, corantes e resinas. Também aparece sozinho na fruta madura, no pão e no café.',
+    usos: 'Já foi a principal matéria-prima do ácido acético. Hoje faz perfumes, corantes e resinas. Também aparece sozinho na fruta madura, no pão e no café.',
     porque: 'O grupo CHO na ponta reage com quase tudo.',
     impactos: 'Sai do cigarro, da queima de madeira e do escapamento de carro a álcool.',
     cuidados: 'Irrita olhos e pulmões. É ele que o corpo faz com o álcool da bebida e que causa parte da ressaca e do câncer ligado à bebida.',
@@ -395,7 +395,7 @@ export default {
   'oxido-aluminio': {
     quem: 'É a alumina, tirada da bauxita. Em 1886, o americano Charles Hall e o francês Paul Héroult, cada um por si, acharam o jeito de tirar dela o alumínio com eletricidade. Tinham os dois 22 anos.',
     usos: 'Vira o alumínio das latas e dos aviões. Pura, faz lixas, velas de carro e coletes. Com um pouco de cromo é rubi, e com ferro e titânio, safira.',
-    porque: 'Os íons Al³⁺ e O²⁻ têm carga alta e se atraem com muita força: por isso é tão dura e derrete acima de 2 mil graus. Uma camada fina dela protege a lata da ferrugem.',
+    porque: 'Os íons Al³⁺ e O²⁻ têm carga alta e se atraem com muita força: por isso é tão dura e derrete acima de 2 mil graus. Uma camada fina dela protege a lata da corrosão.',
     impactos: 'Cada tonelada deixa mais de uma tonelada de lama vermelha, que precisa ficar em barragem. Reciclar a lata gasta só 5% da energia de fazer uma nova.',
     cuidados: 'O pó da lixa pede máscara.',
     fontes: [wiki('Aluminium oxide'), wiki('Hall–Héroult process'), wiki('Red mud'), wiki('Aluminium recycling')]
@@ -454,7 +454,7 @@ export default {
   neopreno: {
     quem: 'Foi criado na DuPont, nos Estados Unidos, em 1930, pela equipe de Wallace Carothers, a partir de pesquisas do padre e químico Julius Nieuwland. Foi uma das primeiras borrachas sintéticas de sucesso.',
     usos: 'Roupa de mergulho, joelheira, mangueira, correia, cola de contato e apoio de ponte.',
-    porque: 'É parecido com a borracha natural, mas com um cloro no lugar do CH₃. O cloro protege a ligação dupla, e a borracha aguenta óleo, sol e fogo. Na roupa de mergulho, são as bolhas de gás presas nela que esquentam.',
+    porque: 'É parecido com a borracha natural, mas com um cloro no lugar do CH₃. O cloro protege a ligação dupla, e a borracha aguenta melhor o óleo, o sol e o fogo. Na roupa de mergulho, são as bolhas de gás presas nela que seguram o calor do corpo.',
     impactos: 'Como toda borracha vulcanizada, não derrete, e é difícil de reciclar. O cloropreno, de que é feito, é suspeito de causar câncer. Em 2023 o governo dos Estados Unidos processou a fábrica de LaPlace por soltá-lo no ar e, em 2025, desistiu do processo.',
     cuidados: 'Pode dar alergia na pele, por causa dos produtos usados para vulcanizar.',
     fontes: [wiki('Neoprene'), F.neoprenoJustica, F.neoprenoDesistencia]
@@ -489,8 +489,8 @@ export default {
     porque: 'É transparente como vidro e difícil de quebrar: a corrente dobra e absorve a pancada em vez de rachar.',
     impactos: 'Leva o símbolo 7, o dos "outros". É feito com bisfenol A, o BPA, que imita um pouco o hormônio feminino e pode passar para a comida quando o plástico envelhece ou esquenta.',
     cuidados: 'Risca com facilidade. Não esquente comida em pote antigo e riscado de policarbonato.',
-    lei: 'No Brasil, a Anvisa proíbe bisfenol A em mamadeiras e em utensílios para alimentar crianças de até 3 anos.',
-    fontes: [wiki('Polycarbonate'), wiki('Bisphenol A'), F.bisfenol]
+    lei: 'No Brasil, a Anvisa proíbe bisfenol A em mamadeiras e em utensílios para alimentar crianças de até 3 anos. A Lei 15.566, de 2026, proíbe também vender mamadeira, bico e chupeta com ele a partir de junho de 2027.',
+    fontes: [wiki('Polycarbonate'), wiki('Bisphenol A'), F.bisfenol, fonte('Lei 15.566/2026 (bisfenol A em mamadeiras e chupetas)', 'https://www.lex.com.br/lei-no-15-566-de-3-de-dezembro-de-2026/')]
   },
   pvc: {
     quem: 'Em 1872, o alemão Eugen Baumann esqueceu um frasco de cloreto de vinila por quatro semanas e achou nele um sólido branco. Era duro e quebradiço, e ninguém sabia o que fazer com ele. Em 1926, o americano Waldo Semon misturou aditivos e o deixou flexível.',
