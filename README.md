@@ -36,7 +36,7 @@ Também fazem parte da equipe Fernanda das Neves Costa (coordenação institucio
 | Ferramenta | Para que serve |
 | --- | --- |
 | [Gerador Braille](https://quimicaaoalcancedasmaos.com.br/gerador) | Placas 3D em Braille a partir de fórmulas, palavras ou textos |
-| [Gerador de Moléculas](https://quimicaaoalcancedasmaos.com.br/moleculas) | Editor 3D para montar moléculas, ver orbitais, potencial eletrostático, vibrações e simetria, com 314 moléculas prontas, e baixar a peça em uma cor ou colorida |
+| [Gerador de Moléculas](https://quimicaaoalcancedasmaos.com.br/moleculas) | Editor 3D para montar moléculas, ver orbitais, potencial eletrostático, vibrações e simetria, com 315 moléculas prontas, e baixar a peça em uma cor ou colorida |
 | [Blocos Iônicos](https://quimicaaoalcancedasmaos.com.br/ionicos) | Blocos de encaixe para ensinar ligação iônica, valência e balanceamento |
 | [Dados Radioativos](https://quimicaaoalcancedasmaos.com.br/dados-radioativos) | Jogo de dados para ensinar decaimento radioativo e meia-vida |
 | [Giroscópios Atômicos](https://quimicaaoalcancedasmaos.com.br/giroscopios) | Modelo atômico com anéis, impresso já montado |

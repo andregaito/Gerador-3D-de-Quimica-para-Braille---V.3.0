@@ -118,6 +118,19 @@ test('busca: acha pelo nome sem acento e pela fórmula, e abre com o teclado ou 
   await page.locator('#molModelo').selectOption('grafite');
   await expect(resumo(page)).toContainText('Total: 108 átomos');
   await expect(page.locator('#molModelo optgroup[label="Armas Químicas"] option')).toHaveCount(11);
+  // O contexto histórico só aparece nos compostos da seção, e abre no clique.
+  await expect(page.locator('[data-contexto-historico]')).toBeHidden();
+  await page.locator('#molModelo').selectOption('gas-mostarda');
+  await expect(resumo(page)).toContainText('C₄H₈Cl₂S · 15 átomos');
+  const contexto = page.locator('[data-contexto-historico]');
+  await expect(contexto.getByRole('button', { name: /Contexto histórico/ })).toBeVisible();
+  await expect(contexto.getByText('Onde e quando foi usado')).toBeHidden();
+  await contexto.getByRole('button', { name: /Contexto histórico/ }).click();
+  await expect(contexto.getByText('Onde e quando foi usado')).toBeVisible();
+  await expect(contexto).toContainText('12 de julho de 1917');
+  await page.locator('#molModelo').selectOption('fosforo-roxo');
+  await expect(resumo(page)).toContainText('H₈P₄₂ · 50 átomos');
+  await expect(page.locator('[data-contexto-historico]')).toBeHidden();
   await busca.fill('xyzw');
   await expect(page.getByText('Nenhuma molécula pronta com esse nome.')).toBeVisible();
   await busca.press('Escape');

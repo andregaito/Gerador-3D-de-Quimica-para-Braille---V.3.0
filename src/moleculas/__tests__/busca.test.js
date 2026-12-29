@@ -29,7 +29,7 @@ test('lista: ids sem repetição e nomes em ordem alfabética em cada grupo', ()
   const organicas = nomes('Outras orgânicas');
   expect(organicas.indexOf('2,3-Dimetilquinoxalina')).toBe(organicas.indexOf('Dietilenoglicol') + 1);
   expect(GRUPOS).toHaveLength(16);
-  expect(MODELOS).toHaveLength(314);
+  expect(MODELOS).toHaveLength(315);
   // Uma molécula pode aparecer em mais de um grupo: o gás cloro é também uma arma química.
   expect(nomes('Armas Químicas')).toContain('Gás cloro');
   expect(MODELOS.find(m => m.id === 'cloro').grupos).toEqual(['Outras inorgânicas', 'Armas Químicas']);

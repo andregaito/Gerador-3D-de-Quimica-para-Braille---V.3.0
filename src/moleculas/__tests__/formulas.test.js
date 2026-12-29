@@ -31,7 +31,7 @@ trifluralina:C13H16F3N3O4 carbaril:C12H11NO2 carbofurano:C12H15NO3 malationa:C10
 aldrin:C12H8Cl6 imidacloprido:C9H10ClN5O2 fipronil:C12H4Cl2F6N4OS baquelite:C27H24O4 polietileno:C10H22 polipropileno:C12H26 pvc:C8H14Cl4 poliestireno:C24H26
 teflon:C8H2F16 acrilico:C15H26O6 poliacrilonitrila:C9H11N3 borracha-natural:C15H26 neopreno:C8H12Cl2 nylon-66:C12H24N2O3 kevlar:C14H12N2O3 pla:C9H14O7
 policarbonato:C16H16O4 silicone:C6H20O4Si3 celulose:C12H22O11 amido:C12H22O11 poliacetileno:C8H10
-nanotubo-c60:C60H10 nanotubo-c120:C120H10 ciclocarbono-18:C18 grafite:C72H36 fosforo-preto:P24H14 fosforo-vermelho:P20H2 enxofre-s6:S6
+nanotubo-c60:C60H10 nanotubo-c120:C120H10 ciclocarbono-18:C18 grafite:C72H36 fosforo-preto:P24H14 fosforo-roxo:P42H8 fosforo-vermelho:P20H2 enxofre-s6:S6
 fosgenio:CCl2O gas-mostarda:C4H8Cl2S cloropicrina:CCl3NO2 gas-cs:C10H5ClN2 lewisita:C2H2AsCl3 acido-245-t:C8H5Cl3O3 dioxina-tcdd:C12H4Cl4O2`.trim().split(/\s+/).map(l => l.split(':'));
 
 const contar = (pares) => { const t = {}; pares.forEach(([s, n]) => { t[s] = (t[s] ?? 0) + n; }); return Object.fromEntries(Object.entries(t).sort()); };

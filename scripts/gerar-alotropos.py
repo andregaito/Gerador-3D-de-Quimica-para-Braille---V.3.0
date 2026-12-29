@@ -94,6 +94,78 @@ def fosforo_vermelho(n=5):
     return pontos, ligacoes
 
 
+# Fósforo roxo (violeta de Hittorf), medido por Thurn & Krebs (Acta Cryst. B 25, 125, 1969),
+# arquivo 2107377 do Crystallography Open Database. São 21 átomos na unidade assimétrica,
+# grupo espacial P 1 2/c 1, e deles sai o cristal inteiro.
+ROXO_CELULA = (9.21, 9.15, 22.6, 106.1)
+ROXO_ATOMOS = [
+    (-0.74959, -0.59445, 0.0442), (0.17387, 0.03262, 0.11695), (-0.2514, -0.09081, 0.04464),
+    (-0.40394, -0.17616, 0.1694), (-0.49167, -0.35276, 0.03304), (-0.58144, -0.35419, 0.16732),
+    (-0.21153, 0.13878, 0.07346), (0.05014, -0.05231, 0.18035), (0.146, 0.38905, 0.17219),
+    (0.30089, 0.20127, 0.18147), (-0.57576, -0.72259, 0.11672), (-0.31537, -0.48468, 0.10402),
+    (-0.46426, -0.12736, 0.06842), (-0.13962, 0.10055, 0.17357), (-0.43399, -0.55068, 0.17224),
+    (-0.07589, -0.21901, 0.11634), (-0.20537, -0.32128, 0.1738), (-0.00092, 0.15881, 0.04497),
+    (-0.69485, -0.36285, 0.06617), (-0.05418, 0.32296, 0.2006), (0.0412, 0.39067, 0.07245),
+]
+
+
+def fosforo_roxo(periodos=2):
+    """Trecho de um tubo do fósforo roxo: gaiolas de 8 e de 9 átomos emendadas por pares P₂.
+
+    No cristal os tubos correm na direção [1 -1 0], com 21 átomos a cada 12,98 Å, e tubos
+    vizinhos se cruzam em ângulo reto. Aqui sai um tubo só, com `periodos` repetições.
+    """
+    a, b, c, beta = ROXO_CELULA
+    beta = math.radians(beta)
+    base = [(a, 0, 0), (0, b, 0), (c * math.cos(beta), 0, c * math.sin(beta))]
+    def xyz(f):
+        return tuple(sum(f[k] * base[k][e] for k in range(3)) for e in range(3))
+    simetria = [lambda v: (v[0], v[1], v[2]), lambda v: (-v[0], v[1], -v[2] + 0.5),
+                lambda v: (-v[0], -v[1], -v[2]), lambda v: (v[0], -v[1], v[2] - 0.5)]
+    celula = []
+    for f in ROXO_ATOMOS:
+        for op in simetria:
+            g = tuple(x % 1.0 for x in op(f))
+            if not any(all(min(abs(x - y), 1 - abs(x - y)) < 1e-3 for x, y in zip(g, h)) for h in celula):
+                celula.append(g)
+    n = 3  # células de cada lado, o bastante para o tubo do meio ficar inteiro
+    pontos = [xyz((f[0] + i, f[1] + j, f[2] + k)) for i in range(-n, n + 1)
+              for j in range(-n, n + 1) for k in range(-n, n + 1) for f in celula]
+    meio = [sum(p[e] for p in pontos) / len(pontos) for e in range(3)]
+    inicio = min(range(len(pontos)), key=lambda i: math.dist(pontos[i], meio))
+    eixo = [e / math.hypot(a, b) for e in (a, -b, 0)]  # direção [1 -1 0]
+    def ao_longo(i):
+        return sum((pontos[i][e] - pontos[inicio][e]) * eixo[e] for e in range(3))
+    def distancia_do_eixo(i):
+        t = ao_longo(i)
+        return math.dist(pontos[i], tuple(pontos[inicio][e] + t * eixo[e] for e in range(3)))
+    vizinhos = {}
+    for i in range(len(pontos)):
+        vizinhos[i] = [j for j in range(len(pontos)) if j != i and math.dist(pontos[i], pontos[j]) < 2.6]
+    tubo, fila = {inicio}, [inicio]
+    while fila:  # o tubo é o que se alcança sem sair de um cilindro de 5 Å
+        i = fila.pop()
+        for j in vizinhos[i]:
+            if j not in tubo and distancia_do_eixo(j) < 5.0:
+                tubo.add(j); fila.append(j)
+    passo = math.hypot(a, b)
+    corte = sorted(ao_longo(i) for i in tubo)[len(tubo) // 2] - periodos * passo / 2
+    dentro = [i for i in tubo if corte <= ao_longo(i) <= corte + periodos * passo]
+    maior, vistos = [], set()
+    for s in dentro:  # fica só o pedaço inteiriço
+        if s in vistos: continue
+        grupo, fila = [], [s]; vistos.add(s)
+        while fila:
+            x = fila.pop(); grupo.append(x)
+            for y in vizinhos[x]:
+                if y in dentro and y not in vistos: vistos.add(y); fila.append(y)
+        if len(grupo) > len(maior): maior = grupo
+    maior.sort(key=ao_longo)
+    lugar = {a: k for k, a in enumerate(maior)}
+    ligacoes = [(lugar[i], lugar[j]) for i in maior for j in vizinhos[i] if j in lugar and lugar[i] < lugar[j]]
+    return [pontos[i] for i in maior], ligacoes
+
+
 def montar(simbolo, pontos, ligacoes, ordens=None, sp2=False):
     """Molécula do RDKit nas posições dadas. Com `sp2`, as ligações entram como aromáticas
     e o próprio RDKit acha onde ficam as duplas (como no grafeno)."""
@@ -139,6 +211,27 @@ def guardar(id, pontos, simbolo, d, ordens=None, ligacoes=None, sp2=False):
         i, j = h.GetIdx(), h.GetNeighbors()[0].GetIdx()
         d = XH[h.GetNeighbors()[0].GetSymbol()] / math.dist(pos[i], pos[j])
         pos[i] = [pos[j][e] + (pos[i][e] - pos[j][e]) * d for e in range(3)]
+    # Fósforo e enxofre têm par isolado: o hidrogênio da ponta sai do plano das outras
+    # duas ligações, para os ângulos ficarem perto de 97°, e não nos 130° que o RDKit dá.
+    for h in com_h.GetAtoms():
+        if h.GetSymbol() != 'H': continue
+        pesado = h.GetNeighbors()[0]
+        if pesado.GetSymbol() not in ('P', 'S'): continue
+        outros = [v.GetIdx() for v in pesado.GetNeighbors() if v.GetSymbol() != 'H']
+        if len(outros) != 2: continue
+        c = pos[pesado.GetIdx()]
+        u = [[(pos[o][e] - c[e]) / math.dist(pos[o], c) for e in range(3)] for o in outros]
+        soma = [u[0][e] + u[1][e] for e in range(3)]
+        normal = [u[0][(e + 1) % 3] * u[1][(e + 2) % 3] - u[0][(e + 2) % 3] * u[1][(e + 1) % 3] for e in range(3)]
+        tam = math.hypot(*normal)
+        if tam < 1e-6: continue
+        normal = [x / tam for x in normal]
+        alfa = math.cos(math.radians(97)) / (1 + sum(u[0][e] * u[1][e] for e in range(3)))
+        beta = math.sqrt(max(0.0, 1 - alfa ** 2 * (2 + 2 * sum(u[0][e] * u[1][e] for e in range(3)))))
+        v = [alfa * soma[e] + beta * normal[e] for e in range(3)]
+        meio = [sum(q[e] for q in pos[:len(pontos)]) / len(pontos) for e in range(3)]
+        if sum(v[e] * (c[e] - meio[e]) for e in range(3)) < 0: v = [alfa * soma[e] - beta * normal[e] for e in range(3)]
+        pos[h.GetIdx()] = [c[e] + v[e] * XH[pesado.GetSymbol()] for e in range(3)]
     pos = [[round(x, 4) for x in p] for p in pos]
     MODELOS[id] = {'smiles': smiles, 'pontos': pos, 'pesados': len(pontos), 'total': com_h.GetNumAtoms()}
 
@@ -153,6 +246,8 @@ guardar('grafite', grafite, 'C', CC, sp2=True)
 guardar('fosforo-preto', fosforo_preto(), 'P', 2.24)
 pontos, ligacoes = fosforo_vermelho()
 guardar('fosforo-vermelho', pontos, 'P', PP, ligacoes=ligacoes)
+pontos, ligacoes = fosforo_roxo()
+guardar('fosforo-roxo', pontos, 'P', PP, ligacoes=ligacoes)
 guardar('enxofre-s6', anel_de_enxofre(6), 'S', SS)
 
 if '--posicoes' in sys.argv:
