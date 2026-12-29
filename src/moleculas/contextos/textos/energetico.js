@@ -44,8 +44,8 @@ export default {
     impactos: 'Queima limpo, mas é fóssil. O gás é mais pesado que o ar e, em vazamento, junta-se perto do chão, à espera de uma faísca.',
     alternativas: 'A favor: barato, fácil de guardar e muito melhor que a lenha para a saúde. Contra: é fóssil. Em casa com vazamento, abra as janelas, não acenda nem apague a luz e feche o registro.',
     usos: 'Propelente de aerossóis e matéria-prima de borracha sintética. Respirá-lo para sentir tontura pode parar o coração.',
-    lei: 'O gás de cozinha não tem cheiro próprio: a distribuidora é obrigada a pôr um cheiro forte, para o vazamento ser notado.',
-    fontes: [wiki('Butane'), F.glp]
+    lei: 'O gás de cozinha puro quase não tem cheiro. A Resolução ANP 825, de 2020, manda o produtor ou o importador pôr um cheiro forte, para o vazamento ser notado.',
+    fontes: [wiki('Butane'), F.glp, F.glpAnp]
   },
 
   metilpropano: {
