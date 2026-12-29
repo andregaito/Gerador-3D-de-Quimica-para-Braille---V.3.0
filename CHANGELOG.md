@@ -14,6 +14,17 @@ Categorias usadas em cada versão:
 - **Removido**: algo que saiu do site ou do código.
 - **Manutenção**: organização interna do código, sem efeito visível.
 
+## [4.8.1] - 2026-12-29
+
+Gerador de Moléculas: contextos corrigidos depois de comparar os textos, frase a frase, com as fontes.
+
+### Corrigido
+- **258 dos 438 textos de contexto têm trechos reescritos.** Mudou ou saiu o que a fonte não dizia, ou dizia com menos certeza ("o maior", "sempre", "por causa de"). Os 20 textos bélicos e dois energéticos (peróxido de hidrogênio e tetróxido de dinitrogênio) ficaram fora desta comparação e continuam iguais.
+- **Erros que estavam no ar**: a chapa de MDF solta formol durante toda a vida, e não "por meses"; a acetona dura semanas no ar, e não dias; a suspensão da pulverização do fipronil é do fim de 2023, e não de 2024; Crawford Long publicou, sim, o uso do éter, em 1849; no Brasil, mais da metade do sódio comprado para casa ainda vem do sal e de outros ingredientes de cozinha, e não da comida pronta; o celuloide foi um dos primeiros plásticos, e não o primeiro.
+- **Saúde e segurança**: a mandioca-brava só pode ser comida depois de processada; cânfora e mentol não vão ao nariz de bebês e crianças pequenas; o óleo de fulereno vendido como suplemento ganhou um alerta; o texto do energético com álcool agora diz no que os estudos concordam e no que discordam.
+- **"Vale a pena?" dos agrotóxicos, adubos e combustíveis**: os argumentos dos dois lados foram conferidos e ganharam fonte.
+- **Mais fontes**: 310 textos citam ao menos uma fonte além da Wikipédia; eram 270.
+
 ## [4.8.0] - 2026-12-29
 
 Gerador de Moléculas: contexto em todas as 315 moléculas prontas, em oito categorias.
