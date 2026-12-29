@@ -4,580 +4,7 @@
 import { F, artigo, fonte, wiki } from '../fontes';
 
 export default {
-  // Medicamentos
-
-  aspirina: {
-    serve: 'Alivia dor, baixa febre e reduz inflamação. Em algumas pessoas, com acompanhamento médico, ajuda a prevenir infarto e AVC, e é usada na febre reumática e na doença de Kawasaki.',
-    age: 'Prende-se de vez à enzima COX, que fabrica as prostaglandinas, mensageiras da dor e da inflamação. Nas plaquetas o bloqueio dura a vida toda delas, e por isso o sangue coagula menos.',
-    quem: 'O salgueiro, que tem um parente dela na casca, é usado como remédio há mais de 2 mil anos. Charles Gerhardt obteve o ácido acetilsalicílico em 1853, e em 1897 a equipe da Bayer, com Felix Hoffmann, fez a forma pura. O nome Aspirina é de 1899. Em 1971 John Vane explicou como ela funciona e dividiu o Nobel de 1982.',
-    riscos: 'Pode irritar o estômago, causar úlcera e sangramento e piorar a asma. Não se usa quando há suspeita de dengue, pelo risco de sangrar, nem em crianças com virose, pelo risco da síndrome de Reye, que ataca o cérebro e o fígado.',
-    lei: 'No Brasil é vendida sem receita, para febre e dor leve a moderada. Sem receita não quer dizer sem risco.',
-    fontes: [wiki('Aspirin'), F.mip]
-  },
-
-  amoxicilina: {
-    serve: 'Antibiótico para infecções por bactérias, como otite, amigdalite, pneumonia e infecção urinária. Também entra no tratamento da bactéria Helicobacter pylori, que causa úlcera.',
-    age: 'Impede a bactéria de amarrar os fios da sua parede, o peptidoglicano. Sem parede firme, a bactéria estoura. Nossas células não têm essa parede.',
-    quem: 'Foi criada pela empresa britânica Beecham, em pesquisa que começou no fim dos anos 1950, e entrou em uso médico em 1972. É uma penicilina com um pedaço a mais, que alarga o alcance.',
-    riscos: 'Pode dar enjoo, diarreia e manchas na pele, e alergia grave em quem é alérgico a penicilina. Não funciona contra vírus: usada à toa em gripe, só ajuda a selecionar bactérias resistentes.',
-    usos: 'Também trata animais de criação, como aves, bois e porcos, o que exige cuidado para não espalhar resistência.',
-    lei: 'No Brasil todo antibiótico é vendido só com receita, e a farmácia fica com uma via (RDC 973, de 2025). Está na lista de medicamentos essenciais da OMS.',
-    fontes: [wiki('Amoxicillin'), F.antibioticos]
-  },
-
-  benzocaina: {
-    serve: 'Anestésico de passar no lugar: alivia dor de garganta, afta, dente nascendo, picada de inseto e queimadura de sol.',
-    age: 'Fecha os canais de sódio dos nervos da pele e da boca. Sem a entrada de sódio, o nervo não dispara e o aviso de dor não chega ao cérebro.',
-    quem: 'Foi sintetizada em 1890 pelo químico alemão Eduard Ritsert e vendida desde 1902 com o nome Anästhesin.',
-    riscos: 'Em excesso, principalmente em bebês, pode causar metemoglobinemia: o ferro do sangue oxida e deixa de carregar oxigênio, e a pele fica azulada.',
-    usos: 'Anestesia sapos e outros anfíbios em cirurgias e pesquisas.',
-    lei: 'No Brasil aparece em pastilhas e soluções para a garganta vendidas sem receita, sempre junto com outro princípio ativo.',
-    fontes: [wiki('Benzocaine'), F.mip]
-  },
-
-  diazepam: {
-    serve: 'Trata crises de ansiedade, convulsões, espasmos musculares e a abstinência do álcool, e acalma o paciente antes de alguns exames e cirurgias.',
-    age: 'Reforça o GABA, o principal freio do cérebro: gruda ao lado dele no receptor GABA-A e faz o canal de cloro se abrir mais vezes. A atividade dos neurônios diminui.',
-    quem: 'Foi criado por Leo Sternbach na Hoffmann-La Roche e lançado em 1963 com o nome Valium. Foi o remédio mais vendido dos Estados Unidos de 1969 a 1982.',
-    riscos: 'Dá sono, atrapalha a coordenação e a memória e, em uso longo, causa tolerância e dependência: parar de repente é perigoso. Com álcool, os efeitos se somam e podem parar a respiração.',
-    usos: 'Também é usado por veterinários, para convulsão e ansiedade de animais.',
-    lei: 'Está na lista B1 da Portaria 344, a dos psicotrópicos: só com notificação de receita azul, que a farmácia retém.',
-    fontes: [wiki('Diazepam'), F.controlados]
-  },
-
-  diclofenaco: {
-    serve: 'Anti-inflamatório para dor de artrite, cólica, pedra nos rins, enxaqueca e lesão muscular.',
-    age: 'Bloqueia as enzimas COX e, com isso, a fabricação de prostaglandinas, as mensageiras da dor e da inflamação.',
-    quem: 'Foi sintetizado em 1973 por Alfred Sallmann e Rudolf Pfister, na empresa suíça Ciba-Geigy.',
-    riscos: 'Pode causar úlcera e sangramento no estômago e, segundo um estudo de 2013, aumenta em cerca de um terço o risco de problema grave no coração. Também força os rins.',
-    usos: 'Dado ao gado na Índia, quase acabou com os abutres que comiam as carcaças: a população caiu 95% até 2003 e 99,9% até 2008. O país restringiu o uso veterinário em 2006, e o caso virou exemplo de como um remédio pode mexer com um ecossistema inteiro.',
-    lei: 'No Brasil, só o gel e a solução de passar na pele são vendidos sem receita. Em comprimido, precisa de prescrição.',
-    fontes: [wiki('Diclofenac'), F.mip]
-  },
-
-  dipirona: {
-    serve: 'Baixa febre alta e alivia dores fortes, como cólica e dor depois de cirurgia. É um dos remédios mais usados no Brasil.',
-    age: 'Age principalmente no cérebro e na medula: diminui as prostaglandinas e mexe também com as vias dos canabinoides e dos opioides do próprio corpo.',
-    quem: 'Descende da antipirina, criada por Ludwig Knorr nos anos 1880. A Hoechst sintetizou a dipirona em 1920 e a lançou na Alemanha em 1922, com o nome Novalgin.',
-    riscos: 'O risco raro e grave é a agranulocitose, a queda brusca das células de defesa do sangue. Também pode causar alergia e baixar a pressão. Não se usa no fim da gravidez.',
-    lei: 'Divide os países: os Estados Unidos a retiraram em 1977 e a Suécia em 1974, por causa da agranulocitose; no Brasil é vendida sem receita. A agência europeia reavaliou o remédio em 2018 e manteve o uso, com limites.',
-    fontes: [wiki('Metamizole'), F.mip]
-  },
-
-  fluoxetina: {
-    serve: 'Antidepressivo usado em depressão, transtorno obsessivo-compulsivo, síndrome do pânico e bulimia.',
-    age: 'Bloqueia o transportador que recolhe a serotonina de volta para o neurônio. Ela fica mais tempo entre as células, e o cérebro leva semanas para se ajustar: por isso o efeito demora.',
-    quem: 'Saiu da pesquisa de Bryan Molloy, Ray Fuller e David Wong na Eli Lilly, em 1972. Foi aprovada nos Estados Unidos em dezembro de 1987, com o nome Prozac.',
-    riscos: 'Pode dar enjoo, insônia, falta de apetite e queda do desejo sexual. No começo do tratamento, jovens precisam de acompanhamento próximo. Não se para de tomar de repente nem sem falar com o médico.',
-    usos: 'Passa pelo esgoto e chega aos rios. Nas quantidades encontradas na água, já se viu que ela muda a época em que insetos aquáticos viram adultos. Por isso remédio vencido se devolve no ponto de coleta da farmácia, e não se joga na pia.',
-    lei: 'Está na lista C1 da Portaria 344: só com receita de controle especial, em duas vias.',
-    fontes: [wiki('Fluoxetine'), F.controlados, F.descarteRemedios]
-  },
-
-  ibuprofeno: {
-    serve: 'Alivia dor de cabeça, de dente, muscular e cólica menstrual, baixa febre e reduz inflamação.',
-    age: 'Bloqueia por algum tempo as enzimas COX, que fabricam as prostaglandinas. Existe em duas formas espelhadas: a S é a que mais funciona, e o corpo transforma boa parte da R em S.',
-    quem: 'Foi descoberto por Stewart Adams e John Nicholson na empresa britânica Boots, que pediu a patente em 1961. Adams testou o remédio na própria ressaca. Chegou às farmácias inglesas em 1969.',
-    riscos: 'Pode machucar o estômago, sobrecarregar os rins, subir a pressão e piorar a asma. Não é indicado no fim da gravidez nem quando há suspeita de dengue.',
-    usos: 'A fabricação é exemplo de química verde: a rota criada nos anos 1980 tem só três etapas e sobra muito menos resíduo do que na original.',
-    lei: 'No Brasil é vendido sem receita em doses menores. Está na lista de medicamentos essenciais da OMS.',
-    fontes: [wiki('Ibuprofen'), F.mip]
-  },
-
-  lidocaina: {
-    serve: 'É a anestesia do dentista. Também adormece a pele para dar pontos e, na veia, trata alguns tipos de arritmia grave do coração.',
-    age: 'Fecha os canais de sódio dos nervos: o impulso não passa, e a dor não é sentida enquanto o efeito dura. No coração, acalma as células que disparam fora de hora.',
-    quem: 'Foi sintetizada pelo sueco Nils Löfgren em 1943. O colega Bengt Lundqvist fez os primeiros testes de injeção nele mesmo. A Astra a vendeu a partir de 1948 com o nome Xylocaine.',
-    riscos: 'Em excesso, ou se cai na veia por engano, pode causar convulsão e problemas no coração. Por isso é aplicada por profissional.',
-    usos: 'Traficantes a misturam à cocaína para imitar a dormência, o que aumenta o risco de intoxicação.',
-    lei: 'Em gel, creme e solução associada a outros princípios ativos, há versões vendidas sem receita; a injeção é de uso profissional. Está na lista de medicamentos essenciais da OMS.',
-    fontes: [wiki('Lidocaine'), F.mip]
-  },
-
-  metformina: {
-    serve: 'É o remédio mais usado para começar a tratar o diabetes tipo 2. Também ajuda em alguns casos de síndrome dos ovários policísticos.',
-    age: 'Faz o fígado fabricar menos glicose e deixa as células mais sensíveis à insulina. Não força o pâncreas, e por isso quase não causa queda brusca de açúcar no sangue.',
-    quem: 'A ideia veio da planta Galega officinalis, usada na medicina popular europeia. Emil Werner e James Bell descreveram a molécula em 1922, e o médico francês Jean Sterne a lançou para o diabetes em 1957.',
-    riscos: 'O mais comum é diarreia e enjoo no começo. No uso longo, pode baixar a vitamina B12. A acidose láctica, rara e grave, ameaça principalmente quem tem doença nos rins.',
-    usos: 'Quase não se desmonta no corpo: sai na urina e é um dos remédios mais encontrados na água dos rios.',
-    lei: 'Precisa de receita. No Brasil é distribuída de graça pelo programa Farmácia Popular.',
-    fontes: [wiki('Metformin')]
-  },
-
-  morfina: {
-    serve: 'Alivia dor muito forte: de câncer, de infarto, de queimadura, de cirurgia. Também diminui a falta de ar no fim da vida, nos cuidados paliativos.',
-    age: 'Encaixa nos receptores opioides do cérebro e da medula, os mesmos das endorfinas que o corpo fabrica, e corta a passagem do sinal de dor.',
-    quem: 'O farmacêutico alemão Friedrich Sertürner a isolou do ópio, o látex da papoula, em 1804. É considerada o primeiro princípio ativo tirado de uma planta. A Merck começou a vendê-la em 1827.',
-    riscos: 'Prende o intestino, dá sono e, em excesso, para a respiração: o antídoto é a naloxona. Usada sem controle causa dependência. Em dor de câncer, com acompanhamento, o medo da dependência não deve impedir o alívio.',
-    lei: 'Está na lista A1 da Portaria 344, a dos entorpecentes: só com notificação de receita amarela. A papoula do ópio é proibida no Brasil. Está na lista de medicamentos essenciais da OMS.',
-    fontes: [wiki('Morphine'), F.controlados]
-  },
-
-  omeprazol: {
-    serve: 'Trata refluxo, gastrite e úlcera e protege o estômago de quem precisa tomar anti-inflamatório por muito tempo. Com antibióticos, ajuda a eliminar a bactéria Helicobacter pylori.',
-    age: 'Desliga a bomba de prótons, a enzima que joga H⁺ no estômago na última etapa da fabricação do ácido. O bloqueio dura até a célula fazer bombas novas.',
-    quem: 'Foi criado em 1979 pela empresa sueca Hässle, do grupo Astra, e aprovado em 1988. A forma só com o isômero S, o esomeprazol, veio depois.',
-    riscos: 'Usado por anos sem necessidade, está ligado a fraturas, falta de magnésio e infecção intestinal, e pode esconder os sinais de um câncer de estômago.',
-    lei: 'Desde novembro de 2025, a cápsula de 20 mg pode ser vendida sem receita no Brasil, para azia frequente. Está na lista de medicamentos essenciais da OMS.',
-    fontes: [wiki('Omeprazole'), fonte('Anvisa: omeprazol sem receita (IN 404/2025)', 'https://www.normasbrasil.com.br/norma/instrucao-normativa-404-2025_486310.html')]
-  },
-
-  paracetamol: {
-    serve: 'Baixa a febre e alivia dores leves e moderadas. Quase não age contra inflamação.',
-    age: 'Diminui as prostaglandinas no cérebro e, transformado em AM404, mexe com vias que apagam a dor. O mecanismo ainda não está todo explicado.',
-    quem: 'Harmon Northrop Morse o sintetizou em 1877 ou 1878 e Joseph von Mering o testou em pessoas, mas ele ficou esquecido até 1948, quando Bernard Brodie e Julius Axelrod mostraram que funcionava.',
-    riscos: 'O perigo é passar da dose sem perceber, porque ele está escondido em muitos antigripais. Em excesso forma o NAPQI, que destrói o fígado; o antídoto, a N-acetilcisteína, só funciona bem se dado cedo. Com bebida alcoólica o risco aumenta.',
-    usos: 'É veneno para gatos, que não têm a enzima para eliminá-lo. Nunca se dá remédio de gente a bicho.',
-    lei: 'No Brasil é vendido sem receita. Está na lista de medicamentos essenciais da OMS.',
-    fontes: [wiki('Paracetamol'), F.mip]
-  },
-
-  'penicilina-g': {
-    serve: 'Foi o antibiótico que mudou a medicina. Ainda é o tratamento principal da sífilis, inclusive na gravidez, e trata infecções de garganta e a febre reumática.',
-    age: 'O anel de quatro lados, tenso como uma mola, prende a enzima que monta a parede da bactéria. Sem parede, ela incha e estoura.',
-    quem: 'Em 1928 Alexander Fleming viu que um mofo matava as bactérias em volta. Entre 1940 e 1941 Howard Florey, Ernst Chain e Norman Heatley a purificaram e testaram em pacientes. Fleming, Florey e Chain dividiram o Nobel de 1945, ano em que Dorothy Hodgkin descobriu a estrutura da molécula.',
-    riscos: 'Pode causar alergia, às vezes grave. Muitas bactérias já fabricam a beta-lactamase, enzima que quebra o anel e as torna resistentes.',
-    usos: 'Foi produzida em massa durante a Segunda Guerra e salvou soldados no desembarque da Normandia, em 1944.',
-    lei: 'Só com receita, e a farmácia fica com uma via (RDC 973, de 2025).',
-    fontes: [wiki('Penicillin'), F.antibioticos]
-  },
-
-  sulfanilamida: {
-    serve: 'Foi o primeiro remédio que combateu infecção por bactéria no corpo inteiro. Hoje quase não é usada, mas abriu caminho para as sulfas atuais.',
-    age: 'Engana a bactéria: é parecida com o PABA, peça que ela usa para fazer ácido fólico, e ocupa o lugar dele na enzima. Sem ácido fólico, a bactéria não se multiplica. Nós não somos afetados porque recebemos o ácido fólico pronto na comida.',
-    quem: 'Paul Gelmo a preparou em 1908, para corantes. Em 1935 Gerhard Domagk mostrou que o corante Prontosil curava infecções, e no Instituto Pasteur o casal Tréfouël, Nitti e Bovet descobriram que a parte ativa era a sulfanilamida. Domagk ganhou o Nobel de 1939.',
-    riscos: 'Pode causar alergia na pele e problemas no sangue.',
-    usos: 'Em 1937, nos Estados Unidos, um "elixir" dela dissolvido em dietilenoglicol, um solvente tóxico, matou mais de cem pessoas. O desastre levou à lei de 1938 que passou a exigir prova de segurança antes de vender um remédio.',
-    lei: 'As sulfas são antibióticos: no Brasil, só com receita retida na farmácia.',
-    fontes: [wiki('Sulfanilamide'), F.antibioticos, wiki('Prontosil')]
-  },
-
-  talidomida: {
-    serve: 'Trata o eritema nodoso, uma reação dolorosa da hanseníase, e o mieloma múltiplo, um câncer do sangue.',
-    age: 'Prende-se à proteína cereblon e muda o que a célula manda destruir. Isso acalma a inflamação e ataca o mieloma, mas também atrapalha a formação dos braços e das pernas do bebê.',
-    quem: 'Foi vendida pela alemã Chemie Grünenthal a partir de 1º de outubro de 1957 como calmante e contra enjoo da gravidez. Em novembro de 1961, o médico Widukind Lenz ligou o remédio a bebês que nasciam sem braços ou pernas, e ele saiu do mercado.',
-    riscos: 'Mais de 10 mil crianças nasceram com malformações no mundo. O perigo maior era entre o 20º e o 36º dia da gravidez, quando muita gente ainda nem sabe que está grávida. A forma R acalma e a S causa a malformação, mas o corpo transforma uma na outra: separar as duas não resolve.',
-    usos: 'Nos Estados Unidos ela não chegou às farmácias porque Frances Kelsey, da agência FDA, exigiu mais provas de segurança. O caso mudou as regras de teste de remédios no mundo.',
-    lei: 'No Brasil só o SUS fornece, para doenças definidas em protocolo, e é proibida na gravidez (Lei 10.651, de 2003, e RDC 11, de 2011). Está na lista C3 da Portaria 344.',
-    fontes: [wiki('Thalidomide'), fonte('Ministério da Saúde: talidomida', 'https://www.gov.br/saude/pt-br/assuntos/saude-de-a-a-z/h/hanseniase/talidomida'), F.controlados]
-  },
-
-  // Hormônios, mensageiros e estimulantes
-
-  adrenalina: {
-    serve: 'É o hormônio do susto: prepara o corpo para lutar ou fugir. Como remédio, salva vidas na reação alérgica grave (anafilaxia) e na parada cardíaca.',
-    age: 'Liga-se aos receptores alfa e beta. O coração bate mais forte, os brônquios se abrem, as pupilas dilatam, o sangue vai para os músculos e o fígado solta glicose. O efeito passa em minutos.',
-    quem: 'George Oliver e Edward Schäfer mostraram o efeito do extrato da glândula adrenal em 1895. O japonês Jokichi Takamine a purificou em 1900, e foi o primeiro hormônio isolado no século XX. Friedrich Stolz a fabricou em laboratório em 1904.',
-    riscos: 'Dá tremor, ansiedade e coração acelerado; em excesso, arritmia e pressão muito alta.',
-    usos: 'Junto com a anestesia do dentista, fecha os vasos: sangra menos e a anestesia dura mais.',
-    lei: 'A injeção é de uso profissional ou com prescrição.',
-    fontes: [wiki('Adrenaline'), artigo('Takamine e a adrenalina (2003)', '10.1177/096777200301100211')]
-  },
-
-  dopamina: {
-    serve: 'É mensageira do cérebro: participa do movimento, da atenção, da motivação e do aprendizado. Na UTI, aplicada na veia, ajuda a tratar pressão muito baixa.',
-    age: 'Uma célula nervosa a solta e a vizinha a recebe em receptores próprios. Mais do que "prazer", ela sinaliza o que vale a pena buscar.',
-    quem: 'George Barger e James Ewens a sintetizaram em 1910. Arvid Carlsson e Nils-Åke Hillarp mostraram em 1958 que era mensageira do cérebro, e Carlsson dividiu o Nobel de 2000.',
-    riscos: 'No Parkinson morrem as células que a produzem, e o movimento fica lento e trêmulo. Ela não passa do sangue para o cérebro; quem passa é a L-DOPA, que lá dentro vira dopamina. Drogas como a cocaína a acumulam entre as células e causam dependência.',
-    usos: 'Oxidada, vira polidopamina, uma cola parecida com a dos mexilhões, que reveste quase qualquer superfície. A casca da banana escurece por reação parecida.',
-    lei: 'A injeção é de uso hospitalar.',
-    fontes: [wiki('Dopamine')]
-  },
-
-  serotonina: {
-    serve: 'Regula humor, sono, apetite e dor. Cerca de 90% dela é feita no intestino, onde controla os movimentos da digestão.',
-    age: 'Passa recados entre neurônios e também ajuda as plaquetas a fechar feridas. Muitos antidepressivos, como a fluoxetina, fazem com que ela fique mais tempo entre as células.',
-    quem: 'O italiano Vittorio Erspamer estudou em 1935 uma substância do intestino, que chamou de enteramina. Em 1948 Maurice Rapport, Arda Green e Irvine Page acharam no sangue a serotonina. Em 1952 se viu que eram a mesma.',
-    riscos: 'Em excesso, em geral pela mistura de remédios, causa a síndrome serotoninérgica, com agitação, febre e tremor, que pode matar. Por isso não se misturam antidepressivos por conta própria.',
-    usos: 'Está no veneno de vespas e nos pelos da urtiga: é parte do motivo de arder.',
-    fontes: [wiki('Serotonin')]
-  },
-
-  testosterona: {
-    serve: 'Hormônio que engrossa a voz e faz crescer pelos, músculos e ossos. Mulheres também a produzem, em quantidade bem menor. Como remédio, repõe a falta do hormônio (hipogonadismo).',
-    age: 'Entra na célula, liga-se a um receptor e liga genes que mandam fabricar proteína, principalmente no músculo e no osso.',
-    quem: 'Em 1849 Arnold Berthold mostrou, com galos, que os testículos soltam algo no sangue. O grupo de Ernst Laqueur a isolou em 1935, e no mesmo ano Adolf Butenandt e Leopold Ruzicka a fabricaram a partir do colesterol. Os dois ganharam o Nobel de Química de 1939.',
-    riscos: 'Usada para ganhar músculo, pode causar infarto, dano ao fígado, acne, infertilidade e mudança de humor. O corpo para de produzir a própria.',
-    usos: 'É proibida no esporte pela Agência Mundial Antidoping (WADA).',
-    lei: 'Está na lista C5 da Portaria 344, a dos anabolizantes: só com receita retida.',
-    fontes: [wiki('Testosterone'), F.controlados]
-  },
-
-  estradiol: {
-    serve: 'É o principal hormônio feminino: comanda o ciclo menstrual, a ovulação e as mudanças da puberdade, e protege os ossos. Homens também o produzem, em menor quantidade. Como remédio, é usado na menopausa.',
-    age: 'Entra na célula, liga-se ao receptor de estrogênio e liga genes no útero, nas mamas, nos ossos e no cérebro.',
-    quem: 'Edward Doisy isolou o estradiol em 1935, a partir de cerca de 4 toneladas de ovários de porca. Antes, em 1929, a estrona, parente dele, já tinha sido isolada.',
-    riscos: 'Como remédio, aumenta o risco de trombose e, conforme o caso, de câncer de mama e do endométrio. Por isso precisa de acompanhamento.',
-    usos: 'O corpo o fabrica a partir da testosterona: a diferença entre as duas moléculas é pequena, e o efeito é enorme.',
-    lei: 'No Brasil, os remédios com estradiol são vendidos com receita médica.',
-    fontes: [wiki('Estradiol')]
-  },
-
-  colesterol: {
-    serve: 'Dá firmeza às membranas das células e é matéria-prima da vitamina D, da bile e de hormônios como o cortisol, a testosterona e o estradiol. O corpo fabrica quase tudo de que precisa.',
-    age: 'Viaja no sangue dentro de partículas. A LDL o leva do fígado às células e, em excesso, deixa gordura na parede das artérias. A HDL traz parte de volta.',
-    quem: 'François Poulletier de la Salle o achou em pedras da vesícula em 1769, e Michel Eugène Chevreul lhe deu nome em 1815. O estudo dele rendeu o Nobel a Konrad Bloch e Feodor Lynen (1964) e a Michael Brown e Joseph Goldstein (1985).',
-    riscos: 'LDL alta por muito tempo aumenta o risco de infarto e AVC. Alimentação, exercício e, quando o médico indica, as estatinas baixam esse número.',
-    usos: 'Derivados dele foram os primeiros cristais líquidos conhecidos, em 1888.',
-    fontes: [wiki('Cholesterol'), wiki('Liquid crystal')]
-  },
-
-  cafeina: {
-    serve: 'Tira o sono e aumenta a atenção. Na medicina, ajuda bebês prematuros a respirar e entra em comprimidos para dor de cabeça.',
-    age: 'Ocupa os receptores da adenosina, a molécula que se acumula ao longo do dia e dá sono. Com o lugar tomado, o cérebro não recebe o recado de cansaço.',
-    quem: 'Friedlieb Ferdinand Runge a isolou do café em 1819. Emil Fischer a sintetizou em 1895 e recebeu o Nobel de Química em 1902.',
-    riscos: 'Em excesso dá ansiedade, insônia e coração acelerado. Quem toma todo dia e para de repente costuma ter dor de cabeça. Energético com álcool esconde a embriaguez e aumenta o risco.',
-    usos: 'Para o cafeeiro é inseticida natural, e atrapalha a germinação das sementes vizinhas.',
-    lei: 'Em remédio sem receita, no Brasil, aparece só junto com analgésicos.',
-    fontes: [wiki('Caffeine'), F.mip]
-  },
-
-  nicotina: {
-    serve: 'Em adesivos, gomas e pastilhas, ajuda quem quer parar de fumar: aumenta a chance de conseguir em cerca de 50% a 60%.',
-    age: 'Imita a acetilcolina e liga receptores que soltam dopamina no cérebro. O efeito chega em segundos quando fumada e passa logo, e é isso que prende.',
-    quem: 'Posselt e Reimann a isolaram do tabaco em 1828. O nome lembra Jean Nicot, embaixador francês em Portugal, que mandou tabaco para Paris em 1560.',
-    riscos: 'Causa dependência forte. O que mais mata no cigarro é a fumaça, com alcatrão e monóxido de carbono, mas a nicotina sozinha também acelera o coração e, em excesso, intoxica.',
-    usos: 'Serviu de inseticida: veja o Contexto Agrícola.',
-    lei: 'O adesivo e a goma são vendidos sem receita. A venda, a importação e a propaganda de cigarro eletrônico são proibidas no Brasil (RDC 855, de 2024).',
-    fontes: [wiki('Nicotine'), F.mip]
-  },
-
-  'vitamina-c': {
-    serve: 'Ajuda a montar o colágeno da pele, das gengivas e dos vasos, a absorver ferro e a defender o corpo. Quem fica meses sem ela tem escorbuto: cansaço, gengiva que sangra e feridas que não fecham.',
-    age: 'Entrega elétrons às enzimas que amarram as fibras do colágeno e neutraliza radicais livres. Quase todo animal fabrica a sua; nós não, porque o gene da enzima GULO se estragou na evolução.',
-    quem: 'Em 1747 o médico James Lind comparou tratamentos em marinheiros doentes e viu que laranja e limão curavam o escorbuto. Albert Szent-Györgyi isolou a substância entre 1928 e 1932 e ganhou o Nobel de Medicina de 1937; Norman Haworth, que descobriu a estrutura, dividiu o de Química no mesmo ano.',
-    riscos: 'Não evita resfriado, só encurta um pouco. Em excesso dá dor de barriga e aumenta o risco de pedra nos rins em quem tem tendência.',
-    usos: 'É o antioxidante E300 dos alimentos: veja o Contexto Alimentar.',
-    fontes: [wiki('Vitamin C')]
-  },
-
-  glicose: {
-    serve: 'É o combustível principal das células, e o cérebro depende dela. No hospital, o soro glicosado repõe água e energia pela veia, e o soro de reidratação, com glicose e sais, salva quem perde água com diarreia.',
-    age: 'No intestino, a glicose entra na célula junto com o sódio, e a água vai atrás: por isso o soro leva açúcar e sal. No sangue, a insulina ajuda a guardar a sobra como glicogênio, e o glucagon solta essa reserva quando falta.',
-    quem: 'Andreas Marggraf a isolou de uvas-passas em 1747. Jean-Baptiste Dumas criou o nome em 1838, do grego para o mosto do vinho. Emil Fischer descobriu como os átomos se arrumam nela e ganhou o Nobel de Química de 1902.',
-    riscos: 'No diabetes falta insulina, ou o corpo não a aproveita, e a glicose sobra no sangue. Com o tempo, isso prejudica o coração, as artérias, os olhos, os rins e os nervos. Glicose de menos também é perigoso, porque o cérebro fica sem combustível.',
-    usos: 'O amido do pão e a celulose do papel são feitos da mesma glicose, ligada de jeitos diferentes. Com leveduras, ela fermenta e vira o álcool do vinho, da cerveja e do combustível.',
-    lei: 'O soro glicosado está na lista de medicamentos essenciais da OMS, e os remédios para diabetes são gratuitos no programa Farmácia Popular.',
-    fontes: [wiki('Glucose'), wiki('Oral rehydration therapy'), F.diabetes, F.farmaciaPopular]
-  },
-
-  lactose: {
-    serve: 'É o açúcar do leite e dá energia ao bebê: vai de 2% a 8% do leite dos mamíferos, e perto de 5% no da vaca. Na farmácia, é um dos pós que dão corpo a comprimidos e cápsulas.',
-    age: 'No intestino, a enzima lactase corta a lactose em glicose e galactose, que o corpo absorve. Depois do desmame, a produção de lactase costuma cair.',
-    quem: 'O médico italiano Fabrizio Bartoletti publicou o primeiro isolamento em 1633, e Carl Wilhelm Scheele mostrou em 1780 que era um açúcar. O nome vem do latim "lac", leite.',
-    riscos: 'Quem tem pouca lactase não digere a lactose: as bactérias do intestino a fermentam, e vêm gases, inchaço e diarreia. Mais de 70% dos europeus do oeste a digerem na vida adulta; em partes da África e da Ásia, menos de 30%.',
-    usos: 'A levedura comum não a fermenta. Os cervejeiros aproveitam isso na "milk stout", uma cerveja escura que fica adocicada.',
-    lei: 'No Brasil, o rótulo tem de avisar em destaque: "contém lactose". Intolerância à lactose não é alergia ao leite: a alergia envolve o sistema de defesa do corpo e tem um aviso próprio no rótulo.',
-    fontes: [wiki('Lactose'), F.lactose]
-  },
-
-  sacarose: {
-    serve: 'É o açúcar de mesa. Dá energia rápida e serve para subir depressa a glicose de quem está com hipoglicemia, a falta de açúcar no sangue.',
-    age: 'No intestino, enzimas cortam a sacarose em duas partes, glicose e frutose, que passam logo para o sangue.',
-    quem: 'William Miller criou o nome inglês "sucrose" em 1857, e Marcellin Berthelot, o francês "saccharose", em 1860. Fazer a molécula no laboratório demorou: Raymond Lemieux e George Huber conseguiram em 1953.',
-    riscos: 'Em excesso, está ligada a obesidade e diabetes tipo 2. Na boca, a bactéria Streptococcus mutans a transforma em ácido, que ataca o dente, e em uma cola que prende a placa. É o único açúcar da comida que vira essa cola.',
-    usos: 'Conserva geleias, porque tira a água de que os micróbios precisam, e é a base de balas e doces.',
-    fontes: [wiki('Sucrose')]
-  },
-
-  frutose: {
-    serve: 'É o açúcar das frutas e do mel e serve de energia. Está também no açúcar de mesa, ligada à glicose.',
-    age: 'O fígado faz quase todo o trabalho: transforma a frutose em glicose ou a guarda como glicogênio. Quando essa reserva está cheia, a sobra segue para a fabricação de gordura.',
-    quem: 'O químico francês Augustin-Pierre Dubrunfaut a descobriu em 1847, e o inglês William Allen Miller lhe deu o nome em 1857.',
-    riscos: 'Em excesso, a frutose está ligada a obesidade e a gordura alta no sangue, como apontou a agência europeia EFSA em 2022. E há quem a absorva mal: ela fermenta no intestino e dá gases e diarreia.',
-    usos: 'É o mais doce dos açúcares naturais e adoça refrigerantes na forma de xarope de milho. Quente, parece menos doce.',
-    fontes: [wiki('Fructose')]
-  },
-
-  fenilalanina: {
-    serve: 'É um aminoácido essencial: o corpo não o fabrica e precisa dele para montar proteínas. Uma enzima o transforma em tirosina, de onde saem a dopamina e a adrenalina.',
-    age: 'Quem nasce com fenilcetonúria não tem essa enzima funcionando. A fenilalanina se acumula no sangue e prejudica o cérebro que está se formando.',
-    quem: 'O médico norueguês Ivar Asbjørn Følling descobriu a fenilcetonúria em 1934. A dieta que a controla foi descrita em 1954, e no começo dos anos 1960 Robert Guthrie criou o teste com o sangue do recém-nascido.',
-    riscos: 'Sem tratamento, a fenilcetonúria causa deficiência intelectual e convulsões. Com dieta pobre em fenilalanina desde os primeiros dias, e para a vida toda, a criança se desenvolve bem. Ela atinge cerca de 1 em cada 12 mil bebês.',
-    usos: 'Faz parte do adoçante aspartame, e por isso quem tem fenilcetonúria não pode usá-lo.',
-    fontes: [wiki('Phenylketonuria')]
-  },
-
-  cisteina: {
-    serve: 'É um aminoácido com enxofre. O corpo o usa para montar proteínas e a glutationa, uma das defesas da célula. A acetilcisteína, uma cisteína com um grupo a mais, é o antídoto da intoxicação por paracetamol.',
-    age: 'Duas cisteínas se ligam pelos átomos de enxofre e formam uma ponte, a ligação dissulfeto, que segura a proteína no formato certo. É o que dá firmeza à queratina do cabelo.',
-    quem: 'O químico alemão Eugen Baumann a obteve em 1884, a partir da cistina, que é feita de duas cisteínas. O nome vem do grego para bexiga, porque a cistina foi achada na urina.',
-    usos: 'Entra na massa de pão como aditivo, o E920, e ajuda a dar cheiro de carne a alimentos. A maior parte vem de penas de aves e pelos de porco; uma parte já é feita por bactérias.',
-    fontes: [wiki('Cysteine')]
-  },
-
-  glicina: {
-    serve: 'É o menor dos aminoácidos e forma cerca de um terço do colágeno, a proteína da pele, dos ossos e dos tendões. No sistema nervoso, funciona como freio.',
-    age: 'Na medula espinhal e na base do cérebro, ela avisa o neurônio vizinho para não disparar: é um neurotransmissor inibitório.',
-    quem: 'Henri Braconnot a obteve em 1820, tratando gelatina com ácido sulfúrico, e a chamou de "açúcar de gelatina". O nome de hoje foi sugerido por Berzelius, do grego para doce.',
-    usos: 'Realça o sabor dos alimentos, como aditivo E640, e entra na fabricação do herbicida glifosato.',
-    fontes: [wiki('Glycine')]
-  },
-
-  triptofano: {
-    serve: 'É um aminoácido essencial, que o corpo não fabrica. Além de montar proteínas, dá origem à serotonina, à melatonina, o hormônio do sono, e à niacina, a vitamina B3.',
-    age: 'Enzimas trocam pedaços da molécula em etapas: primeiro ela vira serotonina e, à noite, a serotonina vira melatonina.',
-    quem: 'Frederick Hopkins o isolou em 1901 da caseína, a proteína do leite. O nome vem da tripsina, a enzima que ele usou.',
-    riscos: 'Suplemento também pode fazer mal. Em 1989, lotes de um fabricante japonês foram ligados a uma doença que atingiu mais de 1.500 pessoas nos Estados Unidos e matou pelo menos 37.',
-    usos: 'Está no chocolate, na aveia, no leite, nos ovos, no peixe e na soja. Que o peru da ceia dá sono por causa dele é mito: o peru tem tanto quanto as outras carnes, e o sono combina mais com a refeição farta.',
-    fontes: [wiki('Tryptophan')]
-  },
-
-  'vitamina-a': {
-    serve: 'Faz a visão funcionar, sobretudo no escuro, e ajuda no crescimento e nas defesas do corpo.',
-    age: 'No olho, uma forma dela se prende a uma proteína e monta a rodopsina, o pigmento da retina que percebe a luz. George Wald explicou isso e dividiu o Nobel de Medicina de 1967.',
-    quem: 'Elmer McCollum e Marguerite Davis a identificaram em 1913, na mesma época em que Lafayette Mendel e Thomas Osborne chegavam ao mesmo resultado. Paul Karrer descreveu a estrutura em 1931.',
-    riscos: 'A falta atinge cerca de 190 milhões de crianças pequenas no mundo e cega de 250 mil a 500 mil por ano. O excesso também faz mal: intoxica e, na gravidez, pode causar malformação no bebê. A isotretinoína, uma prima dela usada na acne grave, tem o mesmo risco.',
-    usos: 'O arroz dourado é um arroz transgênico que fabrica betacaroteno, a matéria-prima da vitamina A. As Filipinas aprovaram o plantio em 2021, mas a Justiça de lá mandou parar em 2023 e, de novo, em 2024.',
-    lei: 'No Brasil, um programa do Ministério da Saúde dá vitamina A a crianças de 6 meses a 5 anos desde 2005, sobretudo no Norte e no Nordeste. Estudos mostram queda de 24% nas mortes de crianças com a suplementação.',
-    fontes: [wiki('Vitamin A'), F.vitaminaA, wiki('Golden rice')]
-  },
-
-  cisplatina: {
-    serve: 'É quimioterapia contra vários tumores, como os de testículo, ovário, bexiga, colo do útero e pulmão.',
-    age: 'Ela se prende ao DNA, de preferência na guanina, e amarra um pedaço da fita no outro. A célula não consegue copiar o DNA e morre.',
-    quem: 'Michele Peyrone a descreveu em 1845, e Alfred Werner deduziu a estrutura em 1893. O efeito nas células só apareceu em 1965, quando Barnett Rosenberg estudava bactérias perto de eletrodos de platina.',
-    riscos: 'Pode prejudicar os rins e a audição, derrubar as células do sangue e dar enjoo e vômito fortes.',
-    usos: 'O isômero trans tem os mesmos átomos, mas com os dois cloros em lados opostos, e não serve contra o câncer. É o exemplo mais famoso de como a geometria muda o que a molécula faz.',
-    lei: 'A agência americana FDA a aprovou em 19 de dezembro de 1978, para câncer de testículo e de ovário.',
-    fontes: [wiki('Cisplatin')]
-  },
-
-  capsaicina: {
-    serve: 'É o que arde na pimenta. Em creme ou adesivo, alivia alguns tipos de dor de nervo, como a que pode ficar depois do herpes-zóster.',
-    age: 'Ela liga o TRPV1, o sensor da pele e da boca que avisa quando algo queima. O cérebro recebe o aviso de calor sem haver calor. A descoberta desse sensor rendeu a David Julius o Nobel de Medicina de 2021.',
-    quem: 'Christian Bucholz a extraiu em 1816, ainda impura. John Clough Thresh a obteve quase pura em 1876 e lhe deu o nome.',
-    riscos: 'Irrita os olhos, a pele e a respiração. Água quase não resolve, porque a capsaicina não se dissolve bem nela. O leite ajuda, por causa da caseína.',
-    usos: 'Está no spray de pimenta. As aves não sentem o ardor, porque o sensor delas não reage a ela.',
-    fontes: [wiki('Capsaicin'), F.nobelMedicina2021]
-  },
-
-  uracila: {
-    serve: 'É uma das quatro letras do RNA, a molécula que leva as instruções do DNA para a célula fabricar proteínas. No DNA, quem ocupa o lugar dela é a timina.',
-    age: 'O remédio fluoruracila, usado contra o câncer, é uma uracila com um átomo de flúor. A célula do tumor a confunde com a verdadeira, e a fabricação do RNA trava.',
-    quem: 'O químico alemão Robert Behrend criou o nome em 1885, ao tentar fazer derivados do ácido úrico. Alberto Ascoli a encontrou em 1900, em leveduras.',
-    usos: 'Derivados da uracila também são herbicidas, usados em lavouras como algodão, beterraba e soja.',
-    fontes: [wiki('Uracil')]
-  },
-
-  adenina: {
-    serve: 'É uma das quatro letras do DNA e do RNA. Também faz parte do ATP, a molécula que leva energia pela célula.',
-    age: 'No DNA ela se prende à timina por duas ligações de hidrogênio, e no RNA, à uracila. Remédios a imitam para enganar vírus: o remdesivir, usado contra coronavírus, é parente da adenosina, a unidade que leva a adenina, e trava a enzima que copia o vírus.',
-    quem: 'Albrecht Kossel lhe deu o nome em 1885. Vem do grego "aden", glândula, porque a amostra saiu do pâncreas.',
-    usos: 'Livros antigos a chamam de vitamina B4, mas ela não é vitamina: o nosso corpo a fabrica.',
-    fontes: [wiki('Adenine'), wiki('Nucleoside analogue')]
-  },
-
-  citosina: {
-    serve: 'É uma das quatro letras do DNA e do RNA, e forma par com a guanina.',
-    age: 'O remédio citarabina, usado contra a leucemia, imita a citidina, a unidade que leva a citosina. Ele entra no DNA da célula que está se copiando e o danifica.',
-    quem: 'Albrecht Kossel e Albert Neumann a encontraram em 1894 no timo de bezerros. A citarabina nasceu de substâncias achadas em uma esponja do mar do Caribe, foi sintetizada em 1959 e liberada nos Estados Unidos em 1969.',
-    riscos: 'A citarabina também atinge células sadias que se dividem depressa: derruba a medula óssea, onde o sangue é feito, e dá vômito e diarreia.',
-    usos: 'A célula põe um grupo metila em algumas citosinas. Essas marcas ajudam a ligar e desligar genes sem mudar as letras do DNA.',
-    fontes: [wiki('Cytosine'), wiki('Cytarabine')]
-  },
-
-  guanina: {
-    serve: 'É uma das quatro letras do DNA e do RNA, e no DNA forma par com a citosina.',
-    age: 'O aciclovir, remédio contra herpes e catapora, imita a guanosina, a unidade que leva a guanina. Quem ativa o remédio é uma enzima do próprio vírus: ele trava a cópia do vírus e quase não mexe com a célula sadia.',
-    quem: 'Julius Bodo Unger a isolou em 1844 do guano, o excremento de aves marinhas usado como adubo. O aciclovir é dos anos 1970, de Howard Schaeffer. Gertrude Elion, que trabalhou nele, ganhou o Nobel de Medicina de 1988.',
-    riscos: 'O aciclovir pode dar enjoo e diarreia e, na veia, prejudicar os rins. Em quem tem as defesas baixas, o vírus pode ficar resistente.',
-    usos: 'Cristais de guanina dão o brilho perolado de xampus, sombras e esmaltes.',
-    fontes: [wiki('Guanine'), wiki('Aciclovir')]
-  },
-
-  timina: {
-    serve: 'É uma das quatro letras do DNA, e forma par com a adenina. No RNA, quem fica no lugar dela é a uracila.',
-    age: 'O AZT (zidovudina), o primeiro remédio contra o HIV, imita a timidina, a unidade que leva a timina. A enzima do vírus o usa por engano ao copiar o material genético, e a cópia para no meio.',
-    quem: 'Albrecht Kossel e Albert Neumann a isolaram em 1893 do timo de bezerros, e daí vem o nome. Jerome Horwitz fez o AZT em 1964, e os Estados Unidos o aprovaram contra a aids em 20 de março de 1987.',
-    riscos: 'A luz ultravioleta do sol pode grudar duas timinas vizinhas, o que entorta o DNA e atrapalha a célula. O AZT pode causar anemia e fraqueza nos músculos.',
-    usos: 'Entre 1994 e 1999, o AZT foi o principal jeito de evitar que a mãe passasse o HIV para o bebê.',
-    fontes: [wiki('Thymine'), wiki('Zidovudine')]
-  },
-
-  'hidroxido-magnesio': {
-    serve: 'É o leite de magnésia: alivia a azia e solta o intestino preso.',
-    age: 'No estômago, a base neutraliza o ácido clorídrico. No intestino, o magnésio puxa água para dentro por osmose, e as fezes amolecem.',
-    quem: 'Em 1829, o médico James Murray usou uma magnésia líquida para tratar a dor de estômago do governador da Irlanda. Em 1872, Charles Henry Phillips criou o nome leite de magnésia para a sua suspensão.',
-    riscos: 'Em excesso, dá diarreia, tira potássio do corpo e causa cãibras. Quem tem doença nos rins pode acumular magnésio no sangue.',
-    usos: 'Neutraliza esgoto ácido de indústria e segura o fogo em fios e telhas: aquecido, solta água e esfria a chama. Na natureza, é o mineral brucita.',
-    fontes: [wiki('Magnesium hydroxide')]
-  },
-
-  'acido-hipocloroso': {
-    serve: 'É usado, em solução fraca, para lavar feridas e limpar pálpebras e superfícies.',
-    age: 'Oxida de uma vez várias partes da bactéria: proteínas, gorduras e DNA. É o mesmo ataque que ela sofre dentro de um glóbulo branco.',
-    quem: 'O corpo chegou antes da indústria: um tipo de glóbulo branco, o neutrófilo, produz ácido hipocloroso com a enzima mieloperoxidase para matar o que engoliu.',
-    riscos: 'A solução dura pouco: com luz e calor, volta a ser água salgada. Água sanitária é produto de limpeza, e não remédio: não se passa em ferida.',
-    usos: 'É o que desinfeta a água clorada: veja o Contexto Histórico.',
-    fontes: [wiki('Hypochlorous acid')]
-  },
-
-  iodo: {
-    serve: 'Limpa a pele antes de cirurgias e curativos, na forma de iodopovidona. No corpo é indispensável: sem ele a tireoide não fabrica os hormônios que marcam o ritmo do organismo.',
-    age: 'Na pele, entra em bactérias, fungos e vírus e oxida o que encontra. Na tireoide, vira parte dos hormônios T3 e T4.',
-    quem: 'Em 1908, Antonio Grossich começou a passar tintura de iodo na pele antes de operar, e o costume se espalhou.',
-    riscos: 'A falta de iodo dá bócio, o inchaço da tireoide, e, na gravidez, prejudica o cérebro do bebê: é a principal causa evitável de deficiência intelectual no mundo. Excesso também desregula a tireoide.',
-    usos: 'Marcado com átomos radioativos, faz exames e trata câncer da tireoide.',
-    lei: 'No Brasil, o sal de cozinha tem de levar de 15 a 45 miligramas de iodo por quilo (RDC 23/2013 da Anvisa).',
-    fontes: [wiki('Iodine'), F.salIodado]
-  },
-
-  'iodeto-potassio': {
-    serve: 'Protege a tireoide em acidente nuclear. Também é usado em algumas doenças da tireoide e em uma micose de pele, a esporotricose.',
-    age: 'Enche a tireoide de iodo comum. Com o estoque cheio, ela quase não absorve o iodo-131, radioativo, que escapa de um reator.',
-    quem: 'O grande teste foi em 1986. Depois do acidente de Chernobyl, a Polônia deu iodeto a 10,5 milhões de crianças e 7 milhões de adultos.',
-    riscos: 'Só protege a tireoide, e só do iodo radioativo: não serve contra outras radiações. Tomado sem orientação, pode desregular a glândula.',
-    usos: 'Ajuda a pôr iodo no sal de cozinha em vários países e serve para fazer o iodeto de prata, usado em filmes fotográficos e para semear nuvens.',
-    fontes: [wiki('Iodine'), wiki('Potassium iodide')]
-  },
-
-  'cloreto-sodio': {
-    serve: 'Com água, a 0,9%, é o soro fisiológico: repõe líquido na veia, dilui remédios, lava feridas e o nariz. Com água e açúcar, é o soro caseiro contra a desidratação.',
-    age: 'O sódio segura a água no corpo e ajuda nervos e músculos a funcionar. No soro caseiro, sal e açúcar entram juntos na parede do intestino e puxam a água com eles.',
-    quem: 'Em 1832, na epidemia de cólera, o médico escocês Thomas Latta foi o primeiro a tratar doentes com água e sal na veia.',
-    riscos: 'Sal demais na comida faz a pressão subir. No soro caseiro, sal demais também faz mal, e por isso existe a colher-medida.',
-    usos: 'Tempero, conservante e matéria-prima da indústria: veja o Contexto Histórico e o Contexto Alimentar.',
-    fontes: [wiki('Sodium chloride'), wiki('Oral rehydration therapy'), artigo('Thomas Latta e o soro na veia', '10.5546/aap.2013.92')]
-  },
-
-  'cloreto-potassio': {
-    serve: 'Repõe o potássio de quem o perdeu com diarreia, vômito ou diurético. Faz parte do envelope de sais para reidratação oral.',
-    age: 'O potássio fica dentro das células, e o sódio, fora. Essa diferença funciona como uma pilha: é ela que faz o nervo mandar o sinal e o coração bater.',
-    quem: 'O soro de reidratação mostrou seu valor em 1971, em campos de refugiados da guerra de Bangladesh. Com o soro pela boca, distribuído pela equipe de Dilip Mahalanabis, a mortalidade foi de 3,6%, contra 30% sem ele.',
-    riscos: 'Potássio em excesso no sangue desregula o coração. Quem tem doença nos rins precisa de cuidado redobrado, porque não consegue eliminá-lo bem.',
-    usos: 'Adubo: veja o Contexto Agrícola. Também entra no sal light, que troca parte do sódio por potássio.',
-    fontes: [wiki('Oral rehydration therapy'), wiki('Potassium chloride')]
-  },
-
-  'fluoreto-sodio': {
-    serve: 'Previne a cárie, em pasta de dente, gel e bochecho.',
-    age: 'Entra no mineral do esmalte e o deixa mais resistente ao ácido que as bactérias da boca fazem com o açúcar.',
-    quem: 'No Brasil, a primeira cidade a pôr flúor na água foi Baixo Guandu, no Espírito Santo, em 31 de outubro de 1953. Dez anos depois, o número médio de dentes com cárie nas crianças tinha caído de 8,6 para 3,7.',
-    riscos: 'Engolido em excesso enquanto os dentes se formam, deixa manchas no esmalte: é a fluorose. Criança pequena usa pouca pasta e aprende a cuspir.',
-    lei: 'A Lei 6.050, de 1974, manda fluoretar a água onde há estação de tratamento. Para beber, o limite é de 1,5 miligrama por litro.',
-    fontes: [F.fluoretos, F.agua, wiki('Sodium fluoride')]
-  },
-
-  'bicarbonato-sodio': {
-    serve: 'É antiácido: alivia a azia por pouco tempo. No hospital, corrige o sangue ácido demais.',
-    age: 'Reage com o ácido do estômago e vira água, sal e gás carbônico. É daí que vem o arroto.',
-    quem: 'O farmacêutico Valentin Rose o descobriu em Berlim, em 1801.',
-    riscos: 'Tem bastante sódio, o que atrapalha quem tem pressão alta ou problema nos rins. Azia que volta sempre pede consulta, e não mais bicarbonato.',
-    usos: 'Fermento, limpeza e extintor de incêndio: veja o Contexto Alimentar.',
-    fontes: [wiki('Sodium bicarbonate')]
-  },
-
-  'sulfato-bario': {
-    serve: 'É contraste de raio X. A pessoa bebe um líquido branco, e o caminho pelo esôfago, estômago e intestino aparece na imagem.',
-    age: 'O bário é um átomo pesado, que barra os raios X. E, como o sal quase não se dissolve, atravessa o corpo sem ser absorvido e sai inteiro.',
-    quem: 'É usado em exames desde o começo do século XX.',
-    riscos: 'O perigo está no bário que se dissolve, que é veneno. Em 2003, no Brasil, um contraste chamado Celobar saiu da fábrica contaminado com carbonato de bário, e pessoas morreram. O caso mudou o controle da Anvisa sobre os contrastes.',
-    usos: 'Fora do hospital, é pigmento branco de tintas e papel e dá peso à lama usada para perfurar poços de petróleo.',
-    fontes: [wiki('Barium sulfate'), wiki('Celobar incident')]
-  },
-
-  'nitrato-prata': {
-    serve: 'Em um bastão, na mão do profissional, cauteriza verrugas, aftas e vasinhos do nariz que sangram.',
-    age: 'A prata gruda nas proteínas, coagula o ponto tratado e mata bactérias.',
-    quem: 'Em 1881, o obstetra alemão Carl Credé publicou os resultados de pingar nitrato de prata a 2% nos olhos dos recém-nascidos: evitava a cegueira causada pela bactéria da gonorreia. Hoje se usam antibióticos.',
-    riscos: 'Queima a pele sã e deixa manchas pretas. Prata em excesso, por muito tempo, deixa a pele azulada para sempre: é a argiria.',
-    usos: 'Fotografia, espelhos e testes de laboratório: veja o Contexto Histórico.',
-    fontes: [wiki('Silver nitrate'), artigo('a profilaxia de Credé', '10.1186/s13052-021-01186-2')]
-  },
-
-  'permanganato-potassio': {
-    serve: 'Em solução bem fraca, cor-de-rosa, seca feridas que minam, como as de certos eczemas e micoses. É remédio antigo, e hoje os médicos têm opções melhores.',
-    age: 'É oxidante: ataca bactérias e fungos e resseca a pele em volta da ferida.',
-    quem: 'No século XIX, o químico londrino Henry Condy fez fortuna com desinfetantes à base dele, os "cristais de Condy".',
-    riscos: 'Forte demais, queima a pele, e engolido é tóxico. A diluição tem de seguir a orientação do profissional de saúde.',
-    usos: 'Trata água e tira ferro dela: veja o Contexto Histórico.',
-    lei: 'A Polícia Federal controla a venda em quantidade, porque ele é desviado para fazer drogas.',
-    fontes: [wiki('Potassium permanganate'), F.policiaFederal]
-  },
-
-  'peroxido-hidrogenio': {
-    serve: 'É a água oxigenada da farmácia, a 3%, usada para limpar pequenos machucados e, no bochecho, por indicação do dentista.',
-    age: 'O sangue e os tecidos têm uma enzima, a catalase, que a desmancha em água e oxigênio. É por isso que ela espuma na ferida, e as bolhas ajudam a soltar a sujeira.',
-    quem: 'O químico francês Louis Jacques Thénard a descobriu em 1818.',
-    riscos: 'Já foi o curativo de toda casa, mas ataca também a célula nova, e hoje se recomenda água e sabão. Concentrada, queima a pele. Nunca deve ser bebida.',
-    usos: 'Mais da metade da produção vai para clarear papel. Também descolore cabelo e já moveu foguetes: veja o Contexto Energético.',
-    fontes: [wiki('Hydrogen peroxide')]
-  },
-
-  'hipoclorito-sodio': {
-    serve: 'Deixa a água segura para beber, desinfeta hospitais e limpa por dentro o canal do dente no tratamento.',
-    age: 'Na água, forma ácido hipocloroso, que oxida proteínas e gorduras do micróbio.',
-    quem: 'Na Primeira Guerra Mundial, o químico Henry Dakin e o cirurgião Alexis Carrel lavavam as feridas dos soldados com uma solução fraca dele. A solução de Dakin salvou muita gente da gangrena e da amputação antes dos antibióticos.',
-    riscos: 'A água sanitária do mercado irrita a pele e os olhos. Nunca misture com ácido, amônia ou álcool: solta gases tóxicos.',
-    usos: 'Alvejante e limpeza da casa: veja o Contexto Histórico.',
-    fontes: [wiki('Sodium hypochlorite'), wiki("Dakin's solution"), F.misturas]
-  },
-
-  'hidroxido-aluminio': {
-    serve: 'É antiácido, quase sempre junto com o hidróxido de magnésio. Também prende o excesso de fosfato em quem tem doença nos rins e entra na fórmula de várias vacinas.',
-    age: 'No estômago, neutraliza o ácido e forma um gel que protege a parede. Na vacina, segura o antígeno no lugar e chama a atenção das células de defesa, e a proteção fica mais forte.',
-    quem: 'O efeito do alumínio nas vacinas foi descoberto em 1926, por Alexander Glenny.',
-    riscos: 'Prende o intestino, e é por isso que vem com o magnésio, que solta. Quem tem doença nos rins não elimina bem o alumínio e só deve usar com médico.',
-    usos: 'Vem da bauxita e é a matéria-prima do alumínio metálico. Também entra em plásticos, porque solta água quando esquenta e atrapalha o fogo.',
-    lei: 'No Brasil, o antiácido com hidróxido de alumínio é vendido sem receita.',
-    fontes: [wiki('Aluminium hydroxide'), F.mip, artigo('os primeiros usos do alumínio em vacinas (2006)', '10.1016/j.vaccine.2005.01.107')]
-  },
-
-  'monoxido-nitrogenio': {
-    serve: 'O corpo o usa como recado: ele manda os vasos sanguíneos relaxarem. Em gás, misturado ao ar em quantidade mínima, ajuda recém-nascidos com pressão alta no pulmão a receber oxigênio.',
-    age: 'A parede do vaso solta o NO, que entra no músculo em volta e o faz relaxar. O vaso abre, e o sangue passa. Remédios para angina, como a nitroglicerina, funcionam porque viram NO no corpo.',
-    quem: 'Robert Furchgott, Louis Ignarro e Ferid Murad descobriram o papel dele nos anos 1980 e ganharam o Nobel de Medicina de 1998. Em 1992, a revista Science o tinha escolhido como a Molécula do Ano.',
-    riscos: 'Fora do hospital, é um gás tóxico que irrita os pulmões e vira dióxido de nitrogênio em contato com o ar.',
-    usos: 'Sai do escapamento e ajuda a formar a chuva ácida: veja o Contexto Ambiental.',
-    fontes: [wiki('Nitric oxide'), artigo('óxido nítrico para recém-nascidos (2018)', '10.1111/bcpt.13051'), F.nobelMedicina1998]
-  },
-
-  'oxido-nitroso': {
-    serve: 'É o gás do riso. Misturado com oxigênio, acalma e tira a dor no dentista e no parto, sem fazer a pessoa dormir.',
-    age: 'Age no cérebro e diminui a sensação de dor e o medo. O efeito começa em minutos e passa logo que se volta a respirar ar comum.',
-    quem: 'Joseph Priestley o preparou em 1772. Em 1800, Humphry Davy escreveu que ele tirava a dor, mas ninguém deu atenção. Só em 1844 o dentista Horace Wells o usou para arrancar um dente, o dele mesmo.',
-    riscos: 'Respirado puro, toma o lugar do oxigênio e pode matar. O uso repetido por diversão estraga a vitamina B12 e os nervos: há quem perca a força das pernas.',
-    usos: 'Faz a espuma do chantilly em lata e dá mais força a motores de corrida.',
-    fontes: [wiki('Nitrogen'), wiki('Nitrous oxide'), artigo('história e uso do óxido nitroso', '10.2174/1874473711666181008163107')]
-  },
-
-  oxigenio: {
-    serve: 'Trata quem não consegue oxigênio suficiente do ar: pneumonia, enfisema, ataque cardíaco. Em câmara hiperbárica, com pressão alta, trata intoxicação por monóxido de carbono, gangrena e doença de mergulhador.',
-    age: 'Passa do pulmão para a hemoglobina do sangue, que o leva até as células. Lá, elas o usam para tirar energia da comida.',
-    quem: 'Quem percebeu que respirar é gastar oxigênio foi Antoine Lavoisier, no século XVIII.',
-    riscos: 'Também é remédio que exige medida: por muito tempo e em excesso, machuca os pulmões, e por isso o hospital mede a saturação. Perto de oxigênio não se fuma nem se acende fogo.',
-    usos: 'Aço, solda e foguetes: veja o Contexto Histórico.',
-    fontes: [wiki('Oxygen')]
-  },
-
-  ozonio: {
-    serve: 'No Brasil, a Anvisa só aprova aparelhos de ozônio para tratamento odontológico e para limpeza de pele.',
-    age: 'É oxidante forte e mata micróbios na superfície que toca.',
-    quem: 'Christian Friedrich Schönbein o identificou em 1839, na Suíça, pelo cheiro.',
-    riscos: 'Respirar ozônio inflama os pulmões e piora a asma. Promessas de cura de câncer, covid ou outras doenças com ozônio não têm comprovação.',
-    usos: 'Desinfeta a água de beber e protege a Terra do ultravioleta: veja o Contexto Ambiental.',
-    lei: 'A Lei 14.648, de 4 de agosto de 2023, permite a ozonioterapia como tratamento complementar, feito por profissional de saúde e com aparelho aprovado pela Anvisa.',
-    fontes: [F.ozonio, wiki('Ozone')]
-  },
-
-  xenonio: {
-    serve: 'É anestésico geral: a pessoa dorme e acorda rápido, com o coração estável. É pouco usado, porque o gás é raro e caro.',
-    age: 'Mesmo quase sem reagir, dissolve-se na gordura das células e atrapalha a passagem dos sinais entre os neurônios.',
-    quem: 'O efeito foi notado por volta de 1940 em mergulhadores, e a primeira cirurgia com xenônio foi em 1951, nos Estados Unidos.',
-    riscos: 'Como todo gás que não é oxigênio, sufoca se for respirado puro.',
-    usos: 'Também mostra o pulmão por dentro: o paciente respira o gás, e a máquina de imagem acompanha por onde ele passa.',
-    fontes: [wiki('Noble gas'), wiki('Xenon')]
-  },
-
-  ferrocianeto: {
-    serve: 'Com ferro, forma o azul da Prússia, que é remédio contra intoxicação por césio radioativo e por tálio.',
-    age: 'O pó azul não é absorvido. No intestino, prende o césio em uma rede de átomos, e ele sai nas fezes em vez de voltar ao sangue.',
-    quem: 'Foi usado no Brasil em 1987, em Goiânia, quando uma cápsula de césio-137 de um aparelho de radioterapia abandonado foi aberta em um ferro-velho. Das 112 mil pessoas examinadas, 249 estavam contaminadas, e 4 morreram.',
-    riscos: 'Prende o intestino e pinta as fezes de azul. O cianeto está tão preso ao ferro que quase não se solta no corpo.',
-    usos: 'Tinta, papel de planta de engenharia e fotografia: veja o Contexto Histórico.',
-    fontes: [wiki('Prussian blue'), artigo('o azul da Prússia em Goiânia', '10.1080/15563650.2023.2235889')]
-  },
+  // Ácidos inorgânicos
 
   'acido-borico': {
     serve: 'Antigamente a água boricada estava em toda casa, para olho e pele irritados. Hoje o uso médico é restrito, como em certos tratamentos de candidíase que não responde a outros remédios.',
@@ -588,253 +15,77 @@ export default {
     lei: 'A Polícia Federal controla a venda do ácido concentrado, em quantidade.',
     fontes: [wiki('Boric acid'), artigo('diretriz sobre candidíase', '10.1111/j.1439-0507.2012.02185.x'), F.policiaFederal]
   },
-
-  ciclopropano: {
-    serve: 'Foi anestésico geral em cirurgias, dos anos 1930 aos anos 1980. Hoje não se usa mais.',
-    age: 'Respirado com oxigênio, chega rápido ao cérebro, e a pessoa dorme em pouco tempo. Também acorda rápido, porque sai do corpo pela respiração.',
-    quem: 'O químico August Freund o descobriu em 1881. O médico americano Ralph Waters o levou para a sala de cirurgia, com um aparelho fechado que reaproveitava o gás, porque era caro.',
-    riscos: 'Pega fogo e explode com facilidade, o que não combina com sala de cirurgia. Em operações longas, também podia derrubar a pressão de repente.',
-    usos: 'Na química, é o exemplo do anel apertado: três carbonos em triângulo, com ângulos de 60 graus, quando o carbono "gostaria" de 109,5. Por isso o anel se abre com facilidade.',
-    fontes: [wiki('Cyclopropane')]
+  'acido-hipocloroso': {
+    serve: 'É usado, em solução fraca, para lavar feridas e limpar pálpebras e superfícies.',
+    age: 'Oxida de uma vez várias partes da bactéria: proteínas, gorduras e DNA. É o mesmo ataque que ela sofre dentro de um glóbulo branco.',
+    quem: 'O corpo chegou antes da indústria: um tipo de glóbulo branco, o neutrófilo, produz ácido hipocloroso com a enzima mieloperoxidase para matar o que engoliu.',
+    riscos: 'A solução dura pouco: com luz e calor, volta a ser água salgada. Água sanitária é produto de limpeza, e não remédio: não se passa em ferida.',
+    usos: 'É o que desinfeta a água clorada: veja o Contexto Histórico.',
+    fontes: [wiki('Hypochlorous acid')]
   },
 
-  betacaroteno: {
-    serve: 'O corpo o corta ao meio e faz vitamina A, que mantém a visão, a pele e as defesas.',
-    age: 'A enzima do intestino só converte o que falta. Por isso, comer muita cenoura não intoxica: no máximo deixa a pele alaranjada por um tempo.',
-    riscos: 'Em comida é seguro. Em cápsula com dose alta, dois grandes estudos dos anos 1990 mostraram mais câncer de pulmão em fumantes. É um caso clássico de que suplemento não é igual a alimento.',
-    usos: 'Dá cor a manga, abóbora, buriti e manteiga: veja o Contexto Alimentar.',
-    fontes: [wiki('Beta-Carotene'), F.vitaminaA, artigo('prevenção do câncer de pulmão (2000)', '10.1097/00001622-200003000-00008')]
+  // Bases inorgânicas
+
+  'hidroxido-aluminio': {
+    serve: 'É antiácido, quase sempre junto com o hidróxido de magnésio. Também prende o excesso de fosfato em quem tem doença nos rins e entra na fórmula de várias vacinas.',
+    age: 'No estômago, neutraliza o ácido e forma um gel que protege a parede. Na vacina, segura o antígeno no lugar e chama a atenção das células de defesa, e a proteção fica mais forte.',
+    quem: 'O efeito do alumínio nas vacinas foi descoberto em 1926, por Alexander Glenny.',
+    riscos: 'Prende o intestino, e é por isso que vem com o magnésio, que solta. Quem tem doença nos rins não elimina bem o alumínio e só deve usar com médico.',
+    usos: 'Vem da bauxita e é a matéria-prima do alumínio metálico. Também entra em plásticos, porque solta água quando esquenta e atrapalha o fogo.',
+    lei: 'No Brasil, o antiácido com hidróxido de alumínio é vendido sem receita.',
+    fontes: [wiki('Aluminium hydroxide'), F.mip, artigo('os primeiros usos do alumínio em vacinas (2006)', '10.1016/j.vaccine.2005.01.107')]
+  },
+  'hidroxido-magnesio': {
+    serve: 'É o leite de magnésia: alivia a azia e solta o intestino preso.',
+    age: 'No estômago, a base neutraliza o ácido clorídrico. No intestino, o magnésio puxa água para dentro por osmose, e as fezes amolecem.',
+    quem: 'Em 1829, o médico James Murray usou uma magnésia líquida para tratar a dor de estômago do governador da Irlanda. Em 1872, Charles Henry Phillips criou o nome leite de magnésia para a sua suspensão.',
+    riscos: 'Em excesso, dá diarreia, tira potássio do corpo e causa cãibras. Quem tem doença nos rins pode acumular magnésio no sangue.',
+    usos: 'Neutraliza esgoto ácido de indústria e segura o fogo em fios e telhas: aquecido, solta água e esfria a chama. Na natureza, é o mineral brucita.',
+    fontes: [wiki('Magnesium hydroxide')]
   },
 
-  acetaldeido: {
-    serve: 'Não é remédio: é o que o corpo faz com o álcool. A cada bebida, o fígado transforma o etanol em acetaldeído e depois em acetato, que é inofensivo.',
-    age: 'É bem mais tóxico que o álcool. Quando se acumula, dá rosto vermelho, enjoo, dor de cabeça e coração acelerado. Também gruda no DNA e atrapalha o conserto dele.',
-    riscos: 'A agência de câncer da OMS põe o acetaldeído ligado à bebida no grupo 1, o das substâncias que causam câncer em pessoas, sobretudo na boca, na garganta e no esôfago.',
-    usos: 'Existe um remédio contra o alcoolismo, o dissulfiram, que trava o segundo passo de propósito: quem bebe passa mal na hora e perde a vontade.',
-    fontes: [wiki('Acetaldehyde'), F.iarc]
+  // Bases nitrogenadas
+
+  adenina: {
+    serve: 'É uma das quatro letras do DNA e do RNA. Também faz parte do ATP, a molécula que leva energia pela célula.',
+    age: 'No DNA ela se prende à timina por duas ligações de hidrogênio, e no RNA, à uracila. Remédios a imitam para enganar vírus: o remdesivir, usado contra coronavírus, é parente da adenosina, a unidade que leva a adenina, e trava a enzima que copia o vírus.',
+    quem: 'Albrecht Kossel lhe deu o nome em 1885. Vem do grego "aden", glândula, porque a amostra saiu do pâncreas.',
+    usos: 'Livros antigos a chamam de vitamina B4, mas ela não é vitamina: o nosso corpo a fabrica.',
+    fontes: [wiki('Adenine'), wiki('Nucleoside analogue')]
+  },
+  citosina: {
+    serve: 'É uma das quatro letras do DNA e do RNA, e forma par com a guanina.',
+    age: 'O remédio citarabina, usado contra a leucemia, imita a citidina, a unidade que leva a citosina. Ele entra no DNA da célula que está se copiando e o danifica.',
+    quem: 'Albrecht Kossel e Albert Neumann a encontraram em 1894 no timo de bezerros. A citarabina nasceu de substâncias achadas em uma esponja do mar do Caribe, foi sintetizada em 1959 e liberada nos Estados Unidos em 1969.',
+    riscos: 'A citarabina também atinge células sadias que se dividem depressa: derruba a medula óssea, onde o sangue é feito, e dá vômito e diarreia.',
+    usos: 'A célula põe um grupo metila em algumas citosinas. Essas marcas ajudam a ligar e desligar genes sem mudar as letras do DNA.',
+    fontes: [wiki('Cytosine'), wiki('Cytarabine')]
+  },
+  guanina: {
+    serve: 'É uma das quatro letras do DNA e do RNA, e no DNA forma par com a citosina.',
+    age: 'O aciclovir, remédio contra herpes e catapora, imita a guanosina, a unidade que leva a guanina. Quem ativa o remédio é uma enzima do próprio vírus: ele trava a cópia do vírus e quase não mexe com a célula sadia.',
+    quem: 'Julius Bodo Unger a isolou em 1844 do guano, o excremento de aves marinhas usado como adubo. O aciclovir é dos anos 1970, de Howard Schaeffer. Gertrude Elion, que trabalhou nele, ganhou o Nobel de Medicina de 1988.',
+    riscos: 'O aciclovir pode dar enjoo e diarreia e, na veia, prejudicar os rins. Em quem tem as defesas baixas, o vírus pode ficar resistente.',
+    usos: 'Cristais de guanina dão o brilho perolado de xampus, sombras e esmaltes.',
+    fontes: [wiki('Guanine'), wiki('Aciclovir')]
+  },
+  timina: {
+    serve: 'É uma das quatro letras do DNA, e forma par com a adenina. No RNA, quem fica no lugar dela é a uracila.',
+    age: 'O AZT (zidovudina), o primeiro remédio contra o HIV, imita a timidina, a unidade que leva a timina. A enzima do vírus o usa por engano ao copiar o material genético, e a cópia para no meio.',
+    quem: 'Albrecht Kossel e Albert Neumann a isolaram em 1893 do timo de bezerros, e daí vem o nome. Jerome Horwitz fez o AZT em 1964, e os Estados Unidos o aprovaram contra a aids em 20 de março de 1987.',
+    riscos: 'A luz ultravioleta do sol pode grudar duas timinas vizinhas, o que entorta o DNA e atrapalha a célula. O AZT pode causar anemia e fraqueza nos músculos.',
+    usos: 'Entre 1994 e 1999, o AZT foi o principal jeito de evitar que a mãe passasse o HIV para o bebê.',
+    fontes: [wiki('Thymine'), wiki('Zidovudine')]
+  },
+  uracila: {
+    serve: 'É uma das quatro letras do RNA, a molécula que leva as instruções do DNA para a célula fabricar proteínas. No DNA, quem ocupa o lugar dela é a timina.',
+    age: 'O remédio fluoruracila, usado contra o câncer, é uma uracila com um átomo de flúor. A célula do tumor a confunde com a verdadeira, e a fabricação do RNA trava.',
+    quem: 'O químico alemão Robert Behrend criou o nome em 1885, ao tentar fazer derivados do ácido úrico. Alberto Ascoli a encontrou em 1900, em leveduras.',
+    usos: 'Derivados da uracila também são herbicidas, usados em lavouras como algodão, beterraba e soja.',
+    fontes: [wiki('Uracil')]
   },
 
-  'acido-benzoico': {
-    serve: 'Junto com o ácido salicílico, faz a pomada de Whitfield, um remédio antigo e barato contra micoses de pele.',
-    age: 'Entra no fungo na forma ácida e azeda o interior da célula, que para de crescer.',
-    quem: 'Saiu pela primeira vez no século XVI da resina de benjoim. Um dos que descreveram o processo foi Nostradamus, em 1556. A tintura de benjoim ainda é usada como antisséptico.',
-    riscos: 'Pode irritar a pele e provocar coceira ou urticária em quem é sensível.',
-    usos: 'É conservante de refrigerantes e molhos: veja o Contexto Alimentar.',
-    fontes: [wiki('Benzoic acid'), wiki("Whitfield's ointment")]
-  },
-
-  'acido-citrico': {
-    serve: 'O citrato, o sal dele, ajuda a evitar certas pedras nos rins e impede que o sangue doado coagule na bolsa.',
-    age: 'O citrato segura o cálcio, e sem cálcio livre o sangue não coagula. Dentro das células, ele abre o ciclo de Krebs, a roda de reações que tira energia da comida.',
-    quem: 'Hans Krebs descobriu o ciclo em 1937 e ganhou o Nobel de Medicina em 1953. A bolsa de sangue com citrato é da época da Primeira Guerra Mundial e permitiu guardar sangue pela primeira vez.',
-    riscos: 'Muito limão ou refrigerante, todo dia, gasta o esmalte dos dentes.',
-    usos: 'Dá azedo a sucos e balas: veja o Contexto Alimentar.',
-    fontes: [wiki('Citric acid'), wiki('Citric acid cycle'), wiki('Blood transfusion')]
-  },
-
-  'acido-fumarico': {
-    serve: 'Um derivado dele, o fumarato de dimetila, trata esclerose múltipla e psoríase. O fumarato de ferro repõe ferro na anemia.',
-    age: 'O derivado acorda as defesas da célula contra a oxidação e acalma a inflamação. O próprio ácido fumárico já faz parte do corpo: é uma etapa do ciclo de Krebs.',
-    quem: 'Em 1959, o químico alemão Walter Schweckendiek, que tinha psoríase, começou a testar os fumaratos em si mesmo.',
-    riscos: 'O fumarato de dimetila pode baixar as células de defesa do sangue e só se usa com acompanhamento. Pessoas já se queimaram com sofás que tinham saquinhos dele contra mofo, e a Europa proibiu esse uso.',
-    usos: 'Acidulante de balas e gelatinas: veja o Contexto Alimentar.',
-    fontes: [wiki('Fumaric acid'), wiki('Dimethyl fumarate')]
-  },
-
-  'acido-latico': {
-    serve: 'O soro Ringer com lactato repõe líquidos em cirurgias, queimaduras e hemorragias. Em creme, o ácido láctico amacia pele grossa.',
-    age: 'No fígado, o lactato vira bicarbonato e ajuda a corrigir o sangue ácido demais. Nos músculos, ele é combustível: o corpo o produz no esforço forte e o queima depois.',
-    quem: 'O soro leva o nome do fisiologista inglês Sydney Ringer. O lactato foi acrescentado nos anos 1930, pelo pediatra Alexis Hartmann.',
-    riscos: 'Lactato muito alto no sangue é sinal de alerta: mostra que falta oxigênio nos tecidos, como em uma infecção grave.',
-    usos: 'A dor do dia seguinte ao exercício não é culpa dele: o ácido láctico volta ao normal em cerca de uma hora. A explicação mais aceita são lesões minúsculas nas fibras do músculo. Ele também azeda o iogurte: veja o Contexto Alimentar.',
-    fontes: [wiki('Lactic acid'), wiki("Ringer's lactate solution"), wiki('Delayed onset muscle soreness')]
-  },
-
-  'acido-oxalico': {
-    serve: 'Não é remédio. Interessa à medicina porque, com o cálcio, forma os cristais da maioria das pedras nos rins.',
-    age: 'O oxalato vem da comida e do próprio corpo. Na urina concentrada, junta-se ao cálcio, e o cristal cresce até machucar.',
-    riscos: 'Beber água é a melhor prevenção. Quem tem doença nos rins não deve comer carambola, que tem muito oxalato e uma toxina que afeta o cérebro. As folhas do ruibarbo e plantas de vaso, como a comigo-ninguém-pode, machucam a boca por causa dos cristais dele.',
-    usos: 'Tira ferrugem e clareia madeira: veja o Contexto Histórico.',
-    fontes: [wiki('Oxalic acid'), wiki('Kidney stone disease')]
-  },
-
-  paba: {
-    serve: 'Foi o filtro solar mais usado do mundo entre os anos 1940 e 1980. Hoje quase não aparece, porque causava alergia e manchava a roupa.',
-    age: 'O anel dele absorve o ultravioleta que queima a pele. Nas bactérias tem outro papel: é a peça com que elas fazem o ácido fólico.',
-    quem: 'Em 1940, Donald Woods descobriu que as sulfas matam bactérias porque imitam o PABA e entram no lugar dele. A bactéria fica sem ácido fólico, e a gente não sofre, porque recebe o dela pronto na comida.',
-    riscos: 'Pode causar alergia na pele. Não é vitamina para as pessoas, apesar de já ter sido vendido como "vitamina B10".',
-    usos: 'Compare o desenho dele com o da sulfanilamida, que está na lista: é fácil ver por que a bactéria se confunde.',
-    fontes: [wiki('4-Aminobenzoic acid'), wiki('Donald Devereux Woods')]
-  },
-
-  'acido-salicilico': {
-    serve: 'Trata acne, caspa, calos e verrugas.',
-    age: 'Solta as células mortas da camada de fora da pele, desentope o poro e gasta a verruga aos poucos.',
-    quem: 'O nome vem de Salix, o salgueiro, usado como remédio desde a Antiguidade. O italiano Raffaele Piria chegou ao ácido no século XIX, e Hermann Kolbe criou, na Alemanha, o jeito de fazê-lo em fábrica.',
-    riscos: 'Engolido, irrita muito o estômago. Foi para resolver isso que a Bayer criou a aspirina. Na pele, não se passa em área grande nem em criança pequena sem orientação.',
-    usos: 'Na planta, é um alarme: quando uma folha é atacada por vírus, o ácido salicílico avisa as outras.',
-    lei: 'No Brasil, os produtos para verruga e calo são vendidos sem receita.',
-    fontes: [wiki('Salicylic acid'), F.mip, wiki('Aspirin')]
-  },
-
-  canfora: {
-    serve: 'Em pomada, alivia dor muscular, coceira e nariz entupido.',
-    age: 'Engana os sensores da pele: dá sensação de frio e de calor e distrai o cérebro da dor.',
-    quem: 'Vem da canforeira, uma árvore da Ásia, e é usada há séculos na medicina tradicional chinesa. Também já foi tempero: aparece em um livro de receitas árabe do século X.',
-    riscos: 'Só por fora. Engolida, pode causar convulsão, e crianças pequenas são as mais atingidas: guarde longe delas. Não se passa no nariz nem no peito de bebês.',
-    usos: 'Foi a cânfora que deu flexibilidade ao primeiro plástico: veja o Contexto Histórico.',
-    lei: 'No Brasil, pomadas com cânfora são vendidas sem receita.',
-    fontes: [wiki('Camphor'), F.mip]
-  },
-
-  cloroformio: {
-    serve: 'Foi o anestésico mais famoso do século XIX. Hoje é proibido em medicamentos.',
-    age: 'O vapor deprime o cérebro: primeiro a pessoa fica tonta, depois dorme e deixa de sentir dor.',
-    quem: 'O médico escocês James Young Simpson o testou em si mesmo e em amigos em novembro de 1847 e começou a usá-lo em partos. Em 1853 a rainha Vitória o respirou no nascimento do príncipe Leopoldo, e ele virou moda.',
-    riscos: 'A distância entre dormir e morrer é curta: ele pode parar o coração de repente. Também ataca o fígado e os rins. É um dos componentes da "loló", droga de rua que mata jovens por parada cardíaca.',
-    usos: 'Continua como solvente e matéria-prima de gases de refrigeração. Também se forma, em quantidade mínima, na água tratada com cloro, e por isso há limite por lei.',
-    lei: 'No Brasil, não pode entrar em medicamentos (RDC 999/2025 da Anvisa), e a Polícia Federal controla a venda.',
-    fontes: [wiki('Chloroform'), F.controlados, F.policiaFederal, F.agua, wiki('John Snow')]
-  },
-
-  edta: {
-    serve: 'Trata intoxicação por chumbo, na veia, dentro do hospital. Também está no tubo de tampa roxa em que se colhe sangue para o hemograma.',
-    age: 'Abraça o metal por seis pontos, como uma garra, e o leva embora pela urina. No tubo de sangue, prende o cálcio, e o sangue não coagula.',
-    quem: 'O químico Ferdinand Münz o descreveu em 1935, na Alemanha. Nos anos 1950 passou a ser usado contra o envenenamento por chumbo.',
-    riscos: 'Junto com o chumbo, leva cálcio e zinco de que o corpo precisa, e pode machucar os rins. Vender soro de EDTA para "limpar as artérias" é uso sem comprovação.',
-    usos: 'Conserva a cor de alimentos enlatados e ajuda sabões e cosméticos: veja o Contexto Industrial.',
-    fontes: [wiki('Ethylenediaminetetraacetic acid'), wiki('Chelation therapy')]
-  },
-
-  etanol: {
-    serve: 'O álcool a 70% mata bactérias e vírus nas mãos e em superfícies. No hospital, já foi usado contra a intoxicação por metanol.',
-    age: 'Desfaz a gordura e desmancha as proteínas do micróbio. A água ajuda: o álcool puro seca rápido demais e só endurece a casca da bactéria. Por isso 70% funciona melhor que 96%.',
-    quem: 'Na Idade Média, médicos árabes e europeus já destilavam vinho para limpar feridas e fazer remédios.',
-    riscos: 'Como bebida, causa dependência, doença do fígado e vários tipos de câncer, e a agência de câncer da OMS o põe no grupo 1. Não há bebida segura na gravidez.',
-    usos: 'Combustível e bebida: veja o Contexto Energético e o Contexto Histórico.',
-    lei: 'Vender ou dar bebida alcoólica a menor de 18 anos é crime no Brasil, com pena de 2 a 4 anos (Lei 13.106, de 2015).',
-    fontes: [wiki('Ethanol'), F.iarc, F.leiAlcoolMenores]
-  },
-
-  'eter-dietilico': {
-    serve: 'Abriu a era da cirurgia sem dor. Hoje foi trocado por anestésicos mais seguros.',
-    age: 'O vapor faz o cérebro parar de registrar a dor e a pessoa dormir, com o coração e a respiração mais firmes que com o clorofórmio.',
-    quem: 'Crawford Long o usou em uma cirurgia nos Estados Unidos em 1842, mas não publicou. Em 16 de outubro de 1846, William Morton fez a demonstração que correu o mundo, no Hospital Geral de Massachusetts.',
-    riscos: 'O vapor pega fogo com qualquer faísca, corre pelo chão e acende longe do frasco. Também irrita os pulmões e enjoa.',
-    usos: 'Solvente de laboratório. No frio, ajuda a dar partida em motores a diesel.',
-    lei: 'A Polícia Federal controla a venda, porque ele é desviado para fazer cocaína.',
-    fontes: [wiki('Diethyl ether'), F.policiaFederal]
-  },
-
-  eugenol: {
-    serve: 'É o cheiro do consultório do dentista: entra em curativos e cimentos para acalmar a dor do dente.',
-    age: 'Bloqueia, no ponto em que é aplicado, os sinais de dor que o nervo mandaria, e ainda atrapalha bactérias.',
-    quem: 'O cravo-da-índia, rico em eugenol, é usado contra dor de dente há séculos. A mistura com óxido de zinco chegou aos dentistas nos anos 1890.',
-    riscos: 'O óleo de cravo puro irrita a gengiva e, engolido, pode atacar o fígado, sobretudo de crianças.',
-    usos: 'Tempero e perfume: veja o Contexto Alimentar. Também acalma peixes em pesquisas e transportes.',
-    fontes: [wiki('Eugenol'), wiki('Zinc oxide eugenol')]
-  },
-
-  fenol: {
-    serve: 'Foi o primeiro grande antisséptico das cirurgias. Hoje aparece bem diluído em alguns produtos para garganta e pele.',
-    age: 'Desmancha as proteínas da bactéria. Faz o mesmo com as células da gente, e por isso queima.',
-    quem: 'Em 1865, o cirurgião inglês Joseph Lister começou a limpar feridas e instrumentos com ele. As infecções despencaram, e a cirurgia ficou muito mais segura.',
-    riscos: 'Queima a pele sem doer muito no começo, passa para o sangue e pode parar o coração. Em junho de 2024 uma pessoa morreu em São Paulo depois de um "peeling de fenol".',
-    usos: 'Base de plásticos e remédios: veja o Contexto Industrial.',
-    lei: 'Em 2024, a Anvisa proibiu, por prevenção, fabricar, vender e usar produtos à base de fenol em procedimentos estéticos e de saúde (resoluções 2.384 e 3.600).',
-    fontes: [wiki('Phenol'), F.fenolAnvisa, F.fenolMorte]
-  },
-
-  fenolftaleina: {
-    serve: 'Foi laxante popular por quase cem anos, até em chocolates. Saiu do mercado no fim dos anos 1990.',
-    age: 'Irritava a parede do intestino grosso, que passava a se mexer mais.',
-    quem: 'Por volta de 1900, a Hungria a usou para marcar o vinho local e pegar falsificações. Quem bebeu foi parar no banheiro, e em 1906 ela já era vendida como laxante, em forma de chocolate.',
-    riscos: 'Em animais de laboratório, doses altas causaram tumores, e a agência de câncer da OMS a classifica como possível causa de câncer (grupo 2B).',
-    usos: 'É o indicador que fica rosa na base: veja o Contexto Histórico.',
-    fontes: [wiki('Phenolphthalein'), F.iarc]
-  },
-
-  fluoresceina: {
-    serve: 'Mostra ao oftalmologista arranhões na córnea e, injetada, desenha os vasos do fundo do olho.',
-    age: 'Absorve luz azul e devolve luz verde. Onde a córnea está ferida, o corante entra e brilha.',
-    quem: 'Adolf von Baeyer a criou em 1871. O exame que fotografa os vasos do olho foi publicado em 1961, por Harold Novotny e David Alvis.',
-    riscos: 'Na veia, pode dar enjoo e, raras vezes, alergia grave. A pele e a urina ficam amareladas por um dia.',
-    usos: 'Segue rios subterrâneos e acha vazamentos: veja o Contexto Histórico.',
-    fontes: [wiki('Fluorescein'), wiki('Fluorescein angiography'), artigo('o exame de Novotny e Alvis (1961)', '10.1161/01.cir.24.1.82')]
-  },
-
-  formaldeido: {
-    serve: 'Em água, é o formol: conserva peças de anatomia e amostras de biópsia. Em quantidade mínima, desativa vírus e toxinas na fabricação de vacinas.',
-    age: 'Costura as proteínas umas às outras. O tecido fica firme e não apodrece, porque as bactérias não conseguem mais comê-lo.',
-    quem: 'O russo Aleksandr Butlerov o notou em 1859, e o alemão August Wilhelm von Hofmann mostrou como fazê-lo a partir do metanol. Em 1893, o médico Ferdinand Blum passou a usá-lo para conservar tecidos.',
-    riscos: 'O vapor arde nos olhos e na garganta, e respirá-lo por anos causa câncer: está no grupo 1 da agência de câncer da OMS.',
-    usos: 'Cola de móveis e plásticos: veja o Contexto Industrial.',
-    lei: 'No Brasil, a Anvisa não permite formol para alisar cabelo. Ele só pode entrar em cosméticos como conservante e em endurecedor de unhas, em quantidade pequena.',
-    fontes: [wiki('Formaldehyde'), F.formol, F.iarc, fonte('History of Medicine: Ferdinand Blum e o formol (1893)', 'https://www.historyofmedicine.com/author/d/ferdinand-blum')]
-  },
-
-  glicerol: {
-    serve: 'É a glicerina do supositório, do xarope e do creme para pele seca. No hospital, já ajudou a baixar a pressão dentro do crânio e do olho.',
-    age: 'Puxa água para perto dela. No intestino, amolece as fezes; na pele, segura a umidade.',
-    quem: 'Carl Wilhelm Scheele a descobriu em 1779, aquecendo azeite, e a chamou de "princípio doce dos óleos".',
-    riscos: 'É segura no uso normal. O perigo é a falsificação: glicerina trocada por dietilenoglicol, que é tóxico, já matou centenas de pessoas em vários países.',
-    usos: 'Sabonete, comida e biodiesel: veja o Contexto Industrial.',
-    fontes: [wiki('Glycerol'), wiki('Diethylene glycol'), F.glicerolHistoria]
-  },
-
-  mentol: {
-    serve: 'Alivia garganta irritada, coceira, dor muscular e a sensação de nariz entupido.',
-    age: 'Não esfria nada: aciona o TRPM8, o sensor de frio das células nervosas, e o cérebro entende que está gelado. Pela descoberta dos sensores de temperatura e toque, David Julius e Ardem Patapoutian ganharam o Nobel de Medicina de 2021.',
-    quem: 'Vem da hortelã. O químico Hieronymus David Gaubius o separou em 1771, e no Japão ele já era conhecido antes disso.',
-    riscos: 'Não se passa no nariz de bebês, porque pode travar a respiração deles. Puro, irrita a pele e os olhos.',
-    usos: 'Bala, pasta de dente e chá: veja o Contexto Alimentar.',
-    fontes: [wiki('Menthol'), F.nobelMedicina2021]
-  },
-
-  metanol: {
-    serve: 'Não é remédio, é veneno, e entra aqui por causa das intoxicações. Em 2025, bebidas falsificadas com metanol causaram um surto no Brasil: foram 73 casos confirmados, 50 deles em São Paulo.',
-    age: 'O fígado transforma o metanol em ácido fórmico, que ataca o nervo do olho e deixa o sangue ácido. Os sintomas demoram horas: visão embaçada, dor de cabeça, enjoo.',
-    quem: 'O primeiro alerta do surto brasileiro é de 26 de setembro de 2025. O governo comprou o antídoto e montou uma sala de situação para seguir os casos.',
-    riscos: 'Pode cegar e matar. Não dá para reconhecer pelo cheiro nem pelo gosto. Quem bebeu e está com a visão alterada precisa de hospital na hora. O antídoto, o fomepizol, trava a enzima que cria o ácido.',
-    usos: 'Combustível e matéria-prima da indústria: veja o Contexto Energético.',
-    lei: 'Metanol é proibido em bebida e em produto de limpeza para o consumidor. Falsificar bebida é crime.',
-    fontes: [F.metanol2025, wiki('Methanol toxicity')]
-  },
-
-  isopropanol: {
-    serve: 'É o álcool dos lencinhos que limpam a pele antes da injeção e de muitos produtos para as mãos.',
-    age: 'Como o etanol, desmancha as proteínas e a gordura do micróbio, e funciona melhor misturado com água, por volta de 70%.',
-    quem: 'A OMS o inclui na lista de medicamentos essenciais, como desinfetante das mãos.',
-    riscos: 'Não é bebida: é mais tóxico que o etanol e deprime o cérebro. No corpo, vira acetona. O vapor pega fogo.',
-    usos: 'Limpa placas eletrônicas e lentes: veja o Contexto Industrial.',
-    fontes: [wiki('Isopropyl alcohol')]
-  },
-
-  'salicilato-metila': {
-    serve: 'Está em géis e pomadas para dor muscular, com aquele cheiro forte de vestiário.',
-    age: 'Aquece a pele, faz o sangue chegar mais e, depois de absorvido, vira ácido salicílico, parente da aspirina, que reduz a inflamação.',
-    quem: 'O francês Auguste Cahours o identificou em 1843, no óleo de gaultéria, uma planta da América do Norte.',
-    riscos: 'Só por fora. Engolido, mesmo pouco, é perigoso para crianças. Não se usa com bolsa de água quente nem em pele ferida.',
-    usos: 'Dá sabor a chicletes e balas nos Estados Unidos. A planta atacada por pulgões o solta no ar para avisar as vizinhas.',
-    lei: 'No Brasil, os produtos de uso na pele são vendidos sem receita.',
-    fontes: [wiki('Methyl salicylate'), F.mip]
-  },
-
-  trimetilamina: {
-    serve: 'Não é remédio, mas explica uma doença rara, a síndrome do odor de peixe.',
-    age: 'As bactérias do intestino fazem trimetilamina com substâncias do ovo, da carne e do peixe. O fígado normalmente a transforma em outra sem cheiro, com a enzima FMO3. Quem tem a enzima com defeito solta o odor no suor, na urina e no hálito.',
-    riscos: 'A síndrome não machuca o corpo, mas causa vergonha e isolamento. Dieta orientada e sabonete ácido ajudam.',
-    usos: 'É ela que dá o cheiro de peixe velho. O limão ajuda porque o ácido a transforma em um sal que não evapora.',
-    fontes: [wiki('Trimethylamine'), wiki('Trimethylaminuria')]
-  },
-
-  'cloreto-magnesio': {
-    serve: 'Repõe magnésio em quem tem falta dele, sempre por indicação médica.',
-    age: 'O magnésio ajuda centenas de enzimas a trabalhar e participa do comando dos músculos, dos nervos e do ritmo do coração.',
-    riscos: 'Solta o intestino. Em quem tem os rins fracos, acumula-se no sangue e pode ser grave. A corrente que diz que ele cura artrose não tem comprovação: em uma revisão de 2019, com mais de 15 mil pessoas, comer mais magnésio não diminuiu o risco de artrose no joelho.',
-    usos: 'Vem da água do mar e serve para degelar estradas e coalhar tofu: veja o Contexto Histórico.',
-    fontes: [wiki('Magnesium chloride'), wiki('Magnesium deficiency'), artigo('magnésio e artrose no joelho (2019)', '10.1097/MD.0000000000017774')]
-  },
+  // Biomoléculas
 
   'acido-glutamico': {
     serve: 'É a peça mais comum das proteínas e o principal mensageiro que acorda os neurônios.',
@@ -844,7 +95,15 @@ export default {
     usos: 'Dá o gosto umami da comida: veja o Contexto Alimentar.',
     fontes: [wiki('Glutamic acid'), wiki('Glutamate (neurotransmitter)')]
   },
-
+  adrenalina: {
+    serve: 'É o hormônio do susto: prepara o corpo para lutar ou fugir. Como remédio, salva vidas na reação alérgica grave (anafilaxia) e na parada cardíaca.',
+    age: 'Liga-se aos receptores alfa e beta. O coração bate mais forte, os brônquios se abrem, as pupilas dilatam, o sangue vai para os músculos e o fígado solta glicose. O efeito passa em minutos.',
+    quem: 'George Oliver e Edward Schäfer mostraram o efeito do extrato da glândula adrenal em 1895. O japonês Jokichi Takamine a purificou em 1900, e foi o primeiro hormônio isolado no século XX. Friedrich Stolz a fabricou em laboratório em 1904.',
+    riscos: 'Dá tremor, ansiedade e coração acelerado; em excesso, arritmia e pressão muito alta.',
+    usos: 'Junto com a anestesia do dentista, fecha os vasos: sangra menos e a anestesia dura mais.',
+    lei: 'A injeção é de uso profissional ou com prescrição.',
+    fontes: [wiki('Adrenaline'), artigo('Takamine e a adrenalina (2003)', '10.1177/096777200301100211')]
+  },
   alanina: {
     serve: 'É um dos aminoácidos que montam as proteínas. O corpo a fabrica, então não é preciso buscá-la na comida.',
     age: 'Leva o nitrogênio dos músculos até o fígado. Lá, a parte do carbono vira glicose, e o músculo ganha energia de volta: é o ciclo da alanina.',
@@ -853,7 +112,38 @@ export default {
     usos: 'É ótima para ver a quiralidade: a L-alanina e a D-alanina têm os mesmos átomos, mas uma é o espelho da outra, e o corpo só usa a L nas proteínas.',
     fontes: [wiki('Alanine')]
   },
-
+  cafeina: {
+    serve: 'Tira o sono e aumenta a atenção. Na medicina, ajuda bebês prematuros a respirar e entra em comprimidos para dor de cabeça.',
+    age: 'Ocupa os receptores da adenosina, a molécula que se acumula ao longo do dia e dá sono. Com o lugar tomado, o cérebro não recebe o recado de cansaço.',
+    quem: 'Friedlieb Ferdinand Runge a isolou do café em 1819. Emil Fischer a sintetizou em 1895 e recebeu o Nobel de Química em 1902.',
+    riscos: 'Em excesso dá ansiedade, insônia e coração acelerado. Quem toma todo dia e para de repente costuma ter dor de cabeça. Energético com álcool esconde a embriaguez e aumenta o risco.',
+    usos: 'Para o cafeeiro é inseticida natural, e atrapalha a germinação das sementes vizinhas.',
+    lei: 'Em remédio sem receita, no Brasil, aparece só junto com analgésicos.',
+    fontes: [wiki('Caffeine'), F.mip]
+  },
+  capsaicina: {
+    serve: 'É o que arde na pimenta. Em creme ou adesivo, alivia alguns tipos de dor de nervo, como a que pode ficar depois do herpes-zóster.',
+    age: 'Ela liga o TRPV1, o sensor da pele e da boca que avisa quando algo queima. O cérebro recebe o aviso de calor sem haver calor. A descoberta desse sensor rendeu a David Julius o Nobel de Medicina de 2021.',
+    quem: 'Christian Bucholz a extraiu em 1816, ainda impura. John Clough Thresh a obteve quase pura em 1876 e lhe deu o nome.',
+    riscos: 'Irrita os olhos, a pele e a respiração. Água quase não resolve, porque a capsaicina não se dissolve bem nela. O leite ajuda, por causa da caseína.',
+    usos: 'Está no spray de pimenta. As aves não sentem o ardor, porque o sensor delas não reage a ela.',
+    fontes: [wiki('Capsaicin'), F.nobelMedicina2021]
+  },
+  cisteina: {
+    serve: 'É um aminoácido com enxofre. O corpo o usa para montar proteínas e a glutationa, uma das defesas da célula. A acetilcisteína, uma cisteína com um grupo a mais, é o antídoto da intoxicação por paracetamol.',
+    age: 'Duas cisteínas se ligam pelos átomos de enxofre e formam uma ponte, a ligação dissulfeto, que segura a proteína no formato certo. É o que dá firmeza à queratina do cabelo.',
+    quem: 'O químico alemão Eugen Baumann a obteve em 1884, a partir da cistina, que é feita de duas cisteínas. O nome vem do grego para bexiga, porque a cistina foi achada na urina.',
+    usos: 'Entra na massa de pão como aditivo, o E920, e ajuda a dar cheiro de carne a alimentos. A maior parte vem de penas de aves e pelos de porco; uma parte já é feita por bactérias.',
+    fontes: [wiki('Cysteine')]
+  },
+  colesterol: {
+    serve: 'Dá firmeza às membranas das células e é matéria-prima da vitamina D, da bile e de hormônios como o cortisol, a testosterona e o estradiol. O corpo fabrica quase tudo de que precisa.',
+    age: 'Viaja no sangue dentro de partículas. A LDL o leva do fígado às células e, em excesso, deixa gordura na parede das artérias. A HDL traz parte de volta.',
+    quem: 'François Poulletier de la Salle o achou em pedras da vesícula em 1769, e Michel Eugène Chevreul lhe deu nome em 1815. O estudo dele rendeu o Nobel a Konrad Bloch e Feodor Lynen (1964) e a Michael Brown e Joseph Goldstein (1985).',
+    riscos: 'LDL alta por muito tempo aumenta o risco de infarto e AVC. Alimentação, exercício e, quando o médico indica, as estatinas baixam esse número.',
+    usos: 'Derivados dele foram os primeiros cristais líquidos conhecidos, em 1888.',
+    fontes: [wiki('Cholesterol'), wiki('Liquid crystal')]
+  },
   desoxirribose: {
     serve: 'É o açúcar do DNA: com o fosfato, forma os dois corrimões da escada em que a informação da vida está escrita.',
     age: 'O nome diz tudo: é a ribose sem um oxigênio. Sem ele, o DNA fica muito mais estável que o RNA e aguenta guardar a informação por anos, e até por milhares de anos em fósseis.',
@@ -861,7 +151,56 @@ export default {
     usos: 'Remédios contra vírus imitam a desoxirribose com um defeito: falta o ponto de encaixe do próximo pedaço. O vírus usa a peça errada, e a cópia do DNA para.',
     fontes: [wiki('Deoxyribose'), wiki('Nucleoside analogue')]
   },
-
+  dopamina: {
+    serve: 'É mensageira do cérebro: participa do movimento, da atenção, da motivação e do aprendizado. Na UTI, aplicada na veia, ajuda a tratar pressão muito baixa.',
+    age: 'Uma célula nervosa a solta e a vizinha a recebe em receptores próprios. Mais do que "prazer", ela sinaliza o que vale a pena buscar.',
+    quem: 'George Barger e James Ewens a sintetizaram em 1910. Arvid Carlsson e Nils-Åke Hillarp mostraram em 1958 que era mensageira do cérebro, e Carlsson dividiu o Nobel de 2000.',
+    riscos: 'No Parkinson morrem as células que a produzem, e o movimento fica lento e trêmulo. Ela não passa do sangue para o cérebro; quem passa é a L-DOPA, que lá dentro vira dopamina. Drogas como a cocaína a acumulam entre as células e causam dependência.',
+    usos: 'Oxidada, vira polidopamina, uma cola parecida com a dos mexilhões, que reveste quase qualquer superfície. A casca da banana escurece por reação parecida.',
+    lei: 'A injeção é de uso hospitalar.',
+    fontes: [wiki('Dopamine')]
+  },
+  estradiol: {
+    serve: 'É o principal hormônio feminino: comanda o ciclo menstrual, a ovulação e as mudanças da puberdade, e protege os ossos. Homens também o produzem, em menor quantidade. Como remédio, é usado na menopausa.',
+    age: 'Entra na célula, liga-se ao receptor de estrogênio e liga genes no útero, nas mamas, nos ossos e no cérebro.',
+    quem: 'Edward Doisy isolou o estradiol em 1935, a partir de cerca de 4 toneladas de ovários de porca. Antes, em 1929, a estrona, parente dele, já tinha sido isolada.',
+    riscos: 'Como remédio, aumenta o risco de trombose e, conforme o caso, de câncer de mama e do endométrio. Por isso precisa de acompanhamento.',
+    usos: 'O corpo o fabrica a partir da testosterona: a diferença entre as duas moléculas é pequena, e o efeito é enorme.',
+    lei: 'No Brasil, os remédios com estradiol são vendidos com receita médica.',
+    fontes: [wiki('Estradiol')]
+  },
+  fenilalanina: {
+    serve: 'É um aminoácido essencial: o corpo não o fabrica e precisa dele para montar proteínas. Uma enzima o transforma em tirosina, de onde saem a dopamina e a adrenalina.',
+    age: 'Quem nasce com fenilcetonúria não tem essa enzima funcionando. A fenilalanina se acumula no sangue e prejudica o cérebro que está se formando.',
+    quem: 'O médico norueguês Ivar Asbjørn Følling descobriu a fenilcetonúria em 1934. A dieta que a controla foi descrita em 1954, e no começo dos anos 1960 Robert Guthrie criou o teste com o sangue do recém-nascido.',
+    riscos: 'Sem tratamento, a fenilcetonúria causa deficiência intelectual e convulsões. Com dieta pobre em fenilalanina desde os primeiros dias, e para a vida toda, a criança se desenvolve bem. Ela atinge cerca de 1 em cada 12 mil bebês.',
+    usos: 'Faz parte do adoçante aspartame, e por isso quem tem fenilcetonúria não pode usá-lo.',
+    fontes: [wiki('Phenylketonuria')]
+  },
+  frutose: {
+    serve: 'É o açúcar das frutas e do mel e serve de energia. Está também no açúcar de mesa, ligada à glicose.',
+    age: 'O fígado faz quase todo o trabalho: transforma a frutose em glicose ou a guarda como glicogênio. Quando essa reserva está cheia, a sobra segue para a fabricação de gordura.',
+    quem: 'O químico francês Augustin-Pierre Dubrunfaut a descobriu em 1847, e o inglês William Allen Miller lhe deu o nome em 1857.',
+    riscos: 'Em excesso, a frutose está ligada a obesidade e a gordura alta no sangue, como apontou a agência europeia EFSA em 2022. E há quem a absorva mal: ela fermenta no intestino e dá gases e diarreia.',
+    usos: 'É o mais doce dos açúcares naturais e adoça refrigerantes na forma de xarope de milho. Quente, parece menos doce.',
+    fontes: [wiki('Fructose')]
+  },
+  glicina: {
+    serve: 'É o menor dos aminoácidos e forma cerca de um terço do colágeno, a proteína da pele, dos ossos e dos tendões. No sistema nervoso, funciona como freio.',
+    age: 'Na medula espinhal e na base do cérebro, ela avisa o neurônio vizinho para não disparar: é um neurotransmissor inibitório.',
+    quem: 'Henri Braconnot a obteve em 1820, tratando gelatina com ácido sulfúrico, e a chamou de "açúcar de gelatina". O nome de hoje foi sugerido por Berzelius, do grego para doce.',
+    usos: 'Realça o sabor dos alimentos, como aditivo E640, e entra na fabricação do herbicida glifosato.',
+    fontes: [wiki('Glycine')]
+  },
+  glicose: {
+    serve: 'É o combustível principal das células, e o cérebro depende dela. No hospital, o soro glicosado repõe água e energia pela veia, e o soro de reidratação, com glicose e sais, salva quem perde água com diarreia.',
+    age: 'No intestino, a glicose entra na célula junto com o sódio, e a água vai atrás: por isso o soro leva açúcar e sal. No sangue, a insulina ajuda a guardar a sobra como glicogênio, e o glucagon solta essa reserva quando falta.',
+    quem: 'Andreas Marggraf a isolou de uvas-passas em 1747. Jean-Baptiste Dumas criou o nome em 1838, do grego para o mosto do vinho. Emil Fischer descobriu como os átomos se arrumam nela e ganhou o Nobel de Química de 1902.',
+    riscos: 'No diabetes falta insulina, ou o corpo não a aproveita, e a glicose sobra no sangue. Com o tempo, isso prejudica o coração, as artérias, os olhos, os rins e os nervos. Glicose de menos também é perigoso, porque o cérebro fica sem combustível.',
+    usos: 'O amido do pão e a celulose do papel são feitos da mesma glicose, ligada de jeitos diferentes. Com leveduras, ela fermenta e vira o álcool do vinho, da cerveja e do combustível.',
+    lei: 'O soro glicosado está na lista de medicamentos essenciais da OMS, e os remédios para diabetes são gratuitos no programa Farmácia Popular.',
+    fontes: [wiki('Glucose'), wiki('Oral rehydration therapy'), F.diabetes, F.farmaciaPopular]
+  },
   'glicose-aberta': {
     serve: 'É a glicose com a corrente esticada. No corpo ela quase não aparece assim: mais de 99% das moléculas estão fechadas em anel.',
     age: 'A ponta aberta tem um grupo aldeído, que reage. Ela gruda devagar na hemoglobina, e quanto mais açúcar no sangue, mais gruda. É isso que mede o exame da hemoglobina glicada, usado no diabetes.',
@@ -870,14 +209,522 @@ export default {
     usos: 'Compare com a glicose em anel, que também está na lista: são a mesma fórmula, C₆H₁₂O₆, e uma vira a outra na água.',
     fontes: [wiki('Glucose'), F.diabetes]
   },
-
-  peg: {
-    serve: 'É laxante, usado também para limpar o intestino antes da colonoscopia. Faz parte de pomadas, comprimidos e das gotinhas de gordura que carregam o RNA em vacinas contra a covid-19.',
-    age: 'Segura água dentro do intestino e amolece as fezes. Preso a um remédio, funciona como uma capa: o corpo demora mais para eliminá-lo, e as injeções podem ser mais espaçadas.',
-    riscos: 'É dos ingredientes mais seguros que existem, mas algumas pessoas têm alergia a ele.',
-    usos: 'Também conserva madeira velha tirada da água. O navio sueco Vasa, que afundou em 1628, recebeu banho de PEG por 17 anos para não rachar.',
-    fontes: [wiki('Polyethylene glycol'), wiki('Vasa (ship)')]
+  lactose: {
+    serve: 'É o açúcar do leite e dá energia ao bebê: vai de 2% a 8% do leite dos mamíferos, e perto de 5% no da vaca. Na farmácia, é um dos pós que dão corpo a comprimidos e cápsulas.',
+    age: 'No intestino, a enzima lactase corta a lactose em glicose e galactose, que o corpo absorve. Depois do desmame, a produção de lactase costuma cair.',
+    quem: 'O médico italiano Fabrizio Bartoletti publicou o primeiro isolamento em 1633, e Carl Wilhelm Scheele mostrou em 1780 que era um açúcar. O nome vem do latim "lac", leite.',
+    riscos: 'Quem tem pouca lactase não digere a lactose: as bactérias do intestino a fermentam, e vêm gases, inchaço e diarreia. Mais de 70% dos europeus do oeste a digerem na vida adulta; em partes da África e da Ásia, menos de 30%.',
+    usos: 'A levedura comum não a fermenta. Os cervejeiros aproveitam isso na "milk stout", uma cerveja escura que fica adocicada.',
+    lei: 'No Brasil, o rótulo tem de avisar em destaque: "contém lactose". Intolerância à lactose não é alergia ao leite: a alergia envolve o sistema de defesa do corpo e tem um aviso próprio no rótulo.',
+    fontes: [wiki('Lactose'), F.lactose]
   },
+  nicotina: {
+    serve: 'Em adesivos, gomas e pastilhas, ajuda quem quer parar de fumar: aumenta a chance de conseguir em cerca de 50% a 60%.',
+    age: 'Imita a acetilcolina e liga receptores que soltam dopamina no cérebro. O efeito chega em segundos quando fumada e passa logo, e é isso que prende.',
+    quem: 'Posselt e Reimann a isolaram do tabaco em 1828. O nome lembra Jean Nicot, embaixador francês em Portugal, que mandou tabaco para Paris em 1560.',
+    riscos: 'Causa dependência forte. O que mais mata no cigarro é a fumaça, com alcatrão e monóxido de carbono, mas a nicotina sozinha também acelera o coração e, em excesso, intoxica.',
+    usos: 'Serviu de inseticida: veja o Contexto Agrícola.',
+    lei: 'O adesivo e a goma são vendidos sem receita. A venda, a importação e a propaganda de cigarro eletrônico são proibidas no Brasil (RDC 855, de 2024).',
+    fontes: [wiki('Nicotine'), F.mip]
+  },
+  sacarose: {
+    serve: 'É o açúcar de mesa. Dá energia rápida e serve para subir depressa a glicose de quem está com hipoglicemia, a falta de açúcar no sangue.',
+    age: 'No intestino, enzimas cortam a sacarose em duas partes, glicose e frutose, que passam logo para o sangue.',
+    quem: 'William Miller criou o nome inglês "sucrose" em 1857, e Marcellin Berthelot, o francês "saccharose", em 1860. Fazer a molécula no laboratório demorou: Raymond Lemieux e George Huber conseguiram em 1953.',
+    riscos: 'Em excesso, está ligada a obesidade e diabetes tipo 2. Na boca, a bactéria Streptococcus mutans a transforma em ácido, que ataca o dente, e em uma cola que prende a placa. É o único açúcar da comida que vira essa cola.',
+    usos: 'Conserva geleias, porque tira a água de que os micróbios precisam, e é a base de balas e doces.',
+    fontes: [wiki('Sucrose')]
+  },
+  serotonina: {
+    serve: 'Regula humor, sono, apetite e dor. Cerca de 90% dela é feita no intestino, onde controla os movimentos da digestão.',
+    age: 'Passa recados entre neurônios e também ajuda as plaquetas a fechar feridas. Muitos antidepressivos, como a fluoxetina, fazem com que ela fique mais tempo entre as células.',
+    quem: 'O italiano Vittorio Erspamer estudou em 1935 uma substância do intestino, que chamou de enteramina. Em 1948 Maurice Rapport, Arda Green e Irvine Page acharam no sangue a serotonina. Em 1952 se viu que eram a mesma.',
+    riscos: 'Em excesso, em geral pela mistura de remédios, causa a síndrome serotoninérgica, com agitação, febre e tremor, que pode matar. Por isso não se misturam antidepressivos por conta própria.',
+    usos: 'Está no veneno de vespas e nos pelos da urtiga: é parte do motivo de arder.',
+    fontes: [wiki('Serotonin')]
+  },
+  testosterona: {
+    serve: 'Hormônio que engrossa a voz e faz crescer pelos, músculos e ossos. Mulheres também a produzem, em quantidade bem menor. Como remédio, repõe a falta do hormônio (hipogonadismo).',
+    age: 'Entra na célula, liga-se a um receptor e liga genes que mandam fabricar proteína, principalmente no músculo e no osso.',
+    quem: 'Em 1849 Arnold Berthold mostrou, com galos, que os testículos soltam algo no sangue. O grupo de Ernst Laqueur a isolou em 1935, e no mesmo ano Adolf Butenandt e Leopold Ruzicka a fabricaram a partir do colesterol. Os dois ganharam o Nobel de Química de 1939.',
+    riscos: 'Usada para ganhar músculo, pode causar infarto, dano ao fígado, acne, infertilidade e mudança de humor. O corpo para de produzir a própria.',
+    usos: 'É proibida no esporte pela Agência Mundial Antidoping (WADA).',
+    lei: 'Está na lista C5 da Portaria 344, a dos anabolizantes: só com receita retida.',
+    fontes: [wiki('Testosterone'), F.controlados]
+  },
+  triptofano: {
+    serve: 'É um aminoácido essencial, que o corpo não fabrica. Além de montar proteínas, dá origem à serotonina, à melatonina, o hormônio do sono, e à niacina, a vitamina B3.',
+    age: 'Enzimas trocam pedaços da molécula em etapas: primeiro ela vira serotonina e, à noite, a serotonina vira melatonina.',
+    quem: 'Frederick Hopkins o isolou em 1901 da caseína, a proteína do leite. O nome vem da tripsina, a enzima que ele usou.',
+    riscos: 'Suplemento também pode fazer mal. Em 1989, lotes de um fabricante japonês foram ligados a uma doença que atingiu mais de 1.500 pessoas nos Estados Unidos e matou pelo menos 37.',
+    usos: 'Está no chocolate, na aveia, no leite, nos ovos, no peixe e na soja. Que o peru da ceia dá sono por causa dele é mito: o peru tem tanto quanto as outras carnes, e o sono combina mais com a refeição farta.',
+    fontes: [wiki('Tryptophan')]
+  },
+  'vitamina-a': {
+    serve: 'Faz a visão funcionar, sobretudo no escuro, e ajuda no crescimento e nas defesas do corpo.',
+    age: 'No olho, uma forma dela se prende a uma proteína e monta a rodopsina, o pigmento da retina que percebe a luz. George Wald explicou isso e dividiu o Nobel de Medicina de 1967.',
+    quem: 'Elmer McCollum e Marguerite Davis a identificaram em 1913, na mesma época em que Lafayette Mendel e Thomas Osborne chegavam ao mesmo resultado. Paul Karrer descreveu a estrutura em 1931.',
+    riscos: 'A falta atinge cerca de 190 milhões de crianças pequenas no mundo e cega de 250 mil a 500 mil por ano. O excesso também faz mal: intoxica e, na gravidez, pode causar malformação no bebê. A isotretinoína, uma prima dela usada na acne grave, tem o mesmo risco.',
+    usos: 'O arroz dourado é um arroz transgênico que fabrica betacaroteno, a matéria-prima da vitamina A. As Filipinas aprovaram o plantio em 2021, mas a Justiça de lá mandou parar em 2023 e, de novo, em 2024.',
+    lei: 'No Brasil, um programa do Ministério da Saúde dá vitamina A a crianças de 6 meses a 5 anos desde 2005, sobretudo no Norte e no Nordeste. Estudos mostram queda de 24% nas mortes de crianças com a suplementação.',
+    fontes: [wiki('Vitamin A'), F.vitaminaA, wiki('Golden rice')]
+  },
+  'vitamina-c': {
+    serve: 'Ajuda a montar o colágeno da pele, das gengivas e dos vasos, a absorver ferro e a defender o corpo. Quem fica meses sem ela tem escorbuto: cansaço, gengiva que sangra e feridas que não fecham.',
+    age: 'Entrega elétrons às enzimas que amarram as fibras do colágeno e neutraliza radicais livres. Quase todo animal fabrica a sua; nós não, porque o gene da enzima GULO se estragou na evolução.',
+    quem: 'Em 1747 o médico James Lind comparou tratamentos em marinheiros doentes e viu que laranja e limão curavam o escorbuto. Albert Szent-Györgyi isolou a substância entre 1928 e 1932 e ganhou o Nobel de Medicina de 1937; Norman Haworth, que descobriu a estrutura, dividiu o de Química no mesmo ano.',
+    riscos: 'Não evita resfriado, só encurta um pouco. Em excesso dá dor de barriga e aumenta o risco de pedra nos rins em quem tem tendência.',
+    usos: 'É o antioxidante E300 dos alimentos: veja o Contexto Alimentar.',
+    fontes: [wiki('Vitamin C')]
+  },
+
+  // Complexos de coordenação
+
+  cisplatina: {
+    serve: 'É quimioterapia contra vários tumores, como os de testículo, ovário, bexiga, colo do útero e pulmão.',
+    age: 'Ela se prende ao DNA, de preferência na guanina, e amarra um pedaço da fita no outro. A célula não consegue copiar o DNA e morre.',
+    quem: 'Michele Peyrone a descreveu em 1845, e Alfred Werner deduziu a estrutura em 1893. O efeito nas células só apareceu em 1965, quando Barnett Rosenberg estudava bactérias perto de eletrodos de platina.',
+    riscos: 'Pode prejudicar os rins e a audição, derrubar as células do sangue e dar enjoo e vômito fortes.',
+    usos: 'O isômero trans tem os mesmos átomos, mas com os dois cloros em lados opostos, e não serve contra o câncer. É o exemplo mais famoso de como a geometria muda o que a molécula faz.',
+    lei: 'A agência americana FDA a aprovou em 19 de dezembro de 1978, para câncer de testículo e de ovário.',
+    fontes: [wiki('Cisplatin')]
+  },
+  ferrocianeto: {
+    serve: 'Com ferro, forma o azul da Prússia, que é remédio contra intoxicação por césio radioativo e por tálio.',
+    age: 'O pó azul não é absorvido. No intestino, prende o césio em uma rede de átomos, e ele sai nas fezes em vez de voltar ao sangue.',
+    quem: 'Foi usado no Brasil em 1987, em Goiânia, quando uma cápsula de césio-137 de um aparelho de radioterapia abandonado foi aberta em um ferro-velho. Das 112 mil pessoas examinadas, 249 estavam contaminadas, e 4 morreram.',
+    riscos: 'Prende o intestino e pinta as fezes de azul. O cianeto está tão preso ao ferro que quase não se solta no corpo.',
+    usos: 'Tinta, papel de planta de engenharia e fotografia: veja o Contexto Histórico.',
+    fontes: [wiki('Prussian blue'), artigo('o azul da Prússia em Goiânia', '10.1080/15563650.2023.2235889')]
+  },
+
+  // Hidrocarbonetos
+
+  betacaroteno: {
+    serve: 'O corpo o corta ao meio e faz vitamina A, que mantém a visão, a pele e as defesas.',
+    age: 'A enzima do intestino só converte o que falta. Por isso, comer muita cenoura não intoxica: no máximo deixa a pele alaranjada por um tempo.',
+    riscos: 'Em comida é seguro. Em cápsula com dose alta, dois grandes estudos dos anos 1990 mostraram mais câncer de pulmão em fumantes. É um caso clássico de que suplemento não é igual a alimento.',
+    usos: 'Dá cor a manga, abóbora, buriti e manteiga: veja o Contexto Alimentar.',
+    fontes: [wiki('Beta-Carotene'), F.vitaminaA, artigo('prevenção do câncer de pulmão (2000)', '10.1097/00001622-200003000-00008')]
+  },
+  ciclopropano: {
+    serve: 'Foi anestésico geral em cirurgias, dos anos 1930 aos anos 1980. Hoje não se usa mais.',
+    age: 'Respirado com oxigênio, chega rápido ao cérebro, e a pessoa dorme em pouco tempo. Também acorda rápido, porque sai do corpo pela respiração.',
+    quem: 'O químico August Freund o descobriu em 1881. O médico americano Ralph Waters o levou para a sala de cirurgia, com um aparelho fechado que reaproveitava o gás, porque era caro.',
+    riscos: 'Pega fogo e explode com facilidade, o que não combina com sala de cirurgia. Em operações longas, também podia derrubar a pressão de repente.',
+    usos: 'Na química, é o exemplo do anel apertado: três carbonos em triângulo, com ângulos de 60 graus, quando o carbono "gostaria" de 109,5. Por isso o anel se abre com facilidade.',
+    fontes: [wiki('Cyclopropane')]
+  },
+
+  // Medicamentos
+
+  aspirina: {
+    serve: 'Alivia dor, baixa febre e reduz inflamação. Em algumas pessoas, com acompanhamento médico, ajuda a prevenir infarto e AVC, e é usada na febre reumática e na doença de Kawasaki.',
+    age: 'Prende-se de vez à enzima COX, que fabrica as prostaglandinas, mensageiras da dor e da inflamação. Nas plaquetas o bloqueio dura a vida toda delas, e por isso o sangue coagula menos.',
+    quem: 'O salgueiro, que tem um parente dela na casca, é usado como remédio há mais de 2 mil anos. Charles Gerhardt obteve o ácido acetilsalicílico em 1853, e em 1897 a equipe da Bayer, com Felix Hoffmann, fez a forma pura. O nome Aspirina é de 1899. Em 1971 John Vane explicou como ela funciona e dividiu o Nobel de 1982.',
+    riscos: 'Pode irritar o estômago, causar úlcera e sangramento e piorar a asma. Não se usa quando há suspeita de dengue, pelo risco de sangrar, nem em crianças com virose, pelo risco da síndrome de Reye, que ataca o cérebro e o fígado.',
+    lei: 'No Brasil é vendida sem receita, para febre e dor leve a moderada. Sem receita não quer dizer sem risco.',
+    fontes: [wiki('Aspirin'), F.mip]
+  },
+  amoxicilina: {
+    serve: 'Antibiótico para infecções por bactérias, como otite, amigdalite, pneumonia e infecção urinária. Também entra no tratamento da bactéria Helicobacter pylori, que causa úlcera.',
+    age: 'Impede a bactéria de amarrar os fios da sua parede, o peptidoglicano. Sem parede firme, a bactéria estoura. Nossas células não têm essa parede.',
+    quem: 'Foi criada pela empresa britânica Beecham, em pesquisa que começou no fim dos anos 1950, e entrou em uso médico em 1972. É uma penicilina com um pedaço a mais, que alarga o alcance.',
+    riscos: 'Pode dar enjoo, diarreia e manchas na pele, e alergia grave em quem é alérgico a penicilina. Não funciona contra vírus: usada à toa em gripe, só ajuda a selecionar bactérias resistentes.',
+    usos: 'Também trata animais de criação, como aves, bois e porcos, o que exige cuidado para não espalhar resistência.',
+    lei: 'No Brasil todo antibiótico é vendido só com receita, e a farmácia fica com uma via (RDC 973, de 2025). Está na lista de medicamentos essenciais da OMS.',
+    fontes: [wiki('Amoxicillin'), F.antibioticos]
+  },
+  benzocaina: {
+    serve: 'Anestésico de passar no lugar: alivia dor de garganta, afta, dente nascendo, picada de inseto e queimadura de sol.',
+    age: 'Fecha os canais de sódio dos nervos da pele e da boca. Sem a entrada de sódio, o nervo não dispara e o aviso de dor não chega ao cérebro.',
+    quem: 'Foi sintetizada em 1890 pelo químico alemão Eduard Ritsert e vendida desde 1902 com o nome Anästhesin.',
+    riscos: 'Em excesso, principalmente em bebês, pode causar metemoglobinemia: o ferro do sangue oxida e deixa de carregar oxigênio, e a pele fica azulada.',
+    usos: 'Anestesia sapos e outros anfíbios em cirurgias e pesquisas.',
+    lei: 'No Brasil aparece em pastilhas e soluções para a garganta vendidas sem receita, sempre junto com outro princípio ativo.',
+    fontes: [wiki('Benzocaine'), F.mip]
+  },
+  diazepam: {
+    serve: 'Trata crises de ansiedade, convulsões, espasmos musculares e a abstinência do álcool, e acalma o paciente antes de alguns exames e cirurgias.',
+    age: 'Reforça o GABA, o principal freio do cérebro: gruda ao lado dele no receptor GABA-A e faz o canal de cloro se abrir mais vezes. A atividade dos neurônios diminui.',
+    quem: 'Foi criado por Leo Sternbach na Hoffmann-La Roche e lançado em 1963 com o nome Valium. Foi o remédio mais vendido dos Estados Unidos de 1969 a 1982.',
+    riscos: 'Dá sono, atrapalha a coordenação e a memória e, em uso longo, causa tolerância e dependência: parar de repente é perigoso. Com álcool, os efeitos se somam e podem parar a respiração.',
+    usos: 'Também é usado por veterinários, para convulsão e ansiedade de animais.',
+    lei: 'Está na lista B1 da Portaria 344, a dos psicotrópicos: só com notificação de receita azul, que a farmácia retém.',
+    fontes: [wiki('Diazepam'), F.controlados]
+  },
+  diclofenaco: {
+    serve: 'Anti-inflamatório para dor de artrite, cólica, pedra nos rins, enxaqueca e lesão muscular.',
+    age: 'Bloqueia as enzimas COX e, com isso, a fabricação de prostaglandinas, as mensageiras da dor e da inflamação.',
+    quem: 'Foi sintetizado em 1973 por Alfred Sallmann e Rudolf Pfister, na empresa suíça Ciba-Geigy.',
+    riscos: 'Pode causar úlcera e sangramento no estômago e, segundo um estudo de 2013, aumenta em cerca de um terço o risco de problema grave no coração. Também força os rins.',
+    usos: 'Dado ao gado na Índia, quase acabou com os abutres que comiam as carcaças: a população caiu 95% até 2003 e 99,9% até 2008. O país restringiu o uso veterinário em 2006, e o caso virou exemplo de como um remédio pode mexer com um ecossistema inteiro.',
+    lei: 'No Brasil, só o gel e a solução de passar na pele são vendidos sem receita. Em comprimido, precisa de prescrição.',
+    fontes: [wiki('Diclofenac'), F.mip]
+  },
+  dipirona: {
+    serve: 'Baixa febre alta e alivia dores fortes, como cólica e dor depois de cirurgia. É um dos remédios mais usados no Brasil.',
+    age: 'Age principalmente no cérebro e na medula: diminui as prostaglandinas e mexe também com as vias dos canabinoides e dos opioides do próprio corpo.',
+    quem: 'Descende da antipirina, criada por Ludwig Knorr nos anos 1880. A Hoechst sintetizou a dipirona em 1920 e a lançou na Alemanha em 1922, com o nome Novalgin.',
+    riscos: 'O risco raro e grave é a agranulocitose, a queda brusca das células de defesa do sangue. Também pode causar alergia e baixar a pressão. Não se usa no fim da gravidez.',
+    lei: 'Divide os países: os Estados Unidos a retiraram em 1977 e a Suécia em 1974, por causa da agranulocitose; no Brasil é vendida sem receita. A agência europeia reavaliou o remédio em 2018 e manteve o uso, com limites.',
+    fontes: [wiki('Metamizole'), F.mip]
+  },
+  fluoxetina: {
+    serve: 'Antidepressivo usado em depressão, transtorno obsessivo-compulsivo, síndrome do pânico e bulimia.',
+    age: 'Bloqueia o transportador que recolhe a serotonina de volta para o neurônio. Ela fica mais tempo entre as células, e o cérebro leva semanas para se ajustar: por isso o efeito demora.',
+    quem: 'Saiu da pesquisa de Bryan Molloy, Ray Fuller e David Wong na Eli Lilly, em 1972. Foi aprovada nos Estados Unidos em dezembro de 1987, com o nome Prozac.',
+    riscos: 'Pode dar enjoo, insônia, falta de apetite e queda do desejo sexual. No começo do tratamento, jovens precisam de acompanhamento próximo. Não se para de tomar de repente nem sem falar com o médico.',
+    usos: 'Passa pelo esgoto e chega aos rios. Nas quantidades encontradas na água, já se viu que ela muda a época em que insetos aquáticos viram adultos. Por isso remédio vencido se devolve no ponto de coleta da farmácia, e não se joga na pia.',
+    lei: 'Está na lista C1 da Portaria 344: só com receita de controle especial, em duas vias.',
+    fontes: [wiki('Fluoxetine'), F.controlados, F.descarteRemedios]
+  },
+  ibuprofeno: {
+    serve: 'Alivia dor de cabeça, de dente, muscular e cólica menstrual, baixa febre e reduz inflamação.',
+    age: 'Bloqueia por algum tempo as enzimas COX, que fabricam as prostaglandinas. Existe em duas formas espelhadas: a S é a que mais funciona, e o corpo transforma boa parte da R em S.',
+    quem: 'Foi descoberto por Stewart Adams e John Nicholson na empresa britânica Boots, que pediu a patente em 1961. Adams testou o remédio na própria ressaca. Chegou às farmácias inglesas em 1969.',
+    riscos: 'Pode machucar o estômago, sobrecarregar os rins, subir a pressão e piorar a asma. Não é indicado no fim da gravidez nem quando há suspeita de dengue.',
+    usos: 'A fabricação é exemplo de química verde: a rota criada nos anos 1980 tem só três etapas e sobra muito menos resíduo do que na original.',
+    lei: 'No Brasil é vendido sem receita em doses menores. Está na lista de medicamentos essenciais da OMS.',
+    fontes: [wiki('Ibuprofen'), F.mip]
+  },
+  lidocaina: {
+    serve: 'É a anestesia do dentista. Também adormece a pele para dar pontos e, na veia, trata alguns tipos de arritmia grave do coração.',
+    age: 'Fecha os canais de sódio dos nervos: o impulso não passa, e a dor não é sentida enquanto o efeito dura. No coração, acalma as células que disparam fora de hora.',
+    quem: 'Foi sintetizada pelo sueco Nils Löfgren em 1943. O colega Bengt Lundqvist fez os primeiros testes de injeção nele mesmo. A Astra a vendeu a partir de 1948 com o nome Xylocaine.',
+    riscos: 'Em excesso, ou se cai na veia por engano, pode causar convulsão e problemas no coração. Por isso é aplicada por profissional.',
+    usos: 'Traficantes a misturam à cocaína para imitar a dormência, o que aumenta o risco de intoxicação.',
+    lei: 'Em gel, creme e solução associada a outros princípios ativos, há versões vendidas sem receita; a injeção é de uso profissional. Está na lista de medicamentos essenciais da OMS.',
+    fontes: [wiki('Lidocaine'), F.mip]
+  },
+  metformina: {
+    serve: 'É o remédio mais usado para começar a tratar o diabetes tipo 2. Também ajuda em alguns casos de síndrome dos ovários policísticos.',
+    age: 'Faz o fígado fabricar menos glicose e deixa as células mais sensíveis à insulina. Não força o pâncreas, e por isso quase não causa queda brusca de açúcar no sangue.',
+    quem: 'A ideia veio da planta Galega officinalis, usada na medicina popular europeia. Emil Werner e James Bell descreveram a molécula em 1922, e o médico francês Jean Sterne a lançou para o diabetes em 1957.',
+    riscos: 'O mais comum é diarreia e enjoo no começo. No uso longo, pode baixar a vitamina B12. A acidose láctica, rara e grave, ameaça principalmente quem tem doença nos rins.',
+    usos: 'Quase não se desmonta no corpo: sai na urina e é um dos remédios mais encontrados na água dos rios.',
+    lei: 'Precisa de receita. No Brasil é distribuída de graça pelo programa Farmácia Popular.',
+    fontes: [wiki('Metformin')]
+  },
+  morfina: {
+    serve: 'Alivia dor muito forte: de câncer, de infarto, de queimadura, de cirurgia. Também diminui a falta de ar no fim da vida, nos cuidados paliativos.',
+    age: 'Encaixa nos receptores opioides do cérebro e da medula, os mesmos das endorfinas que o corpo fabrica, e corta a passagem do sinal de dor.',
+    quem: 'O farmacêutico alemão Friedrich Sertürner a isolou do ópio, o látex da papoula, em 1804. É considerada o primeiro princípio ativo tirado de uma planta. A Merck começou a vendê-la em 1827.',
+    riscos: 'Prende o intestino, dá sono e, em excesso, para a respiração: o antídoto é a naloxona. Usada sem controle causa dependência. Em dor de câncer, com acompanhamento, o medo da dependência não deve impedir o alívio.',
+    lei: 'Está na lista A1 da Portaria 344, a dos entorpecentes: só com notificação de receita amarela. A papoula do ópio é proibida no Brasil. Está na lista de medicamentos essenciais da OMS.',
+    fontes: [wiki('Morphine'), F.controlados]
+  },
+  omeprazol: {
+    serve: 'Trata refluxo, gastrite e úlcera e protege o estômago de quem precisa tomar anti-inflamatório por muito tempo. Com antibióticos, ajuda a eliminar a bactéria Helicobacter pylori.',
+    age: 'Desliga a bomba de prótons, a enzima que joga H⁺ no estômago na última etapa da fabricação do ácido. O bloqueio dura até a célula fazer bombas novas.',
+    quem: 'Foi criado em 1979 pela empresa sueca Hässle, do grupo Astra, e aprovado em 1988. A forma só com o isômero S, o esomeprazol, veio depois.',
+    riscos: 'Usado por anos sem necessidade, está ligado a fraturas, falta de magnésio e infecção intestinal, e pode esconder os sinais de um câncer de estômago.',
+    lei: 'Desde novembro de 2025, a cápsula de 20 mg pode ser vendida sem receita no Brasil, para azia frequente. Está na lista de medicamentos essenciais da OMS.',
+    fontes: [wiki('Omeprazole'), fonte('Anvisa: omeprazol sem receita (IN 404/2025)', 'https://www.normasbrasil.com.br/norma/instrucao-normativa-404-2025_486310.html')]
+  },
+  paracetamol: {
+    serve: 'Baixa a febre e alivia dores leves e moderadas. Quase não age contra inflamação.',
+    age: 'Diminui as prostaglandinas no cérebro e, transformado em AM404, mexe com vias que apagam a dor. O mecanismo ainda não está todo explicado.',
+    quem: 'Harmon Northrop Morse o sintetizou em 1877 ou 1878 e Joseph von Mering o testou em pessoas, mas ele ficou esquecido até 1948, quando Bernard Brodie e Julius Axelrod mostraram que funcionava.',
+    riscos: 'O perigo é passar da dose sem perceber, porque ele está escondido em muitos antigripais. Em excesso forma o NAPQI, que destrói o fígado; o antídoto, a N-acetilcisteína, só funciona bem se dado cedo. Com bebida alcoólica o risco aumenta.',
+    usos: 'É veneno para gatos, que não têm a enzima para eliminá-lo. Nunca se dá remédio de gente a bicho.',
+    lei: 'No Brasil é vendido sem receita. Está na lista de medicamentos essenciais da OMS.',
+    fontes: [wiki('Paracetamol'), F.mip]
+  },
+  'penicilina-g': {
+    serve: 'Foi o antibiótico que mudou a medicina. Ainda é o tratamento principal da sífilis, inclusive na gravidez, e trata infecções de garganta e a febre reumática.',
+    age: 'O anel de quatro lados, tenso como uma mola, prende a enzima que monta a parede da bactéria. Sem parede, ela incha e estoura.',
+    quem: 'Em 1928 Alexander Fleming viu que um mofo matava as bactérias em volta. Entre 1940 e 1941 Howard Florey, Ernst Chain e Norman Heatley a purificaram e testaram em pacientes. Fleming, Florey e Chain dividiram o Nobel de 1945, ano em que Dorothy Hodgkin descobriu a estrutura da molécula.',
+    riscos: 'Pode causar alergia, às vezes grave. Muitas bactérias já fabricam a beta-lactamase, enzima que quebra o anel e as torna resistentes.',
+    usos: 'Foi produzida em massa durante a Segunda Guerra e salvou soldados no desembarque da Normandia, em 1944.',
+    lei: 'Só com receita, e a farmácia fica com uma via (RDC 973, de 2025).',
+    fontes: [wiki('Penicillin'), F.antibioticos]
+  },
+  sulfanilamida: {
+    serve: 'Foi o primeiro remédio que combateu infecção por bactéria no corpo inteiro. Hoje quase não é usada, mas abriu caminho para as sulfas atuais.',
+    age: 'Engana a bactéria: é parecida com o PABA, peça que ela usa para fazer ácido fólico, e ocupa o lugar dele na enzima. Sem ácido fólico, a bactéria não se multiplica. Nós não somos afetados porque recebemos o ácido fólico pronto na comida.',
+    quem: 'Paul Gelmo a preparou em 1908, para corantes. Em 1935 Gerhard Domagk mostrou que o corante Prontosil curava infecções, e no Instituto Pasteur o casal Tréfouël, Nitti e Bovet descobriram que a parte ativa era a sulfanilamida. Domagk ganhou o Nobel de 1939.',
+    riscos: 'Pode causar alergia na pele e problemas no sangue.',
+    usos: 'Em 1937, nos Estados Unidos, um "elixir" dela dissolvido em dietilenoglicol, um solvente tóxico, matou mais de cem pessoas. O desastre levou à lei de 1938 que passou a exigir prova de segurança antes de vender um remédio.',
+    lei: 'As sulfas são antibióticos: no Brasil, só com receita retida na farmácia.',
+    fontes: [wiki('Sulfanilamide'), F.antibioticos, wiki('Prontosil')]
+  },
+  talidomida: {
+    serve: 'Trata o eritema nodoso, uma reação dolorosa da hanseníase, e o mieloma múltiplo, um câncer do sangue.',
+    age: 'Prende-se à proteína cereblon e muda o que a célula manda destruir. Isso acalma a inflamação e ataca o mieloma, mas também atrapalha a formação dos braços e das pernas do bebê.',
+    quem: 'Foi vendida pela alemã Chemie Grünenthal a partir de 1º de outubro de 1957 como calmante e contra enjoo da gravidez. Em novembro de 1961, o médico Widukind Lenz ligou o remédio a bebês que nasciam sem braços ou pernas, e ele saiu do mercado.',
+    riscos: 'Mais de 10 mil crianças nasceram com malformações no mundo. O perigo maior era entre o 20º e o 36º dia da gravidez, quando muita gente ainda nem sabe que está grávida. A forma R acalma e a S causa a malformação, mas o corpo transforma uma na outra: separar as duas não resolve.',
+    usos: 'Nos Estados Unidos ela não chegou às farmácias porque Frances Kelsey, da agência FDA, exigiu mais provas de segurança. O caso mudou as regras de teste de remédios no mundo.',
+    lei: 'No Brasil só o SUS fornece, para doenças definidas em protocolo, e é proibida na gravidez (Lei 10.651, de 2003, e RDC 11, de 2011). Está na lista C3 da Portaria 344.',
+    fontes: [wiki('Thalidomide'), fonte('Ministério da Saúde: talidomida', 'https://www.gov.br/saude/pt-br/assuntos/saude-de-a-a-z/h/hanseniase/talidomida'), F.controlados]
+  },
+
+  // Outras inorgânicas
+
+  oxigenio: {
+    serve: 'Trata quem não consegue oxigênio suficiente do ar: pneumonia, enfisema, ataque cardíaco. Em câmara hiperbárica, com pressão alta, trata intoxicação por monóxido de carbono, gangrena e doença de mergulhador.',
+    age: 'Passa do pulmão para a hemoglobina do sangue, que o leva até as células. Lá, elas o usam para tirar energia da comida.',
+    quem: 'Quem percebeu que respirar é gastar oxigênio foi Antoine Lavoisier, no século XVIII.',
+    riscos: 'Também é remédio que exige medida: por muito tempo e em excesso, machuca os pulmões, e por isso o hospital mede a saturação. Perto de oxigênio não se fuma nem se acende fogo.',
+    usos: 'Aço, solda e foguetes: veja o Contexto Histórico.',
+    fontes: [wiki('Oxygen')]
+  },
+  iodo: {
+    serve: 'Limpa a pele antes de cirurgias e curativos, na forma de iodopovidona. No corpo é indispensável: sem ele a tireoide não fabrica os hormônios que marcam o ritmo do organismo.',
+    age: 'Na pele, entra em bactérias, fungos e vírus e oxida o que encontra. Na tireoide, vira parte dos hormônios T3 e T4.',
+    quem: 'Em 1908, Antonio Grossich começou a passar tintura de iodo na pele antes de operar, e o costume se espalhou.',
+    riscos: 'A falta de iodo dá bócio, o inchaço da tireoide, e, na gravidez, prejudica o cérebro do bebê: é a principal causa evitável de deficiência intelectual no mundo. Excesso também desregula a tireoide.',
+    usos: 'Marcado com átomos radioativos, faz exames e trata câncer da tireoide.',
+    lei: 'No Brasil, o sal de cozinha tem de levar de 15 a 45 miligramas de iodo por quilo (RDC 23/2013 da Anvisa).',
+    fontes: [wiki('Iodine'), F.salIodado]
+  },
+  ozonio: {
+    serve: 'No Brasil, a Anvisa só aprova aparelhos de ozônio para tratamento odontológico e para limpeza de pele.',
+    age: 'É oxidante forte e mata micróbios na superfície que toca.',
+    quem: 'Christian Friedrich Schönbein o identificou em 1839, na Suíça, pelo cheiro.',
+    riscos: 'Respirar ozônio inflama os pulmões e piora a asma. Promessas de cura de câncer, covid ou outras doenças com ozônio não têm comprovação.',
+    usos: 'Desinfeta a água de beber e protege a Terra do ultravioleta: veja o Contexto Ambiental.',
+    lei: 'A Lei 14.648, de 4 de agosto de 2023, permite a ozonioterapia como tratamento complementar, feito por profissional de saúde e com aparelho aprovado pela Anvisa.',
+    fontes: [F.ozonio, wiki('Ozone')]
+  },
+  xenonio: {
+    serve: 'É anestésico geral: a pessoa dorme e acorda rápido, com o coração estável. É pouco usado, porque o gás é raro e caro.',
+    age: 'Mesmo quase sem reagir, dissolve-se na gordura das células e atrapalha a passagem dos sinais entre os neurônios.',
+    quem: 'O efeito foi notado por volta de 1940 em mergulhadores, e a primeira cirurgia com xenônio foi em 1951, nos Estados Unidos.',
+    riscos: 'Como todo gás que não é oxigênio, sufoca se for respirado puro.',
+    usos: 'Também mostra o pulmão por dentro: o paciente respira o gás, e a máquina de imagem acompanha por onde ele passa.',
+    fontes: [wiki('Noble gas'), wiki('Xenon')]
+  },
+
+  // Outras orgânicas
+
+  acetaldeido: {
+    serve: 'Não é remédio: é o que o corpo faz com o álcool. A cada bebida, o fígado transforma o etanol em acetaldeído e depois em acetato, que é inofensivo.',
+    age: 'É bem mais tóxico que o álcool. Quando se acumula, dá rosto vermelho, enjoo, dor de cabeça e coração acelerado. Também gruda no DNA e atrapalha o conserto dele.',
+    riscos: 'A agência de câncer da OMS põe o acetaldeído ligado à bebida no grupo 1, o das substâncias que causam câncer em pessoas, sobretudo na boca, na garganta e no esôfago.',
+    usos: 'Existe um remédio contra o alcoolismo, o dissulfiram, que trava o segundo passo de propósito: quem bebe passa mal na hora e perde a vontade.',
+    fontes: [wiki('Acetaldehyde'), F.iarc]
+  },
+  'acido-benzoico': {
+    serve: 'Junto com o ácido salicílico, faz a pomada de Whitfield, um remédio antigo e barato contra micoses de pele.',
+    age: 'Entra no fungo na forma ácida e azeda o interior da célula, que para de crescer.',
+    quem: 'Saiu pela primeira vez no século XVI da resina de benjoim. Um dos que descreveram o processo foi Nostradamus, em 1556. A tintura de benjoim ainda é usada como antisséptico.',
+    riscos: 'Pode irritar a pele e provocar coceira ou urticária em quem é sensível.',
+    usos: 'É conservante de refrigerantes e molhos: veja o Contexto Alimentar.',
+    fontes: [wiki('Benzoic acid'), wiki("Whitfield's ointment")]
+  },
+  'acido-citrico': {
+    serve: 'O citrato, o sal dele, ajuda a evitar certas pedras nos rins e impede que o sangue doado coagule na bolsa.',
+    age: 'O citrato segura o cálcio, e sem cálcio livre o sangue não coagula. Dentro das células, ele abre o ciclo de Krebs, a roda de reações que tira energia da comida.',
+    quem: 'Hans Krebs descobriu o ciclo em 1937 e ganhou o Nobel de Medicina em 1953. A bolsa de sangue com citrato é da época da Primeira Guerra Mundial e permitiu guardar sangue pela primeira vez.',
+    riscos: 'Muito limão ou refrigerante, todo dia, gasta o esmalte dos dentes.',
+    usos: 'Dá azedo a sucos e balas: veja o Contexto Alimentar.',
+    fontes: [wiki('Citric acid'), wiki('Citric acid cycle'), wiki('Blood transfusion')]
+  },
+  'acido-fumarico': {
+    serve: 'Um derivado dele, o fumarato de dimetila, trata esclerose múltipla e psoríase. O fumarato de ferro repõe ferro na anemia.',
+    age: 'O derivado acorda as defesas da célula contra a oxidação e acalma a inflamação. O próprio ácido fumárico já faz parte do corpo: é uma etapa do ciclo de Krebs.',
+    quem: 'Em 1959, o químico alemão Walter Schweckendiek, que tinha psoríase, começou a testar os fumaratos em si mesmo.',
+    riscos: 'O fumarato de dimetila pode baixar as células de defesa do sangue e só se usa com acompanhamento. Pessoas já se queimaram com sofás que tinham saquinhos dele contra mofo, e a Europa proibiu esse uso.',
+    usos: 'Acidulante de balas e gelatinas: veja o Contexto Alimentar.',
+    fontes: [wiki('Fumaric acid'), wiki('Dimethyl fumarate')]
+  },
+  'acido-latico': {
+    serve: 'O soro Ringer com lactato repõe líquidos em cirurgias, queimaduras e hemorragias. Em creme, o ácido láctico amacia pele grossa.',
+    age: 'No fígado, o lactato vira bicarbonato e ajuda a corrigir o sangue ácido demais. Nos músculos, ele é combustível: o corpo o produz no esforço forte e o queima depois.',
+    quem: 'O soro leva o nome do fisiologista inglês Sydney Ringer. O lactato foi acrescentado nos anos 1930, pelo pediatra Alexis Hartmann.',
+    riscos: 'Lactato muito alto no sangue é sinal de alerta: mostra que falta oxigênio nos tecidos, como em uma infecção grave.',
+    usos: 'A dor do dia seguinte ao exercício não é culpa dele: o ácido láctico volta ao normal em cerca de uma hora. A explicação mais aceita são lesões minúsculas nas fibras do músculo. Ele também azeda o iogurte: veja o Contexto Alimentar.',
+    fontes: [wiki('Lactic acid'), wiki("Ringer's lactate solution"), wiki('Delayed onset muscle soreness')]
+  },
+  'acido-oxalico': {
+    serve: 'Não é remédio. Interessa à medicina porque, com o cálcio, forma os cristais da maioria das pedras nos rins.',
+    age: 'O oxalato vem da comida e do próprio corpo. Na urina concentrada, junta-se ao cálcio, e o cristal cresce até machucar.',
+    riscos: 'Beber água é a melhor prevenção. Quem tem doença nos rins não deve comer carambola, que tem muito oxalato e uma toxina que afeta o cérebro. As folhas do ruibarbo e plantas de vaso, como a comigo-ninguém-pode, machucam a boca por causa dos cristais dele.',
+    usos: 'Tira ferrugem e clareia madeira: veja o Contexto Histórico.',
+    fontes: [wiki('Oxalic acid'), wiki('Kidney stone disease')]
+  },
+  paba: {
+    serve: 'Foi o filtro solar mais usado do mundo entre os anos 1940 e 1980. Hoje quase não aparece, porque causava alergia e manchava a roupa.',
+    age: 'O anel dele absorve o ultravioleta que queima a pele. Nas bactérias tem outro papel: é a peça com que elas fazem o ácido fólico.',
+    quem: 'Em 1940, Donald Woods descobriu que as sulfas matam bactérias porque imitam o PABA e entram no lugar dele. A bactéria fica sem ácido fólico, e a gente não sofre, porque recebe o dela pronto na comida.',
+    riscos: 'Pode causar alergia na pele. Não é vitamina para as pessoas, apesar de já ter sido vendido como "vitamina B10".',
+    usos: 'Compare o desenho dele com o da sulfanilamida, que está na lista: é fácil ver por que a bactéria se confunde.',
+    fontes: [wiki('4-Aminobenzoic acid'), wiki('Donald Devereux Woods')]
+  },
+  'acido-salicilico': {
+    serve: 'Trata acne, caspa, calos e verrugas.',
+    age: 'Solta as células mortas da camada de fora da pele, desentope o poro e gasta a verruga aos poucos.',
+    quem: 'O nome vem de Salix, o salgueiro, usado como remédio desde a Antiguidade. O italiano Raffaele Piria chegou ao ácido no século XIX, e Hermann Kolbe criou, na Alemanha, o jeito de fazê-lo em fábrica.',
+    riscos: 'Engolido, irrita muito o estômago. Foi para resolver isso que a Bayer criou a aspirina. Na pele, não se passa em área grande nem em criança pequena sem orientação.',
+    usos: 'Na planta, é um alarme: quando uma folha é atacada por vírus, o ácido salicílico avisa as outras.',
+    lei: 'No Brasil, os produtos para verruga e calo são vendidos sem receita.',
+    fontes: [wiki('Salicylic acid'), F.mip, wiki('Aspirin')]
+  },
+  canfora: {
+    serve: 'Em pomada, alivia dor muscular, coceira e nariz entupido.',
+    age: 'Engana os sensores da pele: dá sensação de frio e de calor e distrai o cérebro da dor.',
+    quem: 'Vem da canforeira, uma árvore da Ásia, e é usada há séculos na medicina tradicional chinesa. Também já foi tempero: aparece em um livro de receitas árabe do século X.',
+    riscos: 'Só por fora. Engolida, pode causar convulsão, e crianças pequenas são as mais atingidas: guarde longe delas. Não se passa no nariz nem no peito de bebês.',
+    usos: 'Foi a cânfora que deu flexibilidade ao primeiro plástico: veja o Contexto Histórico.',
+    lei: 'No Brasil, pomadas com cânfora são vendidas sem receita.',
+    fontes: [wiki('Camphor'), F.mip]
+  },
+  cloroformio: {
+    serve: 'Foi o anestésico mais famoso do século XIX. Hoje é proibido em medicamentos.',
+    age: 'O vapor deprime o cérebro: primeiro a pessoa fica tonta, depois dorme e deixa de sentir dor.',
+    quem: 'O médico escocês James Young Simpson o testou em si mesmo e em amigos em novembro de 1847 e começou a usá-lo em partos. Em 1853 a rainha Vitória o respirou no nascimento do príncipe Leopoldo, e ele virou moda.',
+    riscos: 'A distância entre dormir e morrer é curta: ele pode parar o coração de repente. Também ataca o fígado e os rins. É um dos componentes da "loló", droga de rua que mata jovens por parada cardíaca.',
+    usos: 'Continua como solvente e matéria-prima de gases de refrigeração. Também se forma, em quantidade mínima, na água tratada com cloro, e por isso há limite por lei.',
+    lei: 'No Brasil, não pode entrar em medicamentos (RDC 999/2025 da Anvisa), e a Polícia Federal controla a venda.',
+    fontes: [wiki('Chloroform'), F.controlados, F.policiaFederal, F.agua, wiki('John Snow')]
+  },
+  edta: {
+    serve: 'Trata intoxicação por chumbo, na veia, dentro do hospital. Também está no tubo de tampa roxa em que se colhe sangue para o hemograma.',
+    age: 'Abraça o metal por seis pontos, como uma garra, e o leva embora pela urina. No tubo de sangue, prende o cálcio, e o sangue não coagula.',
+    quem: 'O químico Ferdinand Münz o descreveu em 1935, na Alemanha. Nos anos 1950 passou a ser usado contra o envenenamento por chumbo.',
+    riscos: 'Junto com o chumbo, leva cálcio e zinco de que o corpo precisa, e pode machucar os rins. Vender soro de EDTA para "limpar as artérias" é uso sem comprovação.',
+    usos: 'Conserva a cor de alimentos enlatados e ajuda sabões e cosméticos: veja o Contexto Industrial.',
+    fontes: [wiki('Ethylenediaminetetraacetic acid'), wiki('Chelation therapy')]
+  },
+  etanol: {
+    serve: 'O álcool a 70% mata bactérias e vírus nas mãos e em superfícies. No hospital, já foi usado contra a intoxicação por metanol.',
+    age: 'Desfaz a gordura e desmancha as proteínas do micróbio. A água ajuda: o álcool puro seca rápido demais e só endurece a casca da bactéria. Por isso 70% funciona melhor que 96%.',
+    quem: 'Na Idade Média, médicos árabes e europeus já destilavam vinho para limpar feridas e fazer remédios.',
+    riscos: 'Como bebida, causa dependência, doença do fígado e vários tipos de câncer, e a agência de câncer da OMS o põe no grupo 1. Não há bebida segura na gravidez.',
+    usos: 'Combustível e bebida: veja o Contexto Energético e o Contexto Histórico.',
+    lei: 'Vender ou dar bebida alcoólica a menor de 18 anos é crime no Brasil, com pena de 2 a 4 anos (Lei 13.106, de 2015).',
+    fontes: [wiki('Ethanol'), F.iarc, F.leiAlcoolMenores]
+  },
+  'eter-dietilico': {
+    serve: 'Abriu a era da cirurgia sem dor. Hoje foi trocado por anestésicos mais seguros.',
+    age: 'O vapor faz o cérebro parar de registrar a dor e a pessoa dormir, com o coração e a respiração mais firmes que com o clorofórmio.',
+    quem: 'Crawford Long o usou em uma cirurgia nos Estados Unidos em 1842, mas não publicou. Em 16 de outubro de 1846, William Morton fez a demonstração que correu o mundo, no Hospital Geral de Massachusetts.',
+    riscos: 'O vapor pega fogo com qualquer faísca, corre pelo chão e acende longe do frasco. Também irrita os pulmões e enjoa.',
+    usos: 'Solvente de laboratório. No frio, ajuda a dar partida em motores a diesel.',
+    lei: 'A Polícia Federal controla a venda, porque ele é desviado para fazer cocaína.',
+    fontes: [wiki('Diethyl ether'), F.policiaFederal]
+  },
+  eugenol: {
+    serve: 'É o cheiro do consultório do dentista: entra em curativos e cimentos para acalmar a dor do dente.',
+    age: 'Bloqueia, no ponto em que é aplicado, os sinais de dor que o nervo mandaria, e ainda atrapalha bactérias.',
+    quem: 'O cravo-da-índia, rico em eugenol, é usado contra dor de dente há séculos. A mistura com óxido de zinco chegou aos dentistas nos anos 1890.',
+    riscos: 'O óleo de cravo puro irrita a gengiva e, engolido, pode atacar o fígado, sobretudo de crianças.',
+    usos: 'Tempero e perfume: veja o Contexto Alimentar. Também acalma peixes em pesquisas e transportes.',
+    fontes: [wiki('Eugenol'), wiki('Zinc oxide eugenol')]
+  },
+  fenol: {
+    serve: 'Foi o primeiro grande antisséptico das cirurgias. Hoje aparece bem diluído em alguns produtos para garganta e pele.',
+    age: 'Desmancha as proteínas da bactéria. Faz o mesmo com as células da gente, e por isso queima.',
+    quem: 'Em 1865, o cirurgião inglês Joseph Lister começou a limpar feridas e instrumentos com ele. As infecções despencaram, e a cirurgia ficou muito mais segura.',
+    riscos: 'Queima a pele sem doer muito no começo, passa para o sangue e pode parar o coração. Em junho de 2024 uma pessoa morreu em São Paulo depois de um "peeling de fenol".',
+    usos: 'Base de plásticos e remédios: veja o Contexto Industrial.',
+    lei: 'Em 2024, a Anvisa proibiu, por prevenção, fabricar, vender e usar produtos à base de fenol em procedimentos estéticos e de saúde (resoluções 2.384 e 3.600).',
+    fontes: [wiki('Phenol'), F.fenolAnvisa, F.fenolMorte]
+  },
+  fenolftaleina: {
+    serve: 'Foi laxante popular por quase cem anos, até em chocolates. Saiu do mercado no fim dos anos 1990.',
+    age: 'Irritava a parede do intestino grosso, que passava a se mexer mais.',
+    quem: 'Por volta de 1900, a Hungria a usou para marcar o vinho local e pegar falsificações. Quem bebeu foi parar no banheiro, e em 1906 ela já era vendida como laxante, em forma de chocolate.',
+    riscos: 'Em animais de laboratório, doses altas causaram tumores, e a agência de câncer da OMS a classifica como possível causa de câncer (grupo 2B).',
+    usos: 'É o indicador que fica rosa na base: veja o Contexto Histórico.',
+    fontes: [wiki('Phenolphthalein'), F.iarc]
+  },
+  fluoresceina: {
+    serve: 'Mostra ao oftalmologista arranhões na córnea e, injetada, desenha os vasos do fundo do olho.',
+    age: 'Absorve luz azul e devolve luz verde. Onde a córnea está ferida, o corante entra e brilha.',
+    quem: 'Adolf von Baeyer a criou em 1871. O exame que fotografa os vasos do olho foi publicado em 1961, por Harold Novotny e David Alvis.',
+    riscos: 'Na veia, pode dar enjoo e, raras vezes, alergia grave. A pele e a urina ficam amareladas por um dia.',
+    usos: 'Segue rios subterrâneos e acha vazamentos: veja o Contexto Histórico.',
+    fontes: [wiki('Fluorescein'), wiki('Fluorescein angiography'), artigo('o exame de Novotny e Alvis (1961)', '10.1161/01.cir.24.1.82')]
+  },
+  formaldeido: {
+    serve: 'Em água, é o formol: conserva peças de anatomia e amostras de biópsia. Em quantidade mínima, desativa vírus e toxinas na fabricação de vacinas.',
+    age: 'Costura as proteínas umas às outras. O tecido fica firme e não apodrece, porque as bactérias não conseguem mais comê-lo.',
+    quem: 'O russo Aleksandr Butlerov o notou em 1859, e o alemão August Wilhelm von Hofmann mostrou como fazê-lo a partir do metanol. Em 1893, o médico Ferdinand Blum passou a usá-lo para conservar tecidos.',
+    riscos: 'O vapor arde nos olhos e na garganta, e respirá-lo por anos causa câncer: está no grupo 1 da agência de câncer da OMS.',
+    usos: 'Cola de móveis e plásticos: veja o Contexto Industrial.',
+    lei: 'No Brasil, a Anvisa não permite formol para alisar cabelo. Ele só pode entrar em cosméticos como conservante e em endurecedor de unhas, em quantidade pequena.',
+    fontes: [wiki('Formaldehyde'), F.formol, F.iarc, fonte('History of Medicine: Ferdinand Blum e o formol (1893)', 'https://www.historyofmedicine.com/author/d/ferdinand-blum')]
+  },
+  glicerol: {
+    serve: 'É a glicerina do supositório, do xarope e do creme para pele seca. No hospital, já ajudou a baixar a pressão dentro do crânio e do olho.',
+    age: 'Puxa água para perto dela. No intestino, amolece as fezes; na pele, segura a umidade.',
+    quem: 'Carl Wilhelm Scheele a descobriu em 1779, aquecendo azeite, e a chamou de "princípio doce dos óleos".',
+    riscos: 'É segura no uso normal. O perigo é a falsificação: glicerina trocada por dietilenoglicol, que é tóxico, já matou centenas de pessoas em vários países.',
+    usos: 'Sabonete, comida e biodiesel: veja o Contexto Industrial.',
+    fontes: [wiki('Glycerol'), wiki('Diethylene glycol'), F.glicerolHistoria]
+  },
+  mentol: {
+    serve: 'Alivia garganta irritada, coceira, dor muscular e a sensação de nariz entupido.',
+    age: 'Não esfria nada: aciona o TRPM8, o sensor de frio das células nervosas, e o cérebro entende que está gelado. Pela descoberta dos sensores de temperatura e toque, David Julius e Ardem Patapoutian ganharam o Nobel de Medicina de 2021.',
+    quem: 'Vem da hortelã. O químico Hieronymus David Gaubius o separou em 1771, e no Japão ele já era conhecido antes disso.',
+    riscos: 'Não se passa no nariz de bebês, porque pode travar a respiração deles. Puro, irrita a pele e os olhos.',
+    usos: 'Bala, pasta de dente e chá: veja o Contexto Alimentar.',
+    fontes: [wiki('Menthol'), F.nobelMedicina2021]
+  },
+  metanol: {
+    serve: 'Não é remédio, é veneno, e entra aqui por causa das intoxicações. Em 2025, bebidas falsificadas com metanol causaram um surto no Brasil: foram 73 casos confirmados, 50 deles em São Paulo.',
+    age: 'O fígado transforma o metanol em ácido fórmico, que ataca o nervo do olho e deixa o sangue ácido. Os sintomas demoram horas: visão embaçada, dor de cabeça, enjoo.',
+    quem: 'O primeiro alerta do surto brasileiro é de 26 de setembro de 2025. O governo comprou o antídoto e montou uma sala de situação para seguir os casos.',
+    riscos: 'Pode cegar e matar. Não dá para reconhecer pelo cheiro nem pelo gosto. Quem bebeu e está com a visão alterada precisa de hospital na hora. O antídoto, o fomepizol, trava a enzima que cria o ácido.',
+    usos: 'Combustível e matéria-prima da indústria: veja o Contexto Energético.',
+    lei: 'Metanol é proibido em bebida e em produto de limpeza para o consumidor. Falsificar bebida é crime.',
+    fontes: [F.metanol2025, wiki('Methanol toxicity')]
+  },
+  isopropanol: {
+    serve: 'É o álcool dos lencinhos que limpam a pele antes da injeção e de muitos produtos para as mãos.',
+    age: 'Como o etanol, desmancha as proteínas e a gordura do micróbio, e funciona melhor misturado com água, por volta de 70%.',
+    quem: 'A OMS o inclui na lista de medicamentos essenciais, como desinfetante das mãos.',
+    riscos: 'Não é bebida: é mais tóxico que o etanol e deprime o cérebro. No corpo, vira acetona. O vapor pega fogo.',
+    usos: 'Limpa placas eletrônicas e lentes: veja o Contexto Industrial.',
+    fontes: [wiki('Isopropyl alcohol')]
+  },
+  'salicilato-metila': {
+    serve: 'Está em géis e pomadas para dor muscular, com aquele cheiro forte de vestiário.',
+    age: 'Aquece a pele, faz o sangue chegar mais e, depois de absorvido, vira ácido salicílico, parente da aspirina, que reduz a inflamação.',
+    quem: 'O francês Auguste Cahours o identificou em 1843, no óleo de gaultéria, uma planta da América do Norte.',
+    riscos: 'Só por fora. Engolido, mesmo pouco, é perigoso para crianças. Não se usa com bolsa de água quente nem em pele ferida.',
+    usos: 'Dá sabor a chicletes e balas nos Estados Unidos. A planta atacada por pulgões o solta no ar para avisar as vizinhas.',
+    lei: 'No Brasil, os produtos de uso na pele são vendidos sem receita.',
+    fontes: [wiki('Methyl salicylate'), F.mip]
+  },
+  trimetilamina: {
+    serve: 'Não é remédio, mas explica uma doença rara, a síndrome do odor de peixe.',
+    age: 'As bactérias do intestino fazem trimetilamina com substâncias do ovo, da carne e do peixe. O fígado normalmente a transforma em outra sem cheiro, com a enzima FMO3. Quem tem a enzima com defeito solta o odor no suor, na urina e no hálito.',
+    riscos: 'A síndrome não machuca o corpo, mas causa vergonha e isolamento. Dieta orientada e sabonete ácido ajudam.',
+    usos: 'É ela que dá o cheiro de peixe velho. O limão ajuda porque o ácido a transforma em um sal que não evapora.',
+    fontes: [wiki('Trimethylamine'), wiki('Trimethylaminuria')]
+  },
+
+  // Óxidos
+
+  'monoxido-nitrogenio': {
+    serve: 'O corpo o usa como recado: ele manda os vasos sanguíneos relaxarem. Em gás, misturado ao ar em quantidade mínima, ajuda recém-nascidos com pressão alta no pulmão a receber oxigênio.',
+    age: 'A parede do vaso solta o NO, que entra no músculo em volta e o faz relaxar. O vaso abre, e o sangue passa. Remédios para angina, como a nitroglicerina, funcionam porque viram NO no corpo.',
+    quem: 'Robert Furchgott, Louis Ignarro e Ferid Murad descobriram o papel dele nos anos 1980 e ganharam o Nobel de Medicina de 1998. Em 1992, a revista Science o tinha escolhido como a Molécula do Ano.',
+    riscos: 'Fora do hospital, é um gás tóxico que irrita os pulmões e vira dióxido de nitrogênio em contato com o ar.',
+    usos: 'Sai do escapamento e ajuda a formar a chuva ácida: veja o Contexto Ambiental.',
+    fontes: [wiki('Nitric oxide'), artigo('óxido nítrico para recém-nascidos (2018)', '10.1111/bcpt.13051'), F.nobelMedicina1998]
+  },
+  'oxido-nitroso': {
+    serve: 'É o gás do riso. Misturado com oxigênio, acalma e tira a dor no dentista e no parto, sem fazer a pessoa dormir.',
+    age: 'Age no cérebro e diminui a sensação de dor e o medo. O efeito começa em minutos e passa logo que se volta a respirar ar comum.',
+    quem: 'Joseph Priestley o preparou em 1772. Em 1800, Humphry Davy escreveu que ele tirava a dor, mas ninguém deu atenção. Só em 1844 o dentista Horace Wells o usou para arrancar um dente, o dele mesmo.',
+    riscos: 'Respirado puro, toma o lugar do oxigênio e pode matar. O uso repetido por diversão estraga a vitamina B12 e os nervos: há quem perca a força das pernas.',
+    usos: 'Faz a espuma do chantilly em lata e dá mais força a motores de corrida.',
+    fontes: [wiki('Nitrogen'), wiki('Nitrous oxide'), artigo('história e uso do óxido nitroso', '10.2174/1874473711666181008163107')]
+  },
+  'peroxido-hidrogenio': {
+    serve: 'É a água oxigenada da farmácia, a 3%, usada para limpar pequenos machucados e, no bochecho, por indicação do dentista.',
+    age: 'O sangue e os tecidos têm uma enzima, a catalase, que a desmancha em água e oxigênio. É por isso que ela espuma na ferida, e as bolhas ajudam a soltar a sujeira.',
+    quem: 'O químico francês Louis Jacques Thénard a descobriu em 1818.',
+    riscos: 'Já foi o curativo de toda casa, mas ataca também a célula nova, e hoje se recomenda água e sabão. Concentrada, queima a pele. Nunca deve ser bebida.',
+    usos: 'Mais da metade da produção vai para clarear papel. Também descolore cabelo e já moveu foguetes: veja o Contexto Energético.',
+    fontes: [wiki('Hydrogen peroxide')]
+  },
+
+  // Polímeros
 
   pla: {
     serve: 'Faz pontos de cirurgia que somem sozinhos, parafusos para ossos e microesferas que soltam o remédio aos poucos.',
@@ -887,7 +734,21 @@ export default {
     usos: 'É o plástico mais comum das impressoras 3D: veja o Contexto Industrial.',
     fontes: [wiki('Polylactic acid'), F.plaHistoria]
   },
-
+  peg: {
+    serve: 'É laxante, usado também para limpar o intestino antes da colonoscopia. Faz parte de pomadas, comprimidos e das gotinhas de gordura que carregam o RNA em vacinas contra a covid-19.',
+    age: 'Segura água dentro do intestino e amolece as fezes. Preso a um remédio, funciona como uma capa: o corpo demora mais para eliminá-lo, e as injeções podem ser mais espaçadas.',
+    riscos: 'É dos ingredientes mais seguros que existem, mas algumas pessoas têm alergia a ele.',
+    usos: 'Também conserva madeira velha tirada da água. O navio sueco Vasa, que afundou em 1628, recebeu banho de PEG por 17 anos para não rachar.',
+    fontes: [wiki('Polyethylene glycol'), wiki('Vasa (ship)')]
+  },
+  acrilico: {
+    serve: 'Faz lente para dentro do olho na cirurgia de catarata, dentadura e cimento que prende prótese de quadril.',
+    age: 'É transparente como vidro, leve, e o corpo o tolera bem.',
+    quem: 'Na Segunda Guerra, o oftalmologista inglês Harold Ridley viu que lascas da cabine de acrílico dos aviões, dentro do olho de pilotos feridos, quase não causavam inflamação. Em 1949 ele pôs a primeira lente artificial em um paciente.',
+    riscos: 'Em microesferas (PMMA), é também um preenchedor que não sai mais do corpo. A Anvisa só o autoriza em tratamento reparador e avisa que, fora das regiões e quantidades indicadas, pode causar danos graves.',
+    usos: 'Vitrines, lanternas de carro e aquários: veja o Contexto Industrial.',
+    fontes: [wiki('Poly(methyl methacrylate)'), wiki('Harold Ridley (ophthalmologist)'), F.pmma]
+  },
   silicone: {
     serve: 'Está em sondas, próteses, lentes de contato, curativos para cicatriz e implantes de mama.',
     age: 'O esqueleto dele é de silício e oxigênio, e não de carbono. O corpo quase não reage a ele, e ele aguenta o calor da esterilização.',
@@ -897,12 +758,86 @@ export default {
     fontes: [wiki('Silicone'), wiki('Breast implant'), F.siliconeIndustrial]
   },
 
-  acrilico: {
-    serve: 'Faz lente para dentro do olho na cirurgia de catarata, dentadura e cimento que prende prótese de quadril.',
-    age: 'É transparente como vidro, leve, e o corpo o tolera bem.',
-    quem: 'Na Segunda Guerra, o oftalmologista inglês Harold Ridley viu que lascas da cabine de acrílico dos aviões, dentro do olho de pilotos feridos, quase não causavam inflamação. Em 1949 ele pôs a primeira lente artificial em um paciente.',
-    riscos: 'Em microesferas (PMMA), é também um preenchedor que não sai mais do corpo. A Anvisa só o autoriza em tratamento reparador e avisa que, fora das regiões e quantidades indicadas, pode causar danos graves.',
-    usos: 'Vitrines, lanternas de carro e aquários: veja o Contexto Industrial.',
-    fontes: [wiki('Poly(methyl methacrylate)'), wiki('Harold Ridley (ophthalmologist)'), F.pmma]
+  // Sais
+
+  'bicarbonato-sodio': {
+    serve: 'É antiácido: alivia a azia por pouco tempo. No hospital, corrige o sangue ácido demais.',
+    age: 'Reage com o ácido do estômago e vira água, sal e gás carbônico. É daí que vem o arroto.',
+    quem: 'O farmacêutico Valentin Rose o descobriu em Berlim, em 1801.',
+    riscos: 'Tem bastante sódio, o que atrapalha quem tem pressão alta ou problema nos rins. Azia que volta sempre pede consulta, e não mais bicarbonato.',
+    usos: 'Fermento, limpeza e extintor de incêndio: veja o Contexto Alimentar.',
+    fontes: [wiki('Sodium bicarbonate')]
+  },
+  'cloreto-magnesio': {
+    serve: 'Repõe magnésio em quem tem falta dele, sempre por indicação médica.',
+    age: 'O magnésio ajuda centenas de enzimas a trabalhar e participa do comando dos músculos, dos nervos e do ritmo do coração.',
+    riscos: 'Solta o intestino. Em quem tem os rins fracos, acumula-se no sangue e pode ser grave. A corrente que diz que ele cura artrose não tem comprovação: em uma revisão de 2019, com mais de 15 mil pessoas, comer mais magnésio não diminuiu o risco de artrose no joelho.',
+    usos: 'Vem da água do mar e serve para degelar estradas e coalhar tofu: veja o Contexto Histórico.',
+    fontes: [wiki('Magnesium chloride'), wiki('Magnesium deficiency'), artigo('magnésio e artrose no joelho (2019)', '10.1097/MD.0000000000017774')]
+  },
+  'cloreto-potassio': {
+    serve: 'Repõe o potássio de quem o perdeu com diarreia, vômito ou diurético. Faz parte do envelope de sais para reidratação oral.',
+    age: 'O potássio fica dentro das células, e o sódio, fora. Essa diferença funciona como uma pilha: é ela que faz o nervo mandar o sinal e o coração bater.',
+    quem: 'O soro de reidratação mostrou seu valor em 1971, em campos de refugiados da guerra de Bangladesh. Com o soro pela boca, distribuído pela equipe de Dilip Mahalanabis, a mortalidade foi de 3,6%, contra 30% sem ele.',
+    riscos: 'Potássio em excesso no sangue desregula o coração. Quem tem doença nos rins precisa de cuidado redobrado, porque não consegue eliminá-lo bem.',
+    usos: 'Adubo: veja o Contexto Agrícola. Também entra no sal light, que troca parte do sódio por potássio.',
+    fontes: [wiki('Oral rehydration therapy'), wiki('Potassium chloride')]
+  },
+  'cloreto-sodio': {
+    serve: 'Com água, a 0,9%, é o soro fisiológico: repõe líquido na veia, dilui remédios, lava feridas e o nariz. Com água e açúcar, é o soro caseiro contra a desidratação.',
+    age: 'O sódio segura a água no corpo e ajuda nervos e músculos a funcionar. No soro caseiro, sal e açúcar entram juntos na parede do intestino e puxam a água com eles.',
+    quem: 'Em 1832, na epidemia de cólera, o médico escocês Thomas Latta foi o primeiro a tratar doentes com água e sal na veia.',
+    riscos: 'Sal demais na comida faz a pressão subir. No soro caseiro, sal demais também faz mal, e por isso existe a colher-medida.',
+    usos: 'Tempero, conservante e matéria-prima da indústria: veja o Contexto Histórico e o Contexto Alimentar.',
+    fontes: [wiki('Sodium chloride'), wiki('Oral rehydration therapy'), artigo('Thomas Latta e o soro na veia', '10.5546/aap.2013.92')]
+  },
+  'fluoreto-sodio': {
+    serve: 'Previne a cárie, em pasta de dente, gel e bochecho.',
+    age: 'Entra no mineral do esmalte e o deixa mais resistente ao ácido que as bactérias da boca fazem com o açúcar.',
+    quem: 'No Brasil, a primeira cidade a pôr flúor na água foi Baixo Guandu, no Espírito Santo, em 31 de outubro de 1953. Dez anos depois, o número médio de dentes com cárie nas crianças tinha caído de 8,6 para 3,7.',
+    riscos: 'Engolido em excesso enquanto os dentes se formam, deixa manchas no esmalte: é a fluorose. Criança pequena usa pouca pasta e aprende a cuspir.',
+    lei: 'A Lei 6.050, de 1974, manda fluoretar a água onde há estação de tratamento. Para beber, o limite é de 1,5 miligrama por litro.',
+    fontes: [F.fluoretos, F.agua, wiki('Sodium fluoride')]
+  },
+  'hipoclorito-sodio': {
+    serve: 'Deixa a água segura para beber, desinfeta hospitais e limpa por dentro o canal do dente no tratamento.',
+    age: 'Na água, forma ácido hipocloroso, que oxida proteínas e gorduras do micróbio.',
+    quem: 'Na Primeira Guerra Mundial, o químico Henry Dakin e o cirurgião Alexis Carrel lavavam as feridas dos soldados com uma solução fraca dele. A solução de Dakin salvou muita gente da gangrena e da amputação antes dos antibióticos.',
+    riscos: 'A água sanitária do mercado irrita a pele e os olhos. Nunca misture com ácido, amônia ou álcool: solta gases tóxicos.',
+    usos: 'Alvejante e limpeza da casa: veja o Contexto Histórico.',
+    fontes: [wiki('Sodium hypochlorite'), wiki("Dakin's solution"), F.misturas]
+  },
+  'iodeto-potassio': {
+    serve: 'Protege a tireoide em acidente nuclear. Também é usado em algumas doenças da tireoide e em uma micose de pele, a esporotricose.',
+    age: 'Enche a tireoide de iodo comum. Com o estoque cheio, ela quase não absorve o iodo-131, radioativo, que escapa de um reator.',
+    quem: 'O grande teste foi em 1986. Depois do acidente de Chernobyl, a Polônia deu iodeto a 10,5 milhões de crianças e 7 milhões de adultos.',
+    riscos: 'Só protege a tireoide, e só do iodo radioativo: não serve contra outras radiações. Tomado sem orientação, pode desregular a glândula.',
+    usos: 'Ajuda a pôr iodo no sal de cozinha em vários países e serve para fazer o iodeto de prata, usado em filmes fotográficos e para semear nuvens.',
+    fontes: [wiki('Iodine'), wiki('Potassium iodide')]
+  },
+  'nitrato-prata': {
+    serve: 'Em um bastão, na mão do profissional, cauteriza verrugas, aftas e vasinhos do nariz que sangram.',
+    age: 'A prata gruda nas proteínas, coagula o ponto tratado e mata bactérias.',
+    quem: 'Em 1881, o obstetra alemão Carl Credé publicou os resultados de pingar nitrato de prata a 2% nos olhos dos recém-nascidos: evitava a cegueira causada pela bactéria da gonorreia. Hoje se usam antibióticos.',
+    riscos: 'Queima a pele sã e deixa manchas pretas. Prata em excesso, por muito tempo, deixa a pele azulada para sempre: é a argiria.',
+    usos: 'Fotografia, espelhos e testes de laboratório: veja o Contexto Histórico.',
+    fontes: [wiki('Silver nitrate'), artigo('a profilaxia de Credé', '10.1186/s13052-021-01186-2')]
+  },
+  'permanganato-potassio': {
+    serve: 'Em solução bem fraca, cor-de-rosa, seca feridas que minam, como as de certos eczemas e micoses. É remédio antigo, e hoje os médicos têm opções melhores.',
+    age: 'É oxidante: ataca bactérias e fungos e resseca a pele em volta da ferida.',
+    quem: 'No século XIX, o químico londrino Henry Condy fez fortuna com desinfetantes à base dele, os "cristais de Condy".',
+    riscos: 'Forte demais, queima a pele, e engolido é tóxico. A diluição tem de seguir a orientação do profissional de saúde.',
+    usos: 'Trata água e tira ferro dela: veja o Contexto Histórico.',
+    lei: 'A Polícia Federal controla a venda em quantidade, porque ele é desviado para fazer drogas.',
+    fontes: [wiki('Potassium permanganate'), F.policiaFederal]
+  },
+  'sulfato-bario': {
+    serve: 'É contraste de raio X. A pessoa bebe um líquido branco, e o caminho pelo esôfago, estômago e intestino aparece na imagem.',
+    age: 'O bário é um átomo pesado, que barra os raios X. E, como o sal quase não se dissolve, atravessa o corpo sem ser absorvido e sai inteiro.',
+    quem: 'É usado em exames desde o começo do século XX.',
+    riscos: 'O perigo está no bário que se dissolve, que é veneno. Em 2003, no Brasil, um contraste chamado Celobar saiu da fábrica contaminado com carbonato de bário, e pessoas morreram. O caso mudou o controle da Anvisa sobre os contrastes.',
+    usos: 'Fora do hospital, é pigmento branco de tintas e papel e dá peso à lama usada para perfurar poços de petróleo.',
+    fontes: [wiki('Barium sulfate'), wiki('Celobar incident')]
   }
 };
