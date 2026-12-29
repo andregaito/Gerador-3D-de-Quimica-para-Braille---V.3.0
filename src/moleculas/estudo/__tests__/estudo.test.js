@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'vitest';
+import { elemento } from '../../elementos';
 import { montarModelo } from '../../modelos';
 import { lugaresDasEtiquetas } from '../../etiquetas';
 import { distancia, escalar, sub, unitario, vetorial } from '../../vetores';
@@ -62,6 +63,12 @@ describe('orbitais e potencial', () => {
     expect(await parciais('nitrato')).toBe('8- 7+ 8- 8-');
     // A carga formal do carbono é negativa: não vira δ⁺.
     expect(await parciais('cianeto')).toBe('6 7-');
+    // Cl–O (0,28) e S–H (0,38) ficam abaixo de 0,4, mas o cálculo mostra que são polares.
+    expect(await parciais('acido-cloroso')).toBe('8- 17+ 8- 1+');
+    expect(await parciais('acido-perclorico')).toBe('8- 17+ 8- 8- 8- 1+');
+    expect(await parciais('sulfeto-hidrogenio')).toBe('16- 1+ 1+');
+    // Só oxigênio: os polos vêm das cargas formais.
+    expect(await parciais('ozonio')).toBe('8- 8+ 8-');
   });
 
   test('a superfície do potencial é lisa e fica na densidade pedida', async () => {
@@ -86,7 +93,7 @@ describe('orbitais e potencial', () => {
       const m = await estudar('potencial', mol);
       const noLugar = { ...mol, atomos: mol.atomos.map((a, i) => ({ ...a, p: m.posicoes[i] })) };
       const parciais = cargasParciais(noLugar, m.cargas);
-      const lugares = lugaresDasEtiquetas(noLugar, parciais, m.vertices);
+      const lugares = lugaresDasEtiquetas(noLugar, parciais, m);
       expect(lugares.map(Boolean), id).toEqual(parciais.map(Boolean));
       const postas = lugares.filter(Boolean);
       postas.forEach((p, i) => {
@@ -95,6 +102,24 @@ describe('orbitais e potencial', () => {
         const { k } = perto;
         expect(escalar(sub(p, m.vertices.slice(k, k + 3)), m.normais.slice(k, k + 3)), `${id} ${i}`).toBeGreaterThan(0.2);
         postas.slice(i + 1).forEach(q => expect(distancia(p, q), id).toBeGreaterThan(0.6));
+      });
+    }
+  });
+
+  test('cada bolinha δ fica junto do seu átomo, em uma área da cor dela', async () => {
+    for (const id of ['acido-cloroso', 'acido-perclorico', 'agua', 'gas-carbonico', 'nitrato', 'cloroformio', 'cloreto-sodio']) {
+      const mol = montarModelo(id); const m = await estudar('potencial', mol);
+      const noLugar = { ...mol, atomos: mol.atomos.map((a, i) => ({ ...a, p: m.posicoes[i] })) };
+      const parciais = cargasParciais(noLugar, m.cargas);
+      const medio = [...m.valores].sort((a, b) => a - b)[m.valores.length >> 1];
+      lugaresDasEtiquetas(noLugar, parciais, m).forEach((p, i) => {
+        if (!p) return;
+        const ate = noLugar.atomos.map(a => distancia(p, a.p) - elemento(a.z).vdw);
+        // O C do clorofórmio está coberto pelos três Cl e quase não tem superfície dele.
+        if (id !== 'cloroformio' || noLugar.atomos[i].z !== 6) expect(ate.indexOf(Math.min(...ate)), `${id} ${i}`).toBe(i);
+        let [perto, valor] = [Infinity, 0];
+        for (let k = 0; k < m.valores.length; k++) { const d = Math.hypot(p[0] - m.vertices[k * 3], p[1] - m.vertices[k * 3 + 1], p[2] - m.vertices[k * 3 + 2]); if (d < perto) { perto = d; valor = m.valores[k]; } }
+        expect((valor - medio) * parciais[i] / (m.maximo - m.minimo), `${id} ${i}`).toBeGreaterThan(-0.05);
       });
     }
   });

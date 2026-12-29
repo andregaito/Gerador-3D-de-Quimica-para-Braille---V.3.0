@@ -14,6 +14,16 @@ Categorias usadas em cada versão:
 - **Removido**: algo que saiu do site ou do código.
 - **Manutenção**: organização interna do código, sem efeito visível.
 
+## [4.6.1] - 2026-12-29
+
+Gerador de Moléculas: δ⁺ e δ⁻ nos lugares certos.
+
+### Corrigido
+- **Cada bolinha fica no pedaço da superfície do seu átomo**, onde a cor combina com o sinal. Antes o lugar era escolhido sem olhar o mapa de cores, e um δ⁻ podia cair na ponta azul do cloro.
+- **Um fio liga cada bolinha ao átomo dela**, para não haver dúvida de quem é a carga nas moléculas grandes.
+- **Ligações pouco polares que o cálculo confirma também contam**: Cl–O (HClO₂, HClO₃, HClO₄, Cl₂O₇), P=S, C–P e S–H do H₂S. No HClO₂, o Cl e o O da dupla ficavam sem bolinha.
+- **Ozônio**: δ⁺ no oxigênio do meio e δ⁻ nos das pontas.
+
 ## [4.6.0] - 2026-12-29
 
 Gerador de Moléculas: fósforo roxo e o contexto histórico das Armas Químicas.

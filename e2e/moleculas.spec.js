@@ -217,6 +217,10 @@ test('estudo: funciona com átomos sozinhos e metais, e δ⁺ e δ⁻ somem com 
   await page.locator('#molModelo').selectOption('acido-cianidrico');
   await expect(page.locator('[data-cargas-parciais]')).toContainText('δ⁻ (negativa) em N1', { timeout: 30_000 });
   await expect(esconder).toBeVisible();
+  // Cl–O: abaixo de 0,4 na escala de Pauling, mas polar no cálculo.
+  await page.getByRole('combobox', { name: 'Buscar molécula' }).fill('HClO2');
+  await page.getByRole('combobox', { name: 'Buscar molécula' }).press('Enter');
+  await expect(page.locator('[data-cargas-parciais]')).toContainText('δ⁺ (positiva) em Cl1, H1', { timeout: 30_000 });
 });
 
 test.describe('celular', () => {

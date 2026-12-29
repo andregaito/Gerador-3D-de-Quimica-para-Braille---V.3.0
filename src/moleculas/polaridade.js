@@ -10,24 +10,38 @@ const PAULING = {
   87: 0.7, 88: 0.9, 89: 1.1, 90: 1.3, 91: 1.5, 92: 1.38, 93: 1.36, 94: 1.28, 95: 1.3, 96: 1.3, 97: 1.3, 98: 1.3, 99: 1.3, 100: 1.3, 101: 1.3, 102: 1.3, 103: 1.3
 };
 const eletronegatividade = (z) => PAULING[z > 103 ? z - 32 : z];
-const LIGACAO_POLAR = 0.4; // diferença mínima: C–H (0,35) fica de fora, como nos livros
+const LIGACAO_POLAR = 0.4; // diferença mínima nos livros
+const POUCO_POLAR = 0.2; // daqui até 0,4 (Cl–O, S–H, P=S...), a ligação conta se o cálculo também a vê polarizada
+const SEPARACAO = 0.1; // cargas calculadas que confirmam uma ligação dessas
 const FOLGA = 1e-9; // em ponto flutuante, 3,44 − 3,04 (N–O) dá um pouco menos que 0,4
 
 /**
  * Cargas parciais como nos livros: 1 (δ⁺), -1 (δ⁻) ou 0 para cada átomo.
- * Quem decide é a eletronegatividade. A carga do cálculo só desempata: quando as
- * ligações do átomo quase se anulam, ou quando a carga formal dele (o C do CN⁻)
- * aponta para o outro lado. Sozinha ela não serve: o AM1 dá carga quase nula ao Cl
- * do clorofórmio e ao N do HCN, e soma no carbono os elétrons vindos das ligações C–H.
+ * Quem decide é a eletronegatividade. A carga do cálculo só desempata: nas ligações
+ * pouco polares, quando as ligações do átomo quase se anulam, ou quando a carga formal
+ * dele (o C do CN⁻) aponta para o outro lado. Sozinha ela não serve: o AM1 dá carga
+ * quase nula ao Cl do clorofórmio e ao N do HCN, e soma no carbono os elétrons vindos
+ * das ligações C–H, que ficam sempre de fora.
  */
 export function cargasParciais(mol, cargas) {
-  const en = new Map(mol.atomos.map(a => [a.id, eletronegatividade(a.z)]));
+  const indice = new Map(mol.atomos.map((a, i) => [a.id, i]));
+  const en = mol.atomos.map(a => eletronegatividade(a.z));
   const viz = vizinhos(mol);
+  /** Quanto o vizinho `j` puxa os elétrons do átomo `i`: zero na ligação apolar. */
+  const puxar = (i, j) => {
+    const d = en[j] - en[i];
+    if (Math.abs(d) >= LIGACAO_POLAR - FOLGA) return d;
+    const comHidrogenio = [mol.atomos[i].z, mol.atomos[j].z].sort((a, b) => a - b).join() === '1,6';
+    return Math.abs(d) >= POUCO_POLAR && !comHidrogenio && (cargas[i] - cargas[j]) * Math.sign(d) >= SEPARACAO ? d : 0;
+  };
   return mol.atomos.map((a, i) => {
-    const puxao = viz.get(a.id).reduce((s, l) => { const d = en.get(l.id) - en.get(a.id); return Math.abs(d) >= LIGACAO_POLAR - FOLGA ? s + d : s; }, 0);
-    if (Math.abs(puxao) < FOLGA) return 0;
-    const sinal = Math.sign(puxao);
-    if (Math.abs(puxao) >= LIGACAO_POLAR - FOLGA && a.q * sinal >= 0) return sinal;
+    const ligados = viz.get(a.id).map(l => indice.get(l.id));
+    const puxoes = ligados.map(j => puxar(i, j)).filter(Boolean);
+    // Só átomos iguais em volta: há polos quando existe carga formal (ozônio, azida).
+    if (!puxoes.length) return ligados.some(j => mol.atomos[j].z === a.z && (a.q || mol.atomos[j].q)) && Math.abs(cargas[i]) >= SEPARACAO ? Math.sign(cargas[i]) : 0;
+    const puxao = puxoes.reduce((s, d) => s + d, 0); const sinal = Math.sign(puxao);
+    const deAcordo = puxoes.every(d => Math.sign(d) === sinal);
+    if ((deAcordo || Math.abs(puxao) >= LIGACAO_POLAR - FOLGA) && a.q * sinal >= 0) return sinal;
     return cargas[i] * sinal >= 0.05 ? sinal : 0;
   });
 }
