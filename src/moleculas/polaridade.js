@@ -11,17 +11,23 @@ const PAULING = {
 };
 const eletronegatividade = (z) => PAULING[z > 103 ? z - 32 : z];
 const LIGACAO_POLAR = 0.4; // diferença mínima: C–H (0,35) fica de fora, como nos livros
+const FOLGA = 1e-9; // em ponto flutuante, 3,44 − 3,04 (N–O) dá um pouco menos que 0,4
 
 /**
  * Cargas parciais como nos livros: 1 (δ⁺), -1 (δ⁻) ou 0 para cada átomo.
- * Marca só quem está em uma ligação polar e tem, no cálculo, a carga do mesmo
- * sinal que a eletronegatividade indica.
+ * Quem decide é a eletronegatividade. A carga do cálculo só desempata: quando as
+ * ligações do átomo quase se anulam, ou quando a carga formal dele (o C do CN⁻)
+ * aponta para o outro lado. Sozinha ela não serve: o AM1 dá carga quase nula ao Cl
+ * do clorofórmio e ao N do HCN, e soma no carbono os elétrons vindos das ligações C–H.
  */
 export function cargasParciais(mol, cargas) {
-  const z = new Map(mol.atomos.map(a => [a.id, eletronegatividade(a.z)]));
+  const en = new Map(mol.atomos.map(a => [a.id, eletronegatividade(a.z)]));
   const viz = vizinhos(mol);
   return mol.atomos.map((a, i) => {
-    const puxao = viz.get(a.id).reduce((s, l) => { const d = z.get(l.id) - z.get(a.id); return Math.abs(d) >= LIGACAO_POLAR ? s + d : s; }, 0);
-    return Math.abs(cargas[i]) >= 0.05 && Math.sign(cargas[i]) === Math.sign(puxao) ? Math.sign(puxao) : 0;
+    const puxao = viz.get(a.id).reduce((s, l) => { const d = en.get(l.id) - en.get(a.id); return Math.abs(d) >= LIGACAO_POLAR - FOLGA ? s + d : s; }, 0);
+    if (Math.abs(puxao) < FOLGA) return 0;
+    const sinal = Math.sign(puxao);
+    if (Math.abs(puxao) >= LIGACAO_POLAR - FOLGA && a.q * sinal >= 0) return sinal;
+    return cargas[i] * sinal >= 0.05 ? sinal : 0;
   });
 }

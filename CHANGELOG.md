@@ -14,6 +14,16 @@ Categorias usadas em cada versão:
 - **Removido**: algo que saiu do site ou do código.
 - **Manutenção**: organização interna do código, sem efeito visível.
 
+## [4.5.1] - 2026-12-29
+
+Gerador de Moléculas: correções no potencial eletrostático.
+
+### Corrigido
+- **Superfície do potencial lisa de novo**: desde a 4.4.0 ela saía em degraus, como se tivesse baixa resolução. O preenchimento dos ocos junto dos núcleos mexia também nos pontos vizinhos à superfície.
+- **δ⁺ e δ⁻ em todas as ligações polares**: 19 moléculas prontas (como HCN, clorofórmio, DDT e nitrobenzeno) apareciam sem nenhuma bolinha, e em muitas outras faltava parte delas. Agora quem decide é a diferença de eletronegatividade, como nos livros; a carga calculada só desempata. As ligações N–O (diferença de 0,4 exatos) também passaram a contar.
+- **Bolinhas sempre para fora da superfície**: cada uma procura um lugar livre, sem ficar dentro da nuvem nem sobre outra, de preferência virado para quem abre o estudo.
+- Ao trocar de molécula, as bolinhas voltam a aparecer, mesmo que tenham sido escondidas na anterior.
+
 ## [4.5.0] - 2026-12-29
 
 Gerador de Moléculas: alótropos do carbono, do fósforo e do enxofre, e a seção "Armas Químicas".
