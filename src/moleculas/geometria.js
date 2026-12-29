@@ -1,5 +1,5 @@
 import { elemento } from './elementos';
-import { aneisPequenos, comprimentoIdeal, dominios, hidrogeniosFaltando, vizinhos, MAX_ATOMOS } from './quimica';
+import { comprimentoIdeal, dominios, hidrogeniosFaltando, ligacoesDosAneis, vizinhos, MAX_ATOMOS } from './quimica';
 import { GRAU, distancia, escalar, soma, sub, unitario, vetorial, vezes } from './vetores';
 
 // ============================================================================
@@ -78,12 +78,7 @@ export function montarTermos(mol, posicoes) {
   const porId = new Map(mol.atomos.map(a => [a.id, a]));
   const N = mol.atomos.length;
 
-  // Anéis aromáticos: seis átomos, cada um com uma dupla dentro de algum anel do mesmo tipo.
-  const aneis = aneisPequenos(mol, viz);
-  const emAnel = new Set(aneis.flatMap(r => r.flatMap((x, i) => { const y = r[(i + 1) % r.length]; return [`${x} ${y}`, `${y} ${x}`]; })));
-  const aromaticas = new Set();
-  aneis.filter(r => r.length === 6 && r.every(x => viz.get(x).some(l => l.o === 2 && emAnel.has(`${x} ${l.id}`))))
-    .forEach(r => r.forEach((x, i) => { const y = r[(i + 1) % 6]; aromaticas.add(`${x} ${y}`).add(`${y} ${x}`); }));
+  const { emAnel, aromaticas } = ligacoesDosAneis(mol, viz);
   const triplaEm = (id) => porId.get(id).z === 6 && viz.get(id).some(l => l.o === 3);
   const planoEm = (id) => { const d = dom.get(id); return d.n + d.pares === 3; };
 

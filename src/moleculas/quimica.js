@@ -185,19 +185,30 @@ export function resumo(mol) {
 }
 
 /**
+ * Marca de cada átomo (Map id -> texto), igual só nos que ocupam lugares iguais na molécula,
+ * como os seis carbonos do benzeno. Não depende da ordem nem da posição dos átomos, e os dois
+ * jeitos de desenhar as duplas de um anel aromático valem o mesmo.
+ */
+export function marcasDosAtomos(mol, viz = vizinhos(mol)) {
+  const { aromaticas } = ligacoesDosAneis(mol, viz);
+  let marca = new Map(mol.atomos.map(a => [a.id, `${a.z},${a.q}`]));
+  // Cada volta junta à marca do átomo as dos vizinhos, até não separar mais nenhum; os números deixam as marcas curtas.
+  for (let diferentes = 0; ;) {
+    marca = new Map(mol.atomos.map(({ id }) => [id, resumir(`${marca.get(id)}(${viz.get(id).map(l => (aromaticas.has(`${id} ${l.id}`) ? 'a' : l.o) + marca.get(l.id)).sort().join()})`)]));
+    const agora = new Set(marca.values()).size;
+    if (agora === diferentes) return marca;
+    diferentes = agora;
+  }
+}
+
+/**
  * As moléculas do desenho sem repetir as iguais: [{ nome, mol }]. Iguais são as que têm
  * os mesmos átomos com as mesmas ligações; isômeros ganham um número: "C₂H₆O (1)".
  */
 export function moleculasDiferentes(mol) {
   const vistas = new Map();
   separar(mol).forEach(p => {
-    const viz = vizinhos(p);
-    let marca = new Map(p.atomos.map(a => [a.id, `${a.z},${a.q}`]));
-    // Cada volta junta à marca do átomo as dos vizinhos; os números deixam as marcas curtas.
-    for (let volta = 0; volta < 6; volta++) {
-      const nova = new Map(p.atomos.map(a => [a.id, `${marca.get(a.id)}(${viz.get(a.id).map(l => l.o + marca.get(l.id)).sort().join()})`]));
-      marca = new Map([...nova].map(([id, m]) => [id, resumir(m)]));
-    }
+    const marca = marcasDosAtomos(p);
     const { formula } = resumoDos(p.atomos);
     const chave = `${formula} ${[...marca.values()].sort().join()}`;
     if (!vistas.has(chave)) vistas.set(chave, { nome: formula, mol: p });
@@ -275,6 +286,16 @@ export function aneisPequenos(mol, viz = vizinhos(mol)) {
   });
   mol.atomos.forEach(a => { if (viz.get(a.id).length > 1) visitar([a.id]); });
   return [...achados.values()];
+}
+
+/** Ligações dentro de anéis de 5 e 6 átomos e, delas, as aromáticas: conjuntos de "a b", nos dois sentidos. */
+export function ligacoesDosAneis(mol, viz = vizinhos(mol)) {
+  const aneis = aneisPequenos(mol, viz);
+  const lados = (r) => r.flatMap((x, i) => { const y = r[(i + 1) % r.length]; return [`${x} ${y}`, `${y} ${x}`]; });
+  const emAnel = new Set(aneis.flatMap(lados));
+  // Anéis aromáticos: seis átomos, cada um com uma dupla dentro de algum anel do mesmo tipo.
+  const aromaticas = new Set(aneis.filter(r => r.length === 6 && r.every(x => viz.get(x).some(l => l.o === 2 && emAnel.has(`${x} ${l.id}`)))).flatMap(lados));
+  return { emAnel, aromaticas };
 }
 
 /** Átomos com mais ligações do que o usual: [{ id, ordens, maximo }]. Só avisa, não impede. */

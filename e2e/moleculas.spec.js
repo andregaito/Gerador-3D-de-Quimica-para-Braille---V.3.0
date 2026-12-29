@@ -13,6 +13,9 @@ const centro = async (page) => {
   return { x: c.x + c.width / 2, y: c.y + c.height / 2 };
 };
 const abrir = async (page) => { await page.goto('/moleculas'); return centro(page); };
+const barra = (page) => page.getByRole('combobox', { name: 'Buscar molécula' });
+/** Abre uma molécula pronta só com o teclado. */
+const abrirPronta = async (page, nome) => { await barra(page).fill(nome); await barra(page).press('Enter'); };
 const arrastar = async (page, de, ate) => {
   await page.mouse.move(...de); await page.mouse.down();
   await page.mouse.move(...ate, { steps: 6 }); await page.mouse.up();
@@ -85,7 +88,7 @@ test('só com botões e listas: monta água e troca o elemento pela tabela peri�
 
 test('medidas: o comprimento alonga a peça e a escala não engrossa as ligações', async ({ page }) => {
   await abrir(page);
-  await page.locator('#molModelo').selectOption('trifluoreto-boro');
+  await abrirPronta(page, 'BF3');
   const previstas = page.locator('[data-medidas-previstas]');
   await expect(previstas).toContainText('5,0 mm');
   const largura = async () => Number((await previstas.innerText()).match(/cerca de (\d+)/)[1]);
@@ -103,24 +106,26 @@ test('medidas: o comprimento alonga a peça e a escala não engrossa as ligaçõ
 
 test('busca: acha pelo nome sem acento e pela fórmula, e abre com o teclado ou com um toque', async ({ page }) => {
   await abrir(page);
-  const busca = page.getByRole('combobox', { name: 'Buscar molécula' });
+  const busca = barra(page);
   await busca.fill('acido fosf');
   await expect(page.getByRole('listbox', { name: 'Moléculas encontradas' }).getByRole('option', { name: /Ácido fosfórico H₃PO₄/ })).toHaveAttribute('aria-selected', 'true');
   await busca.press('Enter');
   await expect(resumo(page)).toContainText('H₃PO₄ · 8 átomos');
-  await expect(busca).toHaveValue('');
+  await expect(busca).toHaveValue('Ácido fosfórico');
   await busca.fill('cobalto');
   await page.getByRole('listbox', { name: 'Moléculas encontradas' }).getByRole('option', { name: /Hexa-aquacobalto/ }).click();
   await expect(resumo(page)).toContainText('CoH₁₂O₆²⁺ · 19 átomos');
-  // Uma molécula pode estar em dois grupos, e os alótropos grandes abrem pela lista.
+  // Uma molécula pode estar em dois grupos, e o nome do grupo também serve para a busca.
   await busca.fill('mostarda');
   await expect(page.getByRole('listbox', { name: 'Moléculas encontradas' }).getByRole('option', { name: /Armas Químicas/ })).toBeVisible();
-  await page.locator('#molModelo').selectOption('grafite');
+  await abrirPronta(page, 'grafite');
   await expect(resumo(page)).toContainText('Total: 108 átomos');
-  await expect(page.locator('#molModelo optgroup[label="Armas Químicas"] option')).toHaveCount(11);
+  await busca.fill('armas quimicas');
+  await expect(page.getByRole('listbox', { name: 'Moléculas encontradas' }).getByRole('option')).toHaveCount(11);
+  await busca.press('Escape');
   // O contexto histórico só aparece nos compostos da seção, e abre no clique.
   await expect(page.locator('[data-contexto-historico]')).toBeHidden();
-  await page.locator('#molModelo').selectOption('gas-mostarda');
+  await abrirPronta(page, 'gás mostarda');
   await expect(resumo(page)).toContainText('C₄H₈Cl₂S · 15 átomos');
   const contexto = page.locator('[data-contexto-historico]');
   await expect(contexto.getByRole('button', { name: /Contexto histórico/ })).toBeVisible();
@@ -128,13 +133,128 @@ test('busca: acha pelo nome sem acento e pela fórmula, e abre com o teclado ou 
   await contexto.getByRole('button', { name: /Contexto histórico/ }).click();
   await expect(contexto.getByText('Onde e quando foi usado')).toBeVisible();
   await expect(contexto).toContainText('12 de julho de 1917');
-  await page.locator('#molModelo').selectOption('fosforo-roxo');
+  await abrirPronta(page, 'fósforo roxo');
   await expect(resumo(page)).toContainText('H₈P₄₂ · 50 átomos');
   await expect(page.locator('[data-contexto-historico]')).toBeHidden();
   await busca.fill('xyzw');
   await expect(page.getByText('Nenhuma molécula pronta com esse nome.')).toBeVisible();
   await busca.press('Escape');
   await expect(page.getByText('Nenhuma molécula pronta com esse nome.')).toBeHidden();
+});
+
+const lista = (page) => page.getByRole('listbox', { name: 'Moléculas prontas' });
+const marcada = (page) => page.locator('[role=option][aria-selected=true]');
+const BOTOES = ['Limpar', 'Desfazer', 'Refazer', 'Símbolos'];
+/** A barra e os botões, da esquerda para a direita, na mesma linha. */
+const conferirLinhaDaBarra = async (page) => {
+  let anterior = await barra(page).boundingBox();
+  for (const nome of BOTOES) {
+    const caixa = await page.getByRole('button', { name: nome, exact: true }).boundingBox();
+    expect(caixa.x, nome).toBeGreaterThanOrEqual(anterior.x + anterior.width);
+    expect(Math.abs(caixa.y + caixa.height / 2 - anterior.y - anterior.height / 2), nome).toBeLessThanOrEqual(2);
+    anterior = caixa;
+  }
+};
+
+test('barra única: o clique abre a lista inteira, por seção em ordem alfabética, com os botões logo à direita', async ({ page }) => {
+  await abrir(page);
+  await expect(page.getByLabel(/molécula ou escolher na lista/)).toHaveCount(1);
+  await expect(page.getByText('Ou escolha na lista')).toHaveCount(0);
+  await conferirLinhaDaBarra(page);
+
+  await expect(lista(page)).toBeHidden();
+  await barra(page).click();
+  await expect(barra(page)).toHaveAttribute('aria-expanded', 'true');
+  const secoes = await lista(page).getByRole('group').evaluateAll(gs => gs.map(g => document.getElementById(g.getAttribute('aria-labelledby')).textContent));
+  expect(secoes).toHaveLength(16);
+  expect(secoes).toEqual([...secoes].sort((a, b) => a.localeCompare(b, 'pt-BR')));
+  await lista(page).getByRole('group', { name: /^Agrotóxicos/ }).getByRole('option', { name: /^Glifosato/ }).click();
+  await expect(lista(page)).toBeHidden();
+  await expect(resumo(page)).toContainText('C₃H₈NO₅P · 18 átomos');
+  // Fechada, a barra diz que molécula está na tela, e a lista reabre nela.
+  await expect(barra(page)).toHaveValue('Glifosato');
+  await barra(page).click();
+  await expect(marcada(page)).toHaveText(/^Glifosato/);
+  await expect(marcada(page)).toBeInViewport();
+  // Tocar no editor com a lista aberta só a fecha; o segundo toque, no mesmo lugar, é que coloca um átomo.
+  const [x, y] = await page.locator('[data-editor-molecula]').evaluate(e => { const r = e.getBoundingClientRect(); return [r.right - 60, Math.min(r.bottom, window.innerHeight) - 20]; });
+  await page.mouse.click(x, y);
+  await expect(lista(page)).toBeHidden();
+  await expect(resumo(page)).toContainText('C₃H₈NO₅P · 18 átomos');
+  await page.mouse.click(x, y);
+  await expect(resumo(page)).toContainText('19 átomos');
+  // Molécula que não é da lista: a barra fica vazia, e desfazer traz o nome de volta.
+  await expect(barra(page)).toHaveValue('');
+  await page.getByRole('button', { name: 'Desfazer', exact: true }).click();
+  await expect(barra(page)).toHaveValue('Glifosato');
+});
+
+test('barra única só com o teclado: setas, Page Down, Enter, Esc e Tab', async ({ page }) => {
+  await abrir(page);
+  const busca = barra(page);
+  await busca.focus();
+  await expect(lista(page)).toBeHidden(); // passar pela barra com Tab não abre nada
+  await busca.press('ArrowDown');
+  await expect(marcada(page)).toHaveText('Ácido bórico (H₃BO₃)'); // a fórmula que já está no nome não se repete
+  await busca.press('ArrowDown');
+  await expect(marcada(page)).toHaveText('Ácido carbônico CH₂O₃');
+  // O leitor de tela segue a opção marcada; o foco não sai do campo.
+  await expect(busca).toBeFocused();
+  await expect(busca).toHaveAttribute('aria-activedescendant', await marcada(page).getAttribute('id'));
+  await busca.press('PageDown');
+  await expect(marcada(page)).toHaveText(/^Acefato/); // a primeira dos Agrotóxicos
+  await expect(marcada(page)).toBeInViewport();
+  await busca.press('PageDown');
+  await busca.press('PageUp');
+  await busca.press('PageUp');
+  await expect(marcada(page)).toHaveText(/^Ácido bórico/);
+  await busca.press('ArrowUp');
+  await expect(marcada(page)).toHaveText(/^Sulfato de cobre/); // da primeira volta para a última
+  await expect(marcada(page)).toBeInViewport();
+  await busca.press('ArrowDown');
+  await busca.press('Enter');
+  await expect(busca).toHaveValue('Ácido bórico (H₃BO₃)');
+  await expect(resumo(page)).toContainText('H₃BO₃ · 7 átomos');
+  // Depois de escolher, digitar começa outra busca, sem precisar apagar o nome.
+  await page.keyboard.type('glic');
+  await expect(busca).toHaveValue('glic');
+  await expect(page.getByRole('listbox', { name: 'Moléculas encontradas' }).getByRole('option').first()).toHaveAttribute('aria-selected', 'true');
+  await busca.press('Escape');
+  await expect(busca).toHaveValue('Ácido bórico (H₃BO₃)');
+  await busca.press('ArrowDown');
+  await expect(marcada(page)).toHaveText(/^Ácido bórico/);
+  await busca.press('Tab');
+  await expect(lista(page)).toBeHidden();
+  await expect(page.getByRole('button', { name: 'Limpar', exact: true })).toBeFocused();
+});
+
+test('contexto: não some ao arrumar, desfazer, refazer nem recarregar, e é sempre o da molécula na tela', async ({ page }) => {
+  await abrir(page);
+  const contexto = page.locator('[data-contexto-historico]');
+  const botao = (nome) => page.getByRole('button', { name: nome, exact: true });
+  await abrirPronta(page, 'gás mostarda');
+  await contexto.getByRole('button').click();
+  await expect(contexto).toContainText('12 de julho de 1917');
+  // Arrumar muda só a posição dos átomos: o texto continua aberto, como estava.
+  await botao('Arrumar tudo').click();
+  await expect(contexto).toContainText('12 de julho de 1917');
+  // Com um átomo a mais já não é a mostarda da lista; desfeito, volta a ser.
+  await botao('Colocar C solto').click();
+  await expect(resumo(page)).toContainText('16 átomos');
+  await expect(contexto).toBeHidden();
+  await botao('Desfazer').click();
+  await expect(contexto).toContainText('mostarda');
+  // Voltar para a molécula anterior volta também para o contexto dela.
+  await abrirPronta(page, 'cloropicrina');
+  await expect(contexto).toContainText('Cloropicrina');
+  await botao('Desfazer').click();
+  await expect(contexto).toContainText('mostarda');
+  await botao('Refazer').click();
+  await expect(contexto).toContainText('Cloropicrina');
+  await page.reload();
+  await expect(contexto).toContainText('Cloropicrina');
+  await botao('Limpar').click();
+  await expect(contexto).toBeHidden();
 });
 
 test('várias moléculas: massa de cada uma, nome do arquivo com "_" e Limpar', async ({ page }) => {
@@ -164,7 +284,7 @@ test('várias moléculas: massa de cada uma, nome do arquivo com "_" e Limpar', 
 
 test('estudo: orbitais, potencial, vibrações e simetria', async ({ page }) => {
   await abrir(page);
-  await page.locator('#molModelo').selectOption('agua');
+  await abrirPronta(page, 'H2O');
   const estudar = (nome) => page.getByRole('button', { name: nome, exact: true }).click();
   await estudar('Orbitais');
   const orbitais = page.getByRole('radiogroup', { name: /Orbitais/ });
@@ -181,7 +301,7 @@ test('estudo: orbitais, potencial, vibrações e simetria', async ({ page }) => 
   await page.getByRole('button', { name: 'Pausar' }).click();
   await expect(page.getByRole('button', { name: 'Animar' })).toBeVisible();
   // Trocar de molécula refaz o estudo; sem dados no MOPAC, as vibrações vêm do campo de força.
-  await page.locator('#molModelo').selectOption('tetrafluoreto-xenonio');
+  await abrirPronta(page, 'XeF4');
   await expect(page.getByText(/campo de força \(molas entre os átomos\)/)).toBeVisible({ timeout: 30_000 });
   await expect(page.getByRole('radiogroup', { name: /Vibrações/ }).getByRole('radio')).toHaveCount(9);
   await estudar('Simetria');
@@ -193,12 +313,12 @@ test('estudo: funciona com átomos sozinhos e metais, e δ⁺ e δ⁻ somem com 
   await abrir(page);
   const estudar = (nome) => page.getByRole('button', { name: nome, exact: true }).click();
   const visor = page.locator('[data-visor-estudo] [role=application]');
-  await page.locator('#molModelo').selectOption('helio');
+  await abrirPronta(page, 'hélio');
   await estudar('Orbitais');
   await expect(page.getByRole('radiogroup', { name: /Orbitais/ }).getByRole('radio', { checked: true })).toHaveAccessibleName(/1s .* 2 elétrons/, { timeout: 30_000 });
   await estudar('Potencial eletrostático');
   await expect(page.getByText('Quase igual em toda a volta:')).toBeVisible({ timeout: 30_000 });
-  await page.locator('#molModelo').selectOption('hidroxido-sodio');
+  await abrirPronta(page, 'NaOH');
   await expect(page.locator('[data-cargas-parciais]')).toContainText('δ⁺ (positiva) em Na1', { timeout: 30_000 });
   const esconder = page.getByRole('button', { name: 'Esconder δ⁺ e δ⁻' }); const mostrar = page.getByRole('button', { name: 'Mostrar δ⁺ e δ⁻' });
   await visor.dblclick({ position: { x: 120, y: 200 } });
@@ -214,17 +334,39 @@ test('estudo: funciona com átomos sozinhos e metais, e δ⁺ e δ⁻ somem com 
   await esconder.click();
   await expect(mostrar).toBeVisible();
   // Outra molécula começa com as bolinhas à vista.
-  await page.locator('#molModelo').selectOption('acido-cianidrico');
+  await abrirPronta(page, 'HCN');
   await expect(page.locator('[data-cargas-parciais]')).toContainText('δ⁻ (negativa) em N1', { timeout: 30_000 });
   await expect(esconder).toBeVisible();
   // Cl–O: abaixo de 0,4 na escala de Pauling, mas polar no cálculo.
-  await page.getByRole('combobox', { name: 'Buscar molécula' }).fill('HClO2');
-  await page.getByRole('combobox', { name: 'Buscar molécula' }).press('Enter');
+  await abrirPronta(page, 'HClO2');
   await expect(page.locator('[data-cargas-parciais]')).toContainText('δ⁺ (positiva) em Cl1, H1', { timeout: 30_000 });
 });
 
 test.describe('celular', () => {
   test.use({ viewport: { width: 360, height: 740 }, hasTouch: true, isMobile: true });
+  test('barra única: a seta abre a lista sem o teclado do aparelho, com os botões à direita', async ({ page }) => {
+    await abrir(page);
+    await conferirLinhaDaBarra(page);
+    const seta = page.getByRole('button', { name: 'Lista de moléculas prontas' });
+    await seta.tap();
+    await expect(lista(page)).toBeInViewport({ ratio: 0.95 });
+    await expect(barra(page)).not.toBeFocused(); // com o foco no campo, o teclado cobriria a lista
+    await lista(page).getByRole('option', { name: /^Ácido carbônico/ }).tap();
+    await expect(resumo(page)).toContainText('CH₂O₃ · 6 átomos');
+    await expect(lista(page)).toBeHidden();
+    // Tocar no nome abre o teclado, já pronto para digitar outro. O teclado cobre a metade de baixo
+    // da tela: a barra sobe para baixo do menu, e a lista fica à vista.
+    await barra(page).evaluate(e => window.scrollBy(0, e.getBoundingClientRect().top - window.innerHeight * 0.7));
+    await barra(page).tap();
+    await expect(barra(page)).toBeFocused();
+    const { topo, menu, altura } = await barra(page).evaluate(e => ({ topo: e.getBoundingClientRect().top, menu: document.querySelector('nav').getBoundingClientRect().bottom, altura: window.innerHeight }));
+    expect(topo).toBeGreaterThan(menu);
+    expect(topo).toBeLessThan(altura * 0.2);
+    await page.keyboard.type('ozonio');
+    await page.getByRole('option', { name: /^Ozônio/ }).tap();
+    await expect(resumo(page)).toContainText('O₃ · 3 átomos');
+    await expect(barra(page)).not.toBeFocused(); // o teclado se recolhe, e o editor aparece
+  });
   for (const cor of ['#0e52c2', '#010101']) {
     test(`monta com o dedo e a página não rola para o lado (tema ${cor})`, async ({ page }) => {
       await page.addInitScript(c => localStorage.setItem('qam:corEscolhida', JSON.stringify(c)), cor);
