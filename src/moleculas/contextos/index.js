@@ -19,5 +19,15 @@ const TEXTOS = {
 /** Categorias de contexto da molécula, em ordem alfabética. */
 export const contextosDe = (id) => (INDICE[id] ?? []).map(c => CATEGORIAS.find(({ id }) => id === c));
 
-/** Baixa os textos de uma categoria: { molécula: texto }. */
-export const baixarTextos = async (categoria) => (await TEXTOS[categoria]()).default;
+/** Baixa os textos de uma categoria: { molécula: texto }.
+ *
+ * Muitos navegadores guardam a falha de um import() e, até a página ser recarregada, nem tentam
+ * baixar aquele endereço de novo. Por isso, se falhar, o arquivo é pedido por um endereço novo. */
+export const baixarTextos = async (categoria) => {
+  const importar = TEXTOS[categoria];
+  try { return (await importar()).default; } catch (erro) {
+    const [, arquivo] = /import\(\s*["'`]([^"'`]+)/.exec(String(importar)) ?? []; // o nome final só existe depois do build
+    if (!arquivo) throw erro;
+    return (await import(/* @vite-ignore */ `${new URL(arquivo, import.meta.url)}?${Date.now()}`)).default;
+  }
+};

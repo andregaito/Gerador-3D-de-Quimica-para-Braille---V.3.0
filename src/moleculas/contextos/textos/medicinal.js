@@ -332,7 +332,7 @@ export default {
     quem: 'Foi criada pela empresa britânica Beecham, em pesquisa que começou no fim dos anos 1950, e entrou em uso médico em 1972. É uma penicilina com um pedaço a mais, que alarga o alcance.',
     riscos: 'Pode dar enjoo, diarreia e manchas na pele, e alergia grave em quem é alérgico a penicilina. Não funciona contra vírus: usada à toa em gripe, só ajuda a selecionar bactérias resistentes.',
     usos: 'Também trata animais de criação, como aves, bois e porcos, o que exige cuidado para não espalhar resistência.',
-    lei: 'No Brasil todo antibiótico é vendido só com receita, e a farmácia fica com uma via (RDC 973, de 2025). Está na lista de medicamentos essenciais da OMS.',
+    lei: 'No Brasil todo antibiótico é vendido só com receita, que a farmácia retém (RDC 471, de 2021). Está na lista de medicamentos essenciais da OMS.',
     fontes: [wiki('Amoxicillin'), F.antibioticos]
   },
   benzocaina: {
@@ -350,8 +350,8 @@ export default {
     quem: 'Foi criado por Leo Sternbach na Hoffmann-La Roche e lançado em 1963 com o nome Valium. Foi o remédio mais vendido dos Estados Unidos de 1969 a 1982.',
     riscos: 'Dá sono, atrapalha a coordenação e a memória e, em uso longo, causa tolerância e dependência: parar de repente é perigoso. Com álcool, os efeitos se somam e podem parar a respiração.',
     usos: 'Também é usado por veterinários, para convulsão e ansiedade de animais.',
-    lei: 'Está na lista B1 da Portaria 344, a dos psicotrópicos: só com notificação de receita azul, que a farmácia retém.',
-    fontes: [wiki('Diazepam'), F.controlados]
+    lei: 'Está na lista B1 da Portaria 344, a dos psicotrópicos: só com notificação de receita azul, que a farmácia retém. Desde setembro de 2026 ela também pode ser eletrônica.',
+    fontes: [wiki('Diazepam'), F.controlados, F.receitaEletronica]
   },
   diclofenaco: {
     serve: 'Anti-inflamatório para dor de artrite, cólica, pedra nos rins, enxaqueca e lesão muscular.',
@@ -367,8 +367,8 @@ export default {
     age: 'Age principalmente no cérebro e na medula: diminui as prostaglandinas e mexe também com as vias dos canabinoides e dos opioides do próprio corpo.',
     quem: 'Descende da antipirina, criada por Ludwig Knorr nos anos 1880. A Hoechst sintetizou a dipirona em 1920 e a lançou na Alemanha em 1922, com o nome Novalgin.',
     riscos: 'O risco raro e grave é a agranulocitose, a queda brusca das células de defesa do sangue. Também pode causar alergia e baixar a pressão. Não se usa no fim da gravidez.',
-    lei: 'Divide os países: os Estados Unidos a retiraram em 1977 e a Suécia em 1974, por causa da agranulocitose; no Brasil é vendida sem receita. A agência europeia reavaliou o remédio em 2018 e manteve o uso, com limites.',
-    fontes: [wiki('Metamizole'), F.mip]
+    lei: 'Divide os países: os Estados Unidos a retiraram em 1977 e a Suécia em 1974, por causa da agranulocitose; no Brasil é vendida sem receita. A agência europeia reavaliou o remédio em 2018 e em 2024 e manteve o uso, com limites e avisos sobre esse risco.',
+    fontes: [wiki('Metamizole'), fonte('Agência Europeia de Medicamentos: revisão do metamizol (2024)', 'https://www.ema.europa.eu/en/medicines/human/referrals/metamizole-containing-medicinal-products-0'), F.mip]
   },
   fluoxetina: {
     serve: 'Antidepressivo usado em depressão, transtorno obsessivo-compulsivo, síndrome do pânico e bulimia.',
@@ -376,8 +376,8 @@ export default {
     quem: 'Saiu da pesquisa de Bryan Molloy, Ray Fuller e David Wong na Eli Lilly, em 1972. Foi aprovada nos Estados Unidos em dezembro de 1987, com o nome Prozac.',
     riscos: 'Pode dar enjoo, insônia, falta de apetite e queda do desejo sexual. No começo do tratamento, jovens precisam de acompanhamento próximo. Não se para de tomar de repente nem sem falar com o médico.',
     usos: 'Passa pelo esgoto e chega aos rios. Nas quantidades encontradas na água, já se viu que ela muda a época em que insetos aquáticos viram adultos. Por isso remédio vencido se devolve no ponto de coleta da farmácia, e não se joga na pia.',
-    lei: 'Está na lista C1 da Portaria 344: só com receita de controle especial, em duas vias.',
-    fontes: [wiki('Fluoxetine'), F.controlados, F.descarteRemedios]
+    lei: 'Está na lista C1 da Portaria 344: só com receita de controle especial, em duas vias no papel ou eletrônica.',
+    fontes: [wiki('Fluoxetine'), F.controlados, F.receitaEletronica, F.descarteRemedios]
   },
   ibuprofeno: {
     serve: 'Alivia dor de cabeça, de dente, muscular e cólica menstrual, baixa febre e reduz inflamação.',
@@ -411,8 +411,8 @@ export default {
     age: 'Encaixa nos receptores opioides do cérebro e da medula, os mesmos das endorfinas que o corpo fabrica, e corta a passagem do sinal de dor.',
     quem: 'O farmacêutico alemão Friedrich Sertürner a isolou do ópio, o látex da papoula, em 1804. É considerada o primeiro princípio ativo tirado de uma planta. A Merck começou a vendê-la em 1827.',
     riscos: 'Prende o intestino, dá sono e, em excesso, para a respiração: o antídoto é a naloxona. Usada sem controle causa dependência. Em dor de câncer, com acompanhamento, o medo da dependência não deve impedir o alívio.',
-    lei: 'Está na lista A1 da Portaria 344, a dos entorpecentes: só com notificação de receita amarela. A papoula do ópio é proibida no Brasil. Está na lista de medicamentos essenciais da OMS.',
-    fontes: [wiki('Morphine'), F.controlados]
+    lei: 'Está na lista A1 da Portaria 344, a dos entorpecentes: só com notificação de receita amarela, de papel ou eletrônica. A papoula do ópio é proibida no Brasil. Está na lista de medicamentos essenciais da OMS.',
+    fontes: [wiki('Morphine'), F.controlados, F.receitaEletronica]
   },
   omeprazol: {
     serve: 'Trata refluxo, gastrite e úlcera e protege o estômago de quem precisa tomar anti-inflamatório por muito tempo. Com antibióticos, ajuda a eliminar a bactéria Helicobacter pylori.',
@@ -437,7 +437,7 @@ export default {
     quem: 'Em 1928 Alexander Fleming viu que um mofo matava as bactérias em volta. Entre 1940 e 1941 Howard Florey, Ernst Chain e Norman Heatley a purificaram e testaram em pacientes. Fleming, Florey e Chain dividiram o Nobel de 1945, ano em que Dorothy Hodgkin descobriu a estrutura da molécula.',
     riscos: 'Pode causar alergia, às vezes grave. Muitas bactérias já fabricam a beta-lactamase, enzima que quebra o anel e as torna resistentes.',
     usos: 'Foi produzida em massa durante a Segunda Guerra e salvou soldados no desembarque da Normandia, em 1944.',
-    lei: 'Só com receita, e a farmácia fica com uma via (RDC 973, de 2025).',
+    lei: 'Só com receita, que a farmácia retém (RDC 471, de 2021).',
     fontes: [wiki('Penicillin'), F.antibioticos]
   },
   sulfanilamida: {
@@ -576,7 +576,7 @@ export default {
     quem: 'O médico escocês James Young Simpson o testou em si mesmo e em amigos em novembro de 1847 e começou a usá-lo em partos. Em 1853 a rainha Vitória o respirou no nascimento do príncipe Leopoldo, e ele virou moda.',
     riscos: 'A distância entre dormir e morrer é curta: ele pode parar o coração de repente. Também ataca o fígado e os rins. É um dos componentes da "loló", droga de rua que mata jovens por parada cardíaca.',
     usos: 'Continua como solvente e matéria-prima de gases de refrigeração. Também se forma, em quantidade mínima, na água tratada com cloro, e por isso há limite por lei.',
-    lei: 'No Brasil, não pode entrar em medicamentos (RDC 999/2025 da Anvisa), e a Polícia Federal controla a venda.',
+    lei: 'No Brasil, não pode entrar em medicamentos (Portaria 344, de 1998), e a Polícia Federal controla a venda.',
     fontes: [wiki('Chloroform'), F.controlados, F.policiaFederal, F.agua, wiki('John Snow')]
   },
   edta: {
@@ -619,8 +619,8 @@ export default {
     quem: 'Em 1865, o cirurgião inglês Joseph Lister começou a limpar feridas e instrumentos com ele. As infecções despencaram, e a cirurgia ficou muito mais segura.',
     riscos: 'Queima a pele sem doer muito no começo, passa para o sangue e pode parar o coração. Em junho de 2024 uma pessoa morreu em São Paulo depois de um "peeling de fenol".',
     usos: 'Base de plásticos e remédios: veja o Contexto Industrial.',
-    lei: 'Em 2024, a Anvisa proibiu, por prevenção, fabricar, vender e usar produtos à base de fenol em procedimentos estéticos e de saúde (resoluções 2.384 e 3.600).',
-    fontes: [wiki('Phenol'), F.fenolAnvisa, F.fenolMorte]
+    lei: 'Em 2024, a Anvisa proibiu, por prevenção, fabricar, vender e usar produtos à base de fenol em procedimentos estéticos e de saúde (resoluções 2.384 e 3.600). Em maio de 2026 o Conselho Federal de Medicina criou regras para o uso só por médicos (Resolução 2.458), mas a Anvisa manteve a proibição para fins estéticos.',
+    fontes: [wiki('Phenol'), F.fenolAnvisa, F.fenolMorte, fonte('Conselho Federal de Medicina: uso médico do fenol (2026)', 'https://portal.cfm.org.br/noticias/cfm-aprova-resolucao-com-regras-rigorosas-para-o-uso-medico-do-fenol/'), fonte('O Tempo: o que muda com a resolução do fenol (2026)', 'https://www.otempo.com.br/saude-e-bem-estar/2026/5/19/cfm-autoriza-o-uso-do-fenol-para-fins-medicos-entenda-a-resolucao')]
   },
   fenolftaleina: {
     serve: 'Foi laxante popular por quase cem anos, até em chocolates. Saiu do mercado no fim dos anos 1990.',

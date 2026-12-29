@@ -71,8 +71,9 @@ export const F = {
   // Saúde, energia, guerra
   iarc: fonte('IARC: lista de agentes classificados', 'https://monographs.iarc.who.int/list-of-classifications'),
   mip: fonte('Anvisa: medicamentos isentos de prescrição (IN 285/2024)', 'https://www.fitoterapiabrasil.com.br/sites/default/files/legislacao/in_285_2024_.pdf'),
-  controlados: fonte('Anvisa: listas da Portaria 344/1998 (RDC 999/2025)', `${anvisa}/assuntos/medicamentos/controlados/RDC9992025.pdf`),
-  antibioticos: fonte('Anvisa: antibióticos com retenção de receita (RDC 973/2025)', 'https://www.gov.br/anvisa/en/rules-and-regulations/arquivos/rdc-973-2025-e.pdf'),
+  controlados: fonte('Anvisa: listas da Portaria 344/1998', `${anvisa}/assuntos/medicamentos/controlados/lista-substancias`),
+  receitaEletronica: fonte('Anvisa: receita eletrônica de remédio controlado (RDC 1.000/2025)', `${anvisa}/assuntos/medicamentos/controlados/sncr/farmacias/perguntas-e-respostas-rdc-1000-2025-2a-edicao.pdf`),
+  antibioticos: fonte('Anvisa: antibióticos com retenção de receita (RDC 471/2021)', 'https://ses.sp.bvs.br/wp-content/uploads/2021/02/U_RS-MS-ANVISA-RDC-471_230221.pdf'),
   farmaciaPopular: fonte('Ministério da Saúde: Farmácia Popular', `${saude}/composicao/sectics/farmacia-popular`),
   diabetes: fonte('Ministério da Saúde: diabetes', `${saude}/assuntos/saude-de-a-a-z/d/diabetes`),
   salIodado: fonte('Anvisa: RDC 604/2022 (iodo no sal)', 'https://antigo.anvisa.gov.br/documents/10181/6394607/RDC_604_2022_COMP.pdf/4af228e9-d771-4e53-95f6-a003a86ac020'),

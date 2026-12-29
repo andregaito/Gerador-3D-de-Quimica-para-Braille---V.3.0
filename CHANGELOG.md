@@ -33,7 +33,7 @@ Gerador de Moléculas: contexto em todas as 315 moléculas prontas, em oito cate
 - No modo alto contraste do celular, o texto do contexto ficava menor que os títulos e agora tem a mesma letra grande.
 
 ### Desempenho
-- Os textos ficam em um arquivo por categoria, baixado só quando alguém abre um contexto dela. Depois da primeira visita, abrem também sem internet.
+- Os textos ficam em um arquivo por categoria, baixado só quando alguém abre um contexto dela. Depois da primeira visita, abrem também sem internet. Se a conexão falhar na hora, o botão "Tentar de novo" baixa o texto sem recarregar a página.
 
 ### Manutenção
 - `src/moleculas/contextos/`: modelo de tópicos por categoria, fontes, textos e o índice, que é gerado. Os testes conferem que toda molécula tem contexto, inclusive o da seção dela, que os tópicos seguem o modelo e que cada texto tem fonte. O passo a passo para incluir uma molécula e os contextos dela está no `CONTRIBUTING.md`.

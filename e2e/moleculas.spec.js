@@ -255,10 +255,12 @@ test('contextos: se o texto não baixar, a página avisa e deixa tentar de novo'
   const page = await contexto.newPage();
   await abrir(page);
   await abrirPronta(page, 'glifosato');
-  await page.route('**/assets/agricola-*.js', rota => rota.abort());
+  await page.route('**/assets/agricola-*', rota => rota.abort());
   await page.getByRole('button', { name: 'Contexto Agrícola' }).click();
   await expect(page.getByRole('alert')).toContainText('Não deu para baixar este texto');
-  await page.unroute('**/assets/agricola-*.js');
+  await page.unroute('**/assets/agricola-*');
+  // Muitos navegadores guardam a falha e não pedem mais aquele endereço: imita um deles.
+  await page.route(/\/assets\/agricola-[^?]*$/, rota => rota.abort());
   await page.getByRole('button', { name: 'Tentar de novo' }).click();
   await expect(page.getByRole('heading', { name: 'Função na agricultura' })).toBeVisible();
   await contexto.close();
