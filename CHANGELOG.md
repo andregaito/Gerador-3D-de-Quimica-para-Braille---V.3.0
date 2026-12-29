@@ -14,6 +14,29 @@ Categorias usadas em cada versão:
 - **Removido**: algo que saiu do site ou do código.
 - **Manutenção**: organização interna do código, sem efeito visível.
 
+## [4.8.0] - 2026-12-29
+
+Gerador de Moléculas: contexto em todas as 315 moléculas prontas, em oito categorias.
+
+### Adicionado
+- **Toda molécula pronta tem contexto.** São 438 textos curtos, com os tópicos de cada categoria e um parágrafo final: Agrícola, Bélico, Energético, Histórico e Medicinal, mais Alimentar, Ambiental e Industrial.
+- **Mais de um contexto por molécula**: 119 delas têm dois ou três, com um botão para cada um. O 2,4-D tem o Agrícola e o Bélico; o etanol, o Energético, o Histórico e o Medicinal.
+- **Contexto Agrícola** para agrotóxicos e adubos: onde e quando foi usado, função na agricultura, impactos no ambiente e na saúde, alternativas com um balanço dos dois lados, outros usos e o que diz a lei.
+- **Fontes com link no fim de cada texto.** Tópico sem fonte confiável ficou de fora. Os textos de remédios não trazem dose nem recomendação de uso, e os de armas e explosivos continuam sem preparo, precursores ou modo de emprego.
+
+### Alterado
+- **"Contexto histórico" dos 11 compostos de Armas Químicas agora se chama "Contexto Bélico"**, com as mesmas palavras da versão 4.6.0 e com as fontes. TNT, Kevlar, nitrato de potássio (o da pólvora) e mais seis explosivos e materiais de guerra também ganharam o deles.
+- A categoria aberta continua aberta na próxima molécula que a tiver, para comparar uma com a outra.
+
+### Acessibilidade
+- Cada botão tem ícone e nome e diz ao leitor de tela se está aberto; o texto vem logo depois dele na leitura, com um título por tópico.
+
+### Desempenho
+- Os textos ficam em um arquivo por categoria, baixado só quando alguém abre um contexto dela. Depois da primeira visita, abrem também sem internet.
+
+### Manutenção
+- `src/moleculas/contextos/`: modelo de tópicos por categoria, fontes, textos e o índice, que é gerado. Os testes conferem que toda molécula tem contexto, inclusive o da seção dela, que os tópicos seguem o modelo e que cada texto tem fonte. O passo a passo para incluir uma molécula e os contextos dela está no `CONTRIBUTING.md`.
+
 ## [4.7.0] - 2026-12-29
 
 Gerador de Moléculas: uma só barra para buscar e escolher, e o contexto que não some mais.

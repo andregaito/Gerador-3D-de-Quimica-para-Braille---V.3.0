@@ -99,6 +99,12 @@ test('modo offline: depois da 1ª visita o gerador abre e gera sem internet', as
   await campo.fill('CO2');
   await page.getByRole('button', { name: 'Visualizar STL' }).click();
   await expect(page.getByRole('button', { name: 'Baixar Monocor STL' })).toBeVisible({ timeout: 60_000 });
+  // Os contextos das moléculas também ficam guardados, mesmo sem ninguém os ter aberto antes.
+  await page.goto('/moleculas');
+  await page.getByRole('combobox', { name: 'Buscar molécula' }).fill('dipirona');
+  await page.getByRole('combobox', { name: 'Buscar molécula' }).press('Enter');
+  await page.getByRole('button', { name: 'Contexto Medicinal' }).click();
+  await expect(page.getByRole('heading', { name: 'Como age no corpo' })).toBeVisible();
   await context.setOffline(false);
 });
 

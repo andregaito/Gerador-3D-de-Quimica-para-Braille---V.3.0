@@ -129,7 +129,7 @@ const LISTA = [
   ['fosforo-roxo', 'Fósforo roxo (violeta de Hittorf)', 'Alótropos', 'P1PP2PP1P1P2P2P3P1P1P2P2P(P3)P1P1P2P2P3P1P1P2P2P3P1P1P2P2P3P1P1P2P2P(P3)P1P1P2PPP1', 'violeta Hittorf tubo gaiolas P8 P9'],
   ['fosforo-vermelho', 'Fósforo vermelho (trecho de cadeia)', 'Alótropos', 'P12P(P1P1P3P1P3P1P3P1P3P1P3P1P3P1P3P1P3)P2', 'Pn fósforo polimérico caixa de fósforos'],
   ['enxofre-s6', 'Enxofre S₆ (romboédrico)', 'Alótropos', 'S1SSSSS1', 'ciclo-hexaenxofre enxofre de Engel'],
-  // Armas químicas: só a estrutura e o contexto histórico, para as aulas de química e de história.
+  // Armas químicas: só a estrutura e o Contexto Bélico, para as aulas de química e de história.
   ['fosgenio', 'Fosgênio (COCl₂, Primeira Guerra)', 'Armas Químicas', 'O=C(Cl)Cl', 'cloreto de carbonila gás sufocante'],
   ['gas-mostarda', 'Gás mostarda (iperita, Primeira Guerra)', 'Armas Químicas', 'ClCCSCCCl', 'mostarda sulfurada iperita vesicante Ypres'],
   ['cloropicrina', 'Cloropicrina (Primeira Guerra; hoje agrotóxico)', 'Armas Químicas|Agrotóxicos', 'O=[N+]([O-])C(Cl)(Cl)Cl', 'nitroclorofórmio fumigante'],

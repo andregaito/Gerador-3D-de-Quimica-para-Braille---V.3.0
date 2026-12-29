@@ -123,19 +123,10 @@ test('busca: acha pelo nome sem acento e pela fórmula, e abre com o teclado ou 
   await busca.fill('armas quimicas');
   await expect(page.getByRole('listbox', { name: 'Moléculas encontradas' }).getByRole('option')).toHaveCount(11);
   await busca.press('Escape');
-  // O contexto histórico só aparece nos compostos da seção, e abre no clique.
-  await expect(page.locator('[data-contexto-historico]')).toBeHidden();
   await abrirPronta(page, 'gás mostarda');
   await expect(resumo(page)).toContainText('C₄H₈Cl₂S · 15 átomos');
-  const contexto = page.locator('[data-contexto-historico]');
-  await expect(contexto.getByRole('button', { name: /Contexto histórico/ })).toBeVisible();
-  await expect(contexto.getByText('Onde e quando foi usado')).toBeHidden();
-  await contexto.getByRole('button', { name: /Contexto histórico/ }).click();
-  await expect(contexto.getByText('Onde e quando foi usado')).toBeVisible();
-  await expect(contexto).toContainText('12 de julho de 1917');
   await abrirPronta(page, 'fósforo roxo');
   await expect(resumo(page)).toContainText('H₈P₄₂ · 50 átomos');
-  await expect(page.locator('[data-contexto-historico]')).toBeHidden();
   await busca.fill('xyzw');
   await expect(page.getByText('Nenhuma molécula pronta com esse nome.')).toBeVisible();
   await busca.press('Escape');
@@ -228,12 +219,57 @@ test('barra única só com o teclado: setas, Page Down, Enter, Esc e Tab', async
   await expect(page.getByRole('button', { name: 'Limpar', exact: true })).toBeFocused();
 });
 
+test('contextos: um botão por categoria, um texto aberto por vez, com tópicos e fontes', async ({ page }) => {
+  await abrir(page);
+  const contextos = page.locator('[data-contextos]');
+  const botao = (nome) => contextos.getByRole('button', { name: nome });
+  const topico = (nome) => contextos.getByRole('heading', { name: nome });
+  await expect(contextos).toBeHidden(); // sem molécula na tela
+  await abrirPronta(page, '2,4-D');
+  await expect(contextos.getByRole('button')).toHaveText([/Contexto Agrícola/, /Contexto Bélico/]);
+  await expect(contextos.getByRole('heading')).toHaveCount(0);
+
+  await botao('Contexto Agrícola').click();
+  await expect(topico(/^Contexto Agrícola: 2,4-D/)).toBeVisible();
+  for (const nome of ['Onde e quando foi usado', 'Função na agricultura', 'Impactos no ambiente e na saúde', 'Alternativas: vale a pena usar?', 'Outros usos', 'O que diz a lei']) await expect(topico(nome)).toBeVisible();
+  await expect(contextos).toContainText('agrotóxico só pode ser produzido, vendido e usado com registro'); // o parágrafo final
+  await expect(contextos.getByRole('link').first()).toHaveAttribute('href', /^https:/);
+
+  // Abrir o outro fecha este; clicar de novo fecha.
+  await botao('Contexto Bélico').click();
+  await expect(topico(/^Contexto Bélico: 2,4-D/)).toBeVisible();
+  await expect(topico('Função na agricultura')).toBeHidden();
+  await expect(botao('Contexto Agrícola')).toHaveAttribute('aria-expanded', 'false');
+  // A categoria segue aberta na próxima molécula que a tem.
+  await abrirPronta(page, 'cloropicrina');
+  await expect(topico(/^Contexto Bélico: Cloropicrina/)).toBeVisible();
+  await abrirPronta(page, 'glicose');
+  await expect(contextos.getByRole('heading')).toHaveCount(0);
+  await botao('Contexto Medicinal').click();
+  await botao('Contexto Medicinal').click();
+  await expect(contextos.getByRole('heading')).toHaveCount(0);
+});
+
+test('contextos: se o texto não baixar, a página avisa e deixa tentar de novo', async ({ browser }) => {
+  const contexto = await browser.newContext({ serviceWorkers: 'block' }); // sem a cópia guardada para usar sem internet
+  const page = await contexto.newPage();
+  await abrir(page);
+  await abrirPronta(page, 'glifosato');
+  await page.route('**/assets/agricola-*.js', rota => rota.abort());
+  await page.getByRole('button', { name: 'Contexto Agrícola' }).click();
+  await expect(page.getByRole('alert')).toContainText('Não deu para baixar este texto');
+  await page.unroute('**/assets/agricola-*.js');
+  await page.getByRole('button', { name: 'Tentar de novo' }).click();
+  await expect(page.getByRole('heading', { name: 'Função na agricultura' })).toBeVisible();
+  await contexto.close();
+});
+
 test('contexto: não some ao arrumar, desfazer, refazer nem recarregar, e é sempre o da molécula na tela', async ({ page }) => {
   await abrir(page);
-  const contexto = page.locator('[data-contexto-historico]');
+  const contexto = page.locator('[data-contextos]');
   const botao = (nome) => page.getByRole('button', { name: nome, exact: true });
   await abrirPronta(page, 'gás mostarda');
-  await contexto.getByRole('button').click();
+  await contexto.getByRole('button', { name: 'Contexto Bélico' }).click();
   await expect(contexto).toContainText('12 de julho de 1917');
   // Arrumar muda só a posição dos átomos: o texto continua aberto, como estava.
   await botao('Arrumar tudo').click();
@@ -251,7 +287,9 @@ test('contexto: não some ao arrumar, desfazer, refazer nem recarregar, e é sem
   await expect(contexto).toContainText('mostarda');
   await botao('Refazer').click();
   await expect(contexto).toContainText('Cloropicrina');
+  // Recarregada, a página reconhece a molécula de novo; o texto volta fechado.
   await page.reload();
+  await contexto.getByRole('button', { name: 'Contexto Bélico' }).click();
   await expect(contexto).toContainText('Cloropicrina');
   await botao('Limpar').click();
   await expect(contexto).toBeHidden();

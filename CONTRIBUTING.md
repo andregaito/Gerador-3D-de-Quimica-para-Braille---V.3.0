@@ -49,6 +49,21 @@ Exemplo: um material chamado "Tabela Tátil" no endereço `/tabela-tatil`.
 5. **Se são arquivos prontos (3MF, PDF):** coloque em `public/downloads/<material>/` com nomes sem espaço e mostre o tamanho no botão.
 6. **Rode** `npm run lint && npm test && npm run build`, registre no `CHANGELOG.md` e abra o pull request.
 
+## Como adicionar uma molécula pronta e os contextos dela
+
+1. **A molécula** é uma linha em `src/moleculas/listaModelos.js`: id, nome, seção (ou seções, separadas por `|`), fórmula em SMILES e outros nomes para a busca. Com 24 átomos ou mais, rode `ATUALIZAR_POSICOES=1 npx vitest run posicoes`.
+2. **Escolha as categorias de contexto.** Elas e os tópicos de cada uma estão em `src/moleculas/contextos/categorias.js`. Toda molécula precisa de pelo menos uma, e algumas seções já pedem a sua: agrotóxico tem o Contexto Agrícola, e medicamento, o Medicinal.
+3. **Escreva o texto** em `src/moleculas/contextos/textos/<categoria>.js`, com o mesmo id: um campo por tópico, na ordem do modelo, e as `fontes`. Duas a quatro frases curtas por tópico bastam.
+4. **Atualize o índice** com `ATUALIZAR_CONTEXTOS=1 npx vitest run contextos` e rode `npm test`.
+
+Regras dos textos, que são lidos por estudantes:
+
+- Só entra o que está em uma fonte citada. Tópico sem fonte fica de fora: não preencha por suposição.
+- "Alternativas" mostra os dois lados, a favor e contra, antes de dizer se vale a pena.
+- Armas e explosivos: só estrutura, história e saúde. Nada de preparo, precursores ou modo de emprego.
+- Remédios e venenos: sem dose, sem recomendação de uso e sem quantidade perigosa para pessoas.
+- Lei brasileira com o número e o ano, conferida na data em que o texto é escrito.
+
 ## Pull requests
 
 - Um assunto por PR, com descrição do que mudou e como testar.
