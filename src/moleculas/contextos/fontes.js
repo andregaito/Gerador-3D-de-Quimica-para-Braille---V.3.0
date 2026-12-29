@@ -7,6 +7,8 @@ export const fonte = (nome, url) => ({ nome, url });
 export const wiki = (titulo) => fonte(`Wikipédia em inglês: ${titulo}`, `https://en.wikipedia.org/wiki/${encodeURIComponent(titulo.replaceAll(' ', '_'))}`);
 /** Artigo encontrado no PubMed, com o endereço permanente (DOI). */
 export const artigo = (nome, doi) => fonte(`PubMed: ${nome}`, `https://doi.org/${doi}`);
+/** Avaliação de um aroma ou aditivo pelo comitê conjunto da FAO e da OMS (JECFA). */
+export const jecfa = (nome, id) => fonte(`Comitê de aditivos da FAO e da OMS (JECFA): ${nome}`, `https://apps.who.int/food-additives-contaminants-jecfa-database/Home/Chemical/${id}`);
 export const wikiPt = (titulo) => fonte(`Wikipédia: ${titulo}`, `https://pt.wikipedia.org/wiki/${encodeURIComponent(titulo.replaceAll(' ', '_'))}`);
 
 const anvisa = 'https://www.gov.br/anvisa/pt-br';
@@ -43,6 +45,9 @@ export const F = {
   conamaDetergentes: fonte('Resolução Conama 359/2005 (fósforo em detergentes)', 'https://www.normasbrasil.com.br/norma/resolucao-359-2005_101052.html'),
   ozonioBrasil: fonte('Ministério do Meio Ambiente: proteção da camada de ozônio no Brasil', 'https://www.gov.br/mma/pt-br/composicao/smc/dpmi/ozonio/repositorio/publicacoes/protecao_camada_ozonio_acoes_brasileiras.pdf'),
   benzenoPostos: fonte('Norma Regulamentadora 20, anexo IV (benzeno em postos)', 'https://benzeno.ensp.fiocruz.br/sites/default/files/nr-20-atualizada-20.pdf'),
+  arla: fonte('Ibama: cartilha do Arla 32', 'https://www.gov.br/ibama/pt-br/assuntos/emissoes-e-residuos/emissoes/arquivos/cartilha-arla-32.pdf'),
+  arOms: fonte('Organização Mundial da Saúde: poluição do ar', 'https://www.who.int/news-room/fact-sheets/detail/ambient-(outdoor)-air-quality-and-health'),
+  aromaticos: wiki('Polycyclic aromatic hydrocarbon'),
   nr33: fonte('Norma Regulamentadora 33 (espaços confinados)', 'https://www.normasbrasil.com.br/norma/portaria-1690-2022_433071.html'),
 
   // Agrotóxicos e adubos
@@ -71,6 +76,10 @@ export const F = {
   haber: wiki('Haber process'),
   eutrofizacao: wiki('Eutrophication'),
   bordalesa: wiki('Bordeaux mixture'),
+  daninhasSoja: fonte('Embrapa: plantas daninhas na soja (2020)', 'https://www.alice.cnptia.embrapa.br/alice/bitstream/doc/1128405/1/p.-265-280-de-SP-17-2020-online.pdf'),
+  graosGuardados: fonte('Embrapa: pragas de grãos armazenados (2015)', 'https://www.alice.cnptia.embrapa.br/alice/bitstream/doc/1015628/1/MIPgraosarmazenados.pdf'),
+  nitratoSaude: artigo('nitrato na água de beber e saúde (2018)', '10.3390/ijerph15071557'),
+  amoniaAie: fonte('Agência Internacional de Energia: o futuro da amônia (2021)', 'https://www.iea.org/reports/ammonia-technology-roadmap/executive-summary'),
   fumace: fonte('Agência Gov: como funciona o fumacê', 'https://agenciagov.ebc.com.br/noticias/202403/saiba-como-e-utilizado-o-fumace-no-combate-ao-mosquito-da-dengue'),
 
   // Saúde, energia, guerra
@@ -88,6 +97,8 @@ export const F = {
   vitaminaA: fonte('Ministério da Saúde: suplementação de vitamina A', `${saude}/composicao/saps/nutrisus/programa-nacional-de-suplementacao-de-vitamina-a`),
   triagemNeonatal: fonte('Ministério da Saúde: teste do pezinho (triagem neonatal)', `${saude}/composicao/saes/triagem-neonatal`),
   lactose: fonte('Anvisa: rotulagem de lactose', `${anvisa}/centraisdeconteudo/publicacoes/alimentos/perguntas-e-respostas-arquivos/rotulagem-de-lactose.pdf`),
+  acucarOms: fonte('Organização Mundial da Saúde: menos açúcar (2015)', 'https://www.who.int/news/item/04-03-2015-who-calls-on-countries-to-reduce-sugars-intake-among-adults-and-children'),
+  sodioOms: fonte('Organização Mundial da Saúde: menos sódio', 'https://www.who.int/news-room/fact-sheets/detail/sodium-reduction'),
   lupa: fonte('Anvisa: rotulagem nutricional com a lupa', `${anvisa}/assuntos/noticias-anvisa/2022/rotulagem-nutricional-novas-regras-entram-em-vigor-em-75-dias`),
   ozonio: fonte('Ministério da Saúde: ozonioterapia', `${saude}/canais-de-atendimento/sala-de-imprensa/notas-a-imprensa/2023/sobre-a-lei-que-autoriza-a-ozonioterapia-como-tratamento-complementar`),
   misturas: fonte('Anvisa: não misture produtos de limpeza', `${anvisa}/assuntos/noticias-anvisa/2026/misturar-produtos-de-limpeza-nao-e-uma-boa-ideia-e-pode-ser-perigoso`),
@@ -121,6 +132,7 @@ export const F = {
   nobelMedicina2021: fonte('Prêmio Nobel: Medicina, 2021', 'https://www.nobelprize.org/prizes/medicine/2021/summary/'),
   nobelMedicina1998: fonte('Prêmio Nobel: Medicina, 1998', 'https://www.nobelprize.org/prizes/medicine/1998/summary/'),
   bisfenol: fonte('Anvisa: bisfenol A', `${anvisa}/setorregulado/regularizacao/alimentos/bisfenol-a`),
+  lenhaOms: fonte('Organização Mundial da Saúde: a fumaça da lenha dentro de casa (2025)', 'https://www.who.int/news-room/fact-sheets/detail/household-air-pollution-and-health'),
   glp: fonte('Cartilha do gás de cozinha (Sindigás, no site do Ministério de Minas e Energia)', 'https://www.gov.br/mme/pt-br/arquivos/nova-cartilha-sindigas-10-sem-ibp.pdf'),
   opaq: fonte('OPAQ: Convenção sobre Armas Químicas', 'https://www.opcw.org/chemical-weapons-convention')
 };

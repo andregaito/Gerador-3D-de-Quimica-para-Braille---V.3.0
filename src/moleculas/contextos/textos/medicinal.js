@@ -566,7 +566,7 @@ export default {
     age: 'Engana os sensores da pele: dá sensação de frio e de calor e distrai o cérebro da dor.',
     quem: 'Vem da canforeira, uma árvore da Ásia, e é usada há séculos na medicina tradicional chinesa. Também já foi tempero: aparece em um livro de receitas árabe do século X.',
     riscos: 'Só por fora. Engolida, pode causar convulsão, e crianças pequenas são as mais atingidas: guarde longe delas. Não se passa no nariz nem no peito de bebês.',
-    usos: 'Foi a cânfora que deu flexibilidade ao primeiro plástico: veja o Contexto Histórico.',
+    usos: 'Foi a cânfora que deu flexibilidade ao celuloide, um dos primeiros plásticos: veja o Contexto Histórico.',
     lei: 'No Brasil, pomadas com cânfora são vendidas sem receita.',
     fontes: [wiki('Camphor'), F.mip]
   },
@@ -599,11 +599,11 @@ export default {
   'eter-dietilico': {
     serve: 'Abriu a era da cirurgia sem dor. Hoje foi trocado por anestésicos mais seguros.',
     age: 'O vapor faz o cérebro parar de registrar a dor e a pessoa dormir, com o coração e a respiração mais firmes que com o clorofórmio.',
-    quem: 'Crawford Long o usou em uma cirurgia nos Estados Unidos em 1842, mas não publicou. Em 16 de outubro de 1846, William Morton fez a demonstração que correu o mundo, no Hospital Geral de Massachusetts.',
+    quem: 'Crawford Long o usou em uma cirurgia nos Estados Unidos em 1842, mas só publicou em 1849. Em 16 de outubro de 1846, William Morton fez a demonstração que correu o mundo, no Hospital Geral de Massachusetts.',
     riscos: 'O vapor pega fogo com qualquer faísca, corre pelo chão e acende longe do frasco. Também irrita os pulmões e enjoa.',
     usos: 'Solvente de laboratório. No frio, ajuda a dar partida em motores a diesel.',
     lei: 'A Polícia Federal controla a venda, porque ele é desviado para fazer cocaína.',
-    fontes: [wiki('Diethyl ether'), F.policiaFederal]
+    fontes: [wiki('Diethyl ether'), F.policiaFederal, wiki('Crawford Long')]
   },
   eugenol: {
     serve: 'É o cheiro do consultório do dentista: entra em curativos e cimentos para acalmar a dor do dente.',
