@@ -302,7 +302,8 @@ export function potencialEm(preparo, pontos) {
 /**
  * Os elétrons internos ficam fora da conta, e a densidade cai junto do núcleo: sem
  * isto, uma segunda superfície apareceria dentro dos átomos. Só fica rarefeito o
- * que tem caminho até a borda da grade.
+ * que tem caminho até a borda da grade. Os pontos já densos não mudam: é o valor
+ * deles que dá a posição exata da superfície entre um ponto e outro.
  */
 function encherOcos(campo, { n }) {
   const fora = new Uint8Array(campo.length); const pilha = [0];
@@ -317,7 +318,7 @@ function encherOcos(campo, { n }) {
       fora[j] = 1; pilha.push(j);
     }
   }
-  for (let i = 0; i < campo.length; i++) if (!fora[i]) campo[i] = Math.max(campo[i], 0.05);
+  for (let i = 0; i < campo.length; i++) if (!fora[i] && campo[i] <= DENSIDADE) campo[i] = 0.05;
 }
 
 /** Superfície de densidade colorida pelo potencial, em kJ/mol. */

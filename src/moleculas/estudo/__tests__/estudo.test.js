@@ -1,11 +1,12 @@
 import { describe, expect, test } from 'vitest';
 import { montarModelo } from '../../modelos';
-import { distancia } from '../../vetores';
+import { lugaresDasEtiquetas } from '../../etiquetas';
+import { distancia, escalar, sub, unitario, vetorial } from '../../vetores';
 import { calcular, spinDe } from '../calculo';
 import { cargasParciais } from '../../polaridade';
 import { encaixar } from '../algebra';
 import { estudar } from '../estudar';
-import { densidadeNaGrade, nuvemDoOrbital, potencialEm } from '../superficies';
+import { densidadeNaGrade, mapaDoPotencial, nuvemDoOrbital, potencialEm } from '../superficies';
 import { vibracoes } from '../vibracoes';
 
 const agua = {
@@ -53,6 +54,49 @@ describe('orbitais e potencial', () => {
     expect(await parciais('metano')).toBe('6 1 1 1 1');
     expect(await parciais('nitrogenio')).toBe('7 7');
     expect(await parciais('propanona')).toBe('6 6+ 8- 6 1 1 1 1 1 1');
+    // O AM1 dá carga quase nula, ou de sinal trocado, a um dos átomos destas.
+    expect(await parciais('acido-cianidrico')).toBe('6+ 7- 1');
+    expect(await parciais('cloroformio')).toBe('17- 6+ 17- 17- 1');
+    expect(await parciais('etanol')).toBe('6 6+ 8- 1 1 1 1 1 1+');
+    // N–O: a diferença é de 0,4 exatos, que em ponto flutuante dá um pouco menos.
+    expect(await parciais('nitrato')).toBe('8- 7+ 8- 8-');
+    // A carga formal do carbono é negativa: não vira δ⁺.
+    expect(await parciais('cianeto')).toBe('6 7-');
+  });
+
+  test('a superfície do potencial é lisa e fica na densidade pedida', async () => {
+    for (const id of ['acido-cianidrico', 'agua', 'acido-sulfurico', 'cloreto-sodio']) {
+      const { preparo } = await calcular(montarModelo(id));
+      const m = mapaDoPotencial(preparo);
+      // Ângulo entre a face e as normais dela: a escada da v4.4.0 passava de 40° em muitas faces.
+      let tortas = 0;
+      for (let i = 0; i < m.indices.length; i += 3) {
+        const [a, b, c] = [0, 1, 2].map(k => m.indices[i + k] * 3);
+        const p = (j) => Array.from(m.vertices.slice(j, j + 3));
+        const face = unitario(vetorial(sub(p(b), p(a)), sub(p(c), p(a))));
+        if (Math.abs(escalar(face, Array.from(m.normais.slice(a, a + 3)))) < Math.cos(25 * Math.PI / 180)) tortas++;
+      }
+      expect(tortas / (m.indices.length / 3), id).toBeLessThan(0.02);
+    }
+  });
+
+  test('as bolinhas δ ficam fora da superfície e não se cobrem', { timeout: 20_000 }, async () => {
+    for (const id of ['acido-cianidrico', 'cloroformio', 'tetracloreto-carbono', 'glicose', 'cloreto-sodio']) {
+      const mol = montarModelo(id);
+      const m = await estudar('potencial', mol);
+      const noLugar = { ...mol, atomos: mol.atomos.map((a, i) => ({ ...a, p: m.posicoes[i] })) };
+      const parciais = cargasParciais(noLugar, m.cargas);
+      const lugares = lugaresDasEtiquetas(noLugar, parciais, m.vertices);
+      expect(lugares.map(Boolean), id).toEqual(parciais.map(Boolean));
+      const postas = lugares.filter(Boolean);
+      postas.forEach((p, i) => {
+        let perto = { d: Infinity };
+        for (let k = 0; k < m.vertices.length; k += 3) { const d = Math.hypot(p[0] - m.vertices[k], p[1] - m.vertices[k + 1], p[2] - m.vertices[k + 2]); if (d < perto.d) perto = { d, k }; }
+        const { k } = perto;
+        expect(escalar(sub(p, m.vertices.slice(k, k + 3)), m.normais.slice(k, k + 3)), `${id} ${i}`).toBeGreaterThan(0.2);
+        postas.slice(i + 1).forEach(q => expect(distancia(p, q), id).toBeGreaterThan(0.6));
+      });
+    }
   });
 
   test('não aparece superfície dentro dos átomos da terceira linha', async () => {

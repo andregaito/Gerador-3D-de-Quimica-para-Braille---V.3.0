@@ -3,7 +3,7 @@
   "author": "André Vinnicios S. Gaito",
   "license": "AGPL-3.0",
   "private": true,
-  "version": "4.5.0",
+  "version": "4.5.1",
   "type": "module",
   "engines": {
     "node": ">=20.19"

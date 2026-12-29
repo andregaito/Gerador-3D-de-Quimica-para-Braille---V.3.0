@@ -200,6 +200,10 @@ test('estudo: funciona com átomos sozinhos e metais, e δ⁺ e δ⁻ somem com 
   await expect(esconder).toBeVisible();
   await esconder.click();
   await expect(mostrar).toBeVisible();
+  // Outra molécula começa com as bolinhas à vista.
+  await page.locator('#molModelo').selectOption('acido-cianidrico');
+  await expect(page.locator('[data-cargas-parciais]')).toContainText('δ⁻ (negativa) em N1', { timeout: 30_000 });
+  await expect(esconder).toBeVisible();
 });
 
 test.describe('celular', () => {
