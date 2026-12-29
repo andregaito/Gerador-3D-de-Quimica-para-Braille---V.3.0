@@ -158,7 +158,7 @@ const EstudoMolecula = ({ mol, nomes, theme }) => {
     };
     const parciais = cargasParciais(molecula, dados.cargas);
     const com = (sinal) => molecula.atomos.filter((_, i) => parciais[i] === sinal).map(a => nomes.get(a.id)).join(', ');
-    return { malha: dados, igual, corDe: corEntre(de, ate), de, ate, parciais, lugares: lugaresDasEtiquetas(molecula, parciais, dados.vertices), coresDasCargas: CORES_CARGA, comNegativa: com(-1), comPositiva: com(1), negativo: nomes.get(perto(minimo).id), positivo: nomes.get(perto(maximo).id) };
+    return { malha: dados, igual, corDe: corEntre(de, ate), de, ate, parciais, lugares: lugaresDasEtiquetas(molecula, parciais, dados), coresDasCargas: CORES_CARGA, comNegativa: com(-1), comPositiva: com(1), negativo: nomes.get(perto(minimo).id), positivo: nomes.get(perto(maximo).id) };
   }, [estudo, dados, molecula, nomes]);
   const simetria = useMemo(() => (estudo === 'simetria' && dados ? { ...dados, elementos: dados.elementos.map((e, i) => ({ ...e, cor: CORES_SIMETRIA[i % CORES_SIMETRIA.length] })) } : null), [estudo, dados]);
   const mostrados = useMemo(() => visiveis ?? new Set(simetria?.elementos.slice(0, 1).map(e => e.id)), [visiveis, simetria]);
@@ -256,7 +256,7 @@ const EstudoMolecula = ({ mol, nomes, theme }) => {
                     <p><strong>Mais negativo (vermelho):</strong> {comSinal(dados.minimo)} kJ/mol, perto de {potencial.negativo}. Atrai cargas positivas.</p>
                     <p><strong>Mais positivo (azul):</strong> {comSinal(dados.maximo)} kJ/mol, perto de {potencial.positivo}. Atrai cargas negativas.</p></>}
                     {dados.dipolo !== null && <p><strong>Momento dipolar:</strong> {numero(dados.dipolo, 2)} D</p>}
-                    <p>A superfície é a da densidade eletrônica de 0,002 e/bohr³, e a cor mostra o potencial eletrostático em cada ponto dela.{etiquetavel && ' As bolinhas δ⁺ e δ⁻ marcam as ligações polares, pela diferença de eletronegatividade entre os átomos.'}</p>
+                    <p>A superfície é a da densidade eletrônica de 0,002 e/bohr³, e a cor mostra o potencial eletrostático em cada ponto dela.{etiquetavel && ' As bolinhas δ⁺ e δ⁻ marcam as ligações polares, pela diferença de eletronegatividade, e um fio liga cada uma ao seu átomo. A cor soma o efeito da molécula inteira, e por isso um átomo δ⁺ pode ficar em uma área vermelha.'}</p>
                   </>
                 )}
                 {modos && (vibracao ? (

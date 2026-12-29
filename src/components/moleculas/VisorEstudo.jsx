@@ -97,11 +97,11 @@ const Nuvem = ({ malha, cor, corDe, opacidade }) => {
   );
 };
 
-const Reta = ({ de, ate, raio, cor }) => {
+const Reta = ({ de, ate, raio, cor, fio = false }) => {
   const giro = useMemo(() => new Quaternion().setFromUnitVectors(EIXO_Y, new Vector3(...unitario(sub(ate, de)))), [de, ate]);
   return (
-    <mesh geometry={CILINDRO} position={vezes(soma(de, ate), 0.5)} quaternion={giro} scale={[raio, norma(sub(ate, de)), raio]}>
-      <meshStandardMaterial color={cor} roughness={0.6} />
+    <mesh geometry={CILINDRO} position={vezes(soma(de, ate), 0.5)} quaternion={giro} scale={[raio, norma(sub(ate, de)), raio]} renderOrder={fio ? 1 : 0}>
+      <meshStandardMaterial color={cor} roughness={0.6} depthWrite={!fio} />
     </mesh>
   );
 };
@@ -149,12 +149,19 @@ const Setas = ({ mol, movimento }) => mol.atomos.map((a, i) => {
   );
 });
 
-/** Etiquetas δ⁺ e δ⁻ logo para fora da superfície, ao lado de cada átomo com carga parcial. A molécula e a superfície escondem as que estão atrás delas. */
-const Cargas = ({ lugares, parciais, cores }) => lugares.map((p, i) => p && (
-  <sprite key={i} position={p} scale={TAMANHO_ETIQUETA} renderOrder={4}>
-    <spriteMaterial map={texturaDo(parciais[i] > 0 ? 'δ+' : 'δ−', '#ffffff', cores[parciais[i] > 0 ? 1 : 0])} transparent alphaTest={0.5} />
-  </sprite>
-));
+/** Etiquetas δ⁺ e δ⁻ logo para fora da superfície, com um fio até o átomo de cada uma (sem gravar profundidade, para não riscar a etiqueta). A molécula e a superfície escondem as que estão atrás delas. */
+const Cargas = ({ mol, lugares, parciais, cores }) => lugares.map((p, i) => {
+  if (!p) return null;
+  const cor = cores[parciais[i] > 0 ? 1 : 0];
+  return (
+    <group key={i}>
+      <Reta de={mol.atomos[i].p} ate={p} raio={0.035} cor={cor} fio />
+      <sprite position={p} scale={TAMANHO_ETIQUETA} renderOrder={4}>
+        <spriteMaterial map={texturaDo(parciais[i] > 0 ? 'δ+' : 'δ−', '#ffffff', cor)} transparent alphaTest={0.5} />
+      </sprite>
+    </group>
+  );
+});
 
 const Camera = ({ controles, centro, raio, vez }) => {
   const { camera, size, invalidate } = useThree();
@@ -250,7 +257,7 @@ const VisorEstudo = ({ mol, orbital, cores, potencial, vibracao, simetria, descr
             {orbital && <Nuvem malha={orbital.positiva} cor={cores[0]} opacidade={0.72} />}
             {orbital && <Nuvem malha={orbital.negativa} cor={cores[1]} opacidade={0.72} />}
             {potencial && <Nuvem malha={potencial.malha} corDe={potencial.corDe} opacidade={0.82} />}
-            {potencial?.parciais && <Cargas lugares={potencial.lugares} parciais={potencial.parciais} cores={potencial.coresDasCargas} />}
+            {potencial?.parciais && <Cargas mol={mol} lugares={potencial.lugares} parciais={potencial.parciais} cores={potencial.coresDasCargas} />}
             {simetria && <Simetria {...simetria} />}
           </Canvas>
         </div>
