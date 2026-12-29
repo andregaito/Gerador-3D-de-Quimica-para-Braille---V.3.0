@@ -5,9 +5,12 @@
  */
 export const fonte = (nome, url) => ({ nome, url });
 export const wiki = (titulo) => fonte(`Wikipédia em inglês: ${titulo}`, `https://en.wikipedia.org/wiki/${encodeURIComponent(titulo.replaceAll(' ', '_'))}`);
+/** Artigo encontrado no PubMed, com o endereço permanente (DOI). */
+export const artigo = (nome, doi) => fonte(`PubMed: ${nome}`, `https://doi.org/${doi}`);
 export const wikiPt = (titulo) => fonte(`Wikipédia: ${titulo}`, `https://pt.wikipedia.org/wiki/${encodeURIComponent(titulo.replaceAll(' ', '_'))}`);
 
 const anvisa = 'https://www.gov.br/anvisa/pt-br';
+const saude = 'https://www.gov.br/saude/pt-br';
 const planalto = 'https://www.planalto.gov.br/ccivil_03';
 
 export const F = {
@@ -25,6 +28,15 @@ export const F = {
   ghs: fonte('Norma Regulamentadora 26 (rotulagem GHS)', 'https://www.gov.br/trabalho-e-emprego/pt-br/acesso-a-informacao/participacao-social/conselhos-e-orgaos-colegiados/comissao-tripartite-partitaria-permanente/arquivos/normas-regulamentadoras/nr-26-atualizada-2022.pdf'),
   agua: fonte('Portaria GM/MS 888/2021 (água para beber)', 'https://cecol.fsp.usp.br/dcms/app/webroot/fck/file/PORTARIA%20GM-MS-888%20DE%204%20DE%20MAIO%20DE%202021-Vigil%c3%a2ncia%20%c3%81gua.pdf'),
   aditivosAnvisa: fonte('Anvisa: RDC 778/2023 (aditivos alimentares)', 'https://antigo.anvisa.gov.br/documents/10181/6561857/RDC_778_2023_.pdf/a89bb838-62e4-4471-a28f-ff28e3e97241'),
+
+  // Ambiente
+  leiCarbono: fonte('Lei 15.042/2024 (mercado de carbono)', `${planalto}/_ato2023-2026/2024/Lei/L15042.htm`),
+  leiAguas: fonte('Lei 9.433/1997 (recursos hídricos)', `${planalto}/leis/l9433.htm`),
+  arBrasil: fonte('Ministério do Meio Ambiente: guia do índice de qualidade do ar (2025) e Resolução Conama 506/2024', 'https://www.normasbrasil.com.br/norma/resolucao-506-2024_467326.html'),
+  conamaDetergentes: fonte('Resolução Conama 359/2005 (fósforo em detergentes)', 'https://www.normasbrasil.com.br/norma/resolucao-359-2005_101052.html'),
+  ozonioBrasil: fonte('Ministério do Meio Ambiente: proteção da camada de ozônio no Brasil', 'https://www.gov.br/mma/pt-br/composicao/smc/dpmi/ozonio/repositorio/publicacoes/protecao_camada_ozonio_acoes_brasileiras.pdf'),
+  benzenoPostos: fonte('Norma Regulamentadora 20, anexo IV (benzeno em postos)', 'https://benzeno.ensp.fiocruz.br/sites/default/files/nr-20-atualizada-20.pdf'),
+  nr33: fonte('Norma Regulamentadora 33 (espaços confinados)', 'https://www.normasbrasil.com.br/norma/portaria-1690-2022_433071.html'),
 
   // Agrotóxicos e adubos
   anvisaAutorizados: fonte('Anvisa: agrotóxicos autorizados', `${anvisa}/setorregulado/regularizacao/agrotoxicos/monografias/monografias-autorizadas-por-letra`),
@@ -56,7 +68,29 @@ export const F = {
   mip: fonte('Anvisa: medicamentos isentos de prescrição (IN 285/2024)', 'https://www.fitoterapiabrasil.com.br/sites/default/files/legislacao/in_285_2024_.pdf'),
   controlados: fonte('Anvisa: listas da Portaria 344/1998 (RDC 999/2025)', `${anvisa}/assuntos/medicamentos/controlados/RDC9992025.pdf`),
   antibioticos: fonte('Anvisa: antibióticos com retenção de receita (RDC 973/2025)', 'https://www.gov.br/anvisa/en/rules-and-regulations/arquivos/rdc-973-2025-e.pdf'),
+  farmaciaPopular: fonte('Ministério da Saúde: Farmácia Popular', `${saude}/composicao/sectics/farmacia-popular`),
+  diabetes: fonte('Ministério da Saúde: diabetes', `${saude}/assuntos/saude-de-a-a-z/d/diabetes`),
+  salIodado: fonte('Anvisa: monitoramento de alimentos (sal iodado)', `${anvisa}/centraisdeconteudo/publicacoes/monitoramento/programas-nacionais-de-monitoramento-de-alimentos/manual-programas-nacionais-de-monitoramento-de-alimentos.pdf`),
+  fluoretos: fonte('Ministério da Saúde: guia do uso de fluoretos', `${saude}/composicao/saps/brasil-sorridente/publicacoes/guia-de-recomendacoes-para-o-uso-de-fluoretos-no-brasil.pdf`),
+  formol: fonte('Anvisa: formol e alisantes', `${anvisa}/acessoainformacao/perguntasfrequentes/cosmeticos/alisantes`),
+  metanol2025: fonte('Ministério da Saúde: intoxicação por metanol em 2025', `${saude}/assuntos/noticias/2025/dezembro/com-a-reducao-de-novos-casos-governo-do-brasil-encerra-sala-de-situacao-sobre-intoxicacao-por-metanol`),
+  vitaminaA: fonte('Ministério da Saúde: suplementação de vitamina A', `${saude}/composicao/saps/nutrisus/programa-nacional-de-suplementacao-de-vitamina-a`),
+  lactose: fonte('Anvisa: rotulagem de lactose', `${anvisa}/centraisdeconteudo/publicacoes/alimentos/perguntas-e-respostas-arquivos/rotulagem-de-lactose.pdf`),
+  lupa: fonte('Anvisa: rotulagem nutricional com a lupa', `${anvisa}/assuntos/noticias-anvisa/2022/rotulagem-nutricional-novas-regras-entram-em-vigor-em-75-dias`),
+  ozonio: fonte('Ministério da Saúde: ozonioterapia', `${saude}/canais-de-atendimento/sala-de-imprensa/notas-a-imprensa/2023/sobre-a-lei-que-autoriza-a-ozonioterapia-como-tratamento-complementar`),
+  misturas: fonte('Anvisa: não misture produtos de limpeza', `${anvisa}/assuntos/noticias-anvisa/2026/misturar-produtos-de-limpeza-nao-e-uma-boa-ideia-e-pode-ser-perigoso`),
+  dioxidoCloro: fonte('Ministério da Saúde: dióxido de cloro não é remédio', `${saude}/assuntos/saude-com-ciencia/noticias/2024/abril/ministerio-da-justica-notifica-sites-que-vendem-dioxido-de-cloro-como-solucao-para-201cinativar201d-vacinas-e-201ccurar201d-autismo`),
+  policiaFederal: fonte('Polícia Federal: produtos químicos controlados (Portaria MJSP 204/2022)', 'https://www.gov.br/pf/pt-br/assuntos/produtos-quimicos/legislacao/listas204.pdf'),
+  fenolAnvisa: fonte('Conselho Federal de Farmácia: Anvisa mantém a proibição do fenol', 'https://site.cff.org.br/noticia/Noticias-gerais/30/09/2024/anvisa-mantem-proibicao-do-uso-de-fenol-para-fins-esteticos-e-outros-nao-autorizados'),
+  fenolMorte: fonte('CNN Brasil: fenol proibido após morte em São Paulo', 'https://www.cnnbrasil.com.br/nacional/venda-e-uso-de-fenol-sao-proibidos-pela-avisa-apos-morte-de-paciente-em-sp/'),
+  pmma: fonte('Anvisa: preenchedores só nas indicações aprovadas (2026)', `${anvisa}/assuntos/noticias-anvisa/2026/anvisa-recomenda-preenchedores-dermicos-somente-dentro-das-indicacoes-aprovadas`),
+  leiAlcoolMenores: fonte('Lei 13.106/2015 (bebida alcoólica e menores de 18 anos)', `${planalto}/_ato2015-2018/2015/lei/l13106.htm`),
   disqueIntoxicacao: fonte('Disque-Intoxicação (Anvisa)', 'https://portal.cfm.org.br/noticias/anvisa-cria-disque-intoxicacao/'),
   ben2026: fonte('Balanço Energético Nacional 2026 (EPE)', 'https://www.novacana.com/noticias/participacao-cana-matriz-energetica-cai-segundo-ano-consecutivo-280726'),
+  e32: fonte('Resolução CNPE 9/2026 (etanol na gasolina)', 'https://www.gov.br/mme/pt-br/assuntos/conselhos-e-comites/cnpe/resolucoes-do-cnpe/2026/resolucao-9-dou.pdf'),
+  leiHidrogenio: fonte('Lei 14.948/2024 (hidrogênio de baixa emissão)', 'https://www.gov.br/mme/pt-br/acesso-a-informacao/legislacao/leis/lei-n-14-948-2024.pdf'),
+  glpAnp: fonte('Resolução ANP 825/2020 (gás de cozinha)', 'https://www.normasbrasil.com.br/norma/resolucao-825-2020_475477.html'),
+  bisfenol: fonte('Anvisa: bisfenol A', `${anvisa}/setorregulado/regularizacao/alimentos/bisfenol-a`),
+  glp: fonte('Cartilha do gás de cozinha (Sindigás, no site do Ministério de Minas e Energia)', 'https://www.gov.br/mme/pt-br/arquivos/nova-cartilha-sindigas-10-sem-ibp.pdf'),
   opaq: fonte('OPAQ: Convenção sobre Armas Químicas', 'https://www.opcw.org/chemical-weapons-convention')
 };

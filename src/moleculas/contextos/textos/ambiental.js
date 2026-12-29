@@ -1,0 +1,289 @@
+import { F, wiki } from '../fontes';
+
+export default {
+  'gas-carbonico': {
+    origem: 'Sai da respiração, do solo e dos vulcões, e também de tudo o que queima carvão, petróleo, gás e floresta. A natureza dá conta da parte dela. O que se acumula no ar, ano após ano, é a nossa.',
+    ambiente: 'Deixa a luz do sol entrar e segura parte do calor que a Terra devolve. Sem isso o planeta seria um gelo. Em excesso, ele esquenta: antes das fábricas havia cerca de 280 partes por milhão no ar, e hoje são mais de 420.',
+    saude: 'Ao ar livre não faz mal. Em lugar fechado toma o espaço do oxigênio. Em 1986, em Camarões, o lago Nyos soltou de repente uma nuvem de CO₂ que sufocou cerca de 1.700 pessoas.',
+    acoes: 'Trocar combustível fóssil por sol, vento e biocombustível, gastar menos energia e manter a floresta em pé, porque árvore é carbono guardado.',
+    usos: 'Refrigerante, extintor, gelo seco e café descafeinado: veja o Contexto Histórico.',
+    lei: 'A Lei 15.042, de 2024, criou o mercado brasileiro de carbono: quem emite muito terá limite e precisará comprar cotas de quem emite menos.',
+    fontes: [wiki('Carbon dioxide'), F.leiCarbono]
+  },
+
+  'acido-carbonico': {
+    origem: 'Forma-se quando o CO₂ se dissolve na água: na chuva, no mar, no refrigerante e no sangue.',
+    ambiente: 'Deixa até a chuva limpa um pouco ácida. No mar, o CO₂ a mais já baixou o pH da superfície de 8,15 para 8,05 entre 1950 e 2020. Parece pouco, mas falta carbonato para corais e mariscos fazerem o esqueleto e a concha.',
+    saude: 'No corpo é aliado: com o bicarbonato, segura o pH do sangue perto de 7,4. O pulmão ajusta a conta, soltando mais ou menos CO₂.',
+    acoes: 'Só há um jeito de parar a acidificação do mar: soltar menos CO₂.',
+    usos: 'Cava cavernas: a água um pouco ácida dissolve o calcário e, ao pingar, deixa estalactites.',
+    fontes: [wiki('Carbonic acid'), wiki('Ocean acidification')]
+  },
+
+  carbonato: {
+    origem: 'Vem das rochas calcárias, das conchas e do CO₂ que o mar absorve.',
+    ambiente: 'É o tijolo dos corais, das conchas e das cascas de ovo. Rochas de carbonato guardam muito mais carbono que todo o ar do planeta.',
+    saude: 'Não é tóxico. Na água, junto com cálcio e magnésio, faz a chamada água dura, que gasta mais sabão e deixa crosta no chuveiro.',
+    acoes: 'O mar mais ácido gasta o carbonato que corais e mariscos usariam. Proteger os recifes é, antes de tudo, soltar menos CO₂.',
+    usos: 'Vidro, cimento e sabão em pó.',
+    fontes: [wiki('Carbonate'), wiki('Ocean acidification')]
+  },
+
+  'dioxido-enxofre': {
+    origem: 'Dos vulcões e da queima de carvão, óleo e minérios que têm enxofre.',
+    ambiente: 'No ar, vira ácido sulfúrico e cai como chuva ácida. Nos Estados Unidos, ela acabou com as trutas de lagos inteiros e enfraqueceu florestas. Também corrói mármore e metal.',
+    saude: 'Irrita o nariz e os pulmões e pode provocar crise em quem tem asma.',
+    acoes: 'Filtros nas chaminés e combustível com menos enxofre. Funciona: nos Estados Unidos, as emissões caíram 33% entre 1983 e 2002.',
+    usos: 'Quase todo o que se produz de propósito vira ácido sulfúrico. Também conserva vinho e frutas secas: veja o Contexto Alimentar.',
+    lei: 'No Brasil, o padrão final para a média de 24 horas é de 40 microgramas por metro cúbico de ar (Resolução Conama 506, de 2024).',
+    fontes: [wiki('Sulfur dioxide'), wiki('Acid rain'), F.arBrasil]
+  },
+
+  'trioxido-enxofre': {
+    origem: 'Nasce no próprio ar, quando o dióxido de enxofre das chaminés e dos vulcões reage com o oxigênio.',
+    ambiente: 'Dura quase nada: junta-se à água das nuvens e vira ácido sulfúrico, o ingrediente mais forte da chuva ácida.',
+    saude: 'A névoa ácida que ele forma arde nos olhos e na garganta e machuca os pulmões.',
+    acoes: 'Como ele vem do SO₂, a solução é a mesma: tirar o enxofre do combustível e filtrar a fumaça.',
+    usos: 'É a etapa do meio na fabricação do ácido sulfúrico: veja o Contexto Histórico.',
+    fontes: [wiki('Sulfur trioxide'), wiki('Acid rain')]
+  },
+
+  sulfato: {
+    origem: 'Do mar, dos vulcões, da queima de carvão e petróleo e de minas abandonadas.',
+    ambiente: 'No ar, forma um pó finíssimo que embaça a paisagem e devolve luz do sol ao espaço, o que esfria um pouco o planeta. Em minas, a pirita exposta à chuva vira sulfato e ácido, e o rio fica alaranjado e sem peixe: é a drenagem ácida.',
+    saude: 'O pó fino entra fundo no pulmão. Na água, muito sulfato deixa gosto amargo e solta o intestino.',
+    acoes: 'Menos enxofre no combustível, e, nas minas, cobrir o rejeito e corrigir a acidez com calcário.',
+    usos: 'Gesso, sabão em pó e adubo.',
+    fontes: [wiki('Sulfate'), wiki('Acid mine drainage')]
+  },
+
+  nitrato: {
+    origem: 'Do adubo que a planta não aproveitou, do esterco e do esgoto sem tratamento.',
+    ambiente: 'A chuva o leva para rios e poços. Na água, ele e o fosfato alimentam algas demais. Quando elas morrem, as bactérias que as comem gastam o oxigênio, e os peixes morrem sufocados: é a eutrofização.',
+    saude: 'Na água de beber, é perigoso para bebês pequenos: vira nitrito, e o sangue deixa de levar oxigênio direito. É a síndrome do bebê azul.',
+    acoes: 'Adubar na dose e na hora certas, deixar mata na beira do rio e tratar o esgoto.',
+    usos: 'Adubo, conservante de carne e explosivos.',
+    lei: 'No Brasil, a água de beber pode ter no máximo 10 miligramas de nitrogênio de nitrato por litro.',
+    fontes: [F.eutrofizacao, wiki('Nitrate'), F.agua]
+  },
+
+  fosfato: {
+    origem: 'De adubo, esterco, esgoto e, por muito tempo, do sabão em pó.',
+    ambiente: 'Em lagos e represas, costuma ser ele que falta para as algas crescerem. Quando chega de sobra, a água fica verde, as algas tomam a luz, e o oxigênio acaba. Algumas soltam toxinas.',
+    saude: 'O fosfato em si é essencial: está nos ossos e no DNA. O risco é a toxina das algas na água de beber.',
+    acoes: 'Tratar o esgoto, segurar o adubo na lavoura e tirar o fosfato do sabão em pó, como muitos países já fizeram.',
+    usos: 'Adubo: veja o Contexto Agrícola.',
+    lei: 'No Brasil, a Resolução Conama 359, de 2005, limita o fósforo dos detergentes em pó.',
+    fontes: [F.eutrofizacao, wiki('Phosphorus'), F.conamaDetergentes]
+  },
+
+  'monoxido-nitrogenio': {
+    origem: 'Dentro do motor e do raio, o calor faz o nitrogênio e o oxigênio do próprio ar se juntarem. Também sai do solo adubado.',
+    ambiente: 'Em contato com o ar vira dióxido de nitrogênio, que ajuda a formar a chuva ácida e o ozônio perto do chão. Lá no alto, faz o contrário: destrói a camada de ozônio.',
+    saude: 'Irrita os pulmões. O curioso é que o corpo fabrica um pouquinho dele, de propósito: veja o Contexto Medicinal.',
+    acoes: 'O catalisador do escapamento separa de novo o nitrogênio e o oxigênio. Funciona só com o motor em ordem.',
+    usos: 'É uma etapa da fabricação do ácido nítrico e, daí, do adubo.',
+    fontes: [wiki('Nitric oxide')]
+  },
+
+  'dioxido-nitrogenio': {
+    origem: 'De escapamentos, termelétricas e fogões a gás sem ventilação. É ele que dá a cor marrom ao ar das cidades grandes.',
+    ambiente: 'A luz do sol arranca um oxigênio dele e forma ozônio perto do chão. Com a água, vira ácido nítrico, que cai na chuva ácida.',
+    saude: 'Inflama os brônquios e piora a asma, sobretudo em crianças que moram perto de avenidas.',
+    acoes: 'Catalisador nos carros, Arla 32 nos caminhões a diesel, transporte público e ônibus elétrico.',
+    usos: 'Etapa da fabricação do ácido nítrico. No laboratório, mostra o equilíbrio com o N₂O₄, que é incolor.',
+    lei: 'No Brasil, o padrão final para a média de 1 hora é de 200 microgramas por metro cúbico de ar (Resolução Conama 506, de 2024).',
+    fontes: [wiki('Nitrogen dioxide'), F.arBrasil]
+  },
+
+  'oxido-nitroso': {
+    origem: 'Bactérias do solo o fazem a partir do nitrogênio do adubo e do esterco. Os solos respondem por cerca de 70% do que o mundo emite.',
+    ambiente: 'Aquece o planeta 265 vezes mais que a mesma massa de CO₂ e dura mais de cem anos no ar. Lá no alto, ainda ataca a camada de ozônio.',
+    saude: 'Na quantidade que há no ar, não faz mal. Respirado de um cilindro, sim: veja o Contexto Medicinal.',
+    acoes: 'Adubar na medida, usar as bactérias que fixam nitrogênio, como na soja brasileira, e cuidar do esterco.',
+    usos: 'Anestesia leve, chantilly em lata e motor de corrida.',
+    fontes: [wiki('Nitrous oxide'), F.oxidoNitrosoSolo, F.fixacaoNitrogenio]
+  },
+
+  'monoxido-carbono': {
+    origem: 'De tudo o que queima com pouco ar: carro parado na garagem, churrasqueira dentro de casa, aquecedor com defeito, queimada e cigarro.',
+    ambiente: 'Fica alguns meses no ar e ajuda a formar ozônio perto do chão.',
+    saude: 'Não tem cor nem cheiro. Gruda na hemoglobina mais de 200 vezes melhor que o oxigênio, e o corpo sufoca respirando. Começa com dor de cabeça e tontura. Nunca acenda carvão em lugar fechado nem deixe o carro ligado na garagem.',
+    acoes: 'O catalisador o transforma em CO₂. Aquecedor a gás pede chaminé e revisão todo ano.',
+    usos: 'Fazer aço e metanol: veja o Contexto Energético.',
+    lei: 'No Brasil, o ar é considerado bom com até 9 partes por milhão, na média de 8 horas.',
+    fontes: [wiki('Carbon monoxide'), wiki('Carbon monoxide poisoning'), F.arBrasil]
+  },
+
+  ozonio: {
+    origem: 'Lá no alto, o ultravioleta quebra o O₂, e os pedaços formam O₃. Perto do chão, ele nasce da fumaça dos carros com a luz do sol, e por isso piora em tarde quente e parada.',
+    ambiente: 'A mesma molécula é escudo e poluente. Na estratosfera, barra o ultravioleta que queimaria a vida. No chão, queima folhas e reduz colheitas.',
+    saude: 'Respirado, inflama os pulmões e piora a asma. Em dia de ozônio alto, evite exercício forte na rua à tarde.',
+    acoes: 'O Protocolo de Montreal, de 1987, tirou do mercado os gases que furavam a camada, e ela está se recuperando. O Brasil aderiu em 1990 e zerou os CFC em 2010.',
+    usos: 'Desinfeta a água sem deixar gosto de cloro.',
+    lei: 'No Brasil, o ar é considerado bom com até 100 microgramas de ozônio por metro cúbico, na média de 8 horas.',
+    fontes: [wiki('Ozone'), wiki('Ozone depletion'), F.ozonioBrasil, F.arBrasil]
+  },
+
+  'freon-12': {
+    origem: 'Não existe na natureza. Foi criado em 1930 para geladeiras e depois encheu sprays, espumas e o ar-condicionado dos carros.',
+    ambiente: 'É tão estável que sobe inteiro até a estratosfera. Lá o ultravioleta solta o cloro dele, e um só átomo de cloro destrói milhares de moléculas de ozônio.',
+    saude: 'Nas pessoas, quase não faz nada, e foi por isso que pareceu perfeito. O dano vem depois, pelo ultravioleta a mais que chega à pele e aos olhos.',
+    acoes: 'Mario Molina e Sherwood Rowland deram o alerta em 1974 e ganharam o Nobel de Química de 1995. O Protocolo de Montreal, de 1987, acabou com a produção. É o acordo ambiental que mais deu certo.',
+    usos: 'Substituiu gases tóxicos ou que pegavam fogo nas geladeiras. Hoje os aparelhos novos usam outros, como o isobutano, que também está na lista.',
+    lei: 'O Brasil parou de importar CFC em 2010. O gás de geladeira velha tem de ser recolhido por técnico, e não solto no ar.',
+    fontes: [wiki('Dichlorodifluoromethane'), wiki('Ozone depletion'), F.ozonioBrasil]
+  },
+
+  'tetracloreto-carbono': {
+    origem: 'Feito em fábrica. Foi extintor, solvente de lavanderia e matéria-prima dos CFC.',
+    ambiente: 'Destrói a camada de ozônio e aquece o planeta. Fica no ar por cerca de 30 anos.',
+    saude: 'Estraga o fígado e os rins e deprime o cérebro. É possível causa de câncer.',
+    acoes: 'O Protocolo de Montreal proibiu a produção para uso comum. Hoje ele só pode ser usado como matéria-prima, dentro de fábricas.',
+    usos: 'Já limpou roupas e apagou incêndios: veja o Contexto Histórico.',
+    fontes: [wiki('Carbon tetrachloride'), F.ozonioBrasil, F.iarc]
+  },
+
+  metilpropano: {
+    origem: 'Está no petróleo e no gás natural. Hoje é o gás das geladeiras novas, com o nome R-600a.',
+    ambiente: 'Tomou o lugar dos CFC e dos parentes deles. Não ataca a camada de ozônio e quase não aquece o planeta.',
+    saude: 'Não é tóxico nas quantidades do aparelho, mas pega fogo. Uma geladeira tem menos gás que alguns isqueiros juntos, e fica bem fechada.',
+    acoes: 'É a solução, e não o problema. Falta trocar os aparelhos antigos e recolher o gás deles.',
+    usos: 'Fogareiro e gás de cozinha: veja o Contexto Energético.',
+    fontes: [wiki('Isobutane'), F.ozonioBrasil]
+  },
+
+  metano: {
+    origem: 'Da digestão do gado, do arroz alagado, do lixo e do esgoto, de vazamentos de gás e petróleo e dos pântanos. Perto de 60% vem da atividade humana, e a agropecuária é a maior parte.',
+    ambiente: 'Em 20 anos, aquece 82 vezes mais que a mesma massa de CO₂. Já responde por cerca de 30% do aquecimento desde o começo das fábricas.',
+    saude: 'Não é tóxico, mas explode em lugar fechado, como nas minas de carvão, e toma o lugar do oxigênio.',
+    acoes: 'Como some do ar em cerca de 12 anos, cortar metano esfria a conta mais rápido. Em 2021, mais de 100 países prometeram emitir 30% menos até 2030, e o Brasil está entre eles.',
+    usos: 'Aterro e esterco podem virar biogás: veja o Contexto Energético.',
+    fontes: [wiki('Methane'), wiki('Global Methane Pledge')]
+  },
+
+  'hexafluoreto-enxofre': {
+    origem: 'Feito em fábrica para a rede elétrica, onde isola disjuntores de alta tensão. Vaza aos poucos.',
+    ambiente: 'É o gás de efeito estufa mais forte que se conhece: a mesma massa aquece mais de 23 mil vezes mais que o CO₂. E dura mais de mil anos no ar.',
+    saude: 'Não é tóxico, mas toma o lugar do oxigênio.',
+    acoes: 'Recolher o gás na manutenção dos disjuntores e trocar por outros isolantes. A União Europeia proibiu quase todos os outros usos, como em tênis e pneus.',
+    usos: 'Isolante elétrico: veja o Contexto Industrial.',
+    fontes: [wiki('Sulfur hexafluoride')]
+  },
+
+  'trifluoreto-nitrogenio': {
+    origem: 'Das fábricas de chips, telas e painéis solares, que o usam para limpar os equipamentos.',
+    ambiente: 'Aquece o planeta cerca de 17 mil vezes mais que a mesma massa de CO₂ e dura centenas de anos no ar.',
+    saude: 'Respirado em quantidade, tira do sangue a capacidade de levar oxigênio.',
+    acoes: 'As fábricas o destroem depois do uso, e o que importa é não deixar escapar. Entrou na lista do Protocolo de Kyoto em 2012.',
+    usos: 'Limpeza de câmaras de chips: veja o Contexto Industrial.',
+    fontes: [wiki('Nitrogen trifluoride')]
+  },
+
+  radonio: {
+    origem: 'Do urânio que existe em pouca quantidade em quase toda rocha. O gás sobe pelo solo e entra nas casas por rachaduras e ralos.',
+    ambiente: 'É natural e está em toda parte. Ao ar livre se espalha. Em porões e casas fechadas, junta-se.',
+    saude: 'É a segunda maior causa de câncer de pulmão, depois do cigarro: cerca de 21 mil mortes por ano só nos Estados Unidos. Quem fuma corre risco muito maior.',
+    acoes: 'Medir é barato. Ventilar a casa, tapar rachaduras e puxar o ar de baixo do piso resolve quase sempre.',
+    usos: 'Quase nenhum: veja o Contexto Histórico.',
+    lei: 'A Organização Mundial da Saúde recomenda até 100 becqueréis por metro cúbico dentro de casa.',
+    fontes: [wiki('Radon')]
+  },
+
+  'sulfeto-hidrogenio': {
+    origem: 'De esgoto, pântanos, vulcões, poços de petróleo e de tudo o que apodrece sem ar.',
+    ambiente: 'Corrói canos e monumentos e é tóxico para peixes. No fundo do mar, porém, bactérias vivem dele, sem precisar de sol.',
+    saude: 'Tem cheiro de ovo podre, mas o cheiro engana: em quantidade perigosa, ele paralisa o olfato, e a pessoa acha que o gás foi embora. Todo ano morrem trabalhadores que descem em fossas e tanques, e muitas vezes quem desce atrás para ajudar.',
+    acoes: 'Só entra em fossa, silo ou tanque quem mediu o gás, ventilou e está preso a um cabo, com gente do lado de fora.',
+    usos: 'No refino do petróleo, ele é separado e vira enxofre: veja o Contexto Histórico.',
+    lei: 'No Brasil, a Norma Regulamentadora 33 manda medir os gases e treinar quem trabalha em espaço confinado.',
+    fontes: [wiki('Hydrogen sulfide'), F.nr33]
+  },
+
+  benzeno: {
+    origem: 'Está no petróleo, na gasolina, na fumaça do cigarro e na de queimadas.',
+    ambiente: 'Evapora fácil e se desmancha no ar em poucos dias. Debaixo da terra dura muito mais: tanque de posto que vaza contamina o poço da vizinhança.',
+    saude: 'Causa leucemia em pessoas, sem limite seguro conhecido, e está no grupo 1 da agência de câncer da OMS.',
+    acoes: 'No posto, não peça para completar depois que o bico trava: o vapor que sai do tanque tem benzeno, e quem mais respira é o frentista.',
+    usos: 'É a base de plásticos, náilon e corantes: veja o Contexto Histórico.',
+    lei: 'No Brasil, a água de beber pode ter até 5 microgramas por litro. Todo posto tem de mostrar a placa "A gasolina contém benzeno, substância cancerígena. Risco à saúde".',
+    fontes: [wiki('Benzene'), F.agua, F.benzenoPostos, F.iarc]
+  },
+
+  benzopireno: {
+    origem: 'De qualquer coisa orgânica que queima mal: cigarro, diesel, carvão, queimada e a gordura que pinga na brasa do churrasco.',
+    ambiente: 'Gruda na fuligem e na lama dos rios e demora a se desmanchar.',
+    saude: 'Foi a primeira substância pura do alcatrão ligada ao câncer, nos anos 1930. No corpo, é transformado em algo que se encaixa no DNA e o estraga. Está no grupo 1 da agência de câncer da OMS e é um dos culpados pelo câncer de pulmão dos fumantes.',
+    acoes: 'Não fumar é o que mais protege. No churrasco, evite que a chama lamba a carne e tire a parte queimada.',
+    usos: 'Nenhum, fora da pesquisa. Em 1775 o médico Percivall Pott já tinha visto câncer em limpadores de chaminé: era a fuligem.',
+    lei: 'No Brasil, a água de beber pode ter até 0,4 micrograma por litro.',
+    fontes: [wiki('Benzo(a)pyrene'), F.agua, F.iarc]
+  },
+
+  pireno: {
+    origem: 'Forma-se na queima incompleta de carvão, diesel e madeira. Também está no alcatrão.',
+    ambiente: 'Junta-se à fuligem e ao fundo de rios. Como aparece quase sempre com os outros da família, serve de aviso: onde há pireno, houve queima ou derramamento.',
+    saude: 'É bem menos perigoso que o benzopireno, que tem só um anel a mais. No corpo, ele sai na urina como 1-hidroxipireno, e medir isso mostra se um trabalhador respirou fumaça demais.',
+    acoes: 'Filtro nos motores a diesel, menos queimada e tratamento do alcatrão.',
+    usos: 'Corantes e sondas que brilham no ultravioleta, usadas para estudar proteínas e membranas.',
+    fontes: [wiki('Pyrene')]
+  },
+
+  isopreno: {
+    origem: 'As árvores o soltam no ar, sobretudo nas horas quentes. São centenas de milhões de toneladas por ano, e a Amazônia é uma das maiores fontes.',
+    ambiente: 'Ajuda a folha a aguentar o calor. No ar, forma parte da névoa azulada das florestas. Em cidade, com a fumaça dos carros, ajuda a fazer ozônio. A culpa é da fumaça, e não da árvore.',
+    saude: 'Nós também o soltamos na respiração. Em quantidade industrial, é possível causa de câncer.',
+    acoes: 'Não se combate o isopreno das árvores: combate-se a fumaça que reage com ele.',
+    usos: 'Borracha de pneus: veja o Contexto Industrial.',
+    fontes: [wiki('Isoprene'), F.iarc]
+  },
+
+  'dioxina-tcdd': {
+    origem: 'Ninguém a fabrica de propósito. Sai da queima de lixo com plástico clorado, de certas indústrias e de queimadas. Foi impureza do agrotóxico 2,4,5-T.',
+    ambiente: 'Quase não se desmancha: gruda no solo, passa para o capim, a vaca e o leite, e se junta na gordura.',
+    saude: 'Mais de 90% do que entra no corpo vem de carne, leite, ovo e peixe. Dura anos na gordura, mexe com hormônios e está no grupo 1 da agência de câncer da OMS.',
+    acoes: 'A Convenção de Estocolmo, da qual o Brasil faz parte, manda reduzir as fontes. Em casa, o que ajuda é não queimar lixo.',
+    usos: 'Nenhum. A história dela na guerra está no Contexto Bélico.',
+    lei: 'No Brasil, queimar lixo a céu aberto é proibido pela Lei 12.305, de 2010.',
+    fontes: [wiki('2,3,7,8-Tetrachlorodibenzodioxin'), F.cetesbPops, F.leiResiduos, F.iarc]
+  },
+
+  'acido-cromico': {
+    origem: 'De oficinas de cromagem, que o usam para cobrir metal com cromo brilhante, e de curtumes e pigmentos.',
+    ambiente: 'O cromo nessa forma, o cromo VI, dissolve-se na água e viaja pelo solo até os poços.',
+    saude: 'Entra na célula disfarçado de sulfato e estraga o DNA. Respirado, causa câncer de pulmão, e está no grupo 1 da agência de câncer da OMS. Na pele, abre feridas.',
+    acoes: 'Tratar a água da oficina: outro produto transforma o cromo VI em cromo III, muito menos perigoso, que se separa como lama. E trocar a cromagem comum pela de cromo III.',
+    usos: 'Cromagem e limpeza de vidro de laboratório, hoje quase abandonada: veja o Contexto Histórico.',
+    lei: 'No Brasil, a água de beber pode ter até 0,05 miligrama de cromo por litro.',
+    fontes: [wiki('Hexavalent chromium'), wiki('Chromic acid'), F.agua, F.iarc]
+  },
+
+  'dicromato-potassio': {
+    origem: 'De curtumes, de tingimento e de laboratórios. Também havia dicromato no antigo bafômetro.',
+    ambiente: 'É cromo VI, a forma que se espalha com a água e envenena peixes e solo.',
+    saude: 'Causa alergia e feridas na pele e câncer em quem o respira por anos. A cidade de Hinkley, nos Estados Unidos, teve a água contaminada por cromo VI, e o processo, vencido em 1996 com a ajuda de Erin Brockovich, virou filme.',
+    acoes: 'Laboratórios de escola já o trocam por reagentes mais seguros. O que sobra se guarda como resíduo perigoso, e nunca se joga na pia.',
+    usos: 'Oxidante e corante: veja o Contexto Histórico.',
+    lei: 'No Brasil, a água de beber pode ter até 0,05 miligrama de cromo por litro.',
+    fontes: [wiki('Potassium dichromate'), wiki('Hexavalent chromium'), wiki('Hinkley groundwater contamination'), F.agua, F.iarc]
+  },
+
+  agua: {
+    origem: 'A mesma água circula há bilhões de anos entre mar, nuvem, chuva e rio. Só 2,5% da água do planeta é doce, e a maior parte dela está congelada ou debaixo da terra.',
+    ambiente: 'É o ar-condicionado da Terra: demora a esquentar e a esfriar. O gelo flutua, porque a água aumenta de volume ao congelar, e por isso os peixes sobrevivem embaixo do lago gelado.',
+    saude: 'Sem água, uma pessoa vive poucos dias. Água suja transmite diarreia, hepatite A, cólera e leptospirose.',
+    acoes: 'Tratar o esgoto, proteger as nascentes e consertar vazamentos. No mundo, a agricultura usa cerca de 70% da água doce.',
+    usos: 'Veja o Contexto Histórico.',
+    lei: 'A Constituição e a Lei 9.433, de 1997, dizem que a água é um bem público. Em falta, a prioridade é matar a sede de pessoas e animais.',
+    fontes: [wiki('Water'), wiki('Fresh water'), F.leiAguas]
+  },
+
+  teflon: {
+    origem: 'O teflon pronto quase não reage. O problema está em um ajudante da fabricação, o PFOA, que pertence aos PFAS, os "químicos eternos".',
+    ambiente: 'A ligação entre carbono e flúor é das mais fortes que existem. Por isso os PFAS não se desmancham e já foram achados em rios, peixes, ursos-polares e no sangue de quase todo mundo.',
+    saude: 'A agência de câncer da OMS pôs o PFOA no grupo 1 em 2023. A panela em uso normal é segura. Vazia no fogo alto, acima de uns 260 graus, começa a soltar gases que irritam pessoas e matam pássaros.',
+    acoes: 'O PFOA foi abandonado pelos grandes fabricantes até 2015 e entrou na Convenção de Estocolmo em 2019. Panela riscada se troca, mas engolir uma lasca não faz mal.',
+    usos: 'Panelas, fita de encanador e próteses: veja o Contexto Industrial.',
+    fontes: [wiki('Polytetrafluoroethylene'), wiki('Perfluorooctanoic acid'), F.iarc]
+  }
+};
