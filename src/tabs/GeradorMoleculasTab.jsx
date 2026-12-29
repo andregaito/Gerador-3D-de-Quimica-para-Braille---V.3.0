@@ -13,7 +13,7 @@ import PainelAtomos from '../components/moleculas/PainelAtomos';
 import EstudoMolecula from '../components/moleculas/EstudoMolecula';
 import BuscaMolecula from '../components/moleculas/BuscaMolecula';
 import PainelMedida from '../components/moleculas/PainelMedida';
-import ContextoHistorico from '../components/moleculas/ContextoHistorico';
+import PainelContextos from '../components/moleculas/PainelContextos';
 import { corDosDetalhes } from '../gerador3d/cores';
 import { useMoleculaContexto } from '../context/FerramentasContext';
 import { elemento } from '../moleculas/elementos';
@@ -150,9 +150,7 @@ const GeradorMoleculasTab = ({ theme, corPrincipal, setCorPrincipal, autoRotate,
             ) : <><strong className="text-lg">{resumo.formula}</strong> · {mol.atomos.length} {mol.atomos.length === 1 ? 'átomo' : 'átomos'} · massa molar {gramas(resumo.massa)}</>}
           </p>
 
-          {modeloAberto && (
-            <ContextoHistorico id={modeloAberto} nome={MODELOS.find(m => m.id === modeloAberto)?.nome} theme={theme} />
-          )}
+          <PainelContextos id={modeloAberto} nome={MODELOS.find(m => m.id === modeloAberto)?.nome} theme={theme} />
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-2" role="group" aria-label="Arrumar a molécula">
             <button type="button" className={`${classeBotao} py-3 border-2`} style={vazia ? undefined : cheio} onClick={arrumarTudo} disabled={vazia}><Wand2 className="w-5 h-5" aria-hidden="true" /> Arrumar tudo</button>
