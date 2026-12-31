@@ -216,6 +216,11 @@ function celasDaEspecie(especie) {
 // ---------------------------------------------------------------------------
 // Texto comum (Língua Portuguesa)
 // ---------------------------------------------------------------------------
+// As letras de a a j têm as mesmas celas dos algarismos: coladas num número, levam o
+// ponto 5 (3d⁴: Grafia Química, cap. 11; 17a: Grafia da Língua Portuguesa, §16c).
+const LETRA_COM_CELA_DE_ALGARISMO = /^[a-j]$/;
+const ehAlgarismo = (celula) => /^(Número|Denominador) \d$/.test(celula?.description || '');
+
 const ehLetra = (c) => !!letters[c.toLowerCase()] && c.toLowerCase() !== c.toUpperCase();
 
 function celasDoTexto(palavra, ignorados) {
@@ -231,6 +236,7 @@ function celasDoTexto(palavra, ignorados) {
   }
 
   let i = 0;
+  let inicioDoSimbolo = -1; // símbolo da partícula (⁰₋₁e): fica sem o ponto 5 até a revisão do IBC
   while (i < chars.length) {
     const c = chars[i];
     if (c >= '0' && c <= '9') {
@@ -255,6 +261,7 @@ function celasDoTexto(palavra, ignorados) {
         const [tudo, massa, atomico] = daParticula;
         out.push(...celasDePosicao(atomico, false), ...celasDePosicao(massa, true));
         i += [...tudo].length;
+        inicioDoSimbolo = i;
         continue;
       }
       while (i < chars.length && doMesmoTipo(chars[i])) trecho += chars[i++];
@@ -290,6 +297,9 @@ function celasDoTexto(palavra, ignorados) {
     } else if (ehLetra(c)) {
       const minuscula = c.toLowerCase();
       if (c !== minuscula && !caixaAlta) out.push(cela(BRAILLE_MAP.uppercaseIndicator, '⠨', 'Maiúscula'));
+      if (LETRA_COM_CELA_DE_ALGARISMO.test(c) && i !== inicioDoSimbolo && ehAlgarismo(out[out.length - 1])) {
+        out.push(cela(BRAILLE_MAP.sinalDeMinuscula, '⠐', 'Sinal de letra minúscula'));
+      }
       out.push(cela(letters[minuscula], c, `Letra ${c}`));
     } else if (multiSymbols[c]) {
       out.push(...sinalComposto(multiSymbols[c], c, DESCRICAO_SIMBOLO[c]));

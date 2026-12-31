@@ -1,6 +1,6 @@
 # Ficha de revisão do Braille (para o professor de química do IBC)
 
-Esta ficha reúne o que o site gera hoje (versão 3.25.2, de 28/12/2026), para a revisão técnica dos materiais em Braille: a escrita no site (2D), as peças impressas em 3D e os materiais impressos. Basta marcar **OK** ou escrever a forma correta.
+Esta ficha reúne o que o site gera hoje (versão 4.8.2, de 31/12/2026), para a revisão técnica dos materiais em Braille: a escrita no site (2D), as peças impressas em 3D e os materiais impressos. Basta marcar **OK** ou escrever a forma correta.
 
 Referências usadas pelo site:
 - *Grafia Química Braille para Uso no Brasil*, 3ª edição (2017).
@@ -73,6 +73,16 @@ Partículas das equações nucleares, revistas na versão 3.25.2 (número de bai
 | `β⁻` | ⠈⠃⠐⠤ | | |
 | `R-X` | ⠨⠗⠐⠂⠨⠭ | | |
 
+Letra minúscula de a a j logo depois de um número, corrigida na versão 4.8.2. Essas letras têm as mesmas celas dos algarismos, então o site passou a pôr o ponto 5 entre o número e a letra. Antes, `3d⁴` saía ⠼⠉⠙⠡⠼⠙, que se lê 34⁴.
+
+| Entrada | Celas geradas | OK? | Forma correta |
+|---|---|---|---|
+| `3d⁴` | ⠼⠉⠐⠙⠡⠼⠙ | | |
+| `4f¹⁰` | ⠼⠙⠐⠋⠡⠼⠁⠚ | | |
+| `4s², 3d⁴` | ⠼⠙⠎⠡⠼⠃⠂⠀⠼⠉⠐⠙⠡⠼⠙ | | |
+| `17a` | ⠼⠁⠛⠐⠁ | | |
+| `100g` | ⠼⠁⠚⠚⠐⠛ | | |
+
 Letras gregas minúsculas (anexo da 3ª edição), com o prefixo ponto 4:
 
 | Letra | Celas | OK? | Letra | Celas | OK? |
@@ -103,6 +113,7 @@ Letras gregas minúsculas (anexo da 3ª edição), com o prefixo ponto 4:
 6. **Radical R**: a 3ª edição não traz exemplo com o R de cadeia carbônica. O site escreve maiúscula + r e, quando há traço, o sinal de ligação simples (5 2). Está certo?
 7. **Isótopo metaestável** (⁹⁹ᵐTc): a norma não traz este caso. O site põe a letra m logo depois do número de massa, sem outro sinal. Está certo?
 8. **Carga em partículas** (`β⁻`, `β⁺`): a norma mostra o ponto 5 no elétron (e⁻), mas não traz o caso das letras gregas. O site usa o mesmo ponto 5. Está certo?
-9. **Elétron com número de massa e carga** (`⁰₋₁e`): a letra e tem as mesmas celas do algarismo 5, então ⠼⠚⠑ também pode ser lido como 05. É preciso um sinal ou uma cela vazia antes do e?
+9. **Elétron com número de massa e carga** (`⁰₋₁e`): a letra e tem as mesmas celas do algarismo 5, então ⠼⠚⠑ também pode ser lido como 05. É preciso um sinal ou uma cela vazia antes do e? A regra do item 10 levaria a ⠼⠚⠐⠑, mas a Grafia Química não traz este caso e o site ainda não a aplica aqui.
+10. **Ponto 5 entre número e letra de a a j**: a Grafia Química mostra o sinal em `3d⁴` (cap. 11, p. 51 e 52), e a Grafia Braille para a Língua Portuguesa traz a regra geral (§16, item c: 17a, 7ab). Por isso o site usa o ponto 5 em qualquer texto, também em `4f¹⁰` e em unidades coladas ao número, como `100g`. Em `4s²` e `3p⁶` não há sinal, porque s e p não se confundem com algarismos. Está certo em todos esses casos?
 
 Revisor(a): ____________________  Data: ___/___/______

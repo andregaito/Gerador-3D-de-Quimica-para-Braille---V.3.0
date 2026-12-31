@@ -72,6 +72,7 @@ export const BRAILLE_MAP = {
     'ι': [2, 4], 'κ': [1, 3], 'λ': [1, 2, 3], 'μ': [1, 3, 4], 'ν': [1, 3, 4, 5], 'ξ': [1, 3, 4, 6], 'ο': [1, 3, 5], 'π': [1, 2, 3, 4],
     'ρ': [1, 2, 3, 5], 'σ': [2, 3, 4], 'τ': [2, 3, 4, 5], 'υ': [1, 3, 6], 'φ': [1, 2, 4], 'χ': [1, 2, 3, 4, 6], 'ψ': [1, 3, 4, 5, 6], 'ω': [2, 4, 5, 6]
   },
+  sinalDeMinuscula: [5], // entre um número e uma letra de a a j: 3d, 17a
   chargeIndicator: [5], numberSign: [3, 4, 5, 6], plus: [2, 3, 5], minus: [3, 6],
   equals: [2, 3, 5, 6],
   // Grafia Química, cap. 7 (setas) e item 6.3 (elétron).
