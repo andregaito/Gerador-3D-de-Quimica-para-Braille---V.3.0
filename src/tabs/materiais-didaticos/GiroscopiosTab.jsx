@@ -14,7 +14,7 @@ import { useGiroscopioContexto } from '../../context/FerramentasContext';
 import { elementoPorNumero } from '../../data/elementosQuimicos';
 import { dadosDoElemento } from '../../hooks/useGiroscopio';
 import {
-  CAMADAS, MAX_ELETRONS_CAMADA, calcularMedidasGiroscopio, linhaSimbolo, PADROES_GIROSCOPIO
+  CAMADAS, MAX_ELETRONS_CAMADA, calcularMedidasGiroscopio, linhaSimbolo, PADROES_GIROSCOPIO, DIAMETRO_FURO_CHAVEIRO
 } from '../../giroscopioLayout';
 
 const mm = (n) => `${n.toFixed(1).replace('.', ',')} mm`;
@@ -22,9 +22,14 @@ const mm = (n) => `${n.toFixed(1).replace('.', ',')} mm`;
 /** Desenho de cima do giroscópio, atualizado na hora a cada mudança. */
 const EsquemaGiroscopio = ({ medidas, simbolo, massa, cor, corSobre }) => {
   const r = medidas.diametroTotal / 2 + 2;
+  const furo = medidas.furoChaveiro;
+  // Trecho do túnel que fica dentro da peça: o arco entre as duas bocas.
+  const raio = medidas.diametroTotal / 2;
+  const yBoca = furo ? (furo.y ** 2 + raio ** 2 - furo.raioCurva ** 2) / (2 * furo.y) : 0;
+  const xBoca = Math.sqrt(Math.max(raio ** 2 - yBoca ** 2, 0));
   return (
     <svg viewBox={`${-r} ${-r} ${2 * r} ${2 * r}`} className="w-full max-w-[280px] mx-auto text-slate-900" role="img"
-      aria-label={`Desenho do giroscópio visto de cima: núcleo com ${simbolo}${massa ? ` e massa ${massa}` : ''}, ${medidas.pecas.length - 1} anéis. ${medidas.pecas.filter(p => p.tipo === 'anel').map(p => `Camada ${p.camada}: ${p.eletrons} elétrons`).join('; ')}.`}>
+      aria-label={`Desenho do giroscópio visto de cima: núcleo com ${simbolo}${massa ? ` e massa ${massa}` : ''}, ${medidas.pecas.length - 1} anéis. ${medidas.pecas.filter(p => p.tipo === 'anel').map(p => `Camada ${p.camada}: ${p.eletrons} elétrons`).join('; ')}.${furo ? ' Furo de chaveiro na borda de cima.' : ''}`}>
       {medidas.pecas.map((p, k) => (
         <g key={k}>
           {p.tipo === 'nucleo'
@@ -36,10 +41,11 @@ const EsquemaGiroscopio = ({ medidas, simbolo, massa, cor, corSobre }) => {
             return <circle key={i} cx={p.raioEletrons * Math.cos(a)} cy={-p.raioEletrons * Math.sin(a)} r={medidas.diametroEletron / 2} fill="#ffffff" stroke="#0f172a" strokeWidth={0.25} />;
           })}
           {p.tipo === 'anel' && (
-            <text x={0} y={-(p.raioInterno + p.raioExterno) / 2} dy={0.9} textAnchor="middle" fontSize={2.4} fontWeight="bold" fill={corSobre}>{p.camada}</text>
+            <text x={0} y={(p.raioInterno + p.raioExterno) / 2 * (furo && k === medidas.pecas.length - 1 ? 1 : -1)} dy={0.9} textAnchor="middle" fontSize={2.4} fontWeight="bold" fill={corSobre}>{p.camada}</text>
           )}
         </g>
       ))}
+      {furo && <path d={`M ${-xBoca} ${-yBoca} A ${furo.raioCurva} ${furo.raioCurva} 0 0 0 ${xBoca} ${-yBoca}`} fill="none" stroke={corSobre} strokeOpacity={0.75} strokeWidth={2 * furo.raioTubo} />}
       <text x={0} y={massa ? -1 : 2.5} textAnchor="middle" fontSize={Math.min(7, medidas.raioNucleo * 0.6)} fontWeight="bold" fill="currentColor">{simbolo}</text>
       {massa && <text x={0} y={Math.min(6, medidas.raioNucleo * 0.5)} textAnchor="middle" fontSize={Math.min(3, medidas.raioNucleo * 0.25)} fill="currentColor">{massa}</text>}
     </svg>
@@ -218,10 +224,25 @@ const GiroscopiosTab = ({ theme, corPrincipal, setCorPrincipal, autoRotate, setA
             </div>
           </fieldset>
 
-          {/* 4. Medidas (minimizável) */}
+          {/* 4. Furo de chaveiro */}
+          <fieldset className="pt-4 border-t border-slate-200">
+            <legend className="block text-sm font-bold text-slate-700 mb-3 uppercase tracking-wide">4. Chaveiro (opcional)</legend>
+            <div className="bg-slate-50 p-4 rounded-lg border border-slate-200 shadow-sm space-y-4">
+              <label className="flex items-center gap-2 text-sm font-semibold text-slate-700 cursor-pointer">
+                <input type="checkbox" checked={config.furoChaveiro} onChange={(e) => atualizar({ furoChaveiro: e.target.checked })} className="w-5 h-5 rounded cursor-pointer flex-shrink-0" style={{ accentColor: theme.corTexto }} />
+                Adicionar furo para chaveiro
+              </label>
+              <p className="text-xs sm:text-sm text-slate-700">Um túnel curvo de {mm(DIAMETRO_FURO_CHAVEIRO)} de diâmetro na borda do último anel, acima do símbolo, com duas bocas para passar a argolinha de metal da corrente. Não atrapalha o giro.</p>
+              {medidas.furoChaveiro?.alargou && (
+                <p className="text-xs sm:text-sm text-slate-700" role="status">Para o furo caber com paredes firmes, o último anel ficou com {mm(medidas.pecas.at(-1).raioExterno - medidas.pecas.at(-1).raioInterno)} de largura.</p>
+              )}
+            </div>
+          </fieldset>
+
+          {/* 5. Medidas (minimizável) */}
           <div className="pt-4 border-t border-slate-200">
             <button type="button" onClick={() => setMostrarMedidas(!mostrarMedidas)} aria-expanded={mostrarMedidas} className="flex items-center text-sm font-semibold hover:opacity-80 transition-opacity uppercase tracking-wide mb-3" style={{ color: theme.corTexto }}>
-              <Sliders className="w-4 h-4 mr-2" /> 4. Medidas da peça {mostrarMedidas ? <ChevronUp className="w-4 h-4 ml-1" /> : <ChevronDown className="w-4 h-4 ml-1" />}
+              <Sliders className="w-4 h-4 mr-2" /> 5. Medidas da peça {mostrarMedidas ? <ChevronUp className="w-4 h-4 ml-1" /> : <ChevronDown className="w-4 h-4 ml-1" />}
             </button>
             {mostrarMedidas && (
               <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 bg-slate-50 p-4 rounded-lg border border-slate-200 shadow-sm animate-fadeIn">

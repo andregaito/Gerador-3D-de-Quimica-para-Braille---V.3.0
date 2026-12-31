@@ -14,6 +14,19 @@ Categorias usadas em cada versão:
 - **Removido**: algo que saiu do site ou do código.
 - **Manutenção**: organização interna do código, sem efeito visível.
 
+## [4.9.0] - 2026-12-31
+
+Giroscópio Atômico: peça mais fina e furo para chaveiro.
+
+### Adicionado
+- **Furo para chaveiro (opcional)**: um toro subtraído da borda do último anel, acima do símbolo. Fica um túnel curvo de 2,5 mm de diâmetro com duas bocas, para passar a argolinha de metal da corrente, sem nada saliente. Com o furo, o último anel passa a ter pelo menos 5,5 mm de largura (o padrão é 4 mm), para sobrar parede em volta do túnel. Vale para o STL e o 3MF colorido.
+
+### Alterado
+- **Espessura padrão de 5 mm; era 7 mm.** A folga entre os anéis e a folga dos pinos continuam as mesmas. Em peças com menos de 7 mm, a parede em volta do furo do pino fica mais fina (até 0,6 mm), para o pino entrar mais fundo e continuar segurando os anéis. Com 7 mm ou mais, a peça sai como antes.
+
+### Corrigido
+- A barra de espessura ia até 5 mm, mas abaixo de 5,2 mm a página recusava a peça.
+
 ## [4.8.2] - 2026-12-31
 
 Braille da distribuição eletrônica corrigido.

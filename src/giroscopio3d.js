@@ -85,6 +85,15 @@ function cupula(raio, pino = null) {
   return extrudeRotate({ segments: 20 }, geom2.fromPoints(pontos));
 }
 
+/** Toro deitado do furo de chaveiro, à meia altura, para subtrair do último anel. */
+function toroChaveiro({ raioCurva, raioTubo, y }) {
+  const secao = Array.from({ length: 24 }, (_, i) => {
+    const t = (2 * Math.PI * i) / 24;
+    return [raioCurva + raioTubo * Math.cos(t), raioTubo * Math.sin(t)];
+  });
+  return translate([0, y, 0], extrudeRotate({ segments: 64 }, geom2.fromPoints(secao)));
+}
+
 /** Junta sólidos que não se tocam numa malha só, sem cálculo de união. */
 const juntar = (solidos) => geom3.create(solidos.flatMap(s => geom3.toPolygons(s)));
 
@@ -122,13 +131,18 @@ export function geradorGiroscopioJSCAD(params = {}) {
     corpos[k - 1] = subtract(corpos[k - 1], ...furos);
   }
 
+  if (m.furoChaveiro) {
+    const ultimo = corpos.length - 1;
+    corpos[ultimo] = subtract(corpos[ultimo], toroChaveiro(m.furoChaveiro));
+  }
+
   // Peça colorida: o corpo é a peça sem as bolinhas e sem o texto.
   const corposLisos = [...corpos];
   const eletronsColoridos = [];
   // Material entre a face de cima e o furo do pino, para um detalhe que chega
-  // até o raio `alcance` da peça k (a de fora não tem furo).
+  // até o raio `alcance` da peça k (a de fora só tem o de chaveiro).
   const materialAcimaDoFuro = (k, alcance) => {
-    if (k === pecas.length - 1) return meia;
+    if (k === pecas.length - 1) return m.furoChaveiro ? meia - m.furoChaveiro.raioTubo : meia;
     const pontaFuro = pecas[k].raioExterno - profundidadePino - folgaFuro;
     return alcance <= pontaFuro ? meia : meia - PONTA_PINO - (alcance - pontaFuro);
   };

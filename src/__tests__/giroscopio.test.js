@@ -2,7 +2,7 @@ import { describe, expect, test } from 'vitest';
 import { booleans, measurements, primitives, transforms } from '@jscad/modeling';
 
 const { cylinder } = primitives;
-const { translate } = transforms;
+const { rotateX, translate } = transforms;
 import { ELEMENTOS, elementoPorNumero } from '../data/elementosQuimicos';
 import {
   calcularMedidasGiroscopio, formatarMassa, linhaSimbolo, normalizarCamadas, posicionarTextoNucleo,
@@ -92,6 +92,30 @@ describe('Medidas do giroscópio', () => {
     });
   });
 
+  test('5 mm de padrão: o pino ainda entra mais que o dobro da folga; com 7 mm ele não muda', () => {
+    const h = { numCamadas: 1, camadas: [1] };
+    const fino = calcularMedidasGiroscopio(h);
+    expect(fino.espessura).toBe(5);
+    expect(fino.profundidadePino).toBeGreaterThan(2 * fino.folga);
+    expect(calcularMedidasGiroscopio({ ...h, espessura: 7 }).profundidadePino).toBeCloseTo(1.705, 3);
+  });
+
+  test('furo de chaveiro: desligado por padrão; ligado, sobra parede nos dois lados do túnel', () => {
+    const h = { numCamadas: 1, camadas: [1] };
+    expect(calcularMedidasGiroscopio(h).furoChaveiro).toBeNull();
+    for (const larguraAnel of [3, 4, 8]) {
+      const { furoChaveiro: f, pecas } = calcularMedidasGiroscopio({ ...h, larguraAnel, furoChaveiro: true });
+      const { raioInterno, raioExterno } = pecas.at(-1);
+      const maisFundo = f.y - f.raioCurva; // centro do túnel no ponto mais perto do núcleo
+      expect(2 * f.raioTubo).toBe(2.5);
+      expect(maisFundo - f.raioTubo - raioInterno).toBeGreaterThanOrEqual(1.2 - 1e-9);
+      expect(raioExterno - (maisFundo + f.raioTubo)).toBeCloseTo(1.8, 9);
+    }
+    // Só o último anel alarga.
+    const ne = calcularMedidasGiroscopio({ numCamadas: 2, camadas: [2, 8], furoChaveiro: true });
+    expect(ne.pecas.slice(1).map(p => +(p.raioExterno - p.raioInterno).toFixed(3))).toEqual([4, 5.5]);
+  });
+
   test('sem nenhum elétron, avisa em vez de gerar', () => {
     const m = calcularMedidasGiroscopio({ numCamadas: 2, camadas: [0, 0] });
     expect(m.erros.length).toBeGreaterThan(0);
@@ -126,6 +150,16 @@ describe('Malha 3D do giroscópio', () => {
       const regiao = translate([0, 0, medidas.espessura / 2], cylinder({ radius: dentro.raioExterno, height: medidas.espessura, segments: 64 }));
       expect(volume(booleans.intersect(pecas[k], regiao))).toBeGreaterThan(1);
     }
+  }, 60000);
+
+  test('na espessura padrão, o núcleo dá a volta sem encostar, e os pinos não o deixam cair', () => {
+    const { pecas: [nucleo, anel], medidas } = geradorGiroscopioJSCAD({ numCamadas: 1, camadas: [1], furoChaveiro: true, espessuraTexto: 0 });
+    const h = medidas.espessura / 2;
+    for (const graus of [30, 60, 90]) {
+      const girado = translate([0, 0, h], rotateX(graus * Math.PI / 180, translate([0, 0, -h], nucleo)));
+      expect(volume(booleans.intersect(anel, girado)), `${graus}°`).toBeLessThan(0.01);
+    }
+    expect(volume(booleans.intersect(anel, translate([0, 0, -1], nucleo)))).toBeGreaterThan(0.1);
   }, 60000);
 
   test('medidas impossíveis geram erro amigável', () => {
