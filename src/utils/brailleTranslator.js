@@ -16,6 +16,7 @@ const U = (dots) => getU(dots);
 const CAPS = U(BRAILLE_MAP.uppercaseIndicator);
 const NUM = U(BRAILLE_MAP.numberSign);
 const CARGA = U(BRAILLE_MAP.chargeIndicator);
+const MINUSCULA = U(BRAILLE_MAP.sinalDeMinuscula);
 const MAIS = U(BRAILLE_MAP.plus);
 const MENOS = U(BRAILLE_MAP.minus);
 const IGUAL = U(BRAILLE_MAP.equals);
@@ -237,6 +238,8 @@ function lerTexto(cs, contexto) {
       if (cs[i + 1] === CARGA && cs[i + 2] === U([2]) && cs[i + 3] === CAPS) { out += '-'; i += 2; } // ligação simples
       continue;
     }
+    // Ponto 5 entre um número e uma letra de a a j (3d, 17a): só avisa que a cela é letra.
+    if (c === MINUSCULA && REVERSE_UPPER_NUM_MAP[cs[i + 1]] && /[\d₀-₉⁰¹²³⁴⁵⁶⁷⁸⁹½⅓⅔¼¾]$/.test(out)) continue;
     const vertical = SETAS_VERTICAIS.find(([par]) => casaPar(cs, i, par));
     if (vertical) { out += vertical[1]; i++; continue; }
     if (GREGAS[c + cs[i + 1]]) { out += GREGAS[c + cs[i + 1]]; i++; continue; }
