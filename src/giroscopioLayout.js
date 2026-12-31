@@ -27,16 +27,19 @@ export const PADROES_GIROSCOPIO = {
   diametroEletron: 2.4,    // Diâmetro da bolinha de cada elétron (mm)
   tamanhoSimbolo: 7.0,     // Altura da maiúscula do símbolo (mm)
   tamanhoMassa: 2.8,       // Altura dos algarismos da massa atômica (mm)
-  espessuraTexto: 0.8,     // Altura do relevo do texto (mm)
-  diametroFuroArgola: 5.0  // Furo da argola de chaveiro, quando ligada (mm)
+  espessuraTexto: 0.8      // Altura do relevo do texto (mm)
 };
 
 export const FOLGA_PINO = 0.35;      // Folga entre o pino cônico e o furo (mm, medida na perpendicular)
 export const PONTA_PINO = 0.3;       // Raio da ponta achatada do pino (mm)
 export const PAREDE_PINO = 1.0;      // Material mínimo acima e abaixo do furo do pino, em peças de 7 mm ou mais (mm)
 export const PAREDE_PINO_FINA = 0.6; // O mesmo, em peças de até 5 mm (3 camadas de 0,2 mm)
-export const ESPESSURA_ARGOLA = 2.5; // Espessura do toro da argola de chaveiro (mm)
-export const VAO_ARGOLA = 0.3;       // Distância entre o anel de fora e o furo da argola (mm)
+// Furo de chaveiro: um toro subtraído da borda do último anel. Vira um túnel
+// curvo com duas bocas, por onde passa a argolinha de metal da corrente.
+export const DIAMETRO_FURO_CHAVEIRO = 2.5; // Diâmetro do túnel (mm)
+export const RAIO_CURVA_CHAVEIRO = 4.0;    // Do centro do toro ao centro do túnel (mm)
+export const BORDA_CHAVEIRO = 1.8;         // Material entre o túnel e a borda de fora, onde a argola puxa (mm)
+export const PAREDE_CHAVEIRO = 1.2;        // Material mínimo entre o túnel e a face de dentro do anel (mm)
 export const MARGEM_TEXTO = 1.0;     // Distância mínima do texto até a borda do núcleo (mm)
 
 // Peça fina: a parede do furo cede espaço para o pino entrar mais fundo e
@@ -120,6 +123,24 @@ export function calcularMedidasGiroscopio(params = {}) {
     pecas.push({ tipo: 'anel', camada: CAMADAS[i], eletrons: n, raioInterno, raioExterno: raioInterno + larguraAnel });
   });
 
+  // Com o furo de chaveiro, o último anel alarga o necessário para o túnel caber.
+  let furoChaveiro = null;
+  if (params.furoChaveiro && pecas.length > 1) {
+    const ultimo = pecas[pecas.length - 1];
+    const larguraMinima = PAREDE_CHAVEIRO + DIAMETRO_FURO_CHAVEIRO + BORDA_CHAVEIRO;
+    ultimo.raioExterno = ultimo.raioInterno + Math.max(larguraAnel, larguraMinima);
+    furoChaveiro = {
+      raioTubo: DIAMETRO_FURO_CHAVEIRO / 2,
+      raioCurva: RAIO_CURVA_CHAVEIRO,
+      // Centro do toro, no alto da peça (+Y) e à meia altura.
+      y: ultimo.raioExterno - BORDA_CHAVEIRO - DIAMETRO_FURO_CHAVEIRO / 2 + RAIO_CURVA_CHAVEIRO,
+      alargou: larguraAnel < larguraMinima
+    };
+    if (meia - furoChaveiro.raioTubo < 1) {
+      erros.push(`A espessura de ${espessura} mm é fina demais para o furo de chaveiro. Use pelo menos ${(DIAMETRO_FURO_CHAVEIRO + 2).toFixed(1)} mm.`);
+    }
+  }
+
   if (pecas.length === 1) erros.push('Coloque pelo menos 1 elétron em alguma camada para gerar o giroscópio.');
 
   // Raio da face de cima (e de baixo) de cada peça: a esfera corta o topo.
@@ -174,21 +195,6 @@ export function calcularMedidasGiroscopio(params = {}) {
   const raioTexto = Math.max(Math.min(nucleo.topoExterno - MARGEM_TEXTO, limiteGiro - MARGEM_TEXTO), 0);
 
   const ultima = pecas[pecas.length - 1];
-  const diametroTotal = 2 * ultima.raioExterno;
-
-  // Argola de chaveiro: um toro deitado, fundido por fora no último anel, no
-  // alto da peça (+Y). O furo fica inteiro do lado de fora do anel.
-  let argola = null;
-  if (params.argola) {
-    const diametroFuro = Math.max(num(params.diametroFuroArgola, P.diametroFuroArgola), 1);
-    argola = {
-      diametroFuro,
-      espessura: ESPESSURA_ARGOLA,
-      raioTubo: ESPESSURA_ARGOLA / 2,
-      raioCentral: (diametroFuro + ESPESSURA_ARGOLA) / 2, // do centro do furo ao centro do tubo
-      y: ultima.raioExterno + VAO_ARGOLA + diametroFuro / 2
-    };
-  }
   return {
     pecas,
     eletrons,
@@ -196,10 +202,8 @@ export function calcularMedidasGiroscopio(params = {}) {
     raioNucleo, larguraAnel, folga, espessura, diametroEletron,
     profundidadePino, folgaFuro,
     raioTexto,
-    diametroTotal,
-    argola,
-    // Da borda de baixo até a ponta da argola (ou o diâmetro, sem argola).
-    comprimentoTotal: argola ? ultima.raioExterno + argola.y + argola.raioCentral + argola.raioTubo : diametroTotal,
+    furoChaveiro,
+    diametroTotal: 2 * ultima.raioExterno,
     erros
   };
 }

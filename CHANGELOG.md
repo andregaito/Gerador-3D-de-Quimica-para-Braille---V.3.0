@@ -16,10 +16,10 @@ Categorias usadas em cada versão:
 
 ## [4.9.0] - 2026-12-31
 
-Giroscópio Atômico: peça mais fina e argola de chaveiro.
+Giroscópio Atômico: peça mais fina e furo para chaveiro.
 
 ### Adicionado
-- **Argola de chaveiro (opcional)**: um aro redondo (toro) de 2,5 mm de espessura, preso por fora no último anel, acima do símbolo. O furo tem 5 mm e pode ir de 3 a 10 mm. A argola sai junto com a peça, sem suporte, no STL e no 3MF colorido.
+- **Furo para chaveiro (opcional)**: um toro subtraído da borda do último anel, acima do símbolo. Fica um túnel curvo de 2,5 mm de diâmetro com duas bocas, para passar a argolinha de metal da corrente, sem nada saliente. Com o furo, o último anel passa a ter pelo menos 5,5 mm de largura (o padrão é 4 mm), para sobrar parede em volta do túnel. Vale para o STL e o 3MF colorido.
 
 ### Alterado
 - **Espessura padrão de 5 mm; era 7 mm.** A folga entre os anéis e a folga dos pinos continuam as mesmas. Em peças com menos de 7 mm, a parede em volta do furo do pino fica mais fina (até 0,6 mm), para o pino entrar mais fundo e continuar segurando os anéis. Com 7 mm ou mais, a peça sai como antes.

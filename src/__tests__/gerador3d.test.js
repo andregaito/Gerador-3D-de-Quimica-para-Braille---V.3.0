@@ -259,14 +259,20 @@ describe('giroscópio colorido (3MF)', () => {
     r.partes.forEach(p => expect(arestasAbertas(p), p.nome).toBe(0));
   }, 60000);
 
-  test('argola de chaveiro: faz parte do corpo, com a malha fechada nas duas versões', async () => {
-    const sem = await gerar({});
-    const com = await gerar({ argola: true });
+  test('furo de chaveiro: corta o corpo, com a malha fechada nas duas versões', async () => {
+    const sem = await gerar({ numCamadas: 1, camadas: [2], larguraAnel: 5.5 });
+    const com = await gerar({ numCamadas: 1, camadas: [2], larguraAnel: 5.5, furoChaveiro: true });
     expect(com.partes.map(p => p.nome)).toEqual(sem.partes.map(p => p.nome));
     com.partes.forEach(p => expect(arestasAbertas(p), p.nome).toBe(0));
-    expect(arestasAbertas(lerStl(com.stl))).toBe(0);
-    expect(com.medidas.y - sem.medidas.y).toBeCloseTo(0.3 + 5 + 2.5, 1); // vão + furo + espessura do toro
-    expect(com.medidas.z).toBeCloseTo(sem.medidas.z, 3);
+    const malha = lerStl(com.stl);
+    expect(arestasAbertas(malha)).toBe(0);
+    expect(com.medidas).toEqual(sem.medidas); // nada sai para fora da peça
+    // Túnel de 2,5 mm de diâmetro com cerca de 11 mm de comprimento.
+    const cortado = lerStl(sem.stl).volume - malha.volume;
+    expect(cortado).toBeGreaterThan(45);
+    expect(cortado).toBeLessThan(62);
+    // As bolinhas do anel furado não descem até o túnel (que vai até 3,75 mm).
+    expect(alturasZ(parteDe(com, 'Elétrons'))[0]).toBeGreaterThanOrEqual(3.75);
   }, 60000);
 
   test('sem relevo no texto, só os elétrons ficam na segunda cor', async () => {

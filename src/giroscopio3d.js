@@ -85,19 +85,13 @@ function cupula(raio, pino = null) {
   return extrudeRotate({ segments: 20 }, geom2.fromPoints(pontos));
 }
 
-/**
- * Argola de chaveiro: toro deitado com a base em z = 0. Embaixo, o círculo do
- * tubo desce reto a 45° até uma faixa plana, para grudar na mesa e imprimir
- * sem suporte, sem mudar a altura nem a largura.
- */
-function argolaChaveiro({ raioCentral, raioTubo, y }) {
-  const base = raioTubo * Math.tan(Math.PI / 8);
-  const pontos = [[raioCentral - base, 0], [raioCentral + base, 0]];
-  for (let i = 0; i <= 18; i++) {
-    const t = -Math.PI / 4 + (1.5 * Math.PI * i) / 18;
-    pontos.push([raioCentral + raioTubo * Math.cos(t), raioTubo + raioTubo * Math.sin(t)]);
-  }
-  return translate([0, y, 0], extrudeRotate({ segments: 64 }, geom2.fromPoints(pontos)));
+/** Toro deitado do furo de chaveiro, à meia altura, para subtrair do último anel. */
+function toroChaveiro({ raioCurva, raioTubo, y }) {
+  const secao = Array.from({ length: 24 }, (_, i) => {
+    const t = (2 * Math.PI * i) / 24;
+    return [raioCurva + raioTubo * Math.cos(t), raioTubo * Math.sin(t)];
+  });
+  return translate([0, y, 0], extrudeRotate({ segments: 64 }, geom2.fromPoints(secao)));
 }
 
 /** Junta sólidos que não se tocam numa malha só, sem cálculo de união. */
@@ -137,18 +131,18 @@ export function geradorGiroscopioJSCAD(params = {}) {
     corpos[k - 1] = subtract(corpos[k - 1], ...furos);
   }
 
-  if (m.argola) {
+  if (m.furoChaveiro) {
     const ultimo = corpos.length - 1;
-    corpos[ultimo] = union(corpos[ultimo], translate([0, 0, -meia], argolaChaveiro(m.argola)));
+    corpos[ultimo] = subtract(corpos[ultimo], toroChaveiro(m.furoChaveiro));
   }
 
   // Peça colorida: o corpo é a peça sem as bolinhas e sem o texto.
   const corposLisos = [...corpos];
   const eletronsColoridos = [];
   // Material entre a face de cima e o furo do pino, para um detalhe que chega
-  // até o raio `alcance` da peça k (a de fora não tem furo).
+  // até o raio `alcance` da peça k (a de fora só tem o de chaveiro).
   const materialAcimaDoFuro = (k, alcance) => {
-    if (k === pecas.length - 1) return meia;
+    if (k === pecas.length - 1) return m.furoChaveiro ? meia - m.furoChaveiro.raioTubo : meia;
     const pontaFuro = pecas[k].raioExterno - profundidadePino - folgaFuro;
     return alcance <= pontaFuro ? meia : meia - PONTA_PINO - (alcance - pontaFuro);
   };

@@ -100,13 +100,20 @@ describe('Medidas do giroscópio', () => {
     expect(calcularMedidasGiroscopio({ ...h, espessura: 7 }).profundidadePino).toBeCloseTo(1.705, 3);
   });
 
-  test('argola: desligada por padrão; ligada, o furo fica fora do anel', () => {
+  test('furo de chaveiro: desligado por padrão; ligado, sobra parede nos dois lados do túnel', () => {
     const h = { numCamadas: 1, camadas: [1] };
-    expect(calcularMedidasGiroscopio(h).argola).toBeNull();
-    const m = calcularMedidasGiroscopio({ ...h, argola: true });
-    expect(m.argola.espessura).toBe(2.5);
-    expect(m.argola.y - m.argola.diametroFuro / 2).toBeGreaterThan(m.diametroTotal / 2);
-    expect(m.comprimentoTotal).toBeCloseTo(m.diametroTotal + 7.8, 5);
+    expect(calcularMedidasGiroscopio(h).furoChaveiro).toBeNull();
+    for (const larguraAnel of [3, 4, 8]) {
+      const { furoChaveiro: f, pecas } = calcularMedidasGiroscopio({ ...h, larguraAnel, furoChaveiro: true });
+      const { raioInterno, raioExterno } = pecas.at(-1);
+      const maisFundo = f.y - f.raioCurva; // centro do túnel no ponto mais perto do núcleo
+      expect(2 * f.raioTubo).toBe(2.5);
+      expect(maisFundo - f.raioTubo - raioInterno).toBeGreaterThanOrEqual(1.2 - 1e-9);
+      expect(raioExterno - (maisFundo + f.raioTubo)).toBeCloseTo(1.8, 9);
+    }
+    // Só o último anel alarga.
+    const ne = calcularMedidasGiroscopio({ numCamadas: 2, camadas: [2, 8], furoChaveiro: true });
+    expect(ne.pecas.slice(1).map(p => +(p.raioExterno - p.raioInterno).toFixed(3))).toEqual([4, 5.5]);
   });
 
   test('sem nenhum elétron, avisa em vez de gerar', () => {
@@ -146,7 +153,7 @@ describe('Malha 3D do giroscópio', () => {
   }, 60000);
 
   test('na espessura padrão, o núcleo dá a volta sem encostar, e os pinos não o deixam cair', () => {
-    const { pecas: [nucleo, anel], medidas } = geradorGiroscopioJSCAD({ numCamadas: 1, camadas: [1], argola: true, espessuraTexto: 0 });
+    const { pecas: [nucleo, anel], medidas } = geradorGiroscopioJSCAD({ numCamadas: 1, camadas: [1], furoChaveiro: true, espessuraTexto: 0 });
     const h = medidas.espessura / 2;
     for (const graus of [30, 60, 90]) {
       const girado = translate([0, 0, h], rotateX(graus * Math.PI / 180, translate([0, 0, -h], nucleo)));

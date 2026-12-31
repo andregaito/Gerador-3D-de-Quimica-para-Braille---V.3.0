@@ -27,7 +27,7 @@ export const useGiroscopio = (corPrincipal, modoRGB) => {
   const [config, setConfig] = useState(() => ({
     ...PADROES_GIROSCOPIO,
     ...dadosDoElemento(1),
-    argola: false,
+    furoChaveiro: false,
     casasMassa: 'todas',
     separadorMassa: '.',
     posicaoNumero: 'sobrescrito',
