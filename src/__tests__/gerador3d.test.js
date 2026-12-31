@@ -25,6 +25,25 @@ import { parseBraille, quebrarLinhas } from '../utils/brailleParser';
 import { geradorGiroscopioJSCAD } from '../giroscopio3d';
 import { PADROES_BLOCO_IONICO } from '../blocoIonicoLayout';
 
+// Lê o STL como o fatiador: vértices iguais viram o mesmo ponto.
+const lerStl = (stl) => {
+  const v = new DataView(stl); const ids = new Map(); const pontos = []; const indices = [];
+  for (let t = 0; t < v.getUint32(80, true); t++) {
+    for (let k = 0; k < 3; k++) {
+      const p = [0, 4, 8].map(e => v.getFloat32(96 + t * 50 + k * 12 + e, true));
+      const chave = p.join(' ');
+      if (!ids.has(chave)) { ids.set(chave, ids.size); pontos.push(p); }
+      indices.push(ids.get(chave));
+    }
+  }
+  const volume = indices.reduce((s, _, i) => {
+    if (i % 3) return s;
+    const [a, b, c] = [0, 1, 2].map(k => pontos[indices[i + k]]);
+    return s + (a[0] * (b[1] * c[2] - b[2] * c[1]) - a[1] * (b[0] * c[2] - b[2] * c[0]) + a[2] * (b[0] * c[1] - b[1] * c[0])) / 6;
+  }, 0);
+  return { indices, volume };
+};
+
 // Núcleo da geração 3D (o mesmo que roda no Web Worker).
 
 describe('executarGeracao', () => {
@@ -165,24 +184,6 @@ describe('peça colorida (3MF)', () => {
 });
 
 describe('malha do Monocor STL', () => {
-  // Lê o STL como o fatiador: vértices iguais viram o mesmo ponto.
-  const lerStl = (stl) => {
-    const v = new DataView(stl); const ids = new Map(); const pontos = []; const indices = [];
-    for (let t = 0; t < v.getUint32(80, true); t++) {
-      for (let k = 0; k < 3; k++) {
-        const p = [0, 4, 8].map(e => v.getFloat32(96 + t * 50 + k * 12 + e, true));
-        const chave = p.join(' ');
-        if (!ids.has(chave)) { ids.set(chave, ids.size); pontos.push(p); }
-        indices.push(ids.get(chave));
-      }
-    }
-    const volume = indices.reduce((s, _, i) => {
-      if (i % 3) return s;
-      const [a, b, c] = [0, 1, 2].map(k => pontos[indices[i + k]]);
-      return s + (a[0] * (b[1] * c[2] - b[2] * c[1]) - a[1] * (b[0] * c[2] - b[2] * c[0]) + a[2] * (b[0] * c[1] - b[1] * c[0])) / 6;
-    }, 0);
-    return { indices, volume };
-  };
   const verso = { ativo: true, espessura: -0.6, tamanho: 6.3, texto: 'H₂O', quebrarLinhas: true };
   const braille = (config3D, extra) => ['braille', { celas: parseBraille('H2O'), config3D, textoVerso: { ...verso, ...extra } }];
   const ionico = (ion) => ['ionico', { ionConfig: { ...PADROES_BLOCO_IONICO, formula: 'Ca²⁺', incluirBraille: true, ...ion }, celasBraille: parseBraille('Ca2+') }];
@@ -228,19 +229,20 @@ describe('giroscópio colorido (3MF)', () => {
   const neonio = { simbolo: 'Ne', numeroAtomico: '10', massa: '20.1797', numCamadas: 2, camadas: [2, 8] };
   const gerar = (config) => executarGeracao('giroscopio', { config: { ...neonio, ...config } });
 
-  test('corpo, texto do núcleo e elétrons separados, fechados e presos 1,5 mm no corpo', async () => {
+  test('corpo, texto do núcleo e elétrons separados, fechados e presos no corpo', async () => {
     const r = await gerar({});
     expect(r.partes.map(p => [p.nome, p.detalhe])).toEqual([['Corpo', false], ['Texto do núcleo', true], ['Elétrons', true]]);
     r.partes.forEach(p => expect(arestasAbertas(p), p.nome).toBe(0));
-    // Espessura 7 mm; texto com 0,8 mm de relevo; bolinha com 1,2 mm de raio.
+    // Espessura 5 mm; texto com 0,8 mm de relevo; bolinha com 1,2 mm de raio.
     const [baixoCorpo, topoCorpo] = alturasZ(parteDe(r, 'Corpo'));
-    expect([baixoCorpo, topoCorpo].map(n => +n.toFixed(3))).toEqual([0, 7]);
+    expect([baixoCorpo, topoCorpo].map(n => +n.toFixed(3))).toEqual([0, 5]);
     const [baixoTexto, topoTexto] = alturasZ(parteDe(r, 'Texto do núcleo'));
-    expect(baixoTexto).toBeCloseTo(5.5, 3);
-    expect(topoTexto).toBeCloseTo(7.8, 3);
+    // O texto entra um pouco menos que 1,5 mm: embaixo dele passa o furo do pino.
+    expect(baixoTexto).toBeCloseTo(3.7, 1);
+    expect(topoTexto).toBeCloseTo(5.8, 3);
     const [baixoEletrons, topoEletrons] = alturasZ(parteDe(r, 'Elétrons'));
-    expect(baixoEletrons).toBeCloseTo(5.5, 3);
-    expect(topoEletrons).toBeCloseTo(8.2, 3);
+    expect(baixoEletrons).toBeCloseTo(3.5, 3);
+    expect(topoEletrons).toBeCloseTo(6.2, 3);
   }, 60000);
 
   test('peça fina: a segunda cor não chega ao furo do pino', async () => {
@@ -255,6 +257,16 @@ describe('giroscópio colorido (3MF)', () => {
     expect(measurements.measureVolume(pinos)).toBeGreaterThan(1);
     expect(measurements.measureVolume(dentro)).toBeCloseTo(measurements.measureVolume(pinos), 1);
     r.partes.forEach(p => expect(arestasAbertas(p), p.nome).toBe(0));
+  }, 60000);
+
+  test('argola de chaveiro: faz parte do corpo, com a malha fechada nas duas versões', async () => {
+    const sem = await gerar({});
+    const com = await gerar({ argola: true });
+    expect(com.partes.map(p => p.nome)).toEqual(sem.partes.map(p => p.nome));
+    com.partes.forEach(p => expect(arestasAbertas(p), p.nome).toBe(0));
+    expect(arestasAbertas(lerStl(com.stl))).toBe(0);
+    expect(com.medidas.y - sem.medidas.y).toBeCloseTo(0.3 + 5 + 2.5, 1); // vão + furo + espessura do toro
+    expect(com.medidas.z).toBeCloseTo(sem.medidas.z, 3);
   }, 60000);
 
   test('sem relevo no texto, só os elétrons ficam na segunda cor', async () => {

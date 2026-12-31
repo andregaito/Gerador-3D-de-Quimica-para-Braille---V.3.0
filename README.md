@@ -39,7 +39,7 @@ Também fazem parte da equipe Fernanda das Neves Costa (coordenação institucio
 | [Gerador de Moléculas](https://quimicaaoalcancedasmaos.com.br/moleculas) | Editor 3D para montar moléculas, ver orbitais, potencial eletrostático, vibrações e simetria, com 315 moléculas prontas, cada uma com o contexto dela (histórico, medicinal, agrícola e outros), e baixar a peça em uma cor ou colorida |
 | [Blocos Iônicos](https://quimicaaoalcancedasmaos.com.br/ionicos) | Blocos de encaixe para ensinar ligação iônica, valência e balanceamento |
 | [Dados Radioativos](https://quimicaaoalcancedasmaos.com.br/dados-radioativos) | Jogo de dados para ensinar decaimento radioativo e meia-vida |
-| [Giroscópios Atômicos](https://quimicaaoalcancedasmaos.com.br/giroscopios) | Modelo atômico com anéis, impresso já montado |
+| [Giroscópios Atômicos](https://quimicaaoalcancedasmaos.com.br/giroscopios) | Modelo atômico com anéis, impresso já montado, com argola de chaveiro opcional |
 | [Réguas Químicas](https://quimicaaoalcancedasmaos.com.br/reguas) | Réguas com escala e recortes de vidrarias e moléculas |
 
 Os arquivos são gratuitos, para impressoras de uma cor ou multicoloridas.

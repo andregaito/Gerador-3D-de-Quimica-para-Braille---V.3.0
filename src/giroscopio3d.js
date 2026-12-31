@@ -85,6 +85,21 @@ function cupula(raio, pino = null) {
   return extrudeRotate({ segments: 20 }, geom2.fromPoints(pontos));
 }
 
+/**
+ * Argola de chaveiro: toro deitado com a base em z = 0. Embaixo, o círculo do
+ * tubo desce reto a 45° até uma faixa plana, para grudar na mesa e imprimir
+ * sem suporte, sem mudar a altura nem a largura.
+ */
+function argolaChaveiro({ raioCentral, raioTubo, y }) {
+  const base = raioTubo * Math.tan(Math.PI / 8);
+  const pontos = [[raioCentral - base, 0], [raioCentral + base, 0]];
+  for (let i = 0; i <= 18; i++) {
+    const t = -Math.PI / 4 + (1.5 * Math.PI * i) / 18;
+    pontos.push([raioCentral + raioTubo * Math.cos(t), raioTubo + raioTubo * Math.sin(t)]);
+  }
+  return translate([0, y, 0], extrudeRotate({ segments: 64 }, geom2.fromPoints(pontos)));
+}
+
 /** Junta sólidos que não se tocam numa malha só, sem cálculo de união. */
 const juntar = (solidos) => geom3.create(solidos.flatMap(s => geom3.toPolygons(s)));
 
@@ -120,6 +135,11 @@ export function geradorGiroscopioJSCAD(params = {}) {
     const furos = angulos.map(a => coneRadial(xPonta - folgaFuro, dentro.raioExterno + 0.5, a));
     corpos[k] = union(corpos[k], ...pinos);
     corpos[k - 1] = subtract(corpos[k - 1], ...furos);
+  }
+
+  if (m.argola) {
+    const ultimo = corpos.length - 1;
+    corpos[ultimo] = union(corpos[ultimo], translate([0, 0, -meia], argolaChaveiro(m.argola)));
   }
 
   // Peça colorida: o corpo é a peça sem as bolinhas e sem o texto.

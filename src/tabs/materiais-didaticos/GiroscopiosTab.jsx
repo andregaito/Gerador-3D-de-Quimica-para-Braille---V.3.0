@@ -14,7 +14,7 @@ import { useGiroscopioContexto } from '../../context/FerramentasContext';
 import { elementoPorNumero } from '../../data/elementosQuimicos';
 import { dadosDoElemento } from '../../hooks/useGiroscopio';
 import {
-  CAMADAS, MAX_ELETRONS_CAMADA, calcularMedidasGiroscopio, linhaSimbolo, PADROES_GIROSCOPIO
+  CAMADAS, MAX_ELETRONS_CAMADA, calcularMedidasGiroscopio, linhaSimbolo, PADROES_GIROSCOPIO, ESPESSURA_ARGOLA
 } from '../../giroscopioLayout';
 
 const mm = (n) => `${n.toFixed(1).replace('.', ',')} mm`;
@@ -22,9 +22,12 @@ const mm = (n) => `${n.toFixed(1).replace('.', ',')} mm`;
 /** Desenho de cima do giroscópio, atualizado na hora a cada mudança. */
 const EsquemaGiroscopio = ({ medidas, simbolo, massa, cor, corSobre }) => {
   const r = medidas.diametroTotal / 2 + 2;
+  const { argola } = medidas;
+  const topo = r + (medidas.comprimentoTotal - medidas.diametroTotal); // a argola fica para fora, em cima
   return (
-    <svg viewBox={`${-r} ${-r} ${2 * r} ${2 * r}`} className="w-full max-w-[280px] mx-auto text-slate-900" role="img"
-      aria-label={`Desenho do giroscópio visto de cima: núcleo com ${simbolo}${massa ? ` e massa ${massa}` : ''}, ${medidas.pecas.length - 1} anéis. ${medidas.pecas.filter(p => p.tipo === 'anel').map(p => `Camada ${p.camada}: ${p.eletrons} elétrons`).join('; ')}.`}>
+    <svg viewBox={`${-r} ${-topo} ${2 * r} ${r + topo}`} className="w-full max-w-[280px] mx-auto text-slate-900" role="img"
+      aria-label={`Desenho do giroscópio visto de cima: núcleo com ${simbolo}${massa ? ` e massa ${massa}` : ''}, ${medidas.pecas.length - 1} anéis. ${medidas.pecas.filter(p => p.tipo === 'anel').map(p => `Camada ${p.camada}: ${p.eletrons} elétrons`).join('; ')}.${argola ? ' Argola de chaveiro em cima.' : ''}`}>
+      {argola && <circle cy={-argola.y} r={argola.raioCentral} fill="none" stroke={cor} strokeOpacity={0.85} strokeWidth={argola.espessura} />}
       {medidas.pecas.map((p, k) => (
         <g key={k}>
           {p.tipo === 'nucleo'
@@ -188,7 +191,7 @@ const GiroscopiosTab = ({ theme, corPrincipal, setCorPrincipal, autoRotate, setA
               <p className="text-xs font-bold text-slate-600 uppercase mb-2 text-center">Vista de cima (atualiza na hora)</p>
               <EsquemaGiroscopio medidas={medidas} simbolo={simboloTela} massa={config.massa} cor={theme.corTexto} corSobre={theme.fundoCaixa} />
               <p className="text-xs text-slate-600 mt-2 text-center font-mono">{medidas.pecas.filter(p => p.tipo === 'anel').map(p => `${p.camada}${p.eletrons}`).join(' · ') || '—'}</p>
-              <p className="text-xs text-slate-600 text-center">Diâmetro: <strong>{mm(medidas.diametroTotal)}</strong></p>
+              <p className="text-xs text-slate-600 text-center">Diâmetro: <strong>{mm(medidas.diametroTotal)}</strong>{medidas.argola && <> · com a argola: <strong>{mm(medidas.comprimentoTotal)}</strong></>}</p>
             </div>
           </div>
 
@@ -218,10 +221,25 @@ const GiroscopiosTab = ({ theme, corPrincipal, setCorPrincipal, autoRotate, setA
             </div>
           </fieldset>
 
-          {/* 4. Medidas (minimizável) */}
+          {/* 4. Argola de chaveiro */}
+          <fieldset className="pt-4 border-t border-slate-200">
+            <legend className="block text-sm font-bold text-slate-700 mb-3 uppercase tracking-wide">4. Chaveiro (opcional)</legend>
+            <div className="bg-slate-50 p-4 rounded-lg border border-slate-200 shadow-sm space-y-4">
+              <label className="flex items-center gap-2 text-sm font-semibold text-slate-700 cursor-pointer">
+                <input type="checkbox" checked={config.argola} onChange={(e) => atualizar({ argola: e.target.checked })} className="w-5 h-5 rounded cursor-pointer flex-shrink-0" style={{ accentColor: theme.corTexto }} />
+                Adicionar argola de chaveiro
+              </label>
+              <p className="text-xs sm:text-sm text-slate-700">Um aro redondo (toro) de {mm(ESPESSURA_ARGOLA)} de espessura, preso por fora no último anel, acima do símbolo. Não atrapalha o giro e imprime sem suporte.</p>
+              {config.argola && (
+                <ConfigSlider label="Furo da argola" value={config.diametroFuroArgola} min="3.0" max="10.0" step="0.5" unit="mm" onChange={setNumero('diametroFuroArgola')} cor={theme.corTexto} />
+              )}
+            </div>
+          </fieldset>
+
+          {/* 5. Medidas (minimizável) */}
           <div className="pt-4 border-t border-slate-200">
             <button type="button" onClick={() => setMostrarMedidas(!mostrarMedidas)} aria-expanded={mostrarMedidas} className="flex items-center text-sm font-semibold hover:opacity-80 transition-opacity uppercase tracking-wide mb-3" style={{ color: theme.corTexto }}>
-              <Sliders className="w-4 h-4 mr-2" /> 4. Medidas da peça {mostrarMedidas ? <ChevronUp className="w-4 h-4 ml-1" /> : <ChevronDown className="w-4 h-4 ml-1" />}
+              <Sliders className="w-4 h-4 mr-2" /> 5. Medidas da peça {mostrarMedidas ? <ChevronUp className="w-4 h-4 ml-1" /> : <ChevronDown className="w-4 h-4 ml-1" />}
             </button>
             {mostrarMedidas && (
               <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 bg-slate-50 p-4 rounded-lg border border-slate-200 shadow-sm animate-fadeIn">
@@ -241,7 +259,7 @@ const GiroscopiosTab = ({ theme, corPrincipal, setCorPrincipal, autoRotate, setA
               </div>
             )}
             <div className="mt-3 p-3 rounded-lg border border-slate-200 bg-white text-xs sm:text-sm text-slate-700 space-y-1" aria-live="polite">
-              <p><strong>Peça final:</strong> {mm(medidas.diametroTotal)} de diâmetro × {mm(medidas.espessura + (config.espessuraTexto || 0))} de altura (com o relevo).</p>
+              <p><strong>Peça final:</strong> {mm(medidas.diametroTotal)} de diâmetro × {mm(medidas.espessura + (config.espessuraTexto || 0))} de altura (com o relevo).{medidas.argola && <> Com a argola, {mm(medidas.comprimentoTotal)} de comprimento.</>}</p>
               <p className="text-slate-600">Imprime deitada, sem suporte. Os pinos cônicos e a folga de {mm(medidas.folga)} deixam cada anel girar livre depois de impresso; se algum anel sair preso, gire com cuidado para soltar ou aumente a folga.</p>
               {medidas.erros.map((erro) => (
                 <p key={erro} role="alert" className="font-semibold text-red-800">{erro}</p>

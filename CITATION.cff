@@ -8,8 +8,8 @@ authors:
   - family-names: "Gaito"
     given-names: "André Vinnicios S."
     affiliation: "Universidade Federal do Rio de Janeiro (UFRJ)"
-version: "4.8.1"
-date-released: "2026-12-29"
+version: "4.9.0"
+date-released: "2026-12-31"
 url: "https://quimicaaoalcancedasmaos.com.br"
 repository-code: "https://github.com/andregaito/Gerador-3D-de-Quimica-para-Braille---V.3.0"
 license: AGPL-3.0

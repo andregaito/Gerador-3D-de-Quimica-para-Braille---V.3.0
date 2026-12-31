@@ -14,6 +14,19 @@ Categorias usadas em cada versão:
 - **Removido**: algo que saiu do site ou do código.
 - **Manutenção**: organização interna do código, sem efeito visível.
 
+## [4.9.0] - 2026-12-31
+
+Giroscópio Atômico: peça mais fina e argola de chaveiro.
+
+### Adicionado
+- **Argola de chaveiro (opcional)**: um aro redondo (toro) de 2,5 mm de espessura, preso por fora no último anel, acima do símbolo. O furo tem 5 mm e pode ir de 3 a 10 mm. A argola sai junto com a peça, sem suporte, no STL e no 3MF colorido.
+
+### Alterado
+- **Espessura padrão de 5 mm; era 7 mm.** A folga entre os anéis e a folga dos pinos continuam as mesmas. Em peças com menos de 7 mm, a parede em volta do furo do pino fica mais fina (até 0,6 mm), para o pino entrar mais fundo e continuar segurando os anéis. Com 7 mm ou mais, a peça sai como antes.
+
+### Corrigido
+- A barra de espessura ia até 5 mm, mas abaixo de 5,2 mm a página recusava a peça.
+
 ## [4.8.1] - 2026-12-29
 
 Gerador de Moléculas: contextos corrigidos depois de comparar os textos, frase a frase, com as fontes.

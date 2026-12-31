@@ -23,17 +23,28 @@ export const PADROES_GIROSCOPIO = {
   raioNucleo: 12.0,        // Raio do disco central (mm)
   larguraAnel: 4.0,        // Largura de cada anel, de dentro para fora (mm)
   folga: 0.5,              // Vão entre uma peça e a próxima (mm)
-  espessura: 7.0,          // Altura de todas as peças (mm)
+  espessura: 5.0,          // Altura de todas as peças (mm)
   diametroEletron: 2.4,    // Diâmetro da bolinha de cada elétron (mm)
   tamanhoSimbolo: 7.0,     // Altura da maiúscula do símbolo (mm)
   tamanhoMassa: 2.8,       // Altura dos algarismos da massa atômica (mm)
-  espessuraTexto: 0.8      // Altura do relevo do texto (mm)
+  espessuraTexto: 0.8,     // Altura do relevo do texto (mm)
+  diametroFuroArgola: 5.0  // Furo da argola de chaveiro, quando ligada (mm)
 };
 
 export const FOLGA_PINO = 0.35;      // Folga entre o pino cônico e o furo (mm, medida na perpendicular)
 export const PONTA_PINO = 0.3;       // Raio da ponta achatada do pino (mm)
-export const PAREDE_PINO = 1.0;      // Material mínimo acima e abaixo do furo do pino (mm)
+export const PAREDE_PINO = 1.0;      // Material mínimo acima e abaixo do furo do pino, em peças de 7 mm ou mais (mm)
+export const PAREDE_PINO_FINA = 0.6; // O mesmo, em peças de até 5 mm (3 camadas de 0,2 mm)
+export const ESPESSURA_ARGOLA = 2.5; // Espessura do toro da argola de chaveiro (mm)
+export const VAO_ARGOLA = 0.3;       // Distância entre o anel de fora e o furo da argola (mm)
 export const MARGEM_TEXTO = 1.0;     // Distância mínima do texto até a borda do núcleo (mm)
+
+// Peça fina: a parede do furo cede espaço para o pino entrar mais fundo e
+// continuar prendendo as peças. De 5 a 7 mm, passa de uma medida à outra.
+const paredePino = (espessura) => {
+  const t = Math.min(Math.max((espessura - 5) / 2, 0), 1);
+  return PAREDE_PINO_FINA + (PAREDE_PINO - PAREDE_PINO_FINA) * t;
+};
 
 const num = (v, padrao) => {
   const n = parseFloat(v);
@@ -124,9 +135,9 @@ export function calcularMedidasGiroscopio(params = {}) {
   // Pino cônico a 45° (imprime deitado sem suporte). O furo é o mesmo cone
   // afastado pela folga do pino.
   const folgaFuro = FOLGA_PINO * Math.SQRT2;
-  const profundidadePino = Math.min(1.8, larguraAnel * 0.45, raioNucleo * 0.3, meia - PAREDE_PINO - PONTA_PINO - folgaFuro);
+  const profundidadePino = Math.min(1.8, larguraAnel * 0.45, raioNucleo * 0.3, meia - paredePino(espessura) - PONTA_PINO - folgaFuro);
   if (profundidadePino < 0.8) {
-    erros.push(`A espessura de ${espessura} mm é fina demais para os pinos que seguram as peças. Use pelo menos ${(2 * (0.8 + PAREDE_PINO + PONTA_PINO + folgaFuro)).toFixed(1)} mm.`);
+    erros.push(`A espessura de ${espessura} mm é fina demais para os pinos que seguram as peças. Use pelo menos ${(2 * (0.8 + PAREDE_PINO_FINA + PONTA_PINO + folgaFuro)).toFixed(1)} mm.`);
   }
   const raioPinoNaParede = PONTA_PINO + folga + profundidadePino;
   if (raioPinoNaParede > meia - 0.4) {
@@ -163,6 +174,21 @@ export function calcularMedidasGiroscopio(params = {}) {
   const raioTexto = Math.max(Math.min(nucleo.topoExterno - MARGEM_TEXTO, limiteGiro - MARGEM_TEXTO), 0);
 
   const ultima = pecas[pecas.length - 1];
+  const diametroTotal = 2 * ultima.raioExterno;
+
+  // Argola de chaveiro: um toro deitado, fundido por fora no último anel, no
+  // alto da peça (+Y). O furo fica inteiro do lado de fora do anel.
+  let argola = null;
+  if (params.argola) {
+    const diametroFuro = Math.max(num(params.diametroFuroArgola, P.diametroFuroArgola), 1);
+    argola = {
+      diametroFuro,
+      espessura: ESPESSURA_ARGOLA,
+      raioTubo: ESPESSURA_ARGOLA / 2,
+      raioCentral: (diametroFuro + ESPESSURA_ARGOLA) / 2, // do centro do furo ao centro do tubo
+      y: ultima.raioExterno + VAO_ARGOLA + diametroFuro / 2
+    };
+  }
   return {
     pecas,
     eletrons,
@@ -170,7 +196,10 @@ export function calcularMedidasGiroscopio(params = {}) {
     raioNucleo, larguraAnel, folga, espessura, diametroEletron,
     profundidadePino, folgaFuro,
     raioTexto,
-    diametroTotal: 2 * ultima.raioExterno,
+    diametroTotal,
+    argola,
+    // Da borda de baixo até a ponta da argola (ou o diâmetro, sem argola).
+    comprimentoTotal: argola ? ultima.raioExterno + argola.y + argola.raioCentral + argola.raioTubo : diametroTotal,
     erros
   };
 }
