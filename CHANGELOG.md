@@ -27,6 +27,18 @@ Giroscópio Atômico: peça mais fina e furo para chaveiro.
 ### Corrigido
 - A barra de espessura ia até 5 mm, mas abaixo de 5,2 mm a página recusava a peça.
 
+## [4.8.2] - 2026-12-31
+
+Braille da distribuição eletrônica corrigido.
+
+### Corrigido
+- **`3d⁴`, `4f¹⁰` e os outros subníveis d e f agora saem com o ponto 5 entre o número e a letra**: ⠼⠉⠐⠙⠡⠼⠙, como no exemplo da Grafia Química Braille (cap. 11, p. 51 e 52). Sem ele, a letra d se lia como o algarismo 4, e `3d⁴` virava 34⁴. **Peças já impressas com subníveis d ou f precisam ser refeitas**; as que só têm s e p estão certas.
+- **A mesma regra vale para qualquer letra minúscula de a a j colada depois de um número**, como `17a` e `100g` (Grafia Braille para a Língua Portuguesa, §16, item c).
+- **O tradutor de Braille para português reconhece esse sinal** e devolve `3d⁴`.
+
+### Alterado
+- Ficha de revisão do IBC (`docs/revisao-ibc.md`) com os casos novos e mais uma pergunta para o revisor.
+
 ## [4.8.1] - 2026-12-29
 
 Gerador de Moléculas: contextos corrigidos depois de comparar os textos, frase a frase, com as fontes.
