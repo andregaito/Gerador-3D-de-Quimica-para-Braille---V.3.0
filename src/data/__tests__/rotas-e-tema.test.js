@@ -22,6 +22,13 @@ describe('rotas e menu', () => {
     expect(menu[3].subItems[0].id).toBe('ionicos');
   });
 
+  test('Sobre o Projeto, Saiba Mais e Equipe ficam juntos no submenu "O Projeto", depois dos Materiais Didáticos', () => {
+    const menu = montarMenu();
+    expect(menu[4]).toEqual({ id: 'projeto', label: 'O Projeto', subItems: [
+      { id: 'sobre', label: 'Sobre o Projeto' }, { id: 'saiba-mais', label: 'Saiba Mais' }, { id: 'equipe', label: 'Equipe' }
+    ] });
+  });
+
   test('páginas fora do menu (cartas) continuam com rota', () => {
     const idsMenu = montarMenu().flatMap(i => (i.subItems ? i.subItems.map(s => s.id) : [i.id]));
     expect(idsMenu).not.toContain('quimicards');

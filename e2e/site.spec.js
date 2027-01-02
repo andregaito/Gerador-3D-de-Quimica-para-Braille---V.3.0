@@ -147,6 +147,20 @@ test.describe('celular', () => {
     await expect(page).toHaveURL(/\/reguas$/);
   });
 
+  for (const [modo, cor] of [['padrão', '#0e52c2'], ['alto contraste', '#010101']]) {
+    test(`menu O Projeto abre com um toque e cabe na tela (${modo})`, async ({ page }) => {
+      await page.addInitScript((c) => localStorage.setItem('qam:corEscolhida', JSON.stringify(c)), cor);
+      await page.goto('/gerador');
+      await page.getByRole('button', { name: /O Projeto/ }).tap();
+      const submenu = page.locator('#submenu-projeto');
+      await expect(submenu.getByRole('link')).toHaveText(['Sobre o Projeto', 'Saiba Mais', 'Equipe']);
+      const sobra = await submenu.evaluate(e => document.documentElement.clientWidth - e.getBoundingClientRect().right);
+      expect(sobra).toBeGreaterThanOrEqual(0);
+      await submenu.getByRole('link', { name: 'Equipe' }).tap();
+      await expect(page).toHaveURL(/\/equipe$/);
+    });
+  }
+
   test('alto contraste: página menos encolhida, com letra grande e sem rolar para o lado', async ({ page }) => {
     await page.addInitScript(() => localStorage.setItem('qam:corEscolhida', '"#010101"'));
     for (const rota of ['/gerador', '/parcerias', '/saiba-mais', '/bug']) {

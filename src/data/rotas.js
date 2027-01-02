@@ -42,7 +42,8 @@ const LigacaoCovalenteTab = lazy(() => import('../tabs/cartas/ligacao-covalente'
 const MudancaPhTab = lazy(() => import('../tabs/cartas/mudanca-ph'));
 
 export const GRUPOS_MENU = {
-  materiais: { label: 'Materiais Didáticos', posicao: 3 }
+  materiais: { label: 'Materiais Didáticos', posicao: 3 },
+  projeto: { label: 'O Projeto', posicao: 4 }
 };
 
 export const ROTAS = [
@@ -60,13 +61,14 @@ export const ROTAS = [
   { path: 'carimbos', label: 'Carimbos Atômicos', pagina: CarimbosAtomicosTab, grupo: 'materiais' },
   { path: 'spinner', label: 'Spinner Elementar', pagina: SpinnerElementarTab, grupo: 'materiais' },
 
-  { path: 'sobre', label: 'Sobre o Projeto', pagina: SobreProjetoTab },
+  { path: 'sobre', label: 'Sobre o Projeto', pagina: SobreProjetoTab, grupo: 'projeto' },
+  { path: 'saiba-mais', label: 'Saiba Mais', pagina: SaibaMaisTab, grupo: 'projeto' },
+  { path: 'equipe', label: 'Equipe', pagina: EquipeTab, grupo: 'projeto' },
+
   { path: 'instrucoes', label: 'Instruções', pagina: InstrucoesTab },
   { path: 'manual-do-professor', label: 'Manual do Professor', pagina: ManualProfessorTab },
   { path: 'producoes-cientificas', label: 'Produções Científicas', pagina: ProducoesCientificasTab },
-  { path: 'saiba-mais', label: 'Saiba Mais', pagina: SaibaMaisTab },
   { path: 'parcerias', label: 'Parcerias', pagina: ParceriasTab },
-  { path: 'equipe', label: 'Equipe', pagina: EquipeTab },
   { path: 'bug', label: 'Achou um Bug?', pagina: BugTab },
 
   // Cartas: fora do menu por enquanto (acessadas pelas cartas físicas)
