@@ -22,6 +22,9 @@ export const EQUIPE = [
 
 ];
 
+// Único e-mail oficial do projeto, citado no aviso contra golpes do rodapé
+export const EMAIL_OFICIAL = "quimicaaoalcancedasmaos@gmail.com";
+
 // Emails usados nos links "mail to:" (Parcerias, Bug, Rodapé...)
 export const CONTATOS_EMAILS = "andrevinniciosgaito@gmail.com,quimicaaoalcancedasmaos@gmail.com,FNCosta@IPPN.UFRJ.br";
 

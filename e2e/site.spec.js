@@ -204,6 +204,13 @@ test.describe('celular', () => {
     const nome = await rodape.getByRole('heading').boundingBox();
     const email = await rodape.getByRole('link', { name: 'Enviar E-mail' }).boundingBox();
     expect(email.x).toBeGreaterThan(nome.x + nome.width);
+
+    // Versão na linha do "Criado por" e aviso contra golpes abaixo dos ícones.
+    const criador = await rodape.getByText('Criado por').boundingBox();
+    const versao = await rodape.getByText(/^V \d/).boundingBox();
+    expect(Math.abs(versao.y - criador.y)).toBeLessThan(2);
+    const aviso = rodape.getByText(/Nosso único e-mail oficial é quimicaaoalcancedasmaos@gmail\.com\. Nunca pedimos senhas nem códigos\./);
+    expect((await aviso.boundingBox()).y).toBeGreaterThanOrEqual(email.y + email.height);
   });
 });
 

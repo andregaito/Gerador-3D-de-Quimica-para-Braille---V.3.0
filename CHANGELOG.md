@@ -14,6 +14,18 @@ Categorias usadas em cada versão:
 - **Removido**: algo que saiu do site ou do código.
 - **Manutenção**: organização interna do código, sem efeito visível.
 
+## [4.11.0] - 2027-01-02
+
+Rodapé mais compacto, com aviso contra golpes.
+
+### Segurança
+- **Aviso contra golpes no rodapé**, abaixo dos ícones de contato, em todas as páginas: diz qual é o único e-mail oficial do projeto e que nunca pedimos senhas nem códigos.
+
+### Alterado
+- A versão do site fica na mesma linha de "Criado por André Vinnicios S. Gaito".
+- O símbolo de acessibilidade do rodapé está maior (64 px; eram 40 px).
+- Em telas de até 1023 px (celular e tablet em pé) o rodapé fica em uma coluna; antes, o limite era 639 px. No celular a versão desce para a linha seguinte quando não cabe.
+
 ## [4.10.0] - 2027-01-01
 
 Menu do topo mais limpo.
