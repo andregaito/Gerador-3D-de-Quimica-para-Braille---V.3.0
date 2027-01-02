@@ -45,8 +45,8 @@ html[data-contraste="alto"] .text-sm:not([class*="sm:text-"]) { font-size: 1rem;
 @media (max-width: 639px) {
   html[data-contraste="alto"] :is(.text-xs, .text-\[0\.625rem\], .text-\[0\.8125rem\])[class*="sm:text-"] { font-size: 0.9375rem; }
   html[data-contraste="alto"] .text-xs[class*="sm:text-"] { line-height: 1.4; }
-  /* O quadro de medidas ocupa a largura toda: o botão de girar vai para baixo, ao lado da ajuda. */
-  html[data-contraste="alto"] .botao-girar { top: auto; bottom: 1rem; }
+  /* O quadro de medidas ocupa a largura toda: os botões de girar vão para baixo, ao lado da ajuda. */
+  html[data-contraste="alto"] .botoes-girar { top: auto; bottom: 1rem; flex-direction: column; }
   html[data-contraste="alto"] .ajuda-visualizador { padding: 0 5.5rem 0 1rem; text-align: left; }
   /* A paleta fica acima do título, e não ao lado, e as margens internas diminuem. */
   html[data-contraste="alto"] #conteudo .p-8 { padding: 1.25rem; }

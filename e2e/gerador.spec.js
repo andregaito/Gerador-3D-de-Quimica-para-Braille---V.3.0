@@ -170,6 +170,27 @@ for (const { rota, gerar, arquivo, partes } of [
   });
 }
 
+test('Giroscópios: o botão ao lado da rotação gira os anéis e volta sozinho ao fim', async ({ page }) => {
+  await page.goto('/giroscopios');
+  await page.getByRole('button', { name: /Visualizar STL/ }).click();
+  const girar = page.getByRole('button', { name: 'Girar os anéis do giroscópio' });
+  await expect(girar).toBeVisible({ timeout: 60_000 });
+  await expect(page.locator('canvas')).toBeVisible();
+  await girar.click();
+  const parar = page.getByRole('button', { name: 'Parar o giro dos anéis do giroscópio' });
+  await expect(parar).toBeVisible();
+  await expect(girar).toBeVisible({ timeout: 60_000 }); // termina sozinho
+  await girar.click();
+  await parar.click();
+  await expect(girar).toBeVisible();
+
+  // Só o giroscópio tem esse botão.
+  await page.goto('/reguas');
+  await page.getByRole('button', { name: 'Visualizar STL da régua' }).click();
+  await expect(page.getByRole('button', { name: 'Girar a peça automaticamente' })).toBeVisible({ timeout: 60_000 });
+  await expect(girar).toHaveCount(0);
+});
+
 test('Blocos Iônicos: avisa quando a carga digitada é diferente da selecionada, sem impedir a geração', async ({ page }) => {
   await page.goto('/ionicos');
   const aviso = page.locator('#aviso-carga-ion');

@@ -14,6 +14,16 @@ Categorias usadas em cada versão:
 - **Removido**: algo que saiu do site ou do código.
 - **Manutenção**: organização interna do código, sem efeito visível.
 
+## [4.12.0] - 2027-01-02
+
+Giroscópio Atômico: veja os anéis girando antes de imprimir.
+
+### Adicionado
+- **Botão para girar os anéis no visualizador 3D dos Giroscópios**, ao lado do botão que gira a peça. Com um clique, todos os anéis e o núcleo giram em volta dos próprios pinos, como na peça impressa, e voltam à posição inicial. Dura 7 segundos e pode ser parado antes, no mesmo botão. Os arquivos STL e 3MF não mudam.
+
+### Acessibilidade
+- O botão tem nome para leitores de tela e funciona pelo teclado. Para quem pediu menos movimento ao sistema, cada anel dá uma volta só.
+
 ## [4.11.0] - 2027-01-02
 
 Rodapé mais compacto, com aviso contra golpes.

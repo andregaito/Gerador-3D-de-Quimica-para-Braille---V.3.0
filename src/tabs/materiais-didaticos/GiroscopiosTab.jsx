@@ -57,7 +57,7 @@ const GiroscopiosTab = ({ theme, corPrincipal, setCorPrincipal, autoRotate, setA
   const {
     config, corModelo, setCorModelo, atualizar, selecionarElemento, setEletrons, setFormatoMassa,
     stlUrl, gerando, gerar, cancelar, medidasModelo, desatualizado, baixar,
-    baixarColorido, partes, pecaColorida, setPecaColorida,
+    baixarColorido, partes, giro, pecaColorida, setPecaColorida,
     dimensoes, setDimensoes, mostrarDimensoes, setMostrarDimensoes,
     mostrarMedidas, setMostrarMedidas,
     statusMensagem, avisoTexto, erroMensagem
@@ -313,6 +313,7 @@ const GiroscopiosTab = ({ theme, corPrincipal, setCorPrincipal, autoRotate, setA
             url={stlUrl}
             cor={corModelo}
             partes={pecaColorida ? partes : null}
+            giro={giro}
             corDetalhes={corDetalhes}
             dimensions={dimensoes}
             onDimensionsParsed={setDimensoes}
