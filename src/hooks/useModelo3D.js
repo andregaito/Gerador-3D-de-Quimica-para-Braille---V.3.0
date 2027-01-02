@@ -41,7 +41,7 @@ export function useModelo3D(chaveAtual) {
       if (minhaGeracao !== geracaoAtual.current) return null; // outra geração começou depois
       const url = URL.createObjectURL(new Blob([r.stl], { type: 'model/stl' }));
       urlAtual.current = url;
-      setModelo({ url, tipo, dados, stl: r.stl, partes: r.partes ?? null, medidas: r.medidas, info: r.info, chave });
+      setModelo({ url, tipo, dados, stl: r.stl, partes: r.partes ?? null, medidas: r.medidas, info: r.info, giro: r.giro ?? null, chave });
       return r;
     } finally {
       if (minhaGeracao === geracaoAtual.current) setGerando(false);
@@ -78,6 +78,7 @@ export function useModelo3D(chaveAtual) {
     stlUrl: modelo?.url ?? null,
     partes: modelo?.partes ?? null,
     medidas: modelo?.medidas ?? null,
+    giro: modelo?.giro ?? null,
     gerando,
     desatualizado: !!modelo && modelo.chave !== chaveAtual,
     gerar, cancelar, baixar, baixarColorido, descartar

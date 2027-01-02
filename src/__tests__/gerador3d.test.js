@@ -229,6 +229,41 @@ describe('giroscópio colorido (3MF)', () => {
   const neonio = { simbolo: 'Ne', numeroAtomico: '10', massa: '20.1797', numCamadas: 2, camadas: [2, 8] };
   const gerar = (config) => executarGeracao('giroscopio', { config: { ...neonio, ...config } });
 
+  test('cada triângulo vai para a peça móvel certa, para girar os anéis no visualizador', async () => {
+    const casos = [{ furoChaveiro: true }, { simbolo: 'H', numeroAtomico: '1', massa: '1.008', numCamadas: 1, camadas: [1] },
+      { numCamadas: 7, camadas: [2, 8, 18, 32, 32, 18, 8] }];
+    for (const caso of casos) {
+      const r = await gerar(caso);
+      const { eixos, raios, altura, folga, triangulos, triangulosDasPartes } = r.giro;
+      expect(eixos).toHaveLength(raios.length);
+      eixos.slice(1).forEach((e, k) => expect(e).not.toBe(eixos[k]));
+      expect(new DataView(r.stl).getUint32(80, true)).toBe(triangulos.length);
+
+      // Nenhum triângulo fica numa peça que ele não alcança, e cada anel recebe o
+      // disco inteiro: o raio máximo dele é o da peça, e os pinos vão com ele.
+      const visao = new DataView(r.stl);
+      const alcance = raios.map(() => 0); const perto = raios.map(() => Infinity);
+      triangulos.forEach((k, t) => {
+        for (let v = 0; v < 3; v++) {
+          const [x, y, z] = [0, 4, 8].map(d => visao.getFloat32(84 + 50 * t + 12 + 12 * v + d, true));
+          const d = Math.hypot(x, y, z - altura);
+          alcance[k] = Math.max(alcance[k], d); perto[k] = Math.min(perto[k], d);
+        }
+      });
+      raios.forEach((raio, k) => {
+        expect(Math.abs(alcance[k] - raio)).toBeLessThan(folga / 2 + 0.02);
+        // O pino do anel entra na peça de dentro: o ponto mais perto do centro fica antes da borda dela.
+        if (k) { expect(perto[k]).toBeLessThan(raios[k - 1]); expect(perto[k]).toBeGreaterThan(raios[k - 1] - 2.5); }
+      });
+
+      // Peça colorida: o texto é só do núcleo, e as bolinhas, só dos anéis.
+      const pecasDa = (nome) => [...new Set(triangulosDasPartes[r.partes.findIndex(p => p.nome === nome)])].sort();
+      expect(pecasDa('Corpo')).toEqual(raios.map((_, k) => k));
+      expect(pecasDa('Texto do núcleo')).toEqual([0]);
+      expect(pecasDa('Elétrons')).toEqual(raios.map((_, k) => k).slice(1));
+    }
+  }, 60_000);
+
   test('corpo, texto do núcleo e elétrons separados, fechados e presos no corpo', async () => {
     const r = await gerar({});
     expect(r.partes.map(p => [p.nome, p.detalhe])).toEqual([['Corpo', false], ['Texto do núcleo', true], ['Elétrons', true]]);

@@ -96,7 +96,7 @@ export const useGiroscopio = (corPrincipal, modoRGB) => {
     config, corModelo, setCorModelo, atualizar, selecionarElemento, setEletrons, setFormatoMassa,
     stlUrl: modelo3D.stlUrl, gerando: modelo3D.gerando, gerar, cancelar,
     medidasModelo: modelo3D.medidas, desatualizado: modelo3D.desatualizado, baixar: modelo3D.baixar,
-    baixarColorido: modelo3D.baixarColorido, partes: modelo3D.partes, pecaColorida, setPecaColorida,
+    baixarColorido: modelo3D.baixarColorido, partes: modelo3D.partes, giro: modelo3D.giro, pecaColorida, setPecaColorida,
     dimensoes, setDimensoes, mostrarDimensoes, setMostrarDimensoes,
     mostrarMedidas, setMostrarMedidas,
     statusMensagem, avisoTexto, erroMensagem

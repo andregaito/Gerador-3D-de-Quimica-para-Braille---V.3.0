@@ -1,5 +1,6 @@
 import { transforms, measurements } from '@jscad/modeling';
 import { malhaIndexada, montarPartes } from './partes';
+import { pecaDosTriangulos } from './pecasMoveis';
 
 /**
  * Núcleo da geração 3D, igual para o Web Worker e para a tela principal
@@ -35,8 +36,13 @@ const GERADORES = {
   },
   async giroscopio({ config }) {
     const { geradorGiroscopioJSCAD } = await import('../giroscopio3d');
-    const { geometria, partes, texto } = geradorGiroscopioJSCAD(config);
-    return { geometria, partes, info: { texto } };
+    const { geometria, partes, texto, medidas } = geradorGiroscopioJSCAD(config);
+    const { pecas, folga, espessura } = medidas;
+    // Para o botão que gira os anéis: o eixo de cada peça é o dos pinos que a
+    // prendem à peça de fora. O último anel, solto, gira no eixo cruzado.
+    const eixos = pecas.map((p, k) => pecas[k + 1]?.eixo ?? (p.eixo === 'x' ? 'y' : 'x'));
+    const giro = { eixos, raios: pecas.map(p => p.raioExterno), folga, altura: espessura / 2 };
+    return { geometria, partes, info: { texto }, giro };
   },
   async regua({ config, recortes }) {
     const { geradorReguaJSCAD } = await import('../regua3d');
@@ -109,7 +115,7 @@ export async function executarGeracao(tipo, dados) {
   }
   const gerador = GERADORES[tipo];
   if (!gerador) throw new Error(`Tipo de peça desconhecido: ${tipo}`);
-  const { geometria, partes, info } = await gerador(dados);
+  const { geometria, partes, info, giro } = await gerador(dados);
   if (!geometria) {
     const erro = new Error('Nada para gerar: confira o texto e as medidas.');
     erro.name = 'ErroModeloVazio';
@@ -123,14 +129,21 @@ export async function executarGeracao(tipo, dados) {
     const posicionadas = posicionarJuntas(partes.map(p => p.geometria), emPe);
     pecaColorida = montarPartes(partes.map((p, i) => ({ ...p, geometria: posicionadas[i] })));
   }
+  const malha = malhaIndexada(impressao);
+  if (giro) {
+    giro.triangulos = pecaDosTriangulos(malha, giro);
+    giro.triangulosDasPartes = pecaColorida.map(p => pecaDosTriangulos(p, giro));
+  }
   return {
     // Pela malha indexada, que fecha as emendas: o fatiador recebe um sólido
     // fechado e não avisa que a peça precisa de conserto.
-    stl: stlBinario(malhaIndexada(impressao)),
+    stl: stlBinario(malha),
     // Peça colorida: [{ nome, detalhe, vertices, indices }].
     partes: pecaColorida,
     // Medidas da peça como ela vai para a mesa da impressora (mm).
     medidas: { x: arredonda(x1 - x0), y: arredonda(y1 - y0), z: arredonda(z1 - z0) },
-    info
+    info,
+    // Só no giroscópio: a que peça móvel pertence cada triângulo (ver pecasMoveis.js).
+    ...(giro && { giro })
   };
 }
