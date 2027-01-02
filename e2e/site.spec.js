@@ -31,6 +31,17 @@ test('a página inicial tem título próprio e pode ser indexada', async ({ page
   await conferir();
 });
 
+test('rodapé: versão na linha do "Criado por" e aviso contra golpes abaixo dos ícones', async ({ page }) => {
+  await page.goto('/sobre');
+  const rodape = page.locator('footer');
+  const criador = await rodape.getByText('Criado por').boundingBox();
+  const versao = await rodape.getByText(/^V \d/).boundingBox();
+  expect(Math.abs(versao.y - criador.y)).toBeLessThan(2);
+  const email = await rodape.getByRole('link', { name: 'Enviar E-mail' }).boundingBox();
+  const aviso = rodape.getByText(/Nosso único e-mail oficial é quimicaaoalcancedasmaos@gmail\.com\. Nunca pedimos senhas nem códigos\./);
+  expect((await aviso.boundingBox()).y).toBeGreaterThanOrEqual(email.y + email.height);
+});
+
 test('paleta: bolinha de alto contraste liga o modo para baixa visão', async ({ page }) => {
   await page.goto('/sobre');
   await page.getByRole('button', { name: 'Escolher cor do site' }).click();
@@ -204,13 +215,6 @@ test.describe('celular', () => {
     const nome = await rodape.getByRole('heading').boundingBox();
     const email = await rodape.getByRole('link', { name: 'Enviar E-mail' }).boundingBox();
     expect(email.x).toBeGreaterThan(nome.x + nome.width);
-
-    // Versão na linha do "Criado por" e aviso contra golpes abaixo dos ícones.
-    const criador = await rodape.getByText('Criado por').boundingBox();
-    const versao = await rodape.getByText(/^V \d/).boundingBox();
-    expect(Math.abs(versao.y - criador.y)).toBeLessThan(2);
-    const aviso = rodape.getByText(/Nosso único e-mail oficial é quimicaaoalcancedasmaos@gmail\.com\. Nunca pedimos senhas nem códigos\./);
-    expect((await aviso.boundingBox()).y).toBeGreaterThanOrEqual(email.y + email.height);
   });
 });
 

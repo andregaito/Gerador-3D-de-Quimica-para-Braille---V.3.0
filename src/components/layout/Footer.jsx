@@ -5,7 +5,7 @@ import { CONTATOS_EMAILS, EMAIL_OFICIAL } from '../../data/equipe';
 
 const Footer = ({ theme }) => (
   <footer className="bg-slate-900 text-slate-300 py-5 px-6 mt-auto">
-    <div className="max-w-5xl mx-auto flex flex-col lg:flex-row justify-between items-center gap-6">
+    <div className="max-w-5xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-6 sm:gap-4">
       <div className="flex items-center space-x-4">
         <img src={iconeAcessibilidade} alt="Símbolo de Acessibilidade" className="w-16 h-16 object-contain opacity-80 flex-shrink-0" />
         <div className="text-left">
@@ -18,7 +18,8 @@ const Footer = ({ theme }) => (
           </p>
         </div>
       </div>
-      <div className="flex flex-col items-center gap-2 max-w-sm">
+      {/* sm: o celular monta a página com 750 px (janelaCelular.js); mais estreito, sobra linha para a versão. */}
+      <div className="flex flex-col items-center gap-2 flex-shrink-0 max-w-sm sm:w-60 lg:w-96">
         <div className="flex items-center gap-1">
           <a href={`mailto:${CONTATOS_EMAILS}`} aria-label="Enviar E-mail" className="p-2 text-slate-300 hover:text-white transition-colors"><Mail className="w-6 h-6" /></a>
           <a href="http://lattes.cnpq.br/9008126975057063" target="_blank" rel="noopener noreferrer" aria-label="Lattes" className="p-2 text-slate-300 hover:text-white transition-colors"><GraduationCap className="w-6 h-6" /></a>

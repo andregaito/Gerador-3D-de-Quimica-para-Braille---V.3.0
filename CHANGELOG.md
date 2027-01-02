@@ -24,7 +24,6 @@ Rodapé mais compacto, com aviso contra golpes.
 ### Alterado
 - A versão do site fica na mesma linha de "Criado por André Vinnicios S. Gaito".
 - O símbolo de acessibilidade do rodapé está maior (64 px; eram 40 px).
-- Em telas de até 1023 px (celular e tablet em pé) o rodapé fica em uma coluna; antes, o limite era 639 px. No celular a versão desce para a linha seguinte quando não cabe.
 
 ## [4.10.0] - 2027-01-01
 
