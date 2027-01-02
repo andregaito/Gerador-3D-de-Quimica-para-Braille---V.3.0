@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { montarMenu } from '../../data/rotas';
 
@@ -12,6 +12,8 @@ function GrupoMenu({ item, activeTabId, theme }) {
   const [aberto, setAberto] = useState(false);
   const grupoRef = useRef(null);
   const botaoRef = useRef(null);
+  const listaRef = useRef(null);
+  const [aDireita, setADireita] = useState(false);
   const idSubmenu = `submenu-${item.id}`;
   const isActive = item.subItems.some(sub => sub.id === activeTabId);
 
@@ -20,6 +22,13 @@ function GrupoMenu({ item, activeTabId, theme }) {
     const fecharAoClicarFora = (e) => { if (grupoRef.current && !grupoRef.current.contains(e.target)) setAberto(false); };
     document.addEventListener('pointerdown', fecharAoClicarFora);
     return () => document.removeEventListener('pointerdown', fecharAoClicarFora);
+  }, [aberto]);
+
+  // Perto da borda direita (celular), a lista abre alinhada à direita do botão para não sair da tela.
+  useLayoutEffect(() => {
+    if (!aberto) return;
+    const esquerda = grupoRef.current.getBoundingClientRect().left;
+    setADireita(esquerda + listaRef.current.offsetWidth > document.documentElement.clientWidth);
   }, [aberto]);
 
   const aoTeclar = (e) => {
@@ -45,8 +54,9 @@ function GrupoMenu({ item, activeTabId, theme }) {
       </button>
 
       <ul
+        ref={listaRef}
         id={idSubmenu}
-        className={`absolute left-0 top-full w-64 max-w-[85vw] shadow-xl z-50 flex-col rounded-b-lg overflow-hidden border ${aberto ? 'flex' : 'hidden'}`}
+        className={`absolute ${aDireita ? 'right-0' : 'left-0'} top-full w-64 max-w-[85vw] shadow-xl z-50 flex-col rounded-b-lg overflow-hidden border ${aberto ? 'flex' : 'hidden'}`}
         style={{ backgroundColor: theme.abaAtiva, borderColor: theme.corTexto }}
       >
         {item.subItems.map((subTab) => {

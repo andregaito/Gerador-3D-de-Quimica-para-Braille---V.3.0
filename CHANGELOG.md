@@ -14,6 +14,17 @@ Categorias usadas em cada versão:
 - **Removido**: algo que saiu do site ou do código.
 - **Manutenção**: organização interna do código, sem efeito visível.
 
+## [4.10.0] - 2027-01-01
+
+Menu do topo mais limpo.
+
+### Alterado
+- **"Sobre o Projeto", "Saiba Mais" e "Equipe" agora ficam juntos no menu expansivo "O Projeto"**, que abre como o "Materiais Didáticos" (mouse, toque e teclado). Os endereços das três páginas não mudaram.
+- Perto da borda da tela, como no celular, o submenu abre para o lado que tem espaço.
+
+### Manutenção
+- `minimatch`, ferramenta usada só no desenvolvimento, atualizado da 11.0.12 para a 11.0.31 (PR #86). O código do site não muda.
+
 ## [4.9.0] - 2026-12-31
 
 Giroscópio Atômico: peça mais fina e furo para chaveiro.
