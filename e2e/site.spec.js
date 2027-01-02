@@ -38,8 +38,13 @@ test('rodapé: versão na linha do "Criado por" e aviso contra golpes abaixo dos
   const versao = await rodape.getByText(/^V \d/).boundingBox();
   expect(Math.abs(versao.y - criador.y)).toBeLessThan(2);
   const email = await rodape.getByRole('link', { name: 'Enviar E-mail' }).boundingBox();
-  const aviso = rodape.getByText(/Nosso único e-mail oficial é quimicaaoalcancedasmaos@gmail\.com\. Nunca pedimos senhas nem códigos\./);
-  expect((await aviso.boundingBox()).y).toBeGreaterThanOrEqual(email.y + email.height);
+  // No computador, uma linha para o e-mail oficial e outra para o resto.
+  const linha1 = await rodape.getByText(/^Nosso único e-mail oficial é quimicaaoalcancedasmaos@gmail\.com\.$/).boundingBox();
+  const linha2 = await rodape.getByText(/^Nunca pedimos senhas nem códigos\. .*Desconfie e nos avise!$/).boundingBox();
+  expect(linha1.y).toBeGreaterThanOrEqual(email.y + email.height);
+  expect(linha2.y).toBeGreaterThanOrEqual(linha1.y + linha1.height);
+  expect(linha1.height).toBeLessThan(20);
+  expect(linha2.height).toBeLessThan(20);
 });
 
 test('paleta: bolinha de alto contraste liga o modo para baixa visão', async ({ page }) => {
