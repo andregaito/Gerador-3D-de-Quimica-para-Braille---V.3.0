@@ -31,6 +31,22 @@ test('a página inicial tem título próprio e pode ser indexada', async ({ page
   await conferir();
 });
 
+test('rodapé: versão na linha do "Criado por" e aviso contra golpes abaixo dos ícones', async ({ page }) => {
+  await page.goto('/sobre');
+  const rodape = page.locator('footer');
+  const criador = await rodape.getByText('Criado por').boundingBox();
+  const versao = await rodape.getByText(/^V \d/).boundingBox();
+  expect(Math.abs(versao.y - criador.y)).toBeLessThan(2);
+  const email = await rodape.getByRole('link', { name: 'Enviar E-mail' }).boundingBox();
+  // No computador, uma linha para o e-mail oficial e outra para o resto.
+  const linha1 = await rodape.getByText(/^Nosso único e-mail oficial é quimicaaoalcancedasmaos@gmail\.com\.$/).boundingBox();
+  const linha2 = await rodape.getByText(/^Nunca pedimos senhas nem códigos\. .*Desconfie e nos avise!$/).boundingBox();
+  expect(linha1.y).toBeGreaterThanOrEqual(email.y + email.height);
+  expect(linha2.y).toBeGreaterThanOrEqual(linha1.y + linha1.height);
+  expect(linha1.height).toBeLessThan(20);
+  expect(linha2.height).toBeLessThan(20);
+});
+
 test('paleta: bolinha de alto contraste liga o modo para baixa visão', async ({ page }) => {
   await page.goto('/sobre');
   await page.getByRole('button', { name: 'Escolher cor do site' }).click();
